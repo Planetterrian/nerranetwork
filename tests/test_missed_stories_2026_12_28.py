@@ -86,9 +86,13 @@ def _open(found, opened=("https://five.example/bridge",)):
             art["full_text_source"] = "page"
 
 
-def _complete(*named, digest=DIGEST, most=3, fetch_more=_open, asked=None, recent=()):
+def _complete(*named, digest=DIGEST, most=3, fetch_more=_open, asked=None, recent=(), again=()):
     def _ask(prompt):
         (asked if asked is not None else []).append(prompt)
+        if "write both again" in prompt.lower():
+            if isinstance(again, Exception):
+                raise again
+            return json.dumps({"again": [{"story": n, "sentence": line} for n, line in again]})
         return json.dumps({"missed": list(named)})
     return ms.complete(digest, show_name="Orbit Daily", beat="Cranes and harbors", episode_date=DAY,
                        articles=[dict(a) for a in ARTICLES], tokens=StoryTokens(), ask=_ask,
@@ -154,11 +158,43 @@ class TestWhatIsNot:
         ({"sentence": "The bridge is shut."}, "no article, or nothing told"),
         ({"sentence": MISSED["sentence"].replace("12", "17")}, "not in its articles: 17"),
         ({"sentence": MISSED["sentence"].replace("after inspectors", "after Mayor Ruiz")}, "not in its articles: Mayor, Ruiz"),
+        ({"headline": "Westhaven and Mayor Ruiz close the Mill Bridge"}, "not in its articles: Mayor, Ruiz"),
     ])
     def test_a_story_its_articles_do_not_bear_out(self, change, why):
         done = _complete({**MISSED, **change})
         assert done.digest == DIGEST
         assert [s.left for s in done.left] == [why]
+
+    #: The place and the office are true, and nowhere in the articles.
+    KNOWN = {**MISSED, "sentence": MISSED["sentence"].replace("Westhaven", "Westhaven, Oregon,")}
+
+    def test_a_sentence_that_knows_more_is_written_again(self):
+        """Dec 20: a GAO ruling, a launch and a port's new tenant were all left
+        out for one word each: NASA, California, Florida."""
+        asked = []
+        done = _complete(COURT, self.KNOWN, asked=asked, again=[(1, MISSED["sentence"])])
+        assert [s.sentence for s in done.items] == [MISSED["sentence"]] and not done.left
+        assert len(asked) == 2 and "Not in its articles: Oregon" in asked[1]
+        assert BRIDGE["title"] in asked[1] and COURT["sentence"] not in asked[1], "only the one that is wrong"
+
+    @pytest.mark.parametrize("again", [
+        [(1, KNOWN["sentence"])], [(1, "The bridge is shut.")], [(7, MISSED["sentence"])], [], TimeoutError("late")])
+    def test_and_left_out_when_that_does_not_help(self, again):
+        done = _complete(COURT, self.KNOWN, again=again)
+        assert [s.left for s in done.left] == ["not in its articles: Oregon"] and len(done.short) == 1
+
+    def test_the_headline_with_it(self):
+        named = {**MISSED, "headline": "Westhaven, Oregon closes the Mill Bridge over cracks"}
+        asked, story = [], ms.Missed(named["headline"], named["sentence"], articles=[BRIDGE])
+        ms.say_again([story], lambda prompt: asked.append(prompt) or json.dumps(
+            {"again": [{"story": 1, "headline": MISSED["headline"], "sentence": MISSED["sentence"]}]}))
+        assert (story.headline, story.sentence) == (MISSED["headline"], MISSED["sentence"])
+        assert named["headline"] in asked[0]
+
+    def test_nothing_wrong_asks_nothing_more(self):
+        asked = []
+        _complete(MISSED, COURT, asked=asked)
+        assert len(asked) == 1
 
     @pytest.mark.parametrize("name, url, outlet", [
         ("Harbor Post", "https://five.example/bridge", "Harbor Post"),

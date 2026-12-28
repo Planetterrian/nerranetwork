@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import datetime as _dt
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from engine import lead_writer as lw
@@ -37,6 +37,7 @@ from engine.lead_story import STRONG_SHARED, StoryTokens
 logger = logging.getLogger(__name__)
 
 PROMPT_PATH = lw._PROMPTS / "missed_stories.txt"
+AGAIN_PATH = lw._PROMPTS / "missed_again.txt"
 RULES_PATH = lw._PROMPTS / "interesting_first.txt"
 #: Characters of an article's beginning the second reader sees.
 BEGINS = 260
@@ -44,6 +45,8 @@ BEGINS = 260
 MOST_RECENT = 220
 #: Outlets whose page is opened for one story.
 PAGES = 2
+#: Words of a sentence that tells a story.
+FEWEST_WORDS = 8
 #: Seconds the whole step may take.
 MISSED_DEADLINE_S = 90.0
 #: Numbered stories a news episode should have when the day gives them.
@@ -103,14 +106,16 @@ def _beginning(article: dict) -> str:
     return text[:BEGINS].rsplit(" ", 1)[0] if len(text) > BEGINS else text
 
 
+def _listed(a: dict) -> str:
+    begins = _beginning(a)
+    return (f"{' '.join(str(a.get('title') or '').split())} | "
+            f"{lw._outlet(str(a.get('source_name') or ''), str(a.get('url') or ''))} | "
+            f"{lw._date_label(lw._article_date(a))}" + (f" | {begins}" if begins else ""))
+
+
 def prompt(*, show_name: str, beat: str, episode_date: _dt.date, told: Sequence[str],
            recent: Sequence[str], articles: Sequence[dict], names: Sequence[str], most: int) -> str:
-    lines = []
-    for n, a in enumerate(articles, 1):
-        begins = _beginning(a)
-        lines.append(f"[{n}] {' '.join(str(a.get('title') or '').split())} | "
-                     f"{lw._outlet(str(a.get('source_name') or ''), str(a.get('url') or ''))} | "
-                     f"{lw._date_label(lw._article_date(a))}" + (f" | {begins}" if begins else ""))
+    lines = [f"[{n}] {_listed(a)}" for n, a in enumerate(articles, 1)]
     return PROMPT_PATH.read_text(encoding="utf-8").format_map({
         "show_name": show_name, "beat": " ".join((beat or "").split()),
         "episode_date": lw._date_label(episode_date), "most": most,
@@ -129,8 +134,38 @@ def _foreign(story: Missed) -> str:
         for a in story.articles)
     text = f"{story.headline}. {story.sentence}"
     figures = lw.unsupported_figures(text, lw.known_figures(held))
-    names = lw.unsupported_names(story.sentence, held)
+    names = dict.fromkeys(lw.unsupported_names(text, held))
     return ", ".join(map(str, list(figures) + list(names)))
+
+
+def _told(entry: dict) -> Tuple[str, str]:
+    """An answer's headline and sentence."""
+    return tuple(" ".join(str(entry.get(k) or "").split()).strip("* ") for k in ("headline", "sentence"))
+
+
+def say_again(stories: Sequence[Missed], ask: Callable[[str], str]) -> None:
+    """The stories that name something their articles do not (NASA, for "a Mars
+    award"), each written again without it in one call. One that still does
+    stays as it is, and so does every one when no answer comes."""
+    if not stories:
+        return
+    blocks = []
+    for n, story in enumerate(stories, 1):
+        about = "\n".join(f"- {_listed(a)}" for a in story.articles)
+        blocks.append(f"[{n}] {story.headline}: {story.sentence}\nNot in its articles: {_foreign(story)}\n"
+                      f"Its articles (headline; outlet; day; how it begins):\n{about}")
+    try:
+        answer = ask(AGAIN_PATH.read_text(encoding="utf-8").format_map({"stories": "\n\n".join(blocks)}))
+    except Exception as exc:  # noqa: BLE001 - the stories stay out, as before
+        logger.warning("Missed stories: none was written again (%s)", exc)
+        return
+    for entry in lw.parse_answer(answer, "again"):
+        n, (headline, line) = lw._int(entry.get("story")), _told(entry)
+        if 0 < n <= len(stories) and len(line.split()) >= FEWEST_WORDS:
+            story = stories[n - 1]
+            again = replace(story, headline=headline or story.headline, sentence=line)
+            if not _foreign(again):
+                story.headline, story.sentence = again.headline, line
 
 
 def named(answer: str, *, digest: str, articles: Sequence[dict], tokens: StoryTokens,
@@ -143,12 +178,12 @@ def named(answer: str, *, digest: str, articles: Sequence[dict], tokens: StoryTo
     out: List[Missed] = []
     for entry in lw.parse_answer(answer, "missed"):
         numbers = entry.get("articles") if isinstance(entry.get("articles"), list) else [entry.get("articles")]
-        story = Missed(*(" ".join(str(entry.get(k) or "").split()).strip("* ") for k in ("headline", "sentence")),
+        story = Missed(*_told(entry),
                        section=next((n for n in names if n == entry.get("section")), names[0]),
                        articles=[articles[n - 1] for n in dict.fromkeys(map(lw._int, numbers))
                                  if 0 < n <= len(articles)])
         about = tokens.tokens(story.headline)
-        if not story.articles or len(story.headline.split()) < 4 or len(story.sentence.split()) < 8:
+        if not story.articles or len(story.headline.split()) < 4 or len(story.sentence.split()) < FEWEST_WORDS:
             story.left = "no article, or nothing told"
         elif any(lw._norm_url(str(a.get("url") or "")) in cited for a in story.articles):
             story.left = "the digest cites its article"
@@ -221,11 +256,14 @@ def complete(
         ask(prompt(show_name=show_name, beat=beat, episode_date=episode_date, told=told_lines(digest),
                    recent=recent, articles=listed, names=names, most=most)),
         digest=digest, articles=listed, tokens=tokens, names=names)
+    fresh = [story for story in stories if not story.left]
+    for story in fresh:
+        fetch_more(story.articles)
+    say_again([story for story in fresh if _foreign(story)], ask)
     for story in stories:
         if not story.left and len(out.items) + len(out.short) >= most:
             story.left = "enough stories"
         if not story.left:
-            fetch_more(story.articles)
             foreign = _foreign(story)
             story.left = f"not in its articles: {foreign}" if foreign else ""
         if story.left:

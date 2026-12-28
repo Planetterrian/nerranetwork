@@ -38,13 +38,14 @@ import datetime as _dt
 import logging
 import re
 from collections import Counter
+from functools import partial
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from engine.lead_writer import (
     _FIRSTS_RE, _TENS, _UNITS, SMALL_COUNT, Figure, LeadDraft, LeadFact, LeadItem, LeadSentence,
-    LeadSource, _content, _lines, _words, ask_writer, check_prompt, figures, find_lead_item, known_figures,
-    misread, numbered_items, unsupported_figures, unsupported_names)
+    LeadSource, _content, _lines, _read_object, _words, ask_writer, check_prompt, figures, find_lead_item,
+    known_figures, misread, numbered_items, unsupported_figures, unsupported_names)
 from engine.titles import SPOKEN_HOOK_MAX_CHARS
 
 logger = logging.getLogger(__name__)
@@ -154,10 +155,12 @@ def _compares(text: str) -> Set[str]:
     return {word.lower() for word, than in _COMPARED_RE.findall(text) if than}
 
 
-def misfit(line: str, hook: str, story: str, *, news: str = "") -> str:
+def misfit(line: str, hook: str, story: str, *, news: str = "", judged: bool = False) -> str:
     """Why *line* cannot stand for *hook*; "" when it can. *story* is the lead
     item, the only other text it may draw on. Half of its words are the hook's,
-    or those of *news* when that is given."""
+    or those of *news* when that is given. A line that is *judged* beside the
+    story as well may say it in other words: "driverless", for "with no one in
+    the driver's seat"."""
     if len(line) > SPOKEN_HOOK_MAX_CHARS:
         return f"{len(line)} characters"
     if len(line.split()) < MIN_HOOK_WORDS or re.search(r"[*#\[\]]|https?:", line):
@@ -166,7 +169,7 @@ def misfit(line: str, hook: str, story: str, *, news: str = "") -> str:
         return "not one statement"
     said = f"{hook}\n{story}"
     wrong = (unsupported_figures(line, known_figures(said)) + unsupported_names(line, said)
-             + sorted(_claims(line) - _claims(said)))
+             + ([] if judged else sorted(_claims(line) - _claims(said))))
     if wrong:
         return "says what the story does not: " + ", ".join(wrong)
     for f in figures(line):
@@ -191,7 +194,7 @@ def misfit(line: str, hook: str, story: str, *, news: str = "") -> str:
     words = _content(line)
     if len(words & _content(news or hook)) < SAME_NEWS_SHARE * len(words):
         return "tells something else"
-    for clause in _CLAUSE_RE.split(hook):
+    for clause in () if judged else _CLAUSE_RE.split(hook):
         if len(words & _content(clause)) < SAME_CLAUSE_WORDS:
             continue
         if _OPEN_RE.search(clause) and not _OPEN_RE.search(line):
@@ -246,6 +249,15 @@ def lead_story_text(digest: str) -> str:
     return f"{item.headline}. {item.body}"[:STORY_CHARS] if item else ""
 
 
+#: How the line is said, in each of the three prompts.
+_SAID = (
+    "Say it in plain words, the way you would tell it to somebody across a table: a whole sentence "
+    "with every article and small word in place, never the way a headline is written. Whatever means "
+    "nothing to someone who has not heard the story yet, a term, a name or a condition, is said in "
+    "other words or left out. "
+)
+
+
 def build_prompt(hook: str, story: str) -> str:
     low, high = HOOK_AIM_CHARS
     return (
@@ -255,9 +267,8 @@ def build_prompt(hook: str, story: str) -> str:
         "against.\n\n"
         "Keep the line's subject, its own words where they are plain, the one figure that matters "
         "most with every word that limits it, and what the news changes. Cut the rest: a second "
-        "fact, a description, a closing clause. Write it the way a person says it, with every "
-        "article and small word in place, never the way a headline is written. A plan stays a plan "
-        "and a claim stays a claim.\n\n"
+        "fact, a description, a closing clause. " + _SAID + "A plan stays a plan and a claim stays a "
+        "claim.\n\n"
         "The rules for the line:\n" + _RULE_PATH.read_text(encoding="utf-8").strip()
         + f"\n\nThe line:\n{hook}\n\nThe story:\n{story}\n\n"
         "Answer with three versions, one on each line and nothing else."
@@ -329,11 +340,10 @@ def build_other_prompt(hook: str, items: List[LeadItem], times: int) -> str:
         "The first line of an episode is read aloud before anything else. The one written for today "
         f"opens on a story this show has already told on {times} recent days:\n{hook}\n\n"
         f"The episode opens on {which}\n\n"
-        f"Write the line that opens on it, in {low} to {high} characters, from that story's own "
-        "words and figures and nothing else. A figure stands in digits and counts what it counts "
-        "in the story. Write it the way a person says it, with every article "
-        "and small word in place, never the way a headline is written. A plan stays a plan and a "
-        "claim stays a claim, with the name of who makes it.\n\n"
+        f"Write the line that opens on it, in {low} to {high} characters, from what that story says "
+        "and nothing else. " + _SAID + "Every name and figure is the story's, a figure in digits and "
+        "counting what it counts there. A plan stays a plan and a claim stays a claim, with the name "
+        "of who makes it.\n\n"
         "The rules for the line:\n" + _RULE_PATH.read_text(encoding="utf-8").strip()
         + f"\n\nThe story, by its number:\n{stories}\n\n"
         f"Answer with four lines and nothing else: {answer}. Begin each line with the number of its "
@@ -342,14 +352,14 @@ def build_other_prompt(hook: str, items: List[LeadItem], times: int) -> str:
 
 
 #: What is untrue of some lines, each read beside its story (:func:`untrue`).
-Judge = Callable[[Sequence[Tuple[str, LeadItem]]], Dict[str, str]]
+Judge = Callable[[Sequence[Tuple[str, LeadItem]]], Optional[Dict[str, str]]]
 
 
 def untrue(choices: Sequence[Tuple[str, LeadItem]], *, show_name: str, episode_date: _dt.date,
-           check: Callable[[str], str]) -> Dict[str, str]:
+           check: Callable[[str], str]) -> Optional[Dict[str, str]]:
     """The lines that say something else than their story, each with what the
-    story says, as the lead's checker reads them (engine/lead_writer.py). No
-    answer from it refuses nothing."""
+    story says, as the lead's checker reads them (engine/lead_writer.py);
+    ``None`` when it gives no answer that can be read."""
     stories: Dict[str, LeadFact] = {}
     for _, item in choices:
         stories.setdefault(item.headline, LeadFact(n=0, kind="event", quote="", source=LeadSource(
@@ -360,17 +370,18 @@ def untrue(choices: Sequence[Tuple[str, LeadItem]], *, show_name: str, episode_d
         return {}
     try:
         answer = check(check_prompt(draft, show_name=show_name, episode_date=episode_date))
-    except Exception as exc:  # noqa: BLE001 - the checks in code have passed
+    except Exception as exc:  # noqa: BLE001 - the checks in code are on hand
         logger.warning("Opening line not read by the checker (%s)", exc)
-        return {}
-    return misread(answer, draft)
+        return None
+    return misread(answer, draft) if _read_object(answer) else None
 
 
 def read_choices(text: str, items: List[LeadItem], told: Callable[[str], bool],
                  judge: Optional[Judge] = None) -> List[Tuple[str, LeadItem, str]]:
     """The lines the call wrote, each with its story and what is wrong with it
-    ("" = usable). A line on the only story there is needs no number."""
-    out: List[Tuple[str, LeadItem, str]] = []
+    ("" = usable). A line on the only story there is needs no number. What
+    *judge* does not read has to keep the story's own words."""
+    found: List[Tuple[str, LeadItem, Callable[..., str]]] = []
     for raw in (text or "").splitlines():
         m = re.match(r"\W*(?:\d+[.)]\s*)?\[(\d+)\]\s*(.+)", raw)
         said, number = (m.group(2), int(m.group(1))) if m else (raw, 0)
@@ -380,9 +391,16 @@ def read_choices(text: str, items: List[LeadItem], told: Callable[[str], bool],
         story = f"{item.headline}. {item.body}"[:STORY_CHARS]
         line = _clean(said, story)
         begins = f"{item.headline}. {' '.join(_lines(item.body)[:2])}"
-        out.append((line, item, misfit(line, begins, story, news=story)
-                    or ("tells a story the show has told" if told(line) else "")))
-    false = judge([(line, item) for line, item, wrong in out if not wrong]) if judge else {}
+        found.append((line, item, partial(misfit, line, begins, story, news=story)))
+
+    def _read(judged: bool) -> List[Tuple[str, LeadItem, str]]:
+        return [(line, item, wrong(judged=judged) or ("tells a story the show has told" if told(line) else ""))
+                for line, item, wrong in found]
+
+    out = _read(judged=True)
+    false = judge([(line, item) for line, item, wrong in out if not wrong]) if judge else None
+    if false is None:
+        return _read(judged=False)
     return [(line, item, wrong or false.get(line, "")) for line, item, wrong in out]
 
 
@@ -426,20 +444,17 @@ def story_of(digest: str, hook: str) -> Optional[LeadItem]:
 def build_true_prompt(hook: str, item: LeadItem, wrong: str) -> str:
     low, high = HOOK_AIM_CHARS
     return (
-        "The line below opens today's episode and is read aloud before anything else. Someone who has "
-        f"read the story it opens on found that the story does not bear it out:\n{wrong}\n\n"
-        f"The line:\n{hook}\n\nThe story:\n{item.headline}. {item.body[:STORY_CHARS]}\n\n"
-        f"Write the line again, in {low} to {high} characters, so that whoever hears it and then the "
-        "story finds it true to the last word. Change no more than that takes: its subject, its own "
-        "words and what made it worth hearing stay wherever they are right. Where the story says less "
-        "than the line did, the line now says less: what is planned is told as planned, what someone "
-        "claims is told with the name of who claims it, a part is not told as the whole. Every word "
-        "and figure in it is the story's, a figure in digits and counting what it counts there. It is "
-        "one statement that someone who has heard nothing else today understands at once, said the way "
-        "a person says it, with every article and small word in place, never the way a headline is "
-        "written.\n\n"
-        "The rules for the line:\n" + _RULE_PATH.read_text(encoding="utf-8").strip()
-        + "\n\nAnswer with four versions, one on each line and nothing else."
+        "Today's episode opens on the story below. Its first line is read aloud before anything else, "
+        "to people who know nothing of the story yet. Someone read that line beside the finished "
+        f"story and found that it says something else.\n\nThe line:\n{hook}\n\n"
+        f"What is wrong with it:\n{wrong}\n\nThe story:\n{item.headline}. {item.body[:STORY_CHARS]}\n\n"
+        f"Write the line again, in {low} to {high} characters, so that it says no more than the story "
+        "does: what is planned is told as planned, a test as a test, what someone claims with the name "
+        "of who claims it, a part not as the whole. What was right in the line stays. " + _SAID
+        + "Every name and figure is the story's, a figure in digits and counting what it counts there."
+        "\n\nThe rules for the line:\n" + _RULE_PATH.read_text(encoding="utf-8").strip()
+        + "\n\nAnswer with four versions, one on each line and nothing else, first the one you would "
+        "say on air."
     )
 
 
@@ -449,7 +464,7 @@ def true_opening(digest: str, hook: str, *, judge: Judge, tracker: Optional[dict
     opens on, as *judge* reads the two, and the line to say in its place. Both
     are "" when nothing is wrong, the line alone when no usable one came."""
     item = story_of(digest, hook)
-    wrong = judge([(hook, item)]).get(hook, "") if item else ""
+    wrong = (judge([(hook, item)]) or {}).get(hook, "") if item else ""
     if not wrong:
         return "", ""
     usable = []

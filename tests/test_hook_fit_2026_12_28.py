@@ -5,6 +5,7 @@ A hook 13 characters over the spoken ceiling sent a whole SpaceX digest back,
 and the second one dropped the day's six-outlet lead for an old flight.
 """
 import datetime as dt
+import re
 from functools import partial
 from pathlib import Path
 
@@ -382,6 +383,23 @@ class TestTheCheckerReadsTheNewLine:
         assert "[1] SpaceX Launches 27" in asked[0] and "[2] Texas Agency Backs" in asked[0]
         assert "first launch from there in" in asked[0] and "SpaceX Daily, Monday, December 28, 2026" in asked[0]
 
+    @pytest.mark.parametrize("answer, wrong", [
+        ('{"wrong": []}', ""), ("", "won"), ("All of it is right.", "won"), (TimeoutError("late"), "won")])
+    def test_a_line_someone_reads_may_use_other_words(self, answer, wrong):
+        """Dec 18: "cleared to test driverless Robotaxis" was refused four times
+        for "no one in the driver's seat", and the untrue line stayed."""
+        def check(_):
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+        line = "SpaceX won the race back to Vandenberg with 27 satellites on a Falcon 9."
+        said = self._choices(check, f"[1] {line}")[0][2]
+        assert wrong in said if wrong else said == ""
+
+    def test_but_no_name_or_figure_the_story_has_not(self):
+        line = "Falcon 9 beat Blue Origin back to Vandenberg with 28 satellites on a Sunday."
+        assert self._choices(lambda _: '{"wrong": []}', f"[1] {line}")[0][2].endswith("28, Blue, Origin")
+
     def test_a_refusal_whose_words_the_story_does_not_hold_is_none(self):
         out = self._choices(lambda _: '{"wrong": [{"n": 1, "quote": "words that stand nowhere at all"}]}', f"[1] {NEW}")
         assert out[0][2] == ""
@@ -499,7 +517,9 @@ class TestEveryLineBesideItsStory:
 
     @pytest.mark.parametrize("answers, lines", [
         ([REFUSAL], NEW), ([REFUSAL, '{"wrong": []}'], ""),
-        ([REFUSAL, '{"wrong": []}'], "SpaceX won the race back to Vandenberg with 27 satellites.")])
+        ([REFUSAL, '{"wrong": []}'], "Blue Origin lost the race back to Vandenberg to 27 satellites."),
+        # No second reading: the line has to keep the story's own words.
+        ([REFUSAL, "no idea"], "SpaceX won the race back to Vandenberg with 27 satellites on a Falcon 9.")])
     def test_no_truer_line_leaves_the_old_one(self, answers, lines):
         """The checker refuses the new one too, none came, or code refuses it."""
         (wrong, line), _, _ = self._read(answers, lines)
@@ -619,14 +639,15 @@ class TestTheBench:
         (tmp_path / "shows").symlink_to(ROOT / "shows")
         path = folder / "SpaceX_Daily_Ep206_20261228.md"
         path.write_text(DAY, encoding="utf-8")
-        text = lead_bench.opening_report(path)
+        text = lead_bench.opening_report(path, ["grok-4.6:low"])
         assert f"| {verdict} |" in text and OLD in text
         assert ("its story: Russia Says It Jams" in text) == bool(wrong) == ("NONE USABLE" in text)
 
-    def test_and_printed_with_the_truer_one(self, monkeypatch, tmp_path):
+    def test_and_printed_with_what_each_writer_made_of_it(self, monkeypatch, tmp_path):
         import sys
         sys.path.insert(0, str(ROOT / "scripts"))
         import lead_bench
+        from engine import generator
         monkeypatch.setattr(lead_bench, "ROOT", tmp_path)
         folder = tmp_path / "digests" / "spacex"
         folder.mkdir(parents=True)
@@ -635,9 +656,12 @@ class TestTheBench:
         path.write_text(DAY, encoding="utf-8")
         new = "Russian units say they blocked Starlink terminals near Kherson again this week."
 
-        def true(digest, hook, *, judge, call):
-            assert hook == OLD and call and judge
-            return "Only near Kherson.", new
-        monkeypatch.setattr(hf, "true_opening", true)
-        text = lead_bench.opening_report(path)
-        assert "the checker: Only near Kherson." in text and f"--- used ({len(new)}): {new}" in text
+        def grok(prompt, *, reasoning_effort=None, **k):
+            if "THE ARTICLES" in prompt:
+                return ('{"wrong": [{"n": 1, "quote": "Russian units say they blocked", "why": "They say so."}]}'
+                        if OLD in prompt else '{"wrong": []}'), {}
+            return (new if reasoning_effort == "medium" else "No."), {}
+        monkeypatch.setattr(generator, "_call_grok", grok)
+        text = lead_bench.opening_report(path, ["grok-4.6:low", "grok-4.6:medium"])
+        assert text.count("the checker: They say so.") == 1 and "REFUSED: not a sentence" in text
+        assert re.search(r"--- grok-4\.6:low\S* .*NONE USABLE\n(.|\n)*--- grok-4\.6:medium.* used \(\d+\): Russian", text)

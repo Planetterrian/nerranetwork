@@ -15,6 +15,10 @@ on:
         description: 'Side by side, writer or researcher/writer, each model or model:effort (empty = the shipped pair)'
         required: false
         default: ''
+      openings_only:
+        description: 'Only read past opening lines beside their stories'
+        type: boolean
+        default: false
   push:
     branches: ['claude/**']
     paths:
@@ -47,18 +51,19 @@ jobs:
           requirements-file: 'requirements.txt'
           skip-checkout: 'true'
       - name: Write the lead of past days
+        if: ${{ !inputs.openings_only }}
         env:
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
           LEAD_BENCH_DAYS: ${{ inputs.days }}
           LEAD_BENCH_WRITERS: ${{ inputs.writers }}
         run: python scripts/lead_bench.py
       - name: Shorten past opening lines
-        if: ${{ !inputs.days }}
+        if: ${{ !inputs.days && !inputs.openings_only }}
         env:
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
         run: python scripts/lead_bench.py --hooks 30
       - name: Open past episodes on another story
-        if: ${{ !inputs.days }}
+        if: ${{ !inputs.days && !inputs.openings_only }}
         env:
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
         run: python scripts/lead_bench.py --other 24
@@ -66,4 +71,5 @@ jobs:
         if: ${{ !inputs.days }}
         env:
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+          LEAD_BENCH_WRITERS: ${{ inputs.writers }}
         run: python scripts/lead_bench.py --openings 60

@@ -332,12 +332,12 @@ def long_hooks(count: int) -> List[Path]:
     return digests(count, over=SPOKEN_HOOK_MAX_CHARS)
 
 
-def _keeping(out: List[str], kept: List[str]) -> Callable:
+def _keeping(out: List[str], kept: List[str], who: Optional[lw.Who] = None) -> Callable:
     """The run's call, which adds its seconds to *out* and its answer to *kept*."""
     def _call(prompt: str):
         with CALLS_AT_ONCE:
             t0 = time.time()
-            text, meta = lw.ask_writer(prompt)
+            text, meta = lw.ask_writer(prompt, who)
         out.append(f"    ({time.time() - t0:.0f} s)")
         kept.append(text)
         return text, meta
@@ -374,7 +374,7 @@ def _checked(path: Path, spent: Dict[str, float]) -> Tuple[str, str, Callable]:
         check=lru_cache(maxsize=None)(caller(lw.ask_checker, lw.CHECKER, spent)))
 
 
-def opening_report(path: Path) -> str:
+def opening_report(path: Path, writers: List[str]) -> str:
     from engine import hook_fit
     from engine.digest_lint import hook_line
     from engine.hook_item import promote_hook_item
@@ -383,17 +383,24 @@ def opening_report(path: Path) -> str:
     hook, item = hook_line(digest), hook_fit.story_of(digest, hook_line(digest))
     spent: Dict[str, float] = {}
     judge = _checked(path, spent)[2]
-    calls: List[str] = []
-    kept: List[str] = []
-    false, line = hook_fit.true_opening(digest, hook, judge=judge, call=_keeping(calls, kept))
+    false = (judge([(hook, item)]) or {}).get(hook, "") if item else ""
     out = [f"=== {path.stem} | {'UNTRUE' if false else 'right'} | {_spent(spent)} | {hook}"]
     if not item:
         return f"{out[0]}\n    NO STORY OF ITS OWN"
-    if false:
-        out += [f"    the checker: {false}", f"    its story: {item.headline}. {item.body}"]
+    if not false:
+        return out[0]
+    out += [f"    the checker: {false}", f"    its story: {item.headline}. {item.body}"]
+    for spec in writers:
+        took: List[str] = []
+        kept: List[str] = []
+        first = [{hook: false}]  # it is read once for all of the writers
+        line = hook_fit.true_opening(
+            digest, hook, judge=lambda lines: first.pop() if first else judge(lines),
+            call=_keeping(took, kept, who_of(spec)))[1]
         out += [f"    {len(ln)}: {ln}" + (f"  REFUSED: {why}" if why else "") for text in kept
                 for ln, _, why in hook_fit.read_choices(text, [item], lambda _: False, judge)]
-        out.append(f"--- used ({len(line)}): {line}" if line else "--- NONE USABLE")
+        out.append(f"--- {spec}{took[0].strip() if took else ''} "
+                   + (f"used ({len(line)}): {line}" if line else "NONE USABLE"))
     return "\n".join(out)
 
 
@@ -450,18 +457,18 @@ def main() -> int:
                     help="who sits the exam: model or model:effort, comma separated")
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, stream=sys.stdout)
+    writers = [m.strip() for m in args.writers.split(",") if m.strip()]
     if args.hooks or args.other or args.openings:
         with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
             for text in (pool.map(hook_report, long_hooks(args.hooks)) if args.hooks
                          else pool.map(other_report, digests(args.other)) if args.other
-                         else pool.map(opening_report, digests(args.openings))):
+                         else pool.map(lambda p: opening_report(p, writers), digests(args.openings))):
                 print(text, flush=True)
         return 0
     if args.exam:
         for spec in args.checkers.split(","):
             print(exam_report(spec.strip()), flush=True)
         return 0
-    writers = [m.strip() for m in args.writers.split(",") if m.strip()]
     wanted = {d.strip() for d in args.days.split(",") if d.strip()}
     fixture = ITEMS_FIXTURE if args.items else FIXTURE
     days = [d for d in json.loads(fixture.read_text(encoding="utf-8"))["days"]
