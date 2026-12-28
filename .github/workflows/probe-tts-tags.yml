@@ -2,21 +2,23 @@
 # see scripts/probe_tts_tags.py. Synthesises six short variants on the
 # production voice (~3,000 characters in total), prints the pitch landing and
 # lift at the boundary plus the Whisper transcript of that region, and
-# attaches the WAVs so the operator can listen. Publishes nothing. Runs on a
-# push that changes the probe (so a session branch can run it before merge)
-# and on demand.
+# attaches the WAVs so the operator can listen. Publishes nothing. On demand
+# only since Dec 28 2026: a workflow that spends xAI credit never starts on a
+# push (docs/xai_spending.md).
 name: Probe TTS tags
 
 on:
   workflow_dispatch:
-  push:
-    branches: ['claude/**']
-    paths:
-      - scripts/probe_tts_tags.py
-      - .github/workflows/probe-tts-tags.yml
+    inputs:
+      over_budget:
+        description: 'Go ahead past the day''s xAI testing budget (repo variable XAI_TEST_BUDGET_DAILY_USD, default $25; scripts/xai_test_budget.py). The shows and the tests share one xAI balance'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  # scripts/xai_test_budget.py reads the day's testing runs.
+  actions: read
 
 jobs:
   probe:
@@ -24,6 +26,12 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
+      - name: Stay inside the day's xAI testing budget
+        env:
+          GH_TOKEN: ${{ github.token }}
+          XAI_TEST_BUDGET_DAILY_USD: ${{ vars.XAI_TEST_BUDGET_DAILY_USD }}
+          OVER_BUDGET: ${{ inputs.over_budget }}
+        run: python3 scripts/xai_test_budget.py --over-budget "${OVER_BUDGET:-false}"
       - uses: actions/setup-python@v7
         with:
           python-version: '3.14'
@@ -34,7 +42,7 @@ jobs:
           python -m pip install -q -r requirements.txt
       - name: Probe speech tags on the custom voice
         env:
-          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY_TESTING || secrets.GROK_API_KEY }}
         run: python3 scripts/probe_tts_tags.py
       - name: Attach the audio
         if: always()

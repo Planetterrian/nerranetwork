@@ -1,0 +1,31 @@
+# Nightly xAI spend report and low-credit warning (Dec 28 2026) - see
+# scripts/xai_spend_report.py and docs/xai_spending.md. Reads xAI's own billing
+# through the Management API; makes no model call and commits nothing. Until
+# the XAI_MANAGEMENT_KEY and XAI_TEAM_ID secrets exist it prints how to add them.
+name: xAI spend report
+
+on:
+  schedule:
+    # 04:10 UTC (20:10 Vancouver): before the first show of the slate at 09:00
+    # UTC, so a warning leaves the evening to buy credit.
+    - cron: '10 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - name: Read xAI's books
+        env:
+          XAI_MANAGEMENT_KEY: ${{ secrets.XAI_MANAGEMENT_KEY }}
+          XAI_TEAM_ID: ${{ secrets.XAI_TEAM_ID }}
+          XAI_MONTHLY_TOPUP_MAX_USD: ${{ vars.XAI_MONTHLY_TOPUP_MAX_USD }}
+          NOTIFICATION_WEBHOOK_URL: ${{ secrets.NOTIFICATION_WEBHOOK_URL }}
+        run: python3 scripts/xai_spend_report.py

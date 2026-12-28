@@ -1,28 +1,25 @@
 # The picture editor of the long videos and hook Shorts on past episodes - see
-# scripts/scene_bench.py. Prints to the log only; writes nothing. Runs on a
-# push that changes the step or the bench (so a session branch can read it
-# before a merge, in two minutes instead of a half-hour render) and on demand.
-# About 20 cents of xAI credit a run, so a branch that only merged main in, and
-# a change to this file, start nothing.
+# scripts/scene_bench.py. Prints to the log only; writes nothing. About 20
+# cents of xAI credit a run. On demand only since Dec 28 2026: a workflow that
+# spends credit never starts on a push (docs/xai_spending.md).
 name: Scene bench
 
 on:
   workflow_dispatch:
     inputs:
+      over_budget:
+        description: 'Go ahead past the day''s xAI testing budget (repo variable XAI_TEST_BUDGET_DAILY_USD, default $25; scripts/xai_test_budget.py). The shows and the tests share one xAI balance'
+        type: boolean
+        default: false
       episodes:
         description: 'show:episode, comma separated (empty = the last two of ten shows)'
         required: false
         default: ''
-  push:
-    branches: ['claude/**']
-    paths:
-      - engine/story_body.py
-      - engine/scene_briefs.py
-      - engine/short_storyboard.py
-      - scripts/scene_bench.py
 
 permissions:
   contents: read
+  # scripts/xai_test_budget.py reads the day's testing runs.
+  actions: read
 
 concurrency:
   group: scene-bench-${{ github.ref }}
@@ -33,30 +30,21 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
-      - name: Does the branch itself change the picture step?
-        id: own
-        if: github.event_name == 'push'
+      - uses: actions/checkout@v7
+      - name: Stay inside the day's xAI testing budget
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          files=$(gh api "repos/${GITHUB_REPOSITORY}/compare/main...${GITHUB_SHA}" --jq '
-            [.files[].filename | select(test(
-              "^(engine/(story_body|scene_briefs|short_storyboard)|scripts/scene_bench)[.]py$"))]
-            | length')
-          echo "${files} of its files changed on this branch"
-          echo "files=${files}" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v7
-        if: steps.own.outputs.files != '0'
+          XAI_TEST_BUDGET_DAILY_USD: ${{ vars.XAI_TEST_BUDGET_DAILY_USD }}
+          OVER_BUDGET: ${{ inputs.over_budget }}
+        run: python3 scripts/xai_test_budget.py --over-budget "${OVER_BUDGET:-false}"
       - uses: ./.github/actions/setup-python
-        if: steps.own.outputs.files != '0'
         timeout-minutes: 15
         with:
           python-version: '3.14'
           requirements-file: 'requirements.txt'
           skip-checkout: 'true'
       - name: Write the scenes of past episodes
-        if: steps.own.outputs.files != '0'
         env:
-          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY_TESTING || secrets.GROK_API_KEY }}
           BENCH_EPISODES: ${{ inputs.episodes }}
         run: python scripts/scene_bench.py --episodes "${BENCH_EPISODES}"

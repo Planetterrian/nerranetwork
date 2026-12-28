@@ -13,13 +13,17 @@
 # plus loudness, clicks and hiss per file. A tts.dialogue_mode show (the DP
 # Pod) renders at every DIALOGUE_SPEEDS automatically.
 #
-# Publishes nothing. Runs on a push that changes the probe (so a session
-# branch can run it before merge) and on demand.
+# Publishes nothing. On demand only since Dec 28 2026: a workflow that
+# spends xAI credit never starts on a push (docs/xai_spending.md).
 name: Probe audio chain
 
 on:
   workflow_dispatch:
     inputs:
+      over_budget:
+        description: 'Go ahead past the day''s xAI testing budget (repo variable XAI_TEST_BUDGET_DAILY_USD, default $25; scripts/xai_test_budget.py). The shows and the tests share one xAI balance'
+        type: boolean
+        default: false
       script:
         description: 'A committed TTS script, e.g. digests/tesla_shorts_time/<ep>_tts.txt (empty = the Oct 29 fixture passage)'
         required: false
@@ -40,14 +44,11 @@ on:
         required: false
         type: string
         default: ''
-  push:
-    branches: ['claude/**']
-    paths:
-      - scripts/probe_audio_chain.py
-      - .github/workflows/probe-audio-chain.yml
 
 permissions:
   contents: read
+  # scripts/xai_test_budget.py reads the day's testing runs.
+  actions: read
 
 jobs:
   probe:
@@ -55,6 +56,12 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
+      - name: Stay inside the day's xAI testing budget
+        env:
+          GH_TOKEN: ${{ github.token }}
+          XAI_TEST_BUDGET_DAILY_USD: ${{ vars.XAI_TEST_BUDGET_DAILY_USD }}
+          OVER_BUDGET: ${{ inputs.over_budget }}
+        run: python3 scripts/xai_test_budget.py --over-budget "${OVER_BUDGET:-false}"
       - uses: actions/setup-python@v7
         with:
           python-version: '3.14'
@@ -65,7 +72,7 @@ jobs:
           python -m pip install -q -r requirements.txt
       - name: Probe the audio chain
         env:
-          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY_TESTING || secrets.GROK_API_KEY }}
           PROBE_SCRIPT: ${{ github.event.inputs.script }}
           PROBE_SECONDS: ${{ github.event.inputs.seconds }}
           PROBE_VARIANTS: ${{ github.event.inputs.variants }}

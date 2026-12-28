@@ -7,6 +7,10 @@ name: Missed stories bench
 on:
   workflow_dispatch:
     inputs:
+      over_budget:
+        description: 'Go ahead past the day''s xAI testing budget (repo variable XAI_TEST_BUDGET_DAILY_USD, default $25; scripts/xai_test_budget.py). The shows and the tests share one xAI balance'
+        type: boolean
+        default: false
       days:
         description: 'show:date, comma separated (empty = every day)'
         required: false
@@ -14,6 +18,8 @@ on:
 
 permissions:
   contents: read
+  # scripts/xai_test_budget.py reads the day's testing runs.
+  actions: read
 
 concurrency:
   group: missed-stories-bench-${{ github.ref }}
@@ -25,6 +31,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+      - name: Stay inside the day's xAI testing budget
+        env:
+          GH_TOKEN: ${{ github.token }}
+          XAI_TEST_BUDGET_DAILY_USD: ${{ vars.XAI_TEST_BUDGET_DAILY_USD }}
+          OVER_BUDGET: ${{ inputs.over_budget }}
+        run: python3 scripts/xai_test_budget.py --over-budget "${OVER_BUDGET:-false}"
       - uses: ./.github/actions/setup-python
         timeout-minutes: 15
         with:
@@ -33,6 +45,6 @@ jobs:
           skip-checkout: 'true'
       - name: Name what past digests left out
         env:
-          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY_TESTING || secrets.GROK_API_KEY }}
           MISSED_BENCH_DAYS: ${{ inputs.days }}
         run: python scripts/missed_stories_bench.py
