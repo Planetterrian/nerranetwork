@@ -97,7 +97,7 @@ kept publishing daily, which is the state Apple de-ranks.
 `run_show` now renders whenever **either** product wants the MP4:
 
 ```python
-_render_long = _policy_publish_long or config.video_podcast.enabled
+_render_long = _policy_publish_long or renders_alone(config)
 ```
 
 and uploads to YouTube only when `_policy_publish_long` is true. A
@@ -108,6 +108,32 @@ are visible in metrics rather than silent.
 
 If you ever want the old behaviour for a show, turn off `video_podcast`
 for it rather than reintroducing the coupling.
+
+One exception, by date: `video_podcast.pause_with_youtube: true` makes no
+video for the feed alone while the show's YouTube long-form is held
+(`youtube.long_form_hold_until`). Set on Models & Agents for Beginners since
+Dec 28 2026, for the reason below; the feed keeps its episodes and grows
+again when the hold ends (Jan 13 2027).
+
+## Who watches the feeds
+
+Read from Cloudflare's zone analytics on Dec 28 2026: requests for
+`audio.nerranetwork.com/video/<slug>/*.mp4` over the seven days before, by
+user agent (GraphQL `httpRequestsAdaptiveGroups`, one day a query on the free
+plan, eight days back). An Apple app is `AppleCoreMedia` (a play) or
+`Podcasts/` (a download); Apple's own crawler is `itms`.
+
+| Feed | Days with an Apple app | Requests from one | What else fetched it |
+|---|---|---|---|
+| SpaceX | 7 of 7 | 16 to 605 a day | crawlers, a few browsers, one Android player, a Roku |
+| Tesla | 2 of 7 | 60 and 168 | crawlers |
+| Fascinating Frontiers | 1 of 7 | 6 | crawlers, one other player |
+| Models & Agents | 0 of 7 | 0 | crawlers, Castbox once a day, a Roku once |
+| Models & Agents for Beginners | 0 of 7 | 0 | crawlers and headless browsers only |
+
+The first four are by-products of a video YouTube gets anyway. Beginners' was
+the only one made for its feed alone, 350 to 700 seconds and about $0.25 of
+pictures a day, for nobody.
 
 ## Cost
 

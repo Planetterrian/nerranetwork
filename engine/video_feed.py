@@ -544,6 +544,20 @@ def build_video_feed_for_show(config, project_root: Path) -> Optional[Tuple[Path
     )
 
 
+def renders_alone(config, today: Optional[_dt.date] = None) -> bool:
+    """Whether the long-form is made for this feed on a day YouTube does not
+    get one. Yes for every show with a feed, except while the YouTube long-form
+    is held by date and the feed waits with it (``pause_with_youtube``)."""
+    feed = config.video_podcast
+    if not feed.enabled:
+        return False
+    if not getattr(feed, "pause_with_youtube", False):
+        return True
+    from engine.youtube_policy import long_form_hold_active
+    return not long_form_hold_active(
+        getattr(config.youtube, "long_form_hold_until", ""), today)
+
+
 def upload_episode_video(local_mp4: Path, config) -> Optional[Dict[str, Any]]:
     """Upload one episode MP4 to R2 and return its track record.
 

@@ -644,6 +644,11 @@ class VideoPodcastConfig:
     rss_file: str = ""          # default: <audio rss>.video.rss
     channel_description: str = ""
     channel_image: str = ""
+    # Dec 28 2026: while the show's YouTube long-form is held
+    # (youtube.long_form_hold_until), make no video for this feed alone. For a
+    # feed nobody plays: docs/video_podcasts.md, "Who watches the feeds". The
+    # feed keeps its episodes and grows again when the hold ends.
+    pause_with_youtube: bool = False
 
 
 @dataclass

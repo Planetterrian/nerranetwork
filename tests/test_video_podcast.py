@@ -404,12 +404,38 @@ class TestPipelineWiring:
         stopped the feed growing while the audio feed kept publishing daily —
         the state Apple de-ranks. Render on the union; upload on the policy.
         """
-        assert ("_render_long = _policy_publish_long or config.video_podcast.enabled"
+        assert ("_render_long = _policy_publish_long or renders_alone(config)"
                 in self.RUN_SHOW)
         assert "if _render_long:" in self.RUN_SHOW
         # The YouTube half must stay policy-gated and must never widen.
         assert "if _policy_publish_long:" in self.RUN_SHOW
         assert "if _render_long and config.youtube" not in self.RUN_SHOW
+
+    def test_a_feed_nobody_plays_waits_while_youtube_does(self):
+        """Dec 28 2026: Beginners made a long video a day for its Apple feed
+        alone while its YouTube long-form is held, and in seven days no Apple
+        app played one. It waits with the hold, by date; every other feed is
+        made for as before."""
+        import datetime as dt
+        from types import SimpleNamespace
+
+        from engine.video_feed import renders_alone
+
+        held = dt.date(2026, 12, 29)
+        after = dt.date(2027, 1, 13)
+        shows = {slug: load_config(ROOT / "shows" / f"{slug}.yaml") for slug in (
+            "models_agents_beginners", "tesla", "spacex", "models_agents",
+            "fascinating_frontiers", "modern_investing")}
+        assert renders_alone(shows["models_agents_beginners"], held) is False
+        assert renders_alone(shows["models_agents_beginners"], after) is True
+        for slug in ("tesla", "spacex", "models_agents", "fascinating_frontiers"):
+            assert renders_alone(shows[slug], held) is True, slug
+        assert renders_alone(shows["modern_investing"], held) is False  # it has no feed
+        # A hold with no feed setting, and a feed setting with no hold, change nothing.
+        feed = SimpleNamespace(enabled=True, pause_with_youtube=True)
+        assert renders_alone(SimpleNamespace(
+            video_podcast=feed, youtube=SimpleNamespace(long_form_hold_until="")), held)
+        assert self.RUN_SHOW.count("renders_alone(config)") == 2
 
     def test_render_only_day_is_observable(self):
         """A day where we render for the feed but skip YouTube should be

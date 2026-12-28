@@ -9859,7 +9859,8 @@ def _publish_youtube(
     # generated, paid for, and never seen. Keep one (thumbnail base +
     # gallery contribution); drop the rest. Shorts thumbnails are
     # unaffected: they come from ``short_scene_paths`` (9:16).
-    _long_form_produced = bool(_policy_publish_long or config.video_podcast.enabled)
+    from engine.video_feed import renders_alone
+    _long_form_produced = bool(_policy_publish_long or renders_alone(config))
     # Sep 2026: one fresh 16:9 scene per STORY (scene briefs), capped by
     # youtube.scenes_per_episode — was a fixed 4 generic images.
     _scene_cap = int(getattr(yt, "scenes_per_episode", 8) or 8)
@@ -10406,7 +10407,7 @@ def _publish_youtube(
     # Apple de-ranks. Render whenever EITHER product wants the MP4; upload
     # to YouTube only when the policy says so. A policy-skipped day now
     # costs render time and no API spend (the visual plan is already built).
-    _render_long = _policy_publish_long or config.video_podcast.enabled
+    _render_long = _policy_publish_long or renders_alone(config)
     if _render_long and not _policy_publish_long:
         logger.info(
             "%s: YouTube policy skipped long-form today; rendering anyway "
