@@ -68,6 +68,40 @@ class TestWhatAShorterLineMaySay:
         assert "done" in misfit("Regulators in Norway extend the exemption for assisted driving.", hook, hook)
         assert misfit("Norway's regulators did not extend the assisted driving exemption.", hook, hook) == ""
 
+    # Bench 13: three usable lines a listener would have stumbled over.
+    CHIPS = ("Tesla and SpaceX confirmed a $16.8 billion first phase for the Terafab chip plant that will "
+             "target more annual AI compute output than the entire planet currently produces.")
+    LANES = ("European regulators approved Tesla assisted driving for hands-free city lane changes after the "
+             "company showed 79 percent fewer emergency braking events than manual driving.")
+    PADS = ("NROL-95's launch and Redwire's Starfall agreement show how national-security and microgravity "
+            "hardware are scaling on the same Falcon and Dragon platforms.")
+
+    @pytest.mark.parametrize("hook, line, why", [
+        (CHIPS, "Tesla and SpaceX confirmed a 16.8 billion first phase of the Terafab chip plant.", "counts"),
+        (CHIPS, "Tesla and SpaceX confirmed a 16.8 billion dollar first phase of the Terafab chip plant.", ""),
+        (LANES, "Tesla assisted driving gained European approval for hands-free city lane changes after 79 "
+                "percent fewer emergency braking events.", "fewer than what"),
+        (LANES, "European regulators approved hands-free city lane changes for Tesla after 79 fewer emergency "
+                "braking events than manual driving.", "counts"),
+        (PADS, "NROL-95's launch shows how national-security hardware is scaling on those platforms.",
+         "points back"),
+        (PADS, "NROL-95's launch shows how national-security hardware is scaling on the same Falcon "
+               "platforms.", ""),
+    ])
+    def test_a_line_nothing_was_said_before(self, hook, line, why):
+        wrong = misfit(line, hook, hook)
+        assert why in wrong if why else wrong == ""
+
+    def test_winning_approval_is_being_approved(self):
+        line = ("Tesla won European approval for hands-free city lane changes after showing 79 percent fewer "
+                "emergency braking events than manual driving.")
+        assert misfit(line, self.LANES, self.LANES) == ""
+        sought = "Tesla seeks European approval for hands-free city lane changes this winter."
+        assert "approv" in misfit("Tesla gained European approval for hands-free city lane changes.",
+                                  sought, sought)
+        assert "won" in misfit("Tesla won a European contract for hands-free city lane changes.",
+                               self.LANES, self.LANES)
+
     def test_a_clause_told_without_its_without_is_no_reversal(self):
         hook = ("The satellites will test whether solar arrays can run the racks in orbit without any "
                 "ties to the grid on the ground.")

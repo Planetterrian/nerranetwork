@@ -25,8 +25,8 @@ from pathlib import Path
 from typing import Any, List, Optional, Set, Tuple
 
 from engine.lead_writer import (
-    _FIRSTS_RE, _content, _lines, figures, find_lead_item, known_figures, unsupported_figures,
-    unsupported_names)
+    _FIRSTS_RE, Figure, _content, _lines, figures, find_lead_item, known_figures,
+    unsupported_figures, unsupported_names)
 from engine.titles import SPOKEN_HOOK_MAX_CHARS
 
 logger = logging.getLogger(__name__)
@@ -75,6 +75,22 @@ _DONE_RE = re.compile(
     r"\b(?:(approv|grant|launch|land|clear|sign|complet|acquir|recall|crash|kill|settl|bann|clos|"
     r"deliver|recover|destroy|explod)(?:es|s|ed)|(won|bought|sold|caught|sued|fined|died|hit))\b",
     re.IGNORECASE)
+#: The same outcome in other words: "won European approval" is "approved".
+_APPROVAL_RE = re.compile(
+    r"\b(?:won|gained|got|received|secured|obtained)\s+(?:[\w'’.-]+\s+){0,4}?"
+    r"(?:approval|clearance|permission|go-ahead)\b", re.IGNORECASE)
+#: What a figure counts, when a listener is lost without it.
+_COUNTS_RE = {
+    "money": re.compile(r"\s*(?:-\s*)?(?:US\s+|U\.S\.\s+|Canadian\s+)?(?:dollars?|euros?|pounds?|yuan|yen)\b",
+                        re.IGNORECASE),
+    "percent": re.compile(r"\s*(?:-\s*)?(?:%|per\s?cent\b|percentage\b)", re.IGNORECASE),
+}
+#: "79 percent fewer events than manual driving" without its last three words.
+_COMPARED_RE = re.compile(
+    r"\b(more|fewer|less|lower|higher|larger|bigger|smaller|greater|faster|slower|cheaper|longer|"
+    r"shorter|heavier|lighter|better|worse)\b(.*?\bthan\b)?", re.IGNORECASE)
+#: Nothing was said before the first line, so nothing in it can point back.
+_POINTS_BACK_RE = re.compile(r"\b(?:those|these|such)\s+(?!who\b|that\b|which\b|as\b)[a-z][\w’'-]+", re.IGNORECASE)
 #: A spoken sentence has small words in it; a headline does without.
 _SPOKEN_RE = re.compile(r"\b(?:an?|the|its?|their|his|her|this|that)\b", re.IGNORECASE)
 _CLAUSE_RE = re.compile(
@@ -83,6 +99,7 @@ _CLAUSE_RE = re.compile(
 
 def _claims(text: str) -> Set[str]:
     """The firsts and the outcomes *text* states."""
+    text = _APPROVAL_RE.sub("approved", text)
     return ({w.lower() for w in _FIRSTS_RE.findall(text)}
             | {(a or b).lower() for a, b in _DONE_RE.findall(text)})
 
@@ -94,6 +111,19 @@ def _limit(text: str, start: int) -> str:
 
 def _limits_of(text: str, value: float) -> List[str]:
     return [_limit(text, f.start) for f in figures(text) if abs(f.value - value) < 1e-9]
+
+
+def _counted_in(text: str, f: Figure) -> str:
+    """"money" or "percent" when that is what *f* counts in *text*."""
+    if f.raw[:1] in "$€£":
+        return "money"
+    after = text[f.start + len(f.raw):]
+    return next((what for what, pattern in _COUNTS_RE.items() if pattern.match(after)), "")
+
+
+def _compares(text: str) -> Set[str]:
+    """The comparisons *text* finishes with a "than"."""
+    return {word.lower() for word, than in _COMPARED_RE.findall(text) if than}
 
 
 def misfit(line: str, hook: str, story: str) -> str:
@@ -114,6 +144,15 @@ def misfit(line: str, hook: str, story: str) -> str:
         now, was = _limit(line, f.start), _limits_of(hook, f.value)
         if (now not in was) if was else (now and now not in _limits_of(story, f.value)):
             return f"changes the word that limits {f.raw}"
+        counts = {_counted_in(hook, g) for g in figures(hook) if abs(g.value - f.value) < 1e-9}
+        if counts and _counted_in(line, f) not in counts:
+            return f"does not say what {f.raw} counts"
+    half = {w.lower() for w, than in _COMPARED_RE.findall(line) if not than} & _compares(hook)
+    if half:
+        return f"does not say what is {sorted(half)[0]} than what"
+    back = _POINTS_BACK_RE.search(line)
+    if back and back.group(0).lower() not in hook.lower():
+        return f"points back with “{back.group(0)}”"
     words = _content(line)
     if len(words & _content(hook)) < SAME_NEWS_SHARE * len(words):
         return "tells something else"
