@@ -45,9 +45,12 @@ pictures in `engine/dub_long.py`.
 
 To see a dub's videos before they ship: Actions "Render Episode Video" with
 `rehearse: true` and `dubs: fr` (or `ru,fr`). It renders the English video of a
-published episode, then the dubs from the pictures it just made, publishes
-nothing, attaches the files, and prints a contact sheet of each into the log
-(`python scripts/rehearse_video.py --sheets-from job.log --out sheets/`).
+published episode, then the dubs from the same pictures, publishes nothing,
+attaches the files, and prints a contact sheet of each into the log
+(`python scripts/rehearse_video.py --sheets-from job.log --out sheets/`). The
+pictures are the ones the episode already has, so it costs under ten cents;
+`pictures: new` buys new pictures and clips (about $1), for a change to the
+pictures themselves.
 
 ## Adding a future language (e.g. Spanish)
 
