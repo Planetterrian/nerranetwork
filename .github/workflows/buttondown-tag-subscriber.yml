@@ -1,15 +1,15 @@
 name: Tag Buttondown Subscriber
 
-# Manual one-off workflow to add / remove / inspect Nerra Network
-# Buttondown subscribers without needing the operator to set
-# BUTTONDOWN_API_KEY locally. Two flavours:
+# Manual one-off workflow to add / remove / inspect one Nerra Network
+# Buttondown subscriber without needing the operator to set
+# BUTTONDOWN_API_KEY locally.
 #
-#   * Per-user modes (add-all / add-shows / remove-shows / list)
-#     require the ``email`` input.
-#   * Bulk read modes (list-all / list-show) ignore ``email`` and
-#     print the full roster (or one show's roster) into the workflow
-#     log. With ``csv: true`` the script's CSV output is also
-#     uploaded as a workflow artifact for download.
+#   * check: does a look-up by address find that person? Counts only.
+#   * add-all / add-shows / remove-shows / list require ``email``.
+#
+# No mode prints or uploads the roster (Dec 28 2026): this repo is public, so
+# anybody signed in to GitHub can read its logs and download its artifacts.
+# Buttondown's own dashboard has the list.
 #
 # Trigger from the Actions UI. The actual subscriber CRUD lives in
 # scripts/buttondown_tag_subscriber.py.
@@ -22,28 +22,22 @@ on:
         required: true
         type: choice
         options:
-          - 'list-all'        # print every subscriber + their tags
-          - 'list-show'       # print every subscriber on one show
+          - 'check'           # does a look-up by address find that person?
           - 'add-all'         # tag the email for every Nerra Network show
           - 'add-shows'       # tag the email for `shows`
           - 'remove-shows'    # untag the email for `shows`
           - 'list'            # print the email's current tags
-        default: 'list-all'
+        default: 'check'
       email:
-        description: 'Subscriber email (required for per-user modes; ignored for list-all / list-show)'
+        description: 'Subscriber email (required for every mode but check)'
         required: false
         type: string
         default: ''
       shows:
-        description: 'Show slug(s) — comma-separated for add-shows / remove-shows; single slug for list-show'
+        description: 'Show slug(s), comma-separated, for add-shows / remove-shows'
         required: false
         type: string
         default: ''
-      csv:
-        description: 'list-all / list-show only: write CSV instead of a pretty table'
-        required: false
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -64,36 +58,23 @@ jobs:
         run: pip install requests pyyaml
 
       - name: Apply tag change
-        id: run_tool
         env:
           BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
           # env-var indirection, not inline '${{ }}' interpolation into
           # shell quotes — an input containing a single quote would break
           # out of the string.
           MODE: ${{ github.event.inputs.mode }}
-          EMAIL: ${{ github.event.inputs.email }}
           SHOWS: ${{ github.event.inputs.shows }}
-          CSV: ${{ github.event.inputs.csv }}
         run: |
           set -e
+          # Not in env: above, which is printed: the address stays out of the log.
+          EMAIL="$(jq -r '.inputs.email // "" | gsub("^\\s+|\\s+$"; "")' "$GITHUB_EVENT_PATH")"
+          if [ -n "$EMAIL" ]; then echo "::add-mask::$EMAIL"; fi
           ARGS=()
-          OUTPUT_FILE=""
 
           case "$MODE" in
-            list-all)
-              # A roster always goes to the artifact, never the public log.
-              ARGS+=(--list-all --csv)
-              OUTPUT_FILE='subscribers.csv'
-              ;;
-            list-show)
-              if [ -z "$SHOWS" ]; then
-                echo "::error::list-show requires the 'shows' input (one slug)"
-                exit 2
-              fi
-              # list-show takes exactly one slug — pass as --show <slug>.
-              SLUG="$(echo "$SHOWS" | cut -d',' -f1 | xargs)"
-              ARGS+=(--list-all --show "$SLUG" --csv)
-              OUTPUT_FILE="subscribers-${SLUG}.csv"
+            check)
+              ARGS+=(--check)
               ;;
             add-all)
               if [ -z "$EMAIL" ]; then
@@ -138,25 +119,4 @@ jobs:
               ;;
           esac
 
-          if [ -n "$OUTPUT_FILE" ]; then
-            # CSV path: write to the file only. The repo is public, so its run
-            # logs are public: a subscriber roster (emails and tags) never goes
-            # into the log (security audit 2026-12-01). Only the row count does.
-            python scripts/buttondown_tag_subscriber.py "${ARGS[@]}" > "$OUTPUT_FILE"
-            echo "Wrote $(wc -l < "$OUTPUT_FILE") lines to the CSV artifact."
-            echo "output_file=$OUTPUT_FILE" >> "$GITHUB_OUTPUT"
-          else
-            python scripts/buttondown_tag_subscriber.py "${ARGS[@]}"
-          fi
-
-      - name: Upload CSV artifact
-        # Only upload when the previous step produced a CSV file. The
-        # artifact gives the operator a downloadable spreadsheet for
-        # bulk roster work without copy-pasting from the log.
-        if: steps.run_tool.outputs.output_file != ''
-        uses: actions/upload-artifact@v7
-        with:
-          name: buttondown-${{ github.run_id }}
-          path: ${{ steps.run_tool.outputs.output_file }}
-          if-no-files-found: error
-          retention-days: 30
+          python scripts/buttondown_tag_subscriber.py "${ARGS[@]}"

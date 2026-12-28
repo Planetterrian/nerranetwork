@@ -10,6 +10,8 @@ Used to:
   - Audit which shows a subscriber is on, by passing ``--list``.
   - Audit the full subscriber roster across the network with
     ``--list-all`` (optionally filtered to one show with ``--show``).
+  - Prove that looking somebody up by address finds that person
+    (``--check``: counts only, safe in a public log).
 
 Reads ``BUTTONDOWN_API_KEY`` from the environment. Tag values come from
 each show's ``newsletter.tag`` in ``shows/<slug>.yaml``.
@@ -48,8 +50,10 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Dict, List, Optional, Set
+from urllib.parse import quote
 
 import requests
 import yaml
@@ -63,6 +67,8 @@ SHOWS_DIR = PROJECT_ROOT / "shows"
 # both hosts are live, and that write path is deliberately left alone
 # rather than flipped without a key to verify against.
 BUTTONDOWN_API_BASE = "https://api.buttondown.com/v1"
+WORKER_API_BASE = "https://api.buttondown.email/v1"
+CHECK_SAMPLE = 25
 
 
 def _load_show_tags() -> Dict[str, str]:
@@ -92,20 +98,75 @@ def _is_valid_buttondown_tag(tag: str) -> bool:
     return any(c.isascii() and c.isalnum() for c in tag)
 
 
-def _get_subscriber(email: str, api_key: str) -> Optional[dict]:
-    """Look up a subscriber by email. Returns the JSON record or None."""
+def _get_subscriber(
+    email: str, api_key: str, base: str = BUTTONDOWN_API_BASE,
+) -> Optional[dict]:
+    """The one subscriber with exactly this address, or None.
+
+    ``email_address`` is Buttondown's filter, and it matches PART of an
+    address. Until Dec 28 2026 this asked for ``email``, which Buttondown
+    ignores: it listed everybody, and the first row was somebody else.
+    """
     resp = requests.get(
-        f"{BUTTONDOWN_API_BASE}/subscribers",
+        f"{base}/subscribers",
         headers={"Authorization": f"Token {api_key}"},
-        params={"email": email},
+        params={"email_address": email},
         timeout=15,
     )
-    resp.raise_for_status()
-    payload = resp.json() or {}
-    results = payload.get("results") or []
-    if not results:
-        return None
-    return results[0]
+    if resp.status_code != 200:
+        # Not raise_for_status(): its message carries the address into the log.
+        raise RuntimeError(f"Buttondown answered HTTP {resp.status_code}")
+    want = email.strip().lower()
+    for row in (resp.json() or {}).get("results") or []:
+        if str(row.get("email_address") or "").lower() == want:
+            return row
+    return None
+
+
+def _check(api_key: str) -> int:
+    """Look real people up by address and count the right answers.
+
+    Counts only, never an address: this repo's run logs are public.
+    """
+    people = [p for p in _list_all_subscribers(api_key) if p.get("email_address")]
+    kinds = Counter(str(p.get("type") or "unknown") for p in people)
+    print(f"{len(people)} on file: "
+          + ", ".join(f"{kind} {n}" for kind, n in sorted(kinds.items())))
+    # The last ones listed: an unfiltered answer never starts with them.
+    sample = people[-CHECK_SAMPLE:]
+    for base in (BUTTONDOWN_API_BASE, WORKER_API_BASE):
+        for label, shape in (("as stored", str), ("upper case", str.upper)):
+            right = 0
+            codes = Counter()
+            for person in sample:
+                try:
+                    found = _get_subscriber(shape(person["email_address"]), api_key, base)
+                    right += (found or {}).get("id") == person.get("id")
+                except (RuntimeError, requests.RequestException) as e:
+                    codes[str(e) if isinstance(e, RuntimeError) else type(e).__name__] += 1
+            print(f"{base} filter, {label}: {right} of {len(sample)} right {dict(codes)}")
+        right = 0
+        codes = Counter()
+        for person in sample:
+            resp = requests.get(
+                f"{base}/subscribers/{quote(person['email_address'], safe='')}",
+                headers={"Authorization": f"Token {api_key}"}, timeout=15)
+            codes[resp.status_code] += 1
+            right += resp.status_code == 200 and resp.json().get("id") == person.get("id")
+        print(f"{base} by path: {right} of {len(sample)} right {dict(codes)}")
+        nobody = _get_subscriber("nobody-here@example.com", api_key, base)
+        resp = requests.get(f"{base}/subscribers/nobody-here%40example.com",
+                            headers={"Authorization": f"Token {api_key}"}, timeout=15)
+        print(f"{base} an address nobody has: filter "
+              f"{'finds nobody' if nobody is None else 'WRONG'}, path HTTP {resp.status_code}")
+        resp = requests.get(f"{base}/subscribers", params={"email_address": "nobody-here@example.com"},
+                            headers={"Authorization": f"Token {api_key}"}, timeout=15)
+        print(f"{base} rows sent back for it: {len(resp.json().get('results') or [])}")
+        resp = requests.get(f"{base}/subscribers",
+                            headers={"Authorization": f"Token {api_key}"}, timeout=15)
+        body = resp.json()
+        print(f"{base} one plain page holds {len(body.get('results') or [])} of {body.get('count')}")
+    return 0
 
 
 def _create_subscriber(email: str, tags: List[str], api_key: str) -> dict:
@@ -276,6 +337,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         ),
     )
     parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Look real subscribers up by address and count the right answers.",
+    )
+    parser.add_argument(
         "--csv",
         action="store_true",
         help="Use CSV output for --list-all (defaults to a pretty table).",
@@ -290,6 +356,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not args.api_key:
         print("Error: BUTTONDOWN_API_KEY is not set.", file=sys.stderr)
         return 2
+
+    if args.check:
+        return _check(args.api_key)
 
     show_tags = _load_show_tags()
 
