@@ -319,7 +319,7 @@ class TestLandingAndConsoleSurfaces:
         assert "Personal + Local" not in src
         assert "Personal + Local" not in _read("templates/join_page.html.j2")
         # Worker side of the same contract.
-        ts = _read("workers/gallery/src/personal.ts")
+        ts = _read("workers/gallery/src/personal.ts") + _read("workers/gallery/src/billing.ts")
         for marker in ("customer.subscription.updated", "client_reference_id",
                        "billing_portal/sessions", "handleCheckoutRef", "handlePortal"):
             assert marker in ts, marker

@@ -94,6 +94,9 @@
         .me-build .dot.busy { background: #FBBF24; animation: me-pulse 1.2s ease-in-out infinite; }
         @keyframes me-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
         .me-build small { display: block; color: var(--lt-muted); margin-top: 2px; font-size: 0.82rem; }
+        .me-bill { margin-top: var(--sp-4); padding: 14px 16px; border: 1px solid #FBBF24; border-radius: 12px; background: rgba(251,191,36,0.08); font-family: var(--font-ui); font-size: 0.92rem; line-height: 1.5; color: var(--nn-white); }
+        .me-bill[hidden] { display: none; }
+        .me-bill p { margin: 0; } .me-bill .lt-btn { margin-top: 10px; }
         .me-ed-cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--sp-6); margin-top: var(--sp-5); padding-top: var(--sp-5); border-top: 1px solid var(--lt-rule-strong); }
         .me-ed-list { list-style: none; margin: 0; padding: 0; }
         .me-ed-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--lt-rule); }
@@ -470,6 +473,10 @@
                             <span class="dot" id="nn-build-dot"></span>
                             <span><span id="nn-build-txt">Today's edition</span><small id="nn-build-sub"></small></span>
                         </div>
+                        <div class="me-bill" id="nn-bill" role="status" hidden>
+                            <p id="nn-bill-text"></p>
+                            <button type="button" class="lt-btn me-btn-grad" id="nn-bill-btn" hidden onclick="NN.portal(this.getAttribute('data-flow'))"></button>
+                        </div>
                         <div class="me-ed-actions">
                             <button type="button" class="lt-btn me-btn-grad" id="nn-ed-play" hidden onclick="NN.playEdition(0)"><span aria-hidden="true">▶</span> Play your edition <span class="me-len" id="nn-ed-len"></span></button>
                             <button type="button" class="lt-btn" id="nn-ed-read" hidden data-ed-notes="0" aria-expanded="false" aria-controls="nn-ed-notes-0">Read today's notes</button>
@@ -477,6 +484,8 @@
                             <button type="button" class="lt-btn" id="nn-portal-btn" hidden onclick="NN.portal()">Manage plan &amp; billing</button>
                         </div>
                         <p class="me-fine" id="nn-ends-note" hidden></p>
+                        <p class="me-fine" id="nn-cancel-note" hidden><a href="#" onclick="NN.portal('cancel');return false;">Cancel my membership</a></p>
+                        <p class="me-fine" id="nn-portal-status" role="status" hidden></p>
                         <p class="me-fine" id="nn-feed-note" hidden>Just subscribed? Your first edition
                            lands with the next morning build, and the feed works from then on.</p>
                         <p class="me-fine" id="nn-starter-note" hidden>You haven't picked your shows
@@ -2306,8 +2315,80 @@ var NN = (function () {
     return d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', timeZone: 'UTC' });
   }
   function dropJoined() {
+    JOINED = false;
+    cleanUrl();
+  }
+  function cleanUrl() {
     try { history.replaceState(null, '', window.location.pathname + window.location.hash); } catch (e) {}
   }
+
+  // Dec 28 2026: everything this page says about billing. `billing_portal`
+  // is false for a Stripe member when the server cannot open Stripe's
+  // billing page; they are told the other way in, never left with a button
+  // that is not there (which is what every member had until that day).
+  var ELSEWHERE = 'sign in at link.com with the email you paid with, or write to {{ contact_email }}.';
+  // Stripe sends a member back to ?billing=1: ask for a fresh reading.
+  var FROM_BILLING = /[?&]billing=1(&|$)/.test(window.location.search);
+  function renderBilling(m, status, tier) {
+    var active = status === 'active', apple = m.billing === 'apple', portal = active && !apple && !!m.billing_portal;
+    var price = tier === 'personal_local' ? '$8.99' : '$4.99';
+    var trial = niceDate(m.trial_ends_at), ends = niceDate(m.ends_at);
+    var promo = m.trial_discount ? 'your promotion code comes off the first payment' : '';
+    var alertText = '', btn = '', flow = 'home', note = '';
+    if (!active) {
+      note = '';
+    } else if (apple) {
+      // Dec 21 2026: a membership bought in the iPhone or iPad app is
+      // billed by Apple. Nothing on this page can change or cancel it.
+      note = m.ends_at
+        ? 'Your subscription is set to end on ' + ends + '. Your feed keeps building until then; resume any time in your iPhone’s subscription settings.'
+        : m.trial_ends_at
+          ? 'You’re on the free trial until ' + trial + '. Apple charges your App Store account after that unless you cancel in your iPhone’s subscription settings.'
+          : 'Your membership is billed through the App Store. Change or cancel it on your iPhone: Settings, your name, Subscriptions.';
+    } else if (m.past_due_since) {
+      alertText = 'Your last payment didn’t go through. Your feed is still running, and the payment will be tried again. If your card was replaced or has expired, '
+        + (portal ? 'update it here.' : ELSEWHERE);
+      btn = 'Update my card';
+    } else if (m.ends_at) {
+      note = 'Your subscription is set to end on ' + ends + '. Your feed keeps building until then; resume any time from Manage plan & billing.';
+    } else if (m.trial_ends_at && m.trial_card === false) {
+      // Since Dec 17 a trial starts without a card, and one that ends with
+      // none simply stops: there is no "first charge".
+      alertText = 'Your free trial ends on ' + trial + '. There’s no card on it, so your feed stops that day and nothing is charged. To keep your edition, add a card'
+        + (portal ? '' : ' (' + ELSEWHERE.slice(0, -1) + ')') + ': '
+        + (promo || 'it’s ' + price + ' a month from ' + trial) + '.';
+      btn = 'Add a card'; flow = 'card';
+    } else if (m.trial_ends_at && m.trial_card) {
+      note = 'You’re on the free trial. ' + (promo
+        ? 'It ends on ' + trial + ', and ' + promo + ' that day'
+        : 'The first charge (' + price + '/mo) is on ' + trial) + '; cancel before then and you pay nothing.';
+    } else if (m.trial_ends_at) {
+      note = 'You’re on the free trial until ' + trial + '. With a card on it, '
+        + (promo || 'the first charge (' + price + '/mo) is that day')
+        + '; without one, your feed stops and nothing is charged.';
+    }
+    if (active && !apple && !portal && !alertText) {
+      note += (note ? ' ' : '') + 'To change your card or cancel, ' + ELSEWHERE;
+    }
+    el('nn-bill').hidden = !alertText;
+    el('nn-bill-text').textContent = alertText;
+    el('nn-bill-btn').hidden = !(btn && portal);
+    el('nn-bill-btn').textContent = btn;
+    el('nn-bill-btn').setAttribute('data-flow', flow);
+    el('nn-ends-note').hidden = !note;
+    el('nn-ends-note').textContent = note;
+    el('nn-cancel-note').hidden = !portal || !!m.ends_at;
+    el('nn-portal-status').hidden = true;
+    return portal;
+  }
+  function portalButtons() { return [el('nn-portal-btn'), el('nn-bill-btn'), el('nn-pnn-switch')]; }
+  // The browser's Back button from Stripe can restore this page as it was
+  // left: buttons off, "Opening your billing page…".
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) { return; }
+    portalButtons().forEach(function (b) { b.disabled = false; });
+    el('nn-portal-status').hidden = true;
+  });
   function joinedFollowUp(active) {
     var s = el('nn-status');
     if (active) {
@@ -2342,10 +2423,12 @@ var NN = (function () {
     el('nn-guest-date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
     // Oct 29 2026: the first load reads the base template's one account
     // request (window.nnAccount); Discard and later reloads ask again.
-    var first = !state.loadedOnce && window.nnAccount;
+    var first = !state.loadedOnce && window.nnAccount && !FROM_BILLING;
+    var asked = API + '/api/account' + (FROM_BILLING ? '?billing=1' : '');
+    if (FROM_BILLING) { FROM_BILLING = false; cleanUrl(); }
     state.loadedOnce = true;
     (first ? window.nnAccount.then(function (d) { if (!d) { throw new Error('signed out'); } return d; })
-           : fetch(API + '/api/account', { credentials: 'include' })
+           : fetch(asked, { credentials: 'include' })
                .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }))
       .then(function (data) {
         el('nn-status').textContent = ''; el('nn-status').hidden = true;
@@ -2451,53 +2534,21 @@ var NN = (function () {
         // Plan switching (Sep 13 2026): an existing subscriber changes plan
         // or cancels inside Stripe's portal; the page never opens a second
         // checkout for them.
-        var portal = !!(data.member && data.member.billing_portal);
+        var portal = renderBilling(data.member || {}, status, tier);
         state.portal = portal;
-        el('nn-portal-btn').hidden = !(portal && status === 'active');
+        el('nn-portal-btn').hidden = !portal;
         var switchPortal = el('nn-switch-portal'), switchCheckout = el('nn-switch-checkout');
-        if (switchPortal) { switchPortal.hidden = !(portal && status === 'active'); }
+        if (switchPortal) { switchPortal.hidden = !portal; }
         // Oct 28 2026: never a checkout for an active member, portal or not.
         if (switchCheckout) { switchCheckout.hidden = (status === 'active'); }
-        var endsAt = data.member && data.member.ends_at;
-        var trialEnds = data.member && data.member.trial_ends_at;
-        el('nn-ends-note').hidden = !(endsAt || trialEnds);
-        if (endsAt) {
-          el('nn-ends-note').textContent = 'Your subscription is set to end on ' + niceDate(endsAt)
-            + '. Your feed keeps building until then; resume any time from Manage plan & billing.';
-        } else if (trialEnds && data.member.trial_card === false) {
-          // Dec 28 2026: since Dec 17 a trial starts without a card, and one
-          // that ends with none simply stops: there is no "first charge".
-          el('nn-ends-note').textContent = 'You’re on the free trial until ' + niceDate(trialEnds)
-            + '. There’s no card on it, so your feed stops that day and nothing is charged. To keep it, add a card from Manage plan & billing ('
-            + (tier === 'personal_local' ? '$8.99' : '$4.99') + '/mo from ' + niceDate(trialEnds) + ').';
-        } else if (trialEnds) {
-          // Free trial (Sep 17 2026): say plainly when the first charge is.
-          el('nn-ends-note').textContent = 'You’re on the free trial. The first charge ('
-            + (tier === 'personal_local' ? '$8.99' : '$4.99') + '/mo) is on ' + niceDate(trialEnds)
-            + '; cancel before then from Manage plan & billing and you pay nothing.';
-        }
         el('nn-pnn-card').hidden = !(status === 'active' && tier === 'personal');
-        el('nn-pnn-switch').hidden = !(portal && status === 'active');
+        el('nn-pnn-switch').hidden = !portal;
         var pnnCheckout = el('nn-pnn-checkout');
         if (pnnCheckout) { pnnCheckout.hidden = (status === 'active'); }
         var pnnHelp = el('nn-pnn-help');
         if (pnnHelp) { pnnHelp.hidden = !(status === 'active' && !portal); }
-        // Dec 21 2026: a membership bought in the iPhone or iPad app is
-        // billed by Apple. Nothing on this page can change or cancel it, so
-        // every billing line says where that is done.
-        if (status === 'active' && data.member && data.member.billing === 'apple') {
-          var appleLine = 'Your membership is billed through the App Store. Change or cancel it on your iPhone: Settings, your name, Subscriptions.';
-          if (pnnHelp) { pnnHelp.textContent = appleLine; }
-          if (endsAt) {
-            el('nn-ends-note').textContent = 'Your subscription is set to end on ' + endsAt
-              + '. Your feed keeps building until then; resume any time in your iPhone’s subscription settings.';
-          } else if (trialEnds) {
-            el('nn-ends-note').textContent = 'You’re on the free trial until ' + trialEnds
-              + '. Apple charges your App Store account after that unless you cancel in your iPhone’s subscription settings.';
-          } else {
-            el('nn-ends-note').hidden = false;
-            el('nn-ends-note').textContent = appleLine;
-          }
+        if (pnnHelp && data.member && data.member.billing === 'apple') {
+          pnnHelp.textContent = 'To switch plans, use your iPhone: Settings, your name, Subscriptions.';
         }
         attachCheckoutRefs();
         loadEmail();
@@ -2794,15 +2845,20 @@ var NN = (function () {
         })
         .then(function () { btn.disabled = false; btn.textContent = 'Save email settings'; });
     },
-    portal: function () {
-      var btn = el('nn-portal-btn');
-      if (btn) { btn.disabled = true; btn.textContent = 'Opening…'; }
-      fetch(API + '/api/account/portal', { method: 'POST', credentials: 'include' })
+    // `flow`: 'card' and 'cancel' open Stripe's billing page at that step.
+    portal: function (flow) {
+      var btns = portalButtons(), st = el('nn-portal-status');
+      btns.forEach(function (b) { b.disabled = true; });
+      st.hidden = false; st.textContent = 'Opening your billing page…';
+      fetch(API + '/api/account/portal', { method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ flow: flow === 'card' || flow === 'cancel' ? flow : 'home' }) })
         .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
         .then(function (d) { window.location.href = d.url; })
         .catch(function () {
-          if (btn) { btn.disabled = false; btn.textContent = 'Manage plan & billing'; }
-          el('nn-save-status').textContent = 'Billing portal unavailable right now; try again shortly.';
+          btns.forEach(function (b) { b.disabled = false; });
+          st.textContent = 'Your billing page didn’t open. Try again in a minute, or ' + ELSEWHERE;
+          st.scrollIntoView({ block: 'nearest' });
         });
     },
     load: load,

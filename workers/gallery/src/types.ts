@@ -51,13 +51,19 @@ export interface Env {
   PERSONAL_DEMAND_TOKEN?: string;      // wrangler secret put (show-demand counts only)
   MEMBER_BOOK_CODE?: string;           // member perks: book discount code
 
-  // --- Plan switching (Sep 2026). A restricted Stripe key (billing
-  // portal sessions: write; subscriptions: read) so the account page can
-  // open the customer portal, and the two price ids so
-  // customer.subscription.updated can map a portal plan switch back to a
-  // tier. All optional: without them /api/account/portal answers 503 and
-  // the webhook logs and ignores subscription updates.
-  STRIPE_SECRET_KEY?: string;          // wrangler secret put
+  // --- Billing (Sep 2026). A restricted Stripe key (customer portal
+  // sessions: write; subscriptions: write, account deletion cancels one;
+  // customers: read) so the account page can open the billing page and a
+  // membership can be read back, and the two price ids that map a plan
+  // switch to a tier. All optional: without the key /api/account/portal
+  // answers 503 and a subscription is known only from its events. The
+  // deploy puts the key here when it is missing (Dec 28 2026,
+  // scripts/ensure_account_worker.py).
+  STRIPE_SECRET_KEY?: string;
+  // Nerra's own billing page (bpc_…), made by the same script: our two
+  // plans only, and a plan switch that keeps a free trial running. Without
+  // it the Stripe account's default page opens.
+  STRIPE_PORTAL_CONFIG?: string;
   STRIPE_PRICE_PERSONAL?: string;      // price_… for Personal ($4.99)
   STRIPE_PRICE_PNN?: string;           // price_… for Personal News Network ($8.99)
 
@@ -66,7 +72,7 @@ export interface Env {
   // account page's "Build my edition now" can dispatch personal-feeds.yml
   // for one subscriber. Optional: without it those answer 503 and the
   // scheduled sweeps remain the only driver.
-  GITHUB_DISPATCH_TOKEN?: string;      // wrangler secret put
+  GITHUB_DISPATCH_TOKEN?: string;      // the deploy puts it here when missing
   // Dec 20 2026: app notifications (push.ts). All optional: without the key
   // and its id, POST /api/admin/push-send answers 503 and sends nothing.
   APNS_KEY_P8?: string;                // wrangler secret put (the .p8 PEM)

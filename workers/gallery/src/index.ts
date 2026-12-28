@@ -60,6 +60,7 @@ import {
   handleSilentMembers,
   handleWeeklySpecs,
   handleRebuild,
+  handleReconcileBilling,
   handleStripeWebhook,
   sessionFromCookie,
 } from "./personal";
@@ -166,6 +167,9 @@ export default {
           return await handleAdminSpecs(request, env);
         case "POST /api/admin/sync-email-tags":
           return await handleEmailSync(request, env);
+        case "POST /api/admin/reconcile-billing":
+          // Dec 28 2026: every membership against Stripe, nightly.
+          return await handleReconcileBilling(request, env, DEPS);
         case "GET /api/admin/show-demand":
           return await handleShowDemand(request, env);
         case "GET /api/admin/personal-feed-health":

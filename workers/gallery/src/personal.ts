@@ -20,16 +20,32 @@
  *   POST /api/account/preferences        - save shows/order/name/city (+ profile,
  *                                          target_minutes since Oct 18 2026)
  *   POST /api/account/rebuild            - build/rebuild today's edition now
+ *   POST /api/account/portal             - Stripe's billing page (billing.ts)
  *   POST /api/stripe/webhook             - checkout + cancel lifecycle
  *   GET  /api/feed/<token>/<file>        - token-gated private feed/audio
  *   GET  /api/admin/personal-specs       - batch-builder input (bearer auth;
  *                                          tokens + prefs, NEVER emails)
  *   GET  /api/admin/personal-feed-health - counts of fresh / behind private
  *                                          feeds (Nov 6 2026; counts only)
+ *   POST /api/admin/reconcile-billing    - every membership against Stripe,
+ *                                          nightly (Dec 28 2026; counts only)
  */
 
 import { MEMBER_SYMBOL_RE } from "./stocknews";
 import { cleanPodcasts, type MemberPodcast } from "./podcasts";
+import {
+  billingChanged,
+  customerIdOf,
+  DEAD_STATUSES,
+  openPortal,
+  readSubscription,
+  recordFromSubscription,
+  sendPaymentFailed,
+  sendTrialEnding,
+  unpaidInvoiceId,
+  type MailOutcome,
+  type PortalFlow,
+} from "./billing";
 import { applyEmailChange, EMAIL_SHOW_TAGS, readEmailState } from "./email";
 import {
   AUDIO_FETCH_SINCE_KEY,
@@ -47,7 +63,7 @@ import {
 import { corsHeaders, jsonResponse } from "./cors";
 import { requireJsonBody } from "./handlers";
 import { signJwt, verifyJwt } from "./jwt";
-import { buildTrialEndingEmail, buildWelcomeEmail } from "./magic-email";
+import { buildWelcomeEmail } from "./magic-email";
 import type { Env, HandlerDeps } from "./types";
 
 /** Constant-time compare for Authorization bearer strings. */
@@ -378,8 +394,15 @@ export interface MemberRecord {
   /** Dec 28 2026: whether the running trial has a card to convert with.
    *  Since Dec 17 a trial starts without one, and a trial that ends with
    *  none CANCELS (scripts/stripe_personal_trial.py), so "the first charge
-   *  is on <date>" would be untrue for it. Absent outside a trial. */
+   *  is on <date>" would be untrue for it. Absent outside a trial, and
+   *  when it could not be read (billing.ts subscriptionHasCard). */
   trial_card?: boolean;
+  /** A promotion code is on the trial, so its first charge is not the
+   *  plan's price. Absent outside a trial. */
+  trial_discount?: boolean;
+  /** ISO date a payment was first seen to have failed (Stripe `past_due`):
+   *  still served while Stripe keeps trying the card. */
+  past_due_since?: string;
   /** Who bills this membership (Dec 21 2026, iap.ts). Absent on every
    *  record made before the app sold memberships: those are Stripe's. An
    *  "apple" membership follows App Store notifications only: no Stripe
@@ -413,36 +436,6 @@ export function appleLapsed(rec: MemberRecord, now = Date.now()): boolean {
   if (rec.billing !== "apple" || !rec.apple_expires_at) return false;
   const end = Date.parse(rec.apple_expires_at);
   return Number.isFinite(end) && now > end + APPLE_LAPSE_GRACE_MS;
-}
-
-/** Subscription statuses that mean "stop serving now" when seen on
- *  customer.subscription.updated — a trial that ended without a working
- *  card lands here (unpaid / canceled) before, or instead of, the
- *  .deleted event, depending on the dunning settings. */
-const DEAD_STATUSES = new Set(["canceled", "unpaid", "incomplete_expired"]);
-
-/** Dec 28 2026: whether a subscription has a way to pay when its trial
- *  ends. Checkout puts the card it collected on the subscription itself;
- *  the portal's "add a payment method" does the same. */
-export function subscriptionHasCard(sub: any): boolean {
-  return Boolean(sub?.default_payment_method || sub?.default_source);
-}
-
-/** Dec 28 2026: the date a scheduled cancellation takes effect, if any.
- *  `cancel_at` covers every way a subscription can be set to end (the
- *  portal at period end, a chosen date, the flexible-billing helpers that
- *  deprecate `cancel_at_period_end`); the period end is the older shape's
- *  fallback. */
-export function scheduledEndDate(sub: any): string | undefined {
-  const at = isoDate(sub?.cancel_at);
-  if (at) return at;
-  if (!sub?.cancel_at_period_end) return undefined;
-  return isoDate(sub.items?.data?.[0]?.current_period_end ?? sub.current_period_end);
-}
-
-function isoDate(unixSeconds: unknown): string | undefined {
-  const n = Number(unixSeconds);
-  return n > 0 ? new Date(n * 1000).toISOString().slice(0, 10) : undefined;
 }
 
 // Checkout references: an opaque, short-lived id the signed-in account
@@ -634,6 +627,135 @@ export async function saveMember(env: Env, email: string, rec: MemberRecord) {
 }
 
 // ---------------------------------------------------------------------------
+// A member's record, kept in line with their subscription (Dec 28 2026)
+//
+// The webhook, GET /api/account and the nightly reconcile all go through
+// settleSubscription, so they cannot disagree about what a subscription
+// means. billing.ts holds the reading itself.
+// ---------------------------------------------------------------------------
+
+/** Statuses a member is served on. */
+const SERVED_STATUSES = new Set(["active", "trialing", "past_due"]);
+
+/** How long GET /api/account trusts its last reading of a membership. Most
+ *  changes arrive by webhook; this covers the ones that send no event we
+ *  receive (a card saved on the customer) and any event that was missed. */
+const BILLING_CHECK_SECONDS = 6 * 3600;
+/** Back from the billing page (`?billing=1`) the page asks for a fresh
+ *  reading: at most one in this many seconds. */
+const BILLING_RECHECK_SECONDS = 10;
+/** Stripe's trial_will_end arrives three days ahead; the nightly check uses
+ *  the same window, with a little room for the clock. */
+const TRIAL_NOTICE_MS = (3 * 24 + 2) * 3600 * 1000;
+
+/** End a membership now. Deleting the token mapping revokes the feed at
+ *  once; the R2 objects can linger for the lifecycle rule to clean. */
+async function endMembership(
+  env: Env, email: string, member: MemberRecord,
+): Promise<MemberRecord> {
+  if (member.feed_token) {
+    await env.RATE_LIMIT_KV!.delete(`feedtok:${member.feed_token}`);
+  }
+  const rec: MemberRecord = {
+    ...member, status: "cancelled", ends_at: undefined, trial_ends_at: undefined,
+    trial_card: undefined, trial_discount: undefined, past_due_since: undefined,
+    updated_at: new Date().toISOString(),
+  };
+  await saveMember(env, email, rec);
+  await applyEmailChange(env, email, { paid: false });
+  return rec;
+}
+
+/** Whether a subscription speaks for this record at all: not for a member
+ *  the App Store bills (Dec 21 2026), and not when they have since moved to
+ *  another subscription (Oct 28 2026: someone who bought a second plan and
+ *  then cancelled the first used to lose the feed they were paying for). */
+function speaksFor(member: MemberRecord | null, subId: string): member is MemberRecord {
+  return !!member && member.billing !== "apple"
+    && (!member.sub_id || member.sub_id === subId);
+}
+
+/**
+ * Bring one record in line with its subscription, then send whatever email
+ * that calls for (each is sent once). `live` is false for the copy inside
+ * an event, which can arrive late or out of order: only a live reading may
+ * bring an ended membership back, which is what happens when someone pays
+ * the invoice Stripe had given up on.
+ */
+async function settleSubscription(
+  env: Env,
+  email: string,
+  sub: any,
+  live: boolean,
+  mail?: { deps?: HandlerDeps; host: string },
+  now = new Date(),
+): Promise<{ member: MemberRecord | null; change: "" | "updated" | "ended" | "restored"; mail: MailOutcome }> {
+  const subId = String(sub?.id || "");
+  let member = await loadMember(env, email);
+  if (!speaksFor(member, subId)) return { member, change: "", mail: "skipped" };
+  const status = String(sub.status || "");
+  if (DEAD_STATUSES.has(status)) {
+    if (member.status !== "active") return { member, change: "", mail: "skipped" };
+    member = await endMembership(env, email, member);
+    console.log("stripe: subscription", status, "→ cancelled", subId.slice(0, 12));
+    return { member, change: "ended", mail: "skipped" };
+  }
+  let change: "" | "updated" | "restored" = "";
+  let next = recordFromSubscription(env, member, sub, now);
+  if (live && member.status === "cancelled" && member.feed_token && SERVED_STATUSES.has(status)) {
+    next = { ...next, status: "active" };
+    await env.RATE_LIMIT_KV!.put(`feedtok:${member.feed_token}`, email);
+    change = "restored";
+  } else if (billingChanged(member, next)) {
+    change = "updated";
+  }
+  if (change) {
+    await saveMember(env, email, next);
+    console.log("stripe: membership", change, member.tier, "→", next.tier, status,
+      next.ends_at ? `ends ${next.ends_at}` : "");
+    if (change === "restored") await applyEmailChange(env, email, { paid: true });
+    member = next;
+  }
+  if (!mail || member.status !== "active") return { member, change, mail: "skipped" };
+  let sent: MailOutcome = "skipped";
+  if (status === "past_due") {
+    sent = await sendPaymentFailed(env, mail.deps, mail.host, email, member,
+      unpaidInvoiceId(sub));
+  } else if (status === "trialing" && member.trial_ends_at && !member.ends_at) {
+    // Not to someone who already cancelled (`ends_at`): they know. And not
+    // when the trial is over: ending one early sends the same event.
+    const left = Number(sub.trial_end) * 1000 - now.getTime();
+    if (left > 0 && left <= TRIAL_NOTICE_MS) {
+      sent = await sendTrialEnding(env, mail.deps, mail.host, email, member,
+        member.trial_ends_at);
+    }
+  }
+  return { member, change, mail: sent };
+}
+
+/** The record for the account page, checked against Stripe now and then.
+ *  Never fails the page: with no key or no answer the record stands. */
+async function refreshBilling(
+  env: Env, email: string, member: MemberRecord, fresh: boolean, now = Date.now(),
+): Promise<MemberRecord> {
+  if (!env.STRIPE_SECRET_KEY || member.status !== "active"
+      || member.billing === "apple" || !member.sub_id) return member;
+  const kv = env.RATE_LIMIT_KV!;
+  const key = `billchk:${member.sub_id}`;
+  const last = Number(await kv.get(key)) || 0;
+  const wait = fresh ? BILLING_RECHECK_SECONDS : BILLING_CHECK_SECONDS;
+  if (last && now - last < wait * 1000) return member;
+  await kv.put(key, String(now), { expirationTtl: BILLING_CHECK_SECONDS });
+  try {
+    const sub = await readSubscription(env, member.sub_id);
+    return (await settleSubscription(env, email, sub, true)).member ?? member;
+  } catch (e) {
+    console.warn("account: billing not read:", (e as Error).message);
+    return member;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // GET /api/account
 // ---------------------------------------------------------------------------
 
@@ -655,6 +777,10 @@ export async function handleAccount(request: Request, env: Env): Promise<Respons
       member: null,
       perks: { book_discount_code: null, library: false },
     });
+  }
+  if (member) {
+    member = await refreshBilling(env, email, member,
+      new URL(request.url).searchParams.get("billing") === "1");
   }
   const active = member?.status === "active" && member.feed_token;
   // Dec 20 2026: the free weekly edition is minted for every VERIFIED free
@@ -700,9 +826,15 @@ export async function handleAccount(request: Request, env: Env): Promise<Respons
         : null,
       ends_at: member?.ends_at || null,
       trial_ends_at: member?.trial_ends_at || null,
-      // Dec 28 2026: null outside a trial; false = no card yet, so the
-      // trial ends (and the feed stops) unless one is added.
+      // Dec 28 2026: null outside a trial and when it could not be read;
+      // false = no card yet, so the trial ends (and the feed stops) unless
+      // one is added.
       trial_card: member?.trial_ends_at ? (member.trial_card ?? null) : null,
+      // A promotion code is on the trial: its first charge is not the
+      // plan's price.
+      trial_discount: Boolean(member?.trial_ends_at && member.trial_discount),
+      // The last payment failed; the feed runs while Stripe tries again.
+      past_due_since: active ? member!.past_due_since || null : null,
       feed_url: active
         ? `https://api.nerranetwork.com/api/feed/${member!.feed_token}/feed.rss`
         : null,
@@ -873,37 +1005,12 @@ export async function handleCheckoutRef(
 // subscription for an existing member (found 2026-09-13).
 // ---------------------------------------------------------------------------
 
-const STRIPE_API = "https://api.stripe.com/v1";
-
-async function stripePost(
-  env: Env,
-  path: string,
-  form: Record<string, string>,
-): Promise<any> {
-  const res = await fetch(`${STRIPE_API}${path}`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: new URLSearchParams(form).toString(),
-  });
-  const body: any = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(`stripe ${path} ${res.status}: ${body?.error?.message || "?"}`);
-  }
-  return body;
-}
-
-async function stripeGet(env: Env, path: string): Promise<any> {
-  const res = await fetch(`${STRIPE_API}${path}`, {
-    headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}` },
-  });
-  const body: any = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(`stripe ${path} ${res.status}: ${body?.error?.message || "?"}`);
-  }
-  return body;
+/** `{"flow": "card"}` or `{"flow": "cancel"}` opens the billing page at that
+ *  step (billing.ts portalForms); anything else opens its home. */
+async function wantedFlow(request: Request): Promise<PortalFlow> {
+  if (!(request.headers.get("Content-Type") || "").includes("application/json")) return "home";
+  const body: any = await request.json().catch(() => null);
+  return body?.flow === "card" || body?.flow === "cancel" ? body.flow : "home";
 }
 
 export async function handlePortal(
@@ -933,33 +1040,17 @@ export async function handlePortal(
     if (!customer) {
       // Members activated before customer_id was recorded (Sep 2026):
       // look the customer up once from the subscription and remember it.
-      const sub = await stripeGet(env, `/subscriptions/${member.sub_id}`);
-      customer = String(sub.customer || "");
+      customer = customerIdOf(await readSubscription(env, member.sub_id!));
       if (!customer) throw new Error("subscription has no customer");
       await saveMember(env, email, { ...member, customer_id: customer,
         updated_at: new Date().toISOString() });
     }
-    const session = await stripePost(env, "/billing_portal/sessions", {
-      customer,
-      return_url: "https://nerranetwork.com/account.html",
-    });
-    return jsonResponse(request, 200, { ok: true, url: String(session.url) });
+    const url = await openPortal(env, customer, member, await wantedFlow(request));
+    return jsonResponse(request, 200, { ok: true, url });
   } catch (e) {
     console.error("portal: failed", (e as Error).message);
     return jsonResponse(request, 502, { ok: false, error: "portal unavailable" });
   }
-}
-
-/** Map a Stripe price id to a tier id, via the two configured vars. */
-function tierForPrice(env: Env, priceId: string): string | null {
-  if (!priceId) return null;
-  if (env.STRIPE_PRICE_PERSONAL && priceId === env.STRIPE_PRICE_PERSONAL) {
-    return "personal";
-  }
-  if (env.STRIPE_PRICE_PNN && priceId === env.STRIPE_PRICE_PNN) {
-    return "personal_local";
-  }
-  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -1458,6 +1549,9 @@ export async function sendWelcomeEmail(
     signInUrl: `https://${host}/api/magic?token=${encodeURIComponent(token)}`,
     signInHours: WELCOME_SIGN_IN_HOURS,
     firstEditionNow,
+    // An App Store trial converts through Apple and says so itself.
+    trial: rec.trial_ends_at && rec.billing !== "apple"
+      ? { endsOn: rec.trial_ends_at, card: rec.trial_card ?? null } : undefined,
   });
   const send = await deps.resend.sendEmail(
     env.RESEND_API_KEY, env.RESEND_FROM_EMAIL,
@@ -1566,23 +1660,7 @@ export async function handleStripeWebhook(
       return jsonResponse(request, 200, { ok: true });
     }
     const token = existing.feed_token || randomToken();
-    // Free trial (Sep 17 2026): the session doesn't say when a trial
-    // converts; the subscription does. One read, best-effort — without
-    // the key (or on any error) the member is simply "active".
-    let trialEndsAt: string | undefined;
-    let trialCard: boolean | undefined;
-    if (subId && env.STRIPE_SECRET_KEY) {
-      try {
-        const sub = await stripeGet(env, `/subscriptions/${subId}`);
-        if (sub.status === "trialing") {
-          trialEndsAt = isoDate(sub.trial_end);
-          trialCard = subscriptionHasCard(sub);
-        }
-      } catch (e) {
-        console.log("stripe: trial lookup skipped:", (e as Error).message);
-      }
-    }
-    const rec: MemberRecord = {
+    let rec: MemberRecord = {
       ...existing,
       tier,
       status: "active",
@@ -1591,8 +1669,10 @@ export async function handleStripeWebhook(
       sub_id: subId || existing.sub_id || "",
       customer_id: String(session.customer || existing.customer_id || ""),
       ends_at: undefined,
-      trial_ends_at: trialEndsAt,
-      trial_card: trialEndsAt ? trialCard : undefined,
+      trial_ends_at: undefined,
+      trial_card: undefined,
+      trial_discount: undefined,
+      past_due_since: undefined,
       // A paid record is never tied to an unverified session (mayUseRecord).
       created_iat: undefined,
       // Dec 1 2026: the first activation keeps what brought them; a
@@ -1601,6 +1681,23 @@ export async function handleStripeWebhook(
         { ...(touch ?? {}), paid_at: new Date().toISOString() },
       updated_at: new Date().toISOString(),
     };
+    // Free trial (Sep 17 2026): the session doesn't say when a trial
+    // converts; the subscription does. One read, best-effort — without
+    // the key (or on any error) the member is simply "active".
+    if (subId && env.STRIPE_SECRET_KEY) {
+      try {
+        const sub = await readSubscription(env, subId);
+        if (DEAD_STATUSES.has(String(sub.status || ""))) {
+          // An event delivered so late that the membership is already over.
+          console.warn("stripe: checkout for a subscription that is", sub.status,
+            subId.slice(0, 12), "— not activated");
+          return jsonResponse(request, 200, { ok: true });
+        }
+        rec = recordFromSubscription(env, rec, sub);
+      } catch (e) {
+        console.log("stripe: trial lookup skipped:", (e as Error).message);
+      }
+    }
     await saveMember(env, email, rec);
     await env.RATE_LIMIT_KV.put(`feedtok:${token}`, email);
     if (rec.sub_id) {
@@ -1636,182 +1733,110 @@ export async function handleStripeWebhook(
         }
       }
     }
-  } else if (event.type === "customer.subscription.deleted") {
-    const subId = String(event.data?.object?.id || "");
-    const email = subId
-      ? await env.RATE_LIMIT_KV.get(`sub:${subId}`)
-      : null;
-    if (email) {
-      const member = await loadMember(env, email);
-      // Dec 21 2026: an old Stripe subscription ending says nothing about a
-      // membership the App Store now bills.
-      if (member?.billing === "apple") {
-        console.log("stripe: deleted a subscription of an App Store member",
-          subId.slice(0, 12), "— membership unchanged");
-        return jsonResponse(request, 200, { ok: true });
-      }
-      // Oct 28 2026: only the member's CURRENT subscription ends their
-      // membership. A member who bought a second plan (an upgrade through
-      // a fresh checkout) and then cancelled the first one used to lose the
-      // feed they were still paying for.
-      if (member && member.sub_id && member.sub_id !== subId) {
-        console.log("stripe: deleted a superseded subscription",
-          subId.slice(0, 12), "— membership unchanged");
-      } else if (member) {
-        if (member.feed_token) {
-          // Deleting the token mapping revokes the feed IMMEDIATELY —
-          // the R2 objects can linger for the lifecycle rule to clean.
-          await env.RATE_LIMIT_KV.delete(`feedtok:${member.feed_token}`);
-        }
-        await saveMember(env, email, {
-          ...member,
-          status: "cancelled",
-          updated_at: new Date().toISOString(),
-        });
-        await applyEmailChange(env, email, { paid: false });
-        console.log("stripe: cancelled sub", subId.slice(0, 12));
-      }
-    }
-  } else if (event.type === "customer.subscription.updated") {
-    // A portal plan switch (Personal ↔ PNN) or a cancel-at-period-end.
-    // The feed token never changes here — a member's URL survives an
-    // upgrade; only the tier (and the add-ons the builder lets it run)
-    // moves. Price ids not configured → log and leave the record alone.
-    const sub = event.data?.object ?? {};
-    const subId = String(sub.id || "");
+  } else if (SUBSCRIPTION_EVENTS.has(event.type)) {
+    // The Stripe account sells other things too, so most of these are not
+    // ours: only a subscription we activated has a `sub:` key.
+    const copy = event.data?.object ?? {};
+    const subId = String(copy.id || "");
     const email = subId ? await env.RATE_LIMIT_KV.get(`sub:${subId}`) : null;
-    const member = email ? await loadMember(env, email) : null;
-    if (!member) {
-      console.log("stripe: subscription.updated for unknown sub", subId.slice(0, 12));
+    if (!email || !speaksFor(await loadMember(env, email), subId)) {
+      console.log("stripe:", event.type, "not for a current member", subId.slice(0, 12));
       return jsonResponse(request, 200, { ok: true });
     }
-    if (member.billing === "apple") {
-      console.log("stripe: update on a subscription of an App Store member",
-        subId.slice(0, 12));
-      return jsonResponse(request, 200, { ok: true });
+    // A deleted subscription is final; anything else is read as it is NOW.
+    const { sub, live } = event.type === "customer.subscription.deleted"
+      ? { sub: { ...copy, status: "canceled" }, live: true }
+      : await currentSubscription(env, copy);
+    const { mail } = await settleSubscription(env, email, sub, live,
+      { deps, host: new URL(request.url).host });
+    if (mail === "retry") {
+      // Stripe sends the event again; the record above is already right,
+      // and a second pass changes nothing but the email.
+      return jsonResponse(request, 500, { ok: false, error: "email not sent" });
     }
-    if (member.sub_id && member.sub_id !== subId) {
-      // A superseded subscription (see .deleted above): its lifecycle no
-      // longer describes this member.
-      console.log("stripe: update on a superseded subscription", subId.slice(0, 12));
-      return jsonResponse(request, 200, { ok: true });
-    }
-    if (DEAD_STATUSES.has(String(sub.status || ""))) {
-      // Trial ended with no working card, or Stripe gave up on dunning:
-      // revoke exactly as .deleted does, without waiting for it.
-      if (member.status === "active") {
-        if (member.feed_token) {
-          await env.RATE_LIMIT_KV.delete(`feedtok:${member.feed_token}`);
-        }
-        await saveMember(env, email!, {
-          ...member, status: "cancelled", trial_ends_at: undefined,
-          trial_card: undefined,
-          updated_at: new Date().toISOString(),
-        });
-        await applyEmailChange(env, email!, { paid: false });
-        console.log("stripe: subscription", sub.status, "→ cancelled", subId.slice(0, 12));
-      }
-      return jsonResponse(request, 200, { ok: true });
-    }
-    const priceId = String(sub.items?.data?.[0]?.price?.id || "");
-    const tier = tierForPrice(env, priceId);
-    if (!tier && priceId) {
-      console.warn("stripe: unmapped price on subscription.updated", priceId);
-    }
-    // API 2025-03-31.basil moved current_period_end from the subscription
-    // to its items (scheduledEndDate reads the item first). Dec 28 2026:
-    // `cancel_at` is read too: a cancellation set for a date, or by the
-    // flexible-billing helpers, never sets cancel_at_period_end, and the
-    // page then told a leaving member nothing about their last day.
-    const endsAt = scheduledEndDate(sub);
-    const trialEndsAt = sub.status === "trialing" ? isoDate(sub.trial_end) : undefined;
-    const trialCard = trialEndsAt ? subscriptionHasCard(sub) : undefined;
-    const next: MemberRecord = {
-      ...member,
-      tier: tier || member.tier,
-      customer_id: String(sub.customer || member.customer_id || ""),
-      ends_at: endsAt,
-      trial_ends_at: trialEndsAt,
-      trial_card: trialCard,
-      updated_at: new Date().toISOString(),
-    };
-    if (next.tier !== member.tier || next.ends_at !== member.ends_at ||
-        next.customer_id !== member.customer_id ||
-        next.trial_ends_at !== member.trial_ends_at ||
-        next.trial_card !== member.trial_card) {
-      await saveMember(env, email!, next);
-      console.log("stripe: subscription.updated", member.tier, "→", next.tier,
-        endsAt ? `ends ${endsAt}` : "");
-    }
-  } else if (event.type === "customer.subscription.trial_will_end") {
-    // Dec 28 2026: three days before a trial ends. A trial started without
-    // a card CANCELS at its end, and the account's own Stripe reminder is
-    // off (it would move every customer email of the shared account to a
-    // Stripe-hosted page), so nothing told a no-card member their feed was
-    // about to stop. This sends that one email, once per subscription. A
-    // trial with a card is left to Stripe's own trial-ending notice.
-    await handleTrialWillEnd(request, env, deps, event.data?.object ?? {});
   }
   return jsonResponse(request, 200, { ok: true });
 }
 
-/** Sends at most one reminder per subscription, for this long. */
-const TRIAL_MAIL_TTL_SECONDS = 30 * 24 * 3600;
-/** The reminder's sign-in link waits in an inbox for up to three days. */
-const TRIAL_SIGN_IN_HOURS = 72;
+/** A portal plan switch, a scheduled cancellation, a failed or recovered
+ *  payment, a trial about to end, and the end of a membership. The feed
+ *  token never changes on any of them: a member's URL survives an upgrade. */
+const SUBSCRIPTION_EVENTS = new Set([
+  "customer.subscription.updated",
+  "customer.subscription.trial_will_end",
+  "customer.subscription.deleted",
+]);
 
-async function handleTrialWillEnd(
+/** The subscription as it is now when the Worker can ask, otherwise the
+ *  event's own copy. */
+async function currentSubscription(env: Env, copy: any): Promise<{ sub: any; live: boolean }> {
+  if (env.STRIPE_SECRET_KEY) {
+    try {
+      return { sub: await readSubscription(env, String(copy.id)), live: true };
+    } catch (e) {
+      console.warn("stripe: using the event's copy:", (e as Error).message);
+    }
+  }
+  return { sub: copy, live: false };
+}
+
+// ---------------------------------------------------------------------------
+// POST /api/admin/reconcile-billing  (Dec 28 2026)
+//
+// Every membership Stripe bills, read back from Stripe once a night: what an
+// event missed is put right, and the two billing emails go out if they have
+// not. Counts only in the response: no address, name or id leaves the Worker.
+// ---------------------------------------------------------------------------
+
+const RECONCILE_MAX = 400;
+
+export async function handleReconcileBilling(
   request: Request,
   env: Env,
-  deps: HandlerDeps | undefined,
-  sub: any,
-): Promise<void> {
-  const subId = String(sub.id || "");
-  const email = subId ? await env.RATE_LIMIT_KV!.get(`sub:${subId}`) : null;
-  const member = email ? await loadMember(env, email) : null;
-  if (!member || member.status !== "active" || member.billing === "apple"
-      || (member.sub_id && member.sub_id !== subId)) {
-    console.log("stripe: trial_will_end not for a current member", subId.slice(0, 12));
-    return;
+  deps?: HandlerDeps,
+  now = new Date(),
+): Promise<Response> {
+  if (!env.RATE_LIMIT_KV || !env.PERSONAL_ADMIN_TOKEN || !env.STRIPE_SECRET_KEY) {
+    return notConfigured(request);
   }
-  const card = subscriptionHasCard(sub);
-  const endsOn = isoDate(sub.trial_end) || member.trial_ends_at;
-  if (member.trial_card !== card || (endsOn && member.trial_ends_at !== endsOn)) {
-    await saveMember(env, email!, { ...member, trial_card: card,
-      trial_ends_at: endsOn ?? member.trial_ends_at,
-      updated_at: new Date().toISOString() });
+  const auth = request.headers.get("Authorization") || "";
+  if (!bearerEquals(auth, `Bearer ${env.PERSONAL_ADMIN_TOKEN}`)) {
+    return jsonResponse(request, 401, { ok: false, error: "auth required" });
   }
-  if (card || !endsOn || !deps || !env.JWT_SECRET) return;
-  const sentKey = `trialmail:${subId}`;
-  if (await env.RATE_LIMIT_KV!.get(sentKey)) return;
-  try {
-    const token = await signJwt(
-      { sub: email!, scope: "magic-login", ttlSeconds: TRIAL_SIGN_IN_HOURS * 3600 },
-      env.JWT_SECRET,
-    );
-    const mail = buildTrialEndingEmail({
-      firstName: member.first_name || "",
-      endsOn,
-      price: member.tier === "personal_local" ? "$8.99" : "$4.99",
-      plan: member.tier === "personal_local" ? "Personal News Network" : "Nerra Personal",
-      signInUrl: `https://${new URL(request.url).host}/api/magic?token=${encodeURIComponent(token)}`,
-      signInHours: TRIAL_SIGN_IN_HOURS,
-    });
-    const send = await deps.resend.sendEmail(
-      env.RESEND_API_KEY, env.RESEND_FROM_EMAIL,
-      { to: email!, subject: mail.subject, html: mail.html, text: mail.text },
-    );
-    if (!send.ok) {
-      console.warn("stripe: trial reminder failed", send.error, send.status);
-      return;
+  const counts = { members: 0, unreadable: 0, changed: 0, ended: 0, trialing: 0,
+    trialing_no_card: 0, past_due: 0, emails_sent: 0, emails_failed: 0, not_checked: 0 };
+  const host = new URL(request.url).host;
+  let cursor: string | undefined;
+  do {
+    const page = await env.RATE_LIMIT_KV.list({ prefix: "member:", cursor });
+    for (const key of page.keys) {
+      const email = key.name.slice("member:".length);
+      const rec = await loadMember(env, email);
+      if (!rec || rec.status !== "active" || rec.billing === "apple" || !rec.sub_id) continue;
+      if (counts.members >= RECONCILE_MAX) {
+        counts.not_checked += 1;
+        continue;
+      }
+      counts.members += 1;
+      try {
+        const sub = await readSubscription(env, rec.sub_id);
+        const done = await settleSubscription(env, email, sub, true, { deps, host }, now);
+        if (done.change === "ended") counts.ended += 1;
+        else if (done.change) counts.changed += 1;
+        if (done.member?.trial_ends_at) counts.trialing += 1;
+        if (done.member?.trial_card === false) counts.trialing_no_card += 1;
+        if (done.member?.past_due_since) counts.past_due += 1;
+        if (done.mail === "sent") counts.emails_sent += 1;
+        if (done.mail === "retry") counts.emails_failed += 1;
+      } catch (e) {
+        // Unreadable is not ended: nobody loses a feed over a bad answer.
+        counts.unreadable += 1;
+        console.warn("reconcile: not read:", (e as Error).message);
+      }
     }
-    await env.RATE_LIMIT_KV!.put(sentKey, new Date().toISOString(),
-      { expirationTtl: TRIAL_MAIL_TTL_SECONDS });
-    console.log("stripe: trial reminder sent", subId.slice(0, 12), "ends", endsOn);
-  } catch (e) {
-    // Never fail the webhook over an email: Stripe would retry the event.
-    console.warn("stripe: trial reminder skipped:", (e as Error).message);
-  }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return jsonResponse(request, 200, { ok: true, ...counts });
 }
 
 // ---------------------------------------------------------------------------
@@ -2213,6 +2238,7 @@ export async function handleFeedHealth(
   }
   const latest: (string | null)[] = [];
   const fetched: (string | null)[] = [];
+  const pastDue: string[] = [];
   let cursor: string | undefined;
   do {
     const page = await env.RATE_LIMIT_KV.list({ prefix: "member:", cursor });
@@ -2226,6 +2252,7 @@ export async function handleFeedHealth(
         continue;
       }
       if (rec.status !== "active" || !rec.feed_token) continue;
+      if (rec.past_due_since) pastDue.push(rec.past_due_since);
       latest.push(await readLatestEditionDate(env, rec.feed_token));
       fetched.push(await env.RATE_LIMIT_KV.get(audioFetchKey(rec.feed_token)));
     }
@@ -2235,7 +2262,26 @@ export async function handleFeedHealth(
     ok: true, ...summariseFeedFreshness(latest, todayIso(now)),
     ...summariseAudioFetches(fetched, todayIso(now)),
     audio_counter_since: await env.RATE_LIMIT_KV.get(AUDIO_FETCH_SINCE_KEY),
+    // Dec 28 2026: a payment that keeps failing is served for free.
+    members_past_due: pastDue.length,
+    past_due_since: pastDue.sort()[0] ?? null,
+    settings: workerSettings(env),
   });
+}
+
+/** Which of the things a paying member relies on this Worker is set up for.
+ *  Yes or no, never a value. For the whole life of the account page the
+ *  Stripe key was missing here, "Manage plan & billing" was hidden from every
+ *  member, and nothing said so (found Dec 28 2026). */
+export function workerSettings(env: Env): Record<string, boolean> {
+  return {
+    billing_page: Boolean(env.STRIPE_SECRET_KEY),
+    stripe_webhook: Boolean(env.STRIPE_WEBHOOK_SECRET),
+    plan_prices: Boolean(env.STRIPE_PRICE_PERSONAL && env.STRIPE_PRICE_PNN),
+    first_edition: dispatchAvailable(env),
+    sign_in_email: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
+    email_list: Boolean(env.BUTTONDOWN_API_KEY),
+  };
 }
 
 // ---------------------------------------------------------------------------
