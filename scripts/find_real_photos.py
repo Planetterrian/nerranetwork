@@ -9,18 +9,21 @@ library and Wikimedia Commons can be reached, and prints numbered contact
 sheets into the job log, which ``scripts/rehearse_video.py --sheets-from``
 turns back into pictures.
 
-Two uses::
+Three uses::
 
     # what there is for the subjects in data/real_photo_wants.json
     python scripts/find_real_photos.py
     # the library as the videos will crop it, both ways up
     python scripts/find_real_photos.py --check
+    # keep every crop that is not kept yet with the network's own files
+    python scripts/find_real_photos.py --store
 
 A candidate is dropped before anyone looks at it when its own text says it is
 not a photograph (an artist's concept, a chart), belongs to somebody else, or
 is about people. Only the public domain, CC0 and CC BY are let through: a
 share-alike or non-commercial picture has no place in a video that carries
-sponsors. Read-only: no secret, no commit.
+sponsors. Looking needs no secret and commits nothing; storing needs the R2
+keys and writes under ``photos/`` only.
 """
 
 from __future__ import annotations
@@ -35,7 +38,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 _ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_ROOT))
@@ -242,8 +245,9 @@ def candidates(want: dict) -> List[dict]:
 
 
 def draw_sheet(tiles: List[Optional[object]], captions: List[str], out: Path, *,
-               columns: int = SHEET_COLUMNS, tile: int = SHEET_TILE) -> bool:
-    """Numbered tiles on one JPEG. A tile that never arrived stays black."""
+               columns: int = SHEET_COLUMNS,
+               tile: Tuple[int, int] = (SHEET_TILE, SHEET_TILE)) -> bool:
+    """Captioned tiles on one JPEG. A tile that never arrived stays black."""
     from PIL import Image, ImageDraw, ImageFont
 
     if not tiles:
@@ -252,14 +256,15 @@ def draw_sheet(tiles: List[Optional[object]], captions: List[str], out: Path, *,
         font = ImageFont.load_default(15)
     except TypeError:  # an older Pillow has one size
         font = ImageFont.load_default()
+    wide, high = tile
     rows = (len(tiles) + columns - 1) // columns
-    sheet = Image.new("RGB", (columns * tile, rows * tile))
+    sheet = Image.new("RGB", (columns * wide, rows * high))
     draw = ImageDraw.Draw(sheet)
     for i, (image, caption) in enumerate(zip(tiles, captions)):
-        x, y = (i % columns) * tile, (i // columns) * tile
+        x, y = (i % columns) * wide, (i // columns) * high
         if image is not None:
-            image.thumbnail((tile - 4, tile - 4))
-            sheet.paste(image, (x + (tile - image.width) // 2, y + (tile - image.height) // 2))
+            image.thumbnail((wide - 4, high - 4))
+            sheet.paste(image, (x + (wide - image.width) // 2, y + (high - image.height) // 2))
         width = draw.textlength(caption, font=font)
         draw.rectangle((x, y, x + width + 8, y + 19), fill=(0, 0, 0))
         draw.text((x + 4, y + 2), caption, fill=(255, 230, 90), font=font)
@@ -298,54 +303,123 @@ def find(wants: Dict[str, dict], only: List[str], out_dir: Path) -> int:
     return 0 if found or not wants else 1
 
 
+def _chosen(only: List[str]):
+    from engine import real_photos
+
+    return [p for p in real_photos.library().photos
+            if not only or p.id in only or set(only) & set(p.subjects)]
+
+
+def _aspects(photo) -> List[str]:
+    return [a for a, on in (("16:9", photo.wide), ("9:16", photo.upright)) if on]
+
+
+def _each(photos, work) -> Dict[str, object]:
+    """``{photo id: work(photo)}``: NASA's server takes a few at a time,
+    Commons one after the other, and patiently."""
+    from PIL import Image
+
+    from engine import real_photos
+
+    Image.MAX_IMAGE_PIXELS = None  # these have been looked at; some are 16,000 px wide
+    real_photos.RETRY_WAITS_S = (8, 20, 45)
+    commons = [p for p in photos if "wikimedia" in p.url]
+    others = [p for p in photos if "wikimedia" not in p.url]
+    with ThreadPoolExecutor(max_workers=6) as many, ThreadPoolExecutor(max_workers=1) as one:
+        jobs = {p.id: many.submit(work, p) for p in others}
+        jobs.update({p.id: one.submit(work, p) for p in commons})
+        return {key: job.result() for key, job in jobs.items()}
+
+
 def check(only: List[str], out_dir: Path) -> int:
-    """Every library photo as a video would crop it, both ways up."""
+    """Every library photo as a video would crop it: wide, and beside it upright."""
     from PIL import Image
 
     from engine import real_photos
     from scripts.rehearse_video import print_sheet
 
-    photos = [p for p in real_photos.library().photos
-              if not only or p.id in only or set(only) & set(p.subjects)]
-    failed = 0
+    photos = _chosen(only)
+    high = 200
 
-    def crops(photo):
-        out = []
-        for aspect in ("16:9", "9:16"):
-            if aspect == "9:16" and not photo.upright:
-                out.append(None)
-                continue
-            path = real_photos.prepare(photo, aspect, out_dir)
-            if path is None:
-                out.append(None)
-                continue
-            with Image.open(path) as im:
-                size = im.size
-                small = im.convert("RGB")
-                small.thumbnail((480, 480))
-            out.append((small, size))
-        return out
+    def pair(photo):
+        """The two crops side by side, and their sizes."""
+        cell = Image.new("RGB", (476, high), (70, 0, 0))
+        sizes, x = [], 0
+        for aspect, width in (("16:9", 356), ("9:16", 113)):
+            path = (real_photos.prepare(photo, aspect, out_dir, stored=False,
+                                        max_bytes=real_photos.STORE_MAX_BYTES)
+                    if aspect in _aspects(photo) else None)
+            if path is not None:
+                with Image.open(path) as im:
+                    sizes.append(f"{im.width}x{im.height}")
+                    cell.paste(im.convert("RGB").resize((width, high)), (x, 0))
+                path.unlink()
+            else:
+                sizes.append("failed" if aspect in _aspects(photo) else "-")
+            x += width + 7
+        for left in out_dir.glob(f"real_{real_photos.source_name(photo)}"):
+            left.unlink()
+        return cell, sizes
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        made = list(pool.map(crops, photos))
+    made = _each(photos, pair)
     per_sheet = 24
-    for at in range(0, len(photos), per_sheet // 2):
-        tiles, captions = [], []
-        for photo, pair in zip(photos[at:at + per_sheet // 2], made[at:at + per_sheet // 2]):
-            for aspect, cell in zip(("wide", "tall"), pair):
-                tiles.append(cell[0] if cell else None)
-                captions.append(f"{photos.index(photo)} {aspect} "
-                                + (f"{cell[1][0]}x{cell[1][1]}" if cell else "-"))
-            if pair[0] is None and photo.wide:
-                failed += 1
-                logger.warning("%s: could not be prepared", photo.id)
-        sheet = out_dir / f"check_{at // (per_sheet // 2):02d}.jpg"
-        if draw_sheet(tiles, captions, sheet):
+    for at in range(0, len(photos), per_sheet):
+        part = photos[at:at + per_sheet]
+        sheet = out_dir / f"check_{at // per_sheet:02d}.jpg"
+        if draw_sheet([made[p.id][0] for p in part],
+                      [f"{at + i} {' '.join(p.subjects)}" for i, p in enumerate(part)],
+                      sheet, columns=4, tile=(480, high + 4)):
             print_sheet(sheet)
+    failed = 0
     for i, photo in enumerate(photos):
-        print(f"PHOTO {i} {photo.id} | {photo.shows} | {photo.credit}")
+        sizes = made[photo.id][1]
+        failed += "failed" in sizes
+        print(f"PHOTO {i} {photo.id} | {' '.join(sizes)} | {photo.shows} | {photo.credit_line}")
     logger.info("%d photos, %d could not be prepared", len(photos), failed)
     return 1 if failed else 0
+
+
+def store(only: List[str], out_dir: Path) -> int:
+    """Keep each crop with the network's own files, unless it is there."""
+    import os
+
+    import requests
+
+    from engine import real_photos
+    from engine.short_preview import R2_BUCKET, R2_PUBLIC_BASE
+    from engine.storage import upload_to_r2
+
+    keys = [os.getenv(n, "").strip() for n in
+            ("R2_ENDPOINT_URL", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY")]
+    if not all(keys):
+        logger.error("The R2 keys are not set: nothing stored")
+        return 1
+
+    def keep(photo):
+        """``(kept, already there, failed)`` of its crops."""
+        kept = there = failed = 0
+        for aspect in _aspects(photo):
+            name = real_photos.crop_name(photo, aspect)
+            if requests.head(f"{real_photos.STORE}/{name}", timeout=TIMEOUT_S).ok:
+                there += 1
+                continue
+            path = real_photos.prepare(photo, aspect, out_dir, stored=False,
+                                       max_bytes=real_photos.STORE_MAX_BYTES)
+            if path is None:
+                failed += 1
+                continue
+            upload_to_r2(path, f"{real_photos.R2_PREFIX}/{name}", bucket=R2_BUCKET,
+                         endpoint_url=keys[0], access_key=keys[1], secret_key=keys[2],
+                         public_base_url=R2_PUBLIC_BASE, content_type="image/jpeg")
+            path.unlink()
+            kept += 1
+        for left in out_dir.glob(f"real_{real_photos.source_name(photo)}"):
+            left.unlink()
+        return kept, there, failed
+
+    totals = [sum(col) for col in zip(*_each(_chosen(only), keep).values())] or [0, 0, 0]
+    logger.info("%d crops stored, %d already there, %d failed", *totals)
+    return 1 if totals[2] else 0
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -353,6 +427,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--wants", default=str(WANTS))
     parser.add_argument("--only", default="", help="subjects (or photo ids), comma-separated")
     parser.add_argument("--check", action="store_true", help="look at the library itself")
+    parser.add_argument("--store", action="store_true", help="keep the library's crops on R2")
     parser.add_argument("--out", default="real_photo_sheets")
     args = parser.parse_args(argv)
     out_dir = Path(args.out)
@@ -360,6 +435,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     only = [s.strip() for s in args.only.split(",") if s.strip()]
     if args.check:
         return check(only, out_dir)
+    if args.store:
+        return store(only, out_dir)
     wants = json.loads(Path(args.wants).read_text(encoding="utf-8"))
     return find(wants, only, out_dir)
 

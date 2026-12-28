@@ -5,21 +5,24 @@ name: Find real photos
 # they are looked at: candidates for the subjects in data/real_photo_wants.json,
 # or the library itself as the videos crop it, printed into the log as contact
 # sheets (scripts/rehearse_video.py --sheets-from turns the log back into
-# pictures). Read-only: no secret, no commit.
+# pictures). That reads only: no secret, no commit.
+#
+# On main, a change to the library stores its new crops with the network's own
+# files (R2, photos/), so a render never waits for an agency's server.
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'find = candidates for the wants file, check = the library as the videos crop it'
+        description: 'find = candidates for the wants file, check = the library as the videos crop it, store = keep new crops on R2'
         type: choice
-        options: ['find', 'check']
+        options: ['find', 'check', 'store']
         default: 'check'
       only:
         description: 'Subjects (or photo ids), comma-separated; empty = all'
         default: ''
   push:
-    branches: ['claude/**']
+    branches: ['main', 'claude/**']
     paths:
       - 'data/real_photo_wants.json'
       - 'site/data/real_photos.json'
@@ -34,7 +37,10 @@ concurrency:
 jobs:
   look:
     runs-on: ubuntu-26.04
-    timeout-minutes: 30
+    timeout-minutes: 45
+    env:
+      IN_MODE: ${{ inputs.mode || (github.ref == 'refs/heads/main' && 'store') || 'both' }}
+      IN_ONLY: ${{ inputs.only }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -49,13 +55,19 @@ jobs:
           skip-checkout: 'true'
 
       - name: Print the contact sheets
-        env:
-          IN_MODE: ${{ inputs.mode || 'both' }}
-          IN_ONLY: ${{ inputs.only }}
+        if: env.IN_MODE != 'store'
         run: |
-          if [ "${IN_MODE}" != "check" ] && [ -f data/real_photo_wants.json ]; then
+          if [ "${IN_MODE}" != "check" ]; then
             python scripts/find_real_photos.py --only "${IN_ONLY}"
           fi
-          if [ "${IN_MODE}" != "find" ] && [ -f site/data/real_photos.json ]; then
+          if [ "${IN_MODE}" != "find" ]; then
             python scripts/find_real_photos.py --check --only "${IN_ONLY}"
           fi
+
+      - name: Store the new crops
+        if: env.IN_MODE == 'store'
+        env:
+          R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python scripts/find_real_photos.py --store --only "${IN_ONLY}"

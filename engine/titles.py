@@ -37,6 +37,7 @@ __all__ = [
     "NEWSLETTER_SUBJECT_MAX",
     "EMAIL_ALSO_LINE_MAX",
     "X_ITEM_TITLE_MAX",
+    "PHOTO_LABEL_MAX",
     "ELLIPSIS",
     "clip_words",
     "fit_first_clause",
@@ -125,6 +126,11 @@ CHAPTER_CARD_MAX = 48
 #: gate like the chapter card: a longer title gives its first clause whole
 #: (``fit_first_clause``) or no label, never a cut sentence.
 STORY_LABEL_MAX = 64
+
+#: One line of the label on a real photograph in a video: what it shows, or
+#: whose it is (``engine.real_photos.label``). Set small, on one row of a
+#: Short 1080 px wide.
+PHOTO_LABEL_MAX = 64
 
 #: Offshore North glossary page (Sep 19 2026): a Plain Sailing archive entry
 #: is titled from the segment's FIRST SENTENCE (the digest has no segment
