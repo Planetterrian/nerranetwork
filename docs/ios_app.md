@@ -132,8 +132,9 @@ front page and one on a paired show's page. It reads
 
 ## Nerra Personal bought in the app (Dec 21 2026)
 
-`workers/gallery/src/iap.ts` and `apple.ts`. Off until `APPLE_IAP = "on"` in
-`wrangler.toml`; every route answers 503 before that.
+`workers/gallery/src/iap.ts` and `apple.ts`. On since Dec 28 2026
+(`APPLE_IAP = "on"` in `wrangler.toml`; with `"off"` every route answers 503
+and the app hides its plans).
 
 | Route | Who calls it | What it does |
 | --- | --- | --- |
@@ -166,8 +167,10 @@ Rules:
   on the device. Only Apple can cancel it.
 - Sandbox purchases (TestFlight, App Review) are accepted unless
   `APPLE_IAP_SANDBOX = "off"`. Apple's review needs them.
-- Before turning the switch on: the products exist in App Store Connect, and
-  the app's Server Notifications V2 URL (production and sandbox) is
+- App Store Connect, set Dec 28 2026: Nerra Personal $4.99 and Personal News
+  Network $8.99 a month in one group (Personal News Network above), Remove
+  promotions $9.99 once; no Family Sharing. The Server Notifications V2 URL
+  (production and sandbox) is
   `https://api.nerranetwork.com/api/apple/notifications`. Renewals and
   cancellations arrive only there. As a backstop, the batch export leaves
   out an Apple membership a week past its paid period (`apple_lapsed` in the
