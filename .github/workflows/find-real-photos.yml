@@ -1,6 +1,6 @@
 name: Find real photos
 
-# The videos' real-photo library (site/data/real_photos.json, engine/
+# The videos' real-photo library (data/real_photos.json, engine/
 # real_photos.py) holds only photographs somebody has looked at. This is how
 # they are looked at: candidates for the subjects in data/real_photo_wants.json,
 # or the library itself as the videos crop it, printed into the log as contact
@@ -25,7 +25,7 @@ on:
     branches: ['main', 'claude/**']
     paths:
       - 'data/real_photo_wants.json'
-      - 'site/data/real_photos.json'
+      - 'data/real_photos.json'
 
 permissions:
   contents: read
@@ -37,7 +37,13 @@ concurrency:
 jobs:
   look:
     runs-on: ubuntu-26.04
-    timeout-minutes: 45
+    # Every original is fetched whole, some over 100 MB: about ten a minute, so
+    # the library is done in quarters, side by side.
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     env:
       IN_MODE: ${{ inputs.mode || (github.ref == 'refs/heads/main' && 'store') || 'both' }}
       IN_ONLY: ${{ inputs.only }}
@@ -57,11 +63,11 @@ jobs:
       - name: Print the contact sheets
         if: env.IN_MODE != 'store'
         run: |
-          if [ "${IN_MODE}" != "check" ]; then
+          if [ "${IN_MODE}" != "check" ] && [ "${{ matrix.part }}" = 1 ]; then
             python scripts/find_real_photos.py --only "${IN_ONLY}"
           fi
           if [ "${IN_MODE}" != "find" ]; then
-            python scripts/find_real_photos.py --check --only "${IN_ONLY}"
+            python scripts/find_real_photos.py --check --only "${IN_ONLY}" --part "${{ matrix.part }}/4"
           fi
 
       - name: Store the new crops
@@ -70,4 +76,4 @@ jobs:
           R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: python scripts/find_real_photos.py --store --only "${IN_ONLY}"
+        run: python scripts/find_real_photos.py --store --only "${IN_ONLY}" --part "${{ matrix.part }}/4"

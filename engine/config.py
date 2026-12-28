@@ -1371,6 +1371,12 @@ class YouTubeConfig:
     # reuse the English storyboard at no cost; every other dub Short gets four
     # pictures of its own story, about $0.08. False = the episode's pictures.
     shorts_storyboard_dubs: bool = True
+    # Dec 28 2026 — a story that names a spacecraft, a world or a launch site
+    # somebody has photographed shows that photograph among its drawn pictures,
+    # captioned and credited on screen (engine/real_photos.py; the library is
+    # data/real_photos.json). The English long-form and every Short. No
+    # model cost. Register real-photos-2026-12-28.
+    real_photos: bool = False
     # Nov 24 2026 — the EN long-form opens on the story: the map sentence is
     # spliced out of the YouTube long-form's source (and its captions,
     # chapters and cards move with it) the same way as the hook Short.
@@ -1399,9 +1405,11 @@ class YouTubeConfig:
     # the whole story. "off" | "ab" (hash of show and episode, own salt) |
     # "on". Experiment long-form-story-body-2026-12-01.
     long_form_story_body: str = "off"
-    long_form_story_seconds_per_shot: float = 30.0
-    long_form_story_max_shots_per_story: int = 4
-    long_form_story_max_shots: int = 24
+    # Dec 28 2026: a picture for every 15 s of a story (it was 30, and each
+    # picture came back once or twice): about ten more a video, $0.20.
+    long_form_story_seconds_per_shot: float = 15.0
+    long_form_story_max_shots_per_story: int = 6
+    long_form_story_max_shots: int = 36
 
     # End-screen CTA card on Shorts (May 2026). When enabled, the last
     # ``shorts_end_card_duration_seconds`` of the Shorts MP4 overlay a

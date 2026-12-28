@@ -281,7 +281,8 @@ def _ru_long_description(config, ru_desc: str, *,
                          episode_num: int = 0,
                          kind: str = "long",
                          variant: str = "",
-                         on: str = "") -> str:
+                         on: str = "",
+                         real_photos: str = "") -> str:
     """RU description with a funnel-tagged, Russian-language destination.
 
     Before July 2026 this linked the bare English homepage with no UTM:
@@ -290,7 +291,8 @@ def _ru_long_description(config, ru_desc: str, *,
     resolves ``funnel.destinations.ru`` (the Russian landing page for
     shows in the pilot) and falls back to the show page for everyone
     else, so an un-piloted show's only change is that its clicks are now
-    countable.
+    countable. *real_photos* are the credits of the photographs it shows
+    (``engine.real_photos``).
     """
     from engine import funnel as _funnel
 
@@ -315,6 +317,8 @@ def _ru_long_description(config, ru_desc: str, *,
             _bl = ""
         if _bl:
             lines += ["", _bl]
+    if real_photos:
+        lines += ["", real_photos]
     lines += ["", _AI_DISCLOSURE_RU]
     tags = _hashtags(config)
     if tags:
@@ -1193,7 +1197,8 @@ def publish_ru_dub(
                         title=short_title,
                         description=_ru_long_description(
                             config, ru_desc,
-                            episode_num=episode_num, kind="short"),
+                            episode_num=episode_num, kind="short",
+                            real_photos=_visuals.photo_credits),
                         tags=_dub_tags(config, opening_text or ru_title),
                         category_id=int(getattr(yt, "category_id", 28)),
                         default_language="ru",
@@ -1269,6 +1274,7 @@ def publish_ru_dub(
                         map_cut_s=_map_cut_s,
                         variant=_motion_variant,
                         pictures=_visuals.pictures,
+                        photos=_visuals.photos,
                         index_path=PROJECT_ROOT / config.episode.output_dir
                         / "youtube_videos.ru.json")
                     # Shorts never join the PODCAST playlist (YouTube

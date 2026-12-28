@@ -9867,8 +9867,15 @@ def _publish_youtube(
         max(4, min(_scene_cap, len(_scene_briefs) or _scene_cap))
         if _long_form_produced else 1
     )
+    # ---- Real photographs (Dec 28 2026, engine/real_photos.py) ----
+    # A story that names something a camera has seen shows that photograph
+    # between its drawn pictures. Chosen first, so that nothing is drawn for a
+    # cut a photograph takes; put into the schedule once there is one.
+    _photo_windows: list = []
+    _photo_own: dict = {}
+    _long_photos = None
     # ---- Story body (Dec 1 2026, engine/story_body.py) ----
-    # In the story arm the 16:9 set is one picture per ~30 s of each
+    # In the story arm the 16:9 set is a picture per ~15 s of each
     # story's airtime, written as different shots of that story, and the
     # long-form shows each story only its own. Off / control / any
     # shortfall keeps everything above exactly as it was.
@@ -9878,18 +9885,24 @@ def _publish_youtube(
             and not recap_pool_used):
         try:
             from engine import story_body as _sb
+            from engine.audio import get_audio_duration as _sb_dur
+            _sb_chapters = None
+            if chapters_path is not None and Path(chapters_path).exists():
+                _sb_chapters = json.loads(
+                    Path(chapters_path).read_text(encoding="utf-8"))
+            _sb_story = dict(audio_duration_s=float(_sb_dur(str(final_mp3)) or 0.0),
+                             headlines=list(_scene_contexts or []),
+                             digest_text=digest_text or "")
+            if bool(getattr(yt, "real_photos", False)) and _sb_chapters:
+                from engine.real_photos import for_windows
+                _photo_windows = _sb.story_windows(_sb_chapters, **_sb_story)
+                _photo_own, _long_photos = for_windows(
+                    config, _photo_windows, episode_num=episode_num, folder=work_dir)
             if _sb.mode(config) != "off":
-                _sb_chapters = None
-                if chapters_path is not None and Path(chapters_path).exists():
-                    _sb_chapters = json.loads(
-                        Path(chapters_path).read_text(encoding="utf-8"))
-                from engine.audio import get_audio_duration as _sb_dur
                 _story_body = _sb.plan(
                     config, episode_num=episode_num, chapters=_sb_chapters,
-                    audio_duration_s=float(_sb_dur(str(final_mp3)) or 0.0),
-                    headlines=list(_scene_contexts or []),
-                    digest_text=digest_text or "", tracker=tracker,
-                )
+                    tracker=tracker, **_sb_story,
+                    photographed={i: len(p) for i, p in _photo_own.items()})
                 result.update(_story_body.as_metric())
                 if _story_body.active:
                     _fresh_long_scene_count = len(_story_body.briefs)
@@ -10292,7 +10305,8 @@ def _publish_youtube(
                     float(getattr(config.audio, "voice_intro_delay", 0.0) or 0.0))
             _sb_sched = (_sb.plan_story_schedule(
                 _story_body.windows, _sb_shots, _sb_filler, _ep_duration,
-                transcript_words=_sb_words) if len(_sb_shots) >= 2 else [])
+                transcript_words=_sb_words,
+                closer=_sb.close_up) if len(_sb_shots) >= 2 else [])
             if len(_sb_sched) >= 2:
                 _visual_plan["scene_schedule"] = _sb_sched
                 _visual_plan["mode"] = "story_schedule"
@@ -10307,6 +10321,21 @@ def _publish_youtube(
             logger.warning("Story body schedule skipped: %s", exc)
             result["long_form_story_body"] = "story_body_fallback"
             result["long_form_story_body_reason"] = f"schedule raised: {exc}"
+
+    # ---- The real photographs chosen above, on the schedule's own cuts ----
+    # Labelled while they are on screen. The video's first picture is never one.
+    if _long_photos is not None:
+        try:
+            from engine.real_photos import weave
+            if _visual_plan.get("scene_schedule"):
+                _visual_plan["scene_schedule"] = weave(
+                    _visual_plan["scene_schedule"], _photo_windows, _photo_own)
+            _long_photos = _long_photos.only(
+                p for p, _s in _visual_plan.get("scene_schedule") or [])
+            result["real_photos_long"] = _long_photos.ids()
+        except Exception as exc:  # noqa: BLE001 — the drawn pictures stay
+            logger.warning("Real photographs skipped: %s", exc)
+            _long_photos = None
 
     # ---- Long-form motion opening (Dec 1 2026, engine/long_form_motion.py) ----
     # Proposal 6 of the Nov 29 video review: the first seconds of the EN
@@ -10542,6 +10571,7 @@ def _publish_youtube(
                                and chapters_path.exists() else None),
                 fact_cards=_fact_cards,
                 overlays=_lf_overlays,
+                picture_labels=_long_photos.labels() if _long_photos else None,
                 opening_clip=(_long_motion.clip_path
                               if _long_motion is not None else None),
                 opening_clip_seconds=(_long_motion.seconds
@@ -10657,6 +10687,8 @@ def _publish_youtube(
                     chapters_path=chapters_path if chapters_path.exists() else None,
                     photo_attribution=pexels_attribution,
                     footage_attribution=_broll_credits,
+                    real_photos=(_long_photos.description()
+                                 if _long_photos else ""),
                     optimized_title=yt_title,
                 )
                 if _release_on:
@@ -10728,6 +10760,7 @@ def _publish_youtube(
                         thumbnail=str(result.get("thumbnail_design") or ""),
                         motion=str(result.get("long_form_motion") or ""),
                         story_body=str(result.get("long_form_story_body") or ""),
+                        photos=len(result.get("real_photos_long") or []),
                         release=_release_arm,
                         # Dec 20 2026: the network's own file for this
                         # long-form, when it keeps one (the video podcast
@@ -11421,6 +11454,7 @@ def _publish_youtube(
                     # (engine.hook_short_motion.plan_story_motion).
                     _short_shots: list = []
                     _short_clips: dict = {}
+                    _short_photos = None
                     if _board_on:
                         _board_pics = list(_short_visuals["scene_paths"])
                         if _hook_motion_clip is not None:
@@ -11447,14 +11481,25 @@ def _publish_youtube(
                                     _hook_motion.fallback_reason = (
                                         f"full motion: {_story_motion.reason}")
                                 result.update(_hook_motion.as_metric())
-                        from engine.short_storyboard import shots_for
+                        from engine.short_storyboard import shots_for, story_text
+                        if getattr(config.youtube, "real_photos", False):
+                            from engine.real_photos import ShortPhotos
+                            _photo_hook = this_hook or hook or ""
+                            _short_photos = ShortPhotos(
+                                config, episode_num=episode_num, folder=work_dir,
+                                headline=_photo_hook, taken=_short_clips,
+                                story=story_text(digest_text or "", _photo_hook,
+                                                 " ".join(_hook_board.contexts)))
                         _short_shots = shots_for(
                             _board_pics, _src_words,
                             this_offset - _caption_offset, duration,
                             end_card_s=_end_card_dur if _end_card_enabled else 0.0,
-                            beats=_hook_board.beats, clips=_short_clips)
+                            beats=_hook_board.beats, clips=_short_clips,
+                            photos=_short_photos)
                         result["shorts_storyboard_shots"] = len(_short_shots)
                         result["shorts_storyboard_pictures"] = len(_board_pics)
+                        if _short_photos is not None:
+                            result["real_photos_short"] = _short_photos.shown.ids()
 
                     _short_broll: list = []
                     if (not _ab_on
@@ -11584,6 +11629,8 @@ def _publish_youtube(
                                             in _short_clips.items() if _b > 0},
                                 pictures=(len(_short_visuals["scene_paths"])
                                           if _board_on else 0),
+                                photos=(_short_photos.record()
+                                        if _short_photos is not None else None),
                                 model=_hook_motion.model,
                                 date=today.isoformat(),
                                 upload=not (getattr(args, "test", False)
@@ -11713,6 +11760,8 @@ def _publish_youtube(
                         # a window excerpt often has no proper nouns and
                         # collapsed the clickable tag row to #Shorts.
                         topic_hook=hook,
+                        real_photos=(_short_photos.shown.description()
+                                     if _short_photos is not None else ""),
                     )
                     upload_thumb = (
                         this_short_thumb_path
@@ -11820,6 +11869,8 @@ def _publish_youtube(
                             identity=((result.get("shorts_identity_arm") or "")
                                       if short_idx == 0 else ""),
                             pictures="story" if _short_shots else "",
+                            photos=(len(_short_photos.on)
+                                    if _short_photos is not None else 0),
                             index_path=digests_dir / "youtube_videos.json",
                         )
                     except Exception as _exc:

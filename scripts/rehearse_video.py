@@ -355,7 +355,8 @@ REPORT_KEYS = (
     "shorts_storyboard_beats", "shorts_storyboard_pictures", "shorts_storyboard_shots",
     "hook_short_motion", "hook_short_motion_clips", "hook_short_motion_cost_usd",
     "hook_short_motion_reason", "shorts_map_cut_s", "caption_names_respelled",
-    "shorts_end_card_generated", "x_clip_variant",
+    "shorts_end_card_generated", "x_clip_variant", "real_photos_long",
+    "real_photos_short",
 )
 
 
@@ -488,7 +489,9 @@ def main(argv=None) -> int:
              f" {c.get('shorts_storyboard_pictures', 0)} pictures in"
              f" {c.get('shorts_storyboard_shots', 0)} shots,"
              f" {c.get('hook_short_motion_clips', 0)} clips"
-             f" (${float(c.get('hook_short_motion_cost_usd') or 0):.2f})"]
+             f" (${float(c.get('hook_short_motion_cost_usd') or 0):.2f})",
+             f"- real photographs: {len(c.get('real_photos_long') or [])} in the"
+             f" long-form, {len(c.get('real_photos_short') or [])} in the hook Short"]
     lines += [f"- {lang} dub: {o.get('status')} in {o['seconds'] / 60:.1f} min"
               for lang, o in dub_outcomes.items()]
     lines += ["", "| file | channel | duration | size | frame | title |",

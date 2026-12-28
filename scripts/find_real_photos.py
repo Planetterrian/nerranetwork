@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Find and check photographs for the videos' real-photo library (Dec 28 2026).
 
-``site/data/real_photos.json`` (read by ``engine.real_photos``) holds only
+``data/real_photos.json`` (read by ``engine.real_photos``) holds only
 photographs somebody has LOOKED at: what they show, whose they are, that
 nobody in them can be recognised, and that the crop holds the subject. This is
 the tool for looking. It runs from Actions ("Find real photos"), where NASA's
@@ -303,20 +303,24 @@ def find(wants: Dict[str, dict], only: List[str], out_dir: Path) -> int:
     return 0 if found or not wants else 1
 
 
-def _chosen(only: List[str]):
+def _chosen(only: List[str], part: str = "1/1") -> Dict[int, object]:
+    """``{place in the library: photo}``, for this part of the work: ``2/4`` is
+    the second quarter (the workflow runs the quarters side by side)."""
     from engine import real_photos
 
-    return [p for p in real_photos.library().photos
-            if not only or p.id in only or set(only) & set(p.subjects)]
+    chosen = [(i, p) for i, p in enumerate(real_photos.library().photos)
+              if not only or p.id in only or set(only) & set(p.subjects)]
+    n, of = (int(x) for x in part.split("/"))
+    return dict(chosen[len(chosen) * (n - 1) // of:len(chosen) * n // of])
 
 
 def _aspects(photo) -> List[str]:
     return [a for a, on in (("16:9", photo.wide), ("9:16", photo.upright)) if on]
 
 
-def _each(photos, work) -> Dict[str, object]:
-    """``{photo id: work(photo)}``: NASA's server takes a few at a time,
-    Commons one after the other, and patiently."""
+def _each(photos, work):
+    """``work(photo)`` for each, in order, as they are done: NASA's server takes
+    a few at a time, Commons one after the other, and patiently."""
     from PIL import Image
 
     from engine import real_photos
@@ -328,17 +332,19 @@ def _each(photos, work) -> Dict[str, object]:
     with ThreadPoolExecutor(max_workers=6) as many, ThreadPoolExecutor(max_workers=1) as one:
         jobs = {p.id: many.submit(work, p) for p in others}
         jobs.update({p.id: one.submit(work, p) for p in commons})
-        return {key: job.result() for key, job in jobs.items()}
+        for photo in photos:
+            yield jobs[photo.id].result()
 
 
-def check(only: List[str], out_dir: Path) -> int:
+def check(only: List[str], out_dir: Path, part: str = "1/1") -> int:
     """Every library photo as a video would crop it: wide, and beside it upright."""
     from PIL import Image
 
     from engine import real_photos
     from scripts.rehearse_video import print_sheet
 
-    photos = _chosen(only)
+    chosen = _chosen(only, part)
+    photos = list(chosen.values())
     high = 200
 
     def pair(photo):
@@ -361,25 +367,25 @@ def check(only: List[str], out_dir: Path) -> int:
             left.unlink()
         return cell, sizes
 
-    made = _each(photos, pair)
-    per_sheet = 24
-    for at in range(0, len(photos), per_sheet):
-        part = photos[at:at + per_sheet]
-        sheet = out_dir / f"check_{at // per_sheet:02d}.jpg"
-        if draw_sheet([made[p.id][0] for p in part],
-                      [f"{at + i} {' '.join(p.subjects)}" for i, p in enumerate(part)],
-                      sheet, columns=4, tile=(480, high + 4)):
-            print_sheet(sheet)
-    failed = 0
-    for i, photo in enumerate(photos):
-        sizes = made[photo.id][1]
+    # Each sheet is printed when its photographs are done: a job that runs out
+    # of time has still shown most of them.
+    per_sheet, cells, failed = 24, [], 0
+    for (i, photo), (cell, sizes) in zip(chosen.items(), _each(photos, pair)):
         failed += "failed" in sizes
-        print(f"PHOTO {i} {photo.id} | {' '.join(sizes)} | {photo.shows} | {photo.credit_line}")
+        print(f"PHOTO {i} {photo.id} | {' '.join(sizes)} | {photo.shows} | {photo.credit_line}",
+              flush=True)
+        cells.append((cell, f"{i} {' '.join(photo.subjects)}"))
+        if len(cells) == per_sheet or photo is photos[-1]:
+            sheet = out_dir / f"check_to_{i:03d}.jpg"
+            if draw_sheet([c for c, _t in cells], [t for _c, t in cells], sheet,
+                          columns=4, tile=(480, high + 4)):
+                print_sheet(sheet)
+            cells = []
     logger.info("%d photos, %d could not be prepared", len(photos), failed)
     return 1 if failed else 0
 
 
-def store(only: List[str], out_dir: Path) -> int:
+def store(only: List[str], out_dir: Path, part: str = "1/1") -> int:
     """Keep each crop with the network's own files, unless it is there."""
     import os
 
@@ -417,7 +423,8 @@ def store(only: List[str], out_dir: Path) -> int:
             left.unlink()
         return kept, there, failed
 
-    totals = [sum(col) for col in zip(*_each(_chosen(only), keep).values())] or [0, 0, 0]
+    photos = list(_chosen(only, part).values())
+    totals = [sum(col) for col in zip(*_each(photos, keep))] or [0, 0, 0]
     logger.info("%d crops stored, %d already there, %d failed", *totals)
     return 1 if totals[2] else 0
 
@@ -428,15 +435,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--only", default="", help="subjects (or photo ids), comma-separated")
     parser.add_argument("--check", action="store_true", help="look at the library itself")
     parser.add_argument("--store", action="store_true", help="keep the library's crops on R2")
+    parser.add_argument("--part", default="1/1", help="2/4 = the second quarter of the library")
     parser.add_argument("--out", default="real_photo_sheets")
     args = parser.parse_args(argv)
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     only = [s.strip() for s in args.only.split(",") if s.strip()]
     if args.check:
-        return check(only, out_dir)
+        return check(only, out_dir, args.part)
     if args.store:
-        return store(only, out_dir)
+        return store(only, out_dir, args.part)
     wants = json.loads(Path(args.wants).read_text(encoding="utf-8"))
     return find(wants, only, out_dir)
 

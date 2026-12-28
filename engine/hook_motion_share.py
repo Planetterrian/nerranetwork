@@ -97,6 +97,7 @@ def publish(config, episode: int, *, variant: str, clip: Optional[Path] = None,
             seconds: float = 0.0, model: str = "", date: str = "",
             more_clips: Optional[Mapping[int, Tuple[Path, float]]] = None,
             pictures: int = 0,
+            photos: Optional[Mapping[int, str]] = None,
             project_root: Optional[Path] = None,
             upload: bool = True) -> Optional[dict]:
     """Record the EN hook Short's arm (and share its clip). Never raises.
@@ -104,8 +105,9 @@ def publish(config, episode: int, *, variant: str, clip: Optional[Path] = None,
     *more_clips* (Dec 28 2026) are the later beats' clips of a full-motion
     Short, ``{beat: (path, seconds)}``, and *pictures* how many pictures the
     Short was cut from, so a dub that is missing one never lays a clip over
-    another picture's beat. Returns the row written, or None when nothing
-    could be written.
+    another picture's beat. *photos* (``{beat: id}``) are the real photographs
+    it shows (``engine.real_photos``). Returns the row written, or None when
+    nothing could be written.
     """
     try:
         url = ""
@@ -127,6 +129,8 @@ def publish(config, episode: int, *, variant: str, clip: Optional[Path] = None,
             row["model"] = model
         if pictures:
             row["pictures"] = int(pictures)
+        if photos:
+            row["photos"] = {str(beat): str(key) for beat, key in photos.items()}
         if url and more_clips:
             row["clips"] = [
                 {"beat": int(beat), "url": more_url, "seconds": round(float(secs), 2)}
@@ -231,6 +235,20 @@ def later_clips(config, episode: int, work_dir: Path, *, pictures: int = 0,
     except Exception as exc:  # noqa: BLE001 — the dub opens on the first clip alone
         logger.warning("[%s] later hook clips unavailable for the dub: %s",
                        getattr(config, "slug", "?"), exc)
+        return {}
+
+
+def photos_for_dub(config, episode: int, *,
+                   project_root: Optional[Path] = None) -> Optional[Dict[int, str]]:
+    """``{beat: id}`` of the photographs the EN hook Short shows, ``{}`` when it
+    shows none, ``None`` when it recorded nothing. Never raises."""
+    try:
+        row = row_for(config, episode, project_root)
+        return None if row is None else {
+            int(beat): str(key) for beat, key in (row.get("photos") or {}).items()}
+    except Exception as exc:  # noqa: BLE001 — the dub shows its drawn pictures
+        logger.warning("[%s] photographs of ep%s unreadable: %s",
+                       getattr(config, "slug", "?"), episode, exc)
         return {}
 
 

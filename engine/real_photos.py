@@ -7,7 +7,7 @@ in the wrong places, a rocket that never flew. In the 35 episodes before this,
 named something a camera has already seen, and most of those photographs are in
 the public domain.
 
-THE LIBRARY is ``site/data/real_photos.json``. Nothing is searched for while an
+THE LIBRARY is ``data/real_photos.json``. Nothing is searched for while an
 episode is made: every photograph in it was looked at first (Actions "Find real
 photos", ``scripts/find_real_photos.py``) for what it shows, whose it is and
 what the crop keeps. Public domain, CC0 and CC BY only. The same job stores each
@@ -37,27 +37,30 @@ import math
 import re
 import time
 import zlib
+from collections import Counter
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 logger = logging.getLogger(__name__)
 
-LIBRARY_PATH = Path(__file__).resolve().parent.parent / "site" / "data" / "real_photos.json"
+LIBRARY_PATH = Path(__file__).resolve().parent.parent / "data" / "real_photos.json"
 
 #: What may be shown in a video that carries sponsors. Never share-alike,
 #: never non-commercial.
 LICENCES = ("public domain", "CC0", "CC BY 2.0", "CC BY 2.5", "CC BY 3.0", "CC BY 4.0")
 #: How particular a subject is. A story about a rover on Mars shows the rover.
-KINDS = ("craft", "place", "world", "sky")
+KINDS = ("event", "craft", "telescope", "place", "world", "sky")
 #: The delivered size of a generated picture, which these are cropped to.
 SIZES = {"16:9": (2816, 1584), "9:16": (1584, 2816)}
 #: A photograph smaller than this across the crop looks soft on a phone.
 MIN_CROP = {"16:9": 1280, "9:16": 900}
-#: Photographs in one story of a long video, and in one Short.
+#: Photographs in one story of a long video and in one Short, and of one
+#: subject in either: a daily show tells several stories about one rocket.
 PER_STORY = 2
 PER_SHORT = 2
+PER_SUBJECT = 3
 #: Where the crops are kept: a prefix of its own in the public bucket.
 R2_PREFIX = "photos"
 STORE = f"https://audio.nerranetwork.com/{R2_PREFIX}"
@@ -99,6 +102,10 @@ class Subject:
         if self.beside and not any(_name_re(w.lower()).search(near) for w in self.beside):
             return -1
         return min(hits)
+
+    def times(self, text: str) -> int:
+        """How many times *text* names it."""
+        return len({m.start() for name in self.names for m in _name_re(name).finditer(text)})
 
 
 @lru_cache(maxsize=None)
@@ -146,9 +153,13 @@ class Library:
     photos: Tuple[Photo, ...]
 
     def of(self, subject: str) -> List[Photo]:
-        """The photographs of *subject*, those that are mainly of it first."""
-        return ([p for p in self.photos if p.subjects[0] == subject]
-                + [p for p in self.photos if subject in p.subjects[1:]])
+        """The photographs that are mainly of *subject*; of a rocket or a
+        spacecraft, also those where it stands second: on its pad, in a landing,
+        under its cargo."""
+        craft = self.subjects[subject].kind == "craft"
+        return [p for p in self.photos if p.subjects[0] == subject
+                or (craft and p.subjects[1:2] == (subject,)
+                    and self.subjects[p.subjects[0]].kind in ("event", "craft", "place"))]
 
 
 def _photo(row: dict) -> Photo:
@@ -207,43 +218,95 @@ def _first_sentences(text: str, limit: int = 2) -> str:
 
 
 def _stride(n: int) -> int:
-    """A step that visits all *n* photographs before it returns to one."""
-    return next((s for s in range(2, n + 2) if math.gcd(s, n) == 1), 1) if n > 2 else 1
+    """A step that visits all *n* photographs before it returns to one, and
+    passes over the ones the last episode showed."""
+    return next((s for s in range(PER_SUBJECT, n + PER_SUBJECT) if math.gcd(s, n) == 1), 1)
+
+
+def _spread(photos: Sequence[Photo]) -> List[Photo]:
+    """*photos* with those of one caption, and of one main subject, as far apart
+    as they go: a story that shows two shows a launch and a landing."""
+    captions: Counter = Counter()
+    mains: Counter = Counter()
+    ranks = []
+    for photo in photos:
+        ranks.append((captions[photo.shows], mains[photo.subjects[0]]))
+        captions[photo.shows] += 1
+        mains[photo.subjects[0]] += 1
+    return [photos[i] for i in sorted(range(len(photos)), key=ranks.__getitem__)]
 
 
 class Chooser:
-    """One video's photographs: none twice, and a different start each episode."""
+    """One video's photographs: none twice, and different ones each episode."""
 
     def __init__(self, slug: str, episode: int, lib: Optional[Library] = None):
         self.lib = lib or library()
         self.turn = int(episode) + zlib.crc32(str(slug).encode())
-        self.used: set = set()
+        self.used: List[Photo] = []
+
+    def _subjects(self, headline: str, story: str) -> List[str]:
+        """What one story is about: the things its headline names, and the world
+        its first two sentences name beside them (a rover's planet; a second
+        rocket or telescope named there is somebody else's). When the headline
+        names nothing, what its first sentence names or the two name twice."""
+        subjects = subjects_in(headline, self.lib, around=story)
+        headline_names = bool(subjects)
+        opening = _first_sentences(story)
+        first = subjects_in(_first_sentences(story, 1), self.lib, around=story)
+        for key in subjects_in(opening, self.lib, around=story):
+            subject = self.lib.subjects[key]
+            if key not in subjects and (
+                    subject.kind == "world" if headline_names
+                    else key in first or subject.times(opening) > 1):
+                subjects.append(key)
+        return subjects
 
     def take(self, headline: str, story: str = "", *, limit: int = PER_STORY,
              upright: bool = False) -> List[Photo]:
-        """Up to *limit* photographs for one story: of what its headline names,
-        else of what its first two sentences name."""
-        subjects = subjects_in(headline, self.lib, around=story)
-        # The planet a named rover stands on is the same story; a second
-        # telescope or rocket named further on is somebody else's.
-        for key in subjects_in(_first_sentences(story), self.lib, around=story):
-            if key not in subjects and (not subjects or self.lib.subjects[key].kind == "world"):
-                subjects.append(key)
+        """Up to *limit* photographs for one story, one in turn of each thing it
+        is about. One that also shows something the story is not about is the
+        story's only photograph, or is not shown."""
+        subjects = self._subjects(headline, story)
+        named = set(subjects_in(f"{headline}\n{story}", self.lib))
         out: List[Photo] = []
-        for key in subjects:
-            pool = [p for p in self.lib.of(key) if (p.upright if upright else p.wide)]
-            if not pool:
-                continue
-            start = self.turn * _stride(len(pool))
-            for i in range(len(pool)):
-                photo = pool[(start + i) % len(pool)]
-                if photo.id in self.used:
-                    continue
-                self.used.add(photo.id)
-                out.append(photo)
-                if len(out) >= limit:
-                    return out
+        while subjects and len(out) < limit:
+            for key in list(subjects):
+                photo = self._next(key, named, upright, first=not out)
+                if photo is None:
+                    subjects.remove(key)
+                elif len(out) < limit:
+                    self.used.append(photo)
+                    out.append(photo)
         return out
+
+    def _clash(self, photo: Photo, named: set) -> bool:
+        """True when it also shows something the story is not about: another
+        launch site or telescope than the one it names, or, beside a rocket, a
+        spacecraft or a world it does not name. (Beside a world or a galaxy the
+        spacecraft is only where the picture was taken from.)"""
+        kind = {key: subject.kind for key, subject in self.lib.subjects.items()}
+        theirs = {kind[s] for s in named} & {"place", "telescope"}
+        if kind[photo.subjects[0]] not in ("world", "sky"):
+            theirs |= {"craft", "world"}
+        return any(kind[s] in theirs for s in photo.subjects if s not in named)
+
+    def _next(self, key: str, named: set, upright: bool, *, first: bool) -> Optional[Photo]:
+        """This episode's next photograph of *key*. A story's first is taken
+        where the story happens, when there is one from there."""
+        pool = self.lib.of(key)
+        if sum(p in self.used for p in pool) >= PER_SUBJECT:
+            return None
+        pool = [p for p in pool if (p.upright if upright else p.wide)]
+        fits = [p for p in pool if not self._clash(p, named)]
+        there = {s for s in named if self.lib.subjects[s].kind == "place"}
+        shown = {p.shows for p in self.used}
+        for some in ([p for p in fits if there & set(p.subjects)], fits, pool) if first else (fits,):
+            start = self.turn * _stride(len(some)) % len(some) if some else 0
+            some = _spread(some)
+            left = [p for p in some[start:] + some[:start] if p not in self.used]
+            if left:
+                return min(left, key=lambda p: p.shows in shown)
+        return None
 
 
 # ------------------------------------------------------------- the picture
@@ -385,46 +448,27 @@ class Shown:
     def __bool__(self) -> bool:
         return bool(self.by_path)
 
-    @property
-    def photos(self) -> List[Photo]:
-        return list(dict.fromkeys(self.by_path.values()))
+    def only(self, pictures: Iterable[Path]) -> "Shown":
+        """Those of them that are among *pictures*, in the order they appear."""
+        on = dict.fromkeys(Path(p) for p in pictures)
+        return Shown({p: self.by_path[p] for p in on if p in self.by_path})
 
-    def windows(self, shots: Sequence[Tuple[Path, float]], *, until: Optional[float] = None,
-                lang: str = "en") -> List[Tuple[float, float, Tuple[str, ...]]]:
-        """``[(start, end, lines)]``: the :func:`label` of each photograph among
-        *shots* (``(picture, seconds)`` in screen order), none past *until*."""
-        out: List[Tuple[float, float, Tuple[str, ...]]] = []
-        at = 0.0
-        for path, seconds in shots:
-            photo = self.by_path.get(Path(path))
-            end = at + float(seconds)
-            if photo is not None:
-                stop = end if until is None else min(end, float(until))
-                if stop - at >= 0.8:
-                    text = label(photo, lang)
-                    if out and out[-1][2] == text and at - out[-1][1] < 0.05:
-                        out[-1] = (out[-1][0], stop, text)
-                    else:
-                        out.append((at, stop, text))
-            at = end
-        return out
+    def labels(self, lang: str = "en") -> Dict[Path, Tuple[str, ...]]:
+        """The :func:`label` of each, for ``engine.video``."""
+        return {path: label(photo, lang) for path, photo in self.by_path.items()}
 
-    def only(self, shots: Sequence[Tuple[Path, float]]) -> "Shown":
-        """Those of them that *shots* really shows."""
-        on = {Path(p) for p, _s in shots}
-        return Shown({p: ph for p, ph in self.by_path.items() if p in on})
-
-    def ids(self) -> str:
-        return " ".join(p.id for p in self.photos)
+    def ids(self) -> List[str]:
+        return list(dict.fromkeys(photo.id for photo in self.by_path.values()))
 
     def description(self, lang: str = "en") -> str:
         """The block of credits for the video's description, or ``""``."""
         if not self.by_path:
             return ""
         lines = [_HEADING.get(lang, _HEADING["en"])]
-        for photo in self.photos:
+        for photo in dict.fromkeys(self.by_path.values()):
             line = f"{photo.shows}: {photo.credit_line}"
             if photo.attribution:
+                # The licence asks for a link, and to say that it was changed.
                 line += f", cropped, {photo.page}"
             lines.append(line)
         return "\n".join(lines)
@@ -446,8 +490,8 @@ def label(photo: Photo, lang: str = "en") -> Tuple[str, ...]:
     return (photo.shows, credit) if lang == "en" else (credit,)
 
 
-def for_windows(config, windows, *, episode_num: int, folder: Path,
-                per_story: int = PER_STORY) -> Tuple[Dict[int, List[Path]], Shown]:
+def for_windows(config, windows, *, episode_num: int,
+                folder: Path) -> Tuple[Dict[int, List[Path]], Shown]:
     """The photographs of a long video's stories: ``{window index: pictures}``.
 
     *windows* are ``engine.story_body.StoryWindow``: ``title`` is the chapter,
@@ -465,7 +509,7 @@ def for_windows(config, windows, *, episode_num: int, folder: Path,
             if not window.shots:
                 continue
             for photo in chooser.take(window.title, window.context,
-                                      limit=per_story + (1 if i == lead else 0)):
+                                      limit=PER_STORY + (1 if i == lead else 0)):
                 path = prepare(photo, "16:9", folder)
                 if path is not None:
                     own.setdefault(i, []).append(path)
@@ -482,20 +526,12 @@ def weave(schedule: Sequence[Tuple[Path, float]], windows,
     """*schedule* with each story's photographs taken in turn with its drawn
     pictures: drawn, photograph, drawn, photograph. The cuts do not move. A
     story shown in one shot shows its photograph; the video's first shot is
-    never one. The opening before the lead story, which speaks its headline,
-    shows the lead's first photograph and the lead story the rest."""
+    never one. The opening speaks the lead story's headline: with more than one
+    photograph of it, the two are told as one run and the first comes there."""
     slots = [(Path(p), float(s)) for p, s in schedule or []]
     if not slots or not own:
         return slots
     spans = [(float(w.start), float(w.end)) for w in windows]
-    lead = min(own)
-    own = {i: [Path(p) for p in ps] for i, ps in own.items() if ps}
-    first_story = next((i for i, w in enumerate(windows) if w.shots), None)
-    if lead == first_story and lead > 0 and own.get(lead):
-        opening = [i for i in range(lead) if not windows[i].shots]
-        if opening == list(range(lead)):
-            own[0] = own[lead][:1]
-            own[lead] = own[lead][1:] or own[lead]
     members: Dict[int, List[int]] = {}
     at = 0.0
     for n, (_p, seconds) in enumerate(slots):
@@ -505,11 +541,15 @@ def weave(schedule: Sequence[Tuple[Path, float]], windows,
             if start <= middle < end:
                 members.setdefault(i, []).append(n)
                 break
+    lead = next((i for i, w in enumerate(windows) if w.shots), 0)
+    if lead and len(own.get(lead) or ()) > 1:
+        members[lead] = members.pop(0, []) + members.get(lead, [])
     out = list(slots)
-    for i, photos in own.items():
+    for i, photos in sorted(own.items()):
         idx = members.get(i) or []
         if not idx or not photos:
             continue
+        photos = [Path(p) for p in photos]
         drawn = list(dict.fromkeys(slots[n][0] for n in idx))
         if len(idx) == 1 and idx[0] > 0:
             order = photos[:1]
@@ -527,37 +567,70 @@ def _turns(drawn: Sequence[Path], photos: Sequence[Path]) -> List[List[Path]]:
     return [[*drawn[i:i + 1], *photos[i:i + 1]] for i in range(max(len(drawn), len(photos)))]
 
 
-def for_short(config, beats, *, episode_num: int, headline: str, story: str,
-              folder: Path, taken: Sequence[int] = (),
-              limit: int = PER_SHORT) -> Tuple[Dict[int, Path], Shown]:
-    """The photographs of a Short: ``{beat index: picture}``.
+def for_short(config, beats, *, episode_num: int, folder: Path, headline: str = "",
+              story: str = "", texts: Sequence[str] = (), taken: Iterable[int] = (),
+              chosen: Optional[Mapping[int, str]] = None) -> Dict[int, Tuple[Path, Photo]]:
+    """The photographs of a Short: ``{beat: (picture, photograph)}``.
 
-    A photograph is a beat's second framing, on the beat whose words name its
-    subject when there is one, else on the next free beat after the first.
-    *taken* are beats told by a clip. Never raises.
+    A photograph takes a beat's second framing: on the beat whose words name
+    its subject when there is one, else on the next free beat after the first.
+    *texts* are the beats' words in English when the Short speaks another
+    language, and *taken* the beats a clip tells. *chosen* (``{beat: id}``) are
+    those another cut of the same Short shows: they are shown here too, on
+    their own beats where those are free. Never raises.
     """
-    own: Dict[int, Path] = {}
-    shown = Shown()
+    out: Dict[int, Tuple[Path, Photo]] = {}
     if not enabled(config):
-        return own, shown
+        return out
     try:
         lib = library()
-        free = [i for i, beat in enumerate(beats)
-                if beat.cut is not None and i not in set(taken)]
-        for photo in Chooser(getattr(config, "slug", ""), episode_num, lib).take(
-                headline, story, limit=limit, upright=True):
+        busy = set(taken)
+        free = [i for i, beat in enumerate(beats) if beat.cut is not None and i not in busy]
+        if chosen is not None:
+            by_id = {p.id: p for p in lib.photos}
+            picks = [(beat, by_id[key]) for beat, key in sorted(chosen.items())
+                     if key in by_id and by_id[key].upright]
+        else:
+            chooser = Chooser(getattr(config, "slug", ""), episode_num, lib)
+            picks = [(None, photo) for photo in chooser.take(
+                headline, story, limit=PER_SHORT, upright=True)]
+        words = [str(t) for t in texts] or [beat.text for beat in beats]
+        for wanted, photo in picks:
             if not free:
                 break
-            named = [i for i in free if set(photo.subjects) & set(subjects_in(beats[i].text, lib))]
-            later = [i for i in free if i > 0]
-            at = (named or later or free)[0]
+            named = [i for i in free if i < len(words)
+                     and set(photo.subjects) & set(subjects_in(words[i], lib))]
+            at = wanted if wanted in free else (named or [i for i in free if i] or free)[0]
             path = prepare(photo, "9:16", folder)
             if path is None:
                 continue
             free.remove(at)
-            own[at] = path
-            shown.by_path[path] = photo
-        logger.info("Real photos: %d in the Short (%s)", len(own), shown.ids() or "none")
+            out[at] = (path, photo)
+        logger.info("Real photos: %d in the Short (%s)", len(out),
+                    ", ".join(photo.id for _p, photo in out.values()) or "none")
     except Exception as exc:  # noqa: BLE001 - the drawn pictures stay
         logger.warning("Real photos: none for the Short (%s)", exc)
-    return own, shown
+    return out
+
+
+class ShortPhotos:
+    """One Short's photographs: asked for by ``short_storyboard.shots_for`` once
+    its beats are cut (the arguments are :func:`for_short`'s), then read by the
+    description, the metrics and the dubs of the same Short."""
+
+    def __init__(self, config, *, lang: str = "en", **choice):
+        self.config, self.lang, self.choice = config, lang, choice
+        self.on: Dict[int, Tuple[Path, Photo]] = {}
+
+    def __call__(self, beats) -> Dict[int, Tuple[Path, Tuple[str, ...]]]:
+        self.on = for_short(self.config, beats, **self.choice)
+        return {beat: (path, label(photo, self.lang))
+                for beat, (path, photo) in self.on.items()}
+
+    @property
+    def shown(self) -> Shown:
+        return Shown(dict(self.on[beat] for beat in sorted(self.on)))
+
+    def record(self) -> Dict[int, str]:
+        """``{beat: id}``: what a dub of this Short shows as well."""
+        return {beat: photo.id for beat, (_path, photo) in sorted(self.on.items())}

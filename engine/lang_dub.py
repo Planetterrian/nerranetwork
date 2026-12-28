@@ -148,13 +148,16 @@ def _playlist_id(config, lang: DubLanguage) -> str:
 
 
 def _long_description(config, desc: str, lang: DubLanguage, *,
-                      episode_num: int = 0, kind: str = "long") -> str:
+                      episode_num: int = 0, kind: str = "long",
+                      real_photos: str = "") -> str:
     """Description with a funnel-tagged destination for this language.
 
     Same change the RU dub got: resolve ``funnel.destinations[<lang>]``
     (a localized landing page when the show has one) and fall back to the
     show page, always UTM-tagged so @NerraFR's clicks are countable. A
     show with no localized destination is unchanged apart from the tag.
+    *real_photos* are the credits of the photographs it shows
+    (``engine.real_photos``).
     """
     from engine import funnel as _funnel
 
@@ -166,7 +169,10 @@ def _long_description(config, desc: str, lang: DubLanguage, *,
         channel=lang.code, kind=kind,
         placement=_funnel.PLACEMENT_DESCRIPTION,
     ) or dest
-    lines = [desc.strip(), "", f"🎧 {link}", "", lang.disclosure]
+    lines = [desc.strip(), "", f"🎧 {link}"]
+    if real_photos:
+        lines += ["", real_photos]
+    lines += ["", lang.disclosure]
     tags = _hashtags(config)
     if tags:
         lines += ["", tags]
@@ -867,9 +873,9 @@ def publish_lang_dub(
                     sup = upload_video(
                         short_mp4, credentials=creds,
                         title=st,
-                        description=_long_description(config, desc, lang,
-                                                      episode_num=episode_num,
-                                                      kind="short"),
+                        description=_long_description(
+                            config, desc, lang, episode_num=episode_num,
+                            kind="short", real_photos=_visuals.photo_credits),
                         tags=_dub_tags(config, opening_text or title),
                         category_id=int(getattr(yt, "category_id", 28)),
                         default_language=lang.default_language,
@@ -891,6 +897,7 @@ def publish_lang_dub(
                         map_cut_s=_map_cut_s,
                         variant=_motion_variant,
                         pictures=_visuals.pictures,
+                        photos=_visuals.photos,
                         index_path=idx_path)
                     # Shorts never join the podcast playlist (YouTube
                     # Music ingests it as the show's podcast) — same fix

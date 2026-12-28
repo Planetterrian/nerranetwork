@@ -19,9 +19,12 @@ Two changes, one switch (``youtube.long_form_story_body``: off / ab / on):
    ``long_form_story_max_shots_per_story``), each a DIFFERENT shot of the
    same story (place, object or machine, people at work, a detail, at
    different distances), written in one Grok text call. Inside a chapter
-   only that story's own shots are shown; the intro shows the lead story's;
-   a list section (Also Today, the closing) shows the library and the
-   stories' first shots. Never another story's picture inside a story.
+   only that story's own shots are shown; the intro begins the lead story's;
+   a list section (Also Today, the closing) looks back at the stories'
+   pictures. Never another story's picture inside a story. A story that
+   outlasts its pictures shows them again framed closer, never the same
+   frame twice, and one that shows real photographs
+   (``engine/real_photos.py``) has that many fewer drawn.
 2. **A label that stays.** The chapter title sits small in the top-left
    for the whole of its story, after its card (or from the start when the
    title is too long for a card). Whole or its first clause, never cut
@@ -41,7 +44,7 @@ import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -59,18 +62,26 @@ STORY_LED = (VARIANT_STORY, VARIANT_ON)
 
 #: A chapter shorter than this is not a story with pictures of its own.
 MIN_STORY_S = 15.0
-#: Default airtime per picture inside a story.
-SECONDS_PER_SHOT = 30.0
-MAX_SHOTS_PER_STORY = 4
+#: Default airtime per picture inside a story. Dec 28 2026: a story cuts every
+#: 8-15 s, and at 30 s a picture each one came back once or twice; at 15 s most
+#: cuts have a picture of their own. What is still missing is a closer framing
+#: of a picture already shown (:func:`close_up`), never the same frame again.
+SECONDS_PER_SHOT = 15.0
+MAX_SHOTS_PER_STORY = 6
 #: Hard ceiling on fresh 16:9 pictures for one episode ($0.02 each).
-MAX_TOTAL_SHOTS = 24
-#: The lead story (and the intro before it) never has fewer pictures.
+MAX_TOTAL_SHOTS = 36
+#: The lead story (and the intro before it) never has fewer pictures, and gets
+#: more in its first minute, which cuts every 8 s.
 LEAD_MIN_SHOTS = 3
+LEAD_QUICK_S = 60.0
+LEAD_SECONDS_PER_SHOT = 10.0
 #: Slot ceiling for the story plan. The chapter planner's 36
 #: (engine.scene_scheduler._MAX_SLIDESHOW_SLOTS) held a 13-minute episode
 #: to ~22 s a picture; inputs are deduplicated, so slots cost one zoompan
 #: and one crossfade each. Measured in the Dec 1 rehearsal before raising.
 MAX_SLOTS = 56
+#: The longest one picture stays up (:func:`longest_hold`).
+MAX_HOLD_S = 15.0
 
 #: Chapters that are not stories (no pictures of their own, no label).
 STRUCTURAL_TITLES = frozenset({
@@ -146,6 +157,17 @@ class StoryWindow:
         return self.end - self.start
 
 
+def longest_hold(audio_duration_s: float, max_hold_s: float = MAX_HOLD_S,
+                 max_slots: int = MAX_SLOTS) -> float:
+    """The longest a picture stays up. A long episode's are held longer, so that
+    its plan fits *max_slots* without the cap's merges: a merge keeps the LEFT
+    picture, so across a chapter edge it would put one story's picture into the
+    next story."""
+    if not max_slots:
+        return max_hold_s
+    return max(max_hold_s, float(audio_duration_s) / max(1, int(max_slots) - 12))
+
+
 def plan_windows(
     chapters,
     audio_duration_s: float,
@@ -154,11 +176,14 @@ def plan_windows(
     max_per_story: int = MAX_SHOTS_PER_STORY,
     max_total: int = MAX_TOTAL_SHOTS,
     min_story_s: float = MIN_STORY_S,
+    photographed: Optional[Mapping[int, int]] = None,
 ) -> List[StoryWindow]:
     """The episode's chapter windows, each story with its picture count.
 
     The counts are ``round(airtime / seconds_per_shot)`` clamped to
-    ``[1, max_per_story]``; when they add past ``max_total`` the story with
+    ``[1, max_per_story]``, less the real photographs the story shows
+    (*photographed*, by window index: ``engine.real_photos``), never under one
+    drawn picture; when they add past ``max_total`` the story with
     the most pictures per second loses one until they fit (a story never
     drops below one while another still has two). ``[]`` when the chapters
     are unusable.
@@ -173,7 +198,9 @@ def plan_windows(
     if not windows:
         return []
     out: List[StoryWindow] = []
-    spp = max(5.0, float(seconds_per_shot or SECONDS_PER_SHOT))
+    # Never more pictures than the schedule will have cuts for.
+    spp = max(float(seconds_per_shot or SECONDS_PER_SHOT),
+              longest_hold(float(audio_duration_s or 0.0)))
     cap = max(1, int(max_per_story or 1))
     for start, end, title in windows:
         w = StoryWindow(float(start), float(end), str(title or ""))
@@ -188,7 +215,13 @@ def plan_windows(
         lead = stories[0]
         intro = out[0] if out and out[0] is not lead and not out[0].shots else None
         air = lead.length + (intro.length if intro is not None and intro.start < 1.0 else 0.0)
-        lead.shots = max(min(LEAD_MIN_SHOTS, cap), min(cap, int(round(air / spp))))
+        quick = min(air, LEAD_QUICK_S)
+        lead.shots = max(min(LEAD_MIN_SHOTS, cap), min(cap, int(round(
+            quick / min(spp, LEAD_SECONDS_PER_SHOT) + (air - quick) / spp))))
+    for i, w in enumerate(out):
+        if w.shots and (photographed or {}).get(i):
+            least = min(LEAD_MIN_SHOTS, cap) if w is stories[0] else 1
+            w.shots = max(least, w.shots - int(photographed[i]))
     budget = max(1, int(max_total or MAX_TOTAL_SHOTS))
     # Too many stories for the budget: the shortest lose their pictures.
     if len(stories) > budget:
@@ -241,8 +274,26 @@ def attach_story_context(windows: Sequence[StoryWindow],
             w.context = f"{title}. {sent}" if sent else title
 
 
+def story_windows(chapters, audio_duration_s: float,
+                  headlines: Sequence[str] = (),
+                  digest_text: str = "") -> List[StoryWindow]:
+    """The episode's stories and the text of each, for a caller that only asks
+    where they are (``engine.real_photos``, in the control arm)."""
+    windows = plan_windows(chapters, audio_duration_s)
+    attach_story_context(windows, headlines, digest_text)
+    return windows
+
+
+#: What follows a headline on its own line is prose from this many words on.
+#: Five shows write the outlet there ("**Headline** — Phys.org Space") and the
+#: story below it: until Dec 28 2026 four of five stories on Fascinating
+#: Frontiers, Planetterrian, Models & Agents, MAG 7 and AI Chips reached the
+#: picture writer as a bare headline.
+MIN_PROSE_WORDS = 5
+
+
 def _section_first_sentence(digest_text: str, title: str) -> str:
-    """The first prose sentence after the line carrying *title*."""
+    """The first prose sentence after *title*: on its own line, else below."""
     if not digest_text or not title:
         return ""
     lines = digest_text.splitlines()
@@ -252,11 +303,13 @@ def _section_first_sentence(digest_text: str, title: str) -> str:
         0 if lines[k].lstrip().startswith(("#", "**", "1", "2", "3", "4", "5",
                                             "6", "7", "8", "9")) else 1, k))
     for i in order:
-        line = lines[i]
-        flat = _norm_title(re.sub(r"[*_#`>\[\]]", " ", line))
-        if key and key in flat:
-            rest = flat.split(key, 1)[1].strip(" :-–—")
-            body = rest or ""
+        line = " ".join(re.sub(r"[*_#`>\[\]]", " ", lines[i]).split())
+        at = line.lower().find(key) if key else -1
+        if at >= 0:
+            # Its names keep their capitals.
+            body = line[at + len(key):].strip(" :-–—")
+            if len(body.split()) < MIN_PROSE_WORDS:
+                body = ""
             j = i + 1
             while not body and j < len(lines):
                 body = lines[j].strip()
@@ -264,7 +317,7 @@ def _section_first_sentence(digest_text: str, title: str) -> str:
             body = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", body)
             body = re.sub(r"[*_`#>]", "", body).strip()
             first = re.split(r"(?<=[.!?])\s", body, maxsplit=1)[0].strip()
-            return first if 5 <= len(first.split()) <= 45 else ""
+            return first if MIN_PROSE_WORDS <= len(first.split()) <= 45 else ""
     return ""
 
 
@@ -379,27 +432,61 @@ def generate_shot_briefs(
 
 # ---------------------------------------------------------------- schedule
 
+#: How much closer a picture's second framing is. At the size the pictures are
+#: delivered (2816 px across) what is left is still a full HD frame.
+CLOSE_UP = 1.45
+
+
+def close_up(picture: Path) -> Path:
+    """*picture* framed closer around what stands out in it, saved beside it.
+    The picture itself when that cannot be made. Never raises."""
+    picture = Path(picture)
+    out = picture.with_name(f"{picture.stem}_close.jpg")
+    try:
+        if not (out.exists() and out.stat().st_size):
+            from PIL import Image
+
+            from engine.short_storyboard import subject_point
+
+            fx, fy = subject_point(picture, CLOSE_UP)
+            with Image.open(picture) as im:
+                w, h = im.size
+                cw, ch = w / CLOSE_UP, h / CLOSE_UP
+                x = min(max(fx * w - cw / 2, 0.0), w - cw)
+                y = min(max(fy * h - ch / 2, 0.0), h - ch)
+                im.convert("RGB").crop(
+                    (round(x), round(y), round(x + cw), round(y + ch))
+                ).save(out, format="JPEG", quality=93)
+        return out
+    except Exception as exc:  # noqa: BLE001 - the picture comes back as it was
+        logger.info("story body: no close-up of %s (%s)", picture.name, exc)
+        return picture
+
+
 def plan_story_schedule(
     windows: Sequence[StoryWindow],
     shots: Dict[int, Sequence[Path]],
     filler: Sequence[Path],
     audio_duration_s: float,
     *,
-    max_hold_s: float = 15.0,
+    max_hold_s: float = MAX_HOLD_S,
     min_hold_s: float = 6.0,
     transcript_words: Optional[Sequence[dict]] = None,
     max_slots: int = MAX_SLOTS,
+    closer: Optional[Callable[[Path], Path]] = None,
 ) -> List[Tuple[Path, float]]:
     """``[(picture, hold), ...]`` where every story shows only its own shots.
 
     *shots* maps a window's index to its pictures in shot order. A story
-    window rotates through its own shots (never the same picture twice in a
-    row when it has two). The first window (the intro, which speaks the
-    lead story's hook) uses the first story's shots; any other window
-    without shots (a list section, the closing) rotates through *filler*
-    (the library and each story's first shot). Durations sum to the audio;
-    slot cuts snap to sentence ends like the chapter planner's. ``[]`` when
-    no story has a picture.
+    window shows each of its shots once, and when it runs on longer than they
+    last, each again as *closer* frames it (:func:`close_up`; without it the
+    same picture), never the same picture twice in a row when it has two. The
+    first window (the intro, which speaks the lead story's hook) begins the
+    first story's shots and that story goes on from there; any other window
+    without shots (a list section, the closing) looks back at the stories'
+    pictures and then at *filler*. Durations sum to the audio; slot cuts snap
+    to sentence ends like the chapter planner's. ``[]`` when no story has a
+    picture.
     """
     from engine.scene_scheduler import (
         _OPEN_FAST_WINDOW_S,
@@ -413,24 +500,25 @@ def plan_story_schedule(
     own = {int(i): [Path(p) for p in ps] for i, ps in (shots or {}).items() if ps}
     if not own or not windows or not audio_duration_s:
         return []
-    lead = own[min(own)]
-    fill = [Path(p) for p in (filler or [])]
-    firsts = [own[i][0] for i in sorted(own)]
-    fill_pool: List[Path] = []
-    for p in firsts + fill:
-        if p not in fill_pool:
-            fill_pool.append(p)
+    lead = min(own)
+    again = closer or (lambda picture: picture)
+    # A look back shows the picture a story is least likely to have needed
+    # twice: the closer framing of its last one.
+    fill_pool = list(dict.fromkeys(
+        [again(own[i][-1]) for i in sorted(own)] + [Path(p) for p in filler or []]))
     ends = _sentence_end_times(transcript_words)
-    # Size the holds so the plan fits max_slots without the cap's merges:
-    # a merge keeps the LEFT picture, so across a chapter edge it would put
-    # one story's picture into the next story.
-    if max_slots and float(audio_duration_s) / max(1, int(max_slots) - 12) > max_hold_s:
-        max_hold_s = float(audio_duration_s) / max(1, int(max_slots) - 12)
-        min_hold_s = min(min_hold_s, max_hold_s / 2.0)
+    max_hold_s = longest_hold(audio_duration_s, max_hold_s, max_slots)
+    min_hold_s = min(min_hold_s, max_hold_s / 2.0)
 
     plan: List[Tuple[Path, float]] = []
     last: Optional[Path] = None
-    fill_i = 0
+    told: Dict[Optional[int], int] = {}     # how many pictures of each it has shown
+
+    def picture(story: Optional[int], k: int) -> Path:
+        pool = fill_pool if story is None else own[story]
+        pick = pool[k % len(pool)]
+        return again(pick) if story is not None and (k // len(pool)) % 2 else pick
+
     for wi, w in enumerate(windows):
         if w.length <= 1e-6:
             continue
@@ -440,22 +528,16 @@ def plan_story_schedule(
         if ends and len(slots) > 1:
             slots = _snap_slots(w.start, w.end, slots, ends,
                                 min_hold_s=min_hold_s, max_hold_s=eff_max)
-        if wi in own:
-            pool, k = own[wi], 0
-        elif wi == 0:
-            pool, k = lead, 0
-        else:
-            pool, k = fill_pool, fill_i
+        story = wi if wi in own else lead if wi == 0 else None
         for d in slots:
-            pick = pool[k % len(pool)]
-            if pick == last and len(pool) > 1:
+            k = told.get(story, 0)
+            pick = picture(story, k)
+            if pick == last and picture(story, k + 1) != last:
                 k += 1
-                pick = pool[k % len(pool)]
-            k += 1
+                pick = picture(story, k)
+            told[story] = k + 1
             plan.append((pick, d))
             last = pick
-        if pool is fill_pool:
-            fill_i = k
     diff = float(audio_duration_s) - math.fsum(d for _p, d in plan)
     if plan and plan[-1][1] + diff >= 1.0:
         plan[-1] = (plan[-1][0], plan[-1][1] + diff)
@@ -549,8 +631,11 @@ class StoryBody:
 
 def plan(config, *, episode_num: int, chapters, audio_duration_s: float,
          headlines: Sequence[str], digest_text: str = "",
-         tracker: Optional[dict] = None) -> StoryBody:
-    """Decide the arm and, in the story arm, write every shot's brief. Never raises."""
+         tracker: Optional[dict] = None,
+         photographed: Optional[Mapping[int, int]] = None) -> StoryBody:
+    """Decide the arm and, in the story arm, write every shot's brief: fewer
+    for a story that shows real photographs (*photographed*, their number by
+    window index). Never raises."""
     out = StoryBody()
     try:
         want = wants_story_body(config, episode_num)
@@ -559,13 +644,15 @@ def plan(config, *, episode_num: int, chapters, audio_duration_s: float,
         if not want:
             out.variant, out.reason = VARIANT_CONTROL, "control arm"
             return out
+        from engine.scene_briefs import house_style
+
         yt = config.youtube
         # A narrative show tells ONE story in sections, and FPD often has a
         # single section between its intro and closing (Ep179, Dec 2 2026:
         # "Introduction / The First Principle / Closing" fell back on the
         # first day UC and FPD ran "on"). Its sections are all the same
         # story, so one is enough, and a section's pictures are not capped
-        # at a news item's four: ~30 s a picture, as on every story.
+        # at a news item's: the same airtime a picture as on every story.
         narrative = bool(getattr(config, "narrative_mode", False))
         max_total = int(getattr(yt, "long_form_story_max_shots",
                                 MAX_TOTAL_SHOTS) or MAX_TOTAL_SHOTS)
@@ -576,7 +663,7 @@ def plan(config, *, episode_num: int, chapters, audio_duration_s: float,
             seconds_per_shot=float(getattr(yt, "long_form_story_seconds_per_shot",
                                            SECONDS_PER_SHOT) or SECONDS_PER_SHOT),
             max_per_story=max_total if narrative else per_story,
-            max_total=max_total,
+            max_total=max_total, photographed=photographed,
         )
         stories = [(i, w) for i, w in enumerate(windows) if w.shots]
         if len(stories) < (1 if narrative else 2):
@@ -588,8 +675,7 @@ def plan(config, *, episode_num: int, chapters, audio_duration_s: float,
         briefs, model_written = generate_shot_briefs(
             [(w.context or w.title, w.shots) for _i, w in stories],
             show_name=getattr(config, "name", ""),
-            show_descriptor=getattr(yt, "grok_image_descriptor",
-                                    "photorealistic news photo"),
+            show_descriptor=house_style(yt),
             enabled=bool(getattr(yt, "scene_briefs_enabled", True)),
             tracker=tracker,
         )

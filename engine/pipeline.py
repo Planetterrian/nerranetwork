@@ -479,6 +479,12 @@ def record_youtube_outcomes(
                     "shorts_storyboard_shots"):
             if youtube_urls.get(key) is not None:
                 metrics.record(key, int(youtube_urls[key]))
+        # Dec 28 2026 — the real photographs (engine/real_photos.py) that the
+        # long-form and the hook Short show, by id. An empty list = looked,
+        # and no story named anything in the library.
+        for key in ("real_photos_long", "real_photos_short"):
+            if youtube_urls.get(key) is not None:
+                metrics.record(key, [str(i) for i in youtube_urls[key]])
         # Shorts-only scene saving (July 2026): 16:9 scenes are only worth
         # generating when a long-form video is actually produced.
         if "scene_long_form_produced" in youtube_urls:

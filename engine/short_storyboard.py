@@ -38,7 +38,7 @@ import logging
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import List, Mapping, Optional, Sequence, Tuple
+from typing import Callable, List, Mapping, Optional, Sequence, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -104,6 +104,8 @@ class Shot:
     focus: Tuple[float, float] = (0.5, 0.5)
     #: How much slower a clip plays than it was made (1.0 = as made).
     stretch: float = 1.0
+    #: What stands on it: a real photograph's caption and credit.
+    label: Tuple[str, ...] = ()
 
 
 @dataclass
@@ -498,7 +500,7 @@ def subject_point(path: Path, zoom: float = CLOSE_ZOOM) -> Tuple[float, float]:
         from PIL import Image, ImageFilter
 
         with Image.open(path) as im:
-            small = im.convert("L").resize((36, 64))
+            small = im.convert("L").resize((36, 64) if im.height >= im.width else (64, 36))
         w, h = small.size
         luma = small.filter(ImageFilter.GaussianBlur(1)).tobytes()
         edge = small.filter(ImageFilter.FIND_EDGES).filter(
@@ -554,18 +556,22 @@ def shot_list(
     pictures: Sequence[Path],
     *,
     clips: Optional[Mapping[int, Tuple[Path, float]]] = None,
+    photos: Optional[Mapping[int, Tuple[Path, Sequence[str]]]] = None,
 ) -> List[Shot]:
     """The Short's background, shot by shot, adding up to its length.
 
     ``pictures[i]`` tells beat ``i`` (and every ``len(pictures)`` beats after
     it when there are fewer pictures). *clips* maps a beat to ``(clip,
-    seconds)`` made from its picture. ``[]`` when nothing can be planned.
+    seconds)`` made from its picture. *photos* maps a beat to ``(photograph,
+    label)`` (``engine.real_photos``), which it shows in place of its second
+    framing. ``[]`` when nothing can be planned.
     """
     pics = [Path(p) for p in pictures or [] if p and Path(p).exists()]
     beats = list(beats or [])
     if not beats or not pics:
         return []
     clips = dict(clips or {})
+    photos = dict(photos or {})
     focus = {p: subject_point(p) for p in dict.fromkeys(pics)}
     shots: List[Shot] = []
     for i, beat in enumerate(beats):
@@ -590,6 +596,10 @@ def shot_list(
             shots.append(whole)
             continue
         a, b = beat.cut - beat.start, beat.end - beat.cut
+        if i in photos and Path(photos[i][0]).exists():
+            shots.extend([Shot(pic, a), Shot(Path(photos[i][0]), b,
+                                             label=tuple(photos[i][1]))])
+            continue
         close = dict(zoom=CLOSE_ZOOM, focus=focus[pic])
         # Whole then close, close then whole, by turns: two pictures in a row
         # never change with the same move. A picture shown a second time
@@ -629,12 +639,16 @@ def make_board(words, start_s: float, duration_s: float, n: int, *,
 
 def shots_for(pictures: Sequence[Path], words, start_s: float, duration_s: float, *,
               end_card_s: float = 0.0, beats: Sequence[Beat] = (),
-              clips: Optional[Mapping[int, Tuple[Path, float]]] = None) -> List[Shot]:
+              clips: Optional[Mapping[int, Tuple[Path, float]]] = None,
+              photos: Optional[Callable[[Sequence[Beat]], Mapping[
+                  int, Tuple[Path, Sequence[str]]]]] = None) -> List[Shot]:
     """The shots of a Short whose *pictures* are all of its own story, in
     story order: one beat for each. *beats* are the ones the pictures were
     written for, kept when they still fit (a picture that never arrived
-    leaves one beat fewer, so the words are cut again). ``[]`` without word
-    timings or pictures: the caller renders the Short as before."""
+    leaves one beat fewer, so the words are cut again). *photos* is asked,
+    with the beats as they were cut, for the real photographs to show
+    (:func:`shot_list`). ``[]`` without word timings or pictures: the caller
+    renders the Short as before."""
     pics = [Path(p) for p in pictures or [] if p and Path(p).exists()]
     if len(pics) < 2:
         return []
@@ -644,7 +658,8 @@ def shots_for(pictures: Sequence[Path], words, start_s: float, duration_s: float
                           end_card_s=end_card_s)
     if len(plan) < 2:
         return []
-    return shot_list(plan, pics[:len(plan)], clips=clips)
+    return shot_list(plan, pics[:len(plan)], clips=clips,
+                     photos=photos(plan) if photos else None)
 
 
 def scene_of(board: Optional[Storyboard], picture) -> str:

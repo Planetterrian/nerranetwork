@@ -573,6 +573,7 @@ def build_long_form_metadata(
     chapters_path: Optional[Path] = None,
     photo_attribution: Optional[List[str]] = None,
     footage_attribution: Optional[List[str]] = None,
+    real_photos: str = "",
     optimized_title: Optional[str] = None,
     channel: str = "en",
 ) -> Dict:
@@ -595,6 +596,10 @@ def build_long_form_metadata(
         cosmetic when present: CC BY-licensed footage (SpaceX YouTube
         back-catalog) legally requires the credit wherever the video
         ships, so this block must survive any description refactor.
+    real_photos:
+        The credits of the real photographs the video shows
+        (``engine.real_photos.Shown.description``), reserved like the
+        footage's: some are CC BY.
 
     Returns
     -------
@@ -821,6 +826,8 @@ def build_long_form_metadata(
                    if line.strip()]
         if cleaned:
             tail_pieces.append("Footage:\n" + "\n".join(cleaned))
+    if real_photos:
+        tail_pieces.append(real_photos)
     # Sources (Oct 1 2026): the description cited nothing — the digest's
     # links are stripped above for the body — so the one trust surface a
     # YouTube viewer sees named no publisher. Same line the RSS notes carry.
@@ -929,6 +936,7 @@ def build_short_metadata(
     channel: str = "en",
     variant: str = "",
     topic_hook: str = "",
+    real_photos: str = "",
 ) -> Dict:
     """Assemble the YouTube metadata payload for a Shorts upload.
 
@@ -946,6 +954,9 @@ def build_short_metadata(
     Shorts title collapsed to ``#Shorts #podcast`` and the per-episode
     entity tags to the show's static keywords. Pass the episode-level
     hook here; falls back to *hook* when empty.
+
+    *real_photos* are the credits of the real photographs the Short shows
+    (``engine.real_photos.Shown.description``).
     """
     if optimized_title and optimized_title.strip():
         headline = optimized_title.strip()
@@ -1019,6 +1030,8 @@ def build_short_metadata(
                                     typed=True)
     if _email_line:
         pieces.append(_email_line)
+    if real_photos:
+        pieces.append(real_photos)
     disclosure = video_disclosure_for(config)
     if disclosure:
         pieces.append(disclosure)

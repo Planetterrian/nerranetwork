@@ -58,7 +58,10 @@ class TestWindows:
         ws = sb.plan_windows(CHAPTERS, DUR)
         by = {w.title: w.shots for w in ws}
         assert by["Introduction"] == 0 and by["Also Today"] == 0 and by["Closing"] == 0
-        assert by["Data centers turn to sustainability to unlock faster delivery"] == 4
+        assert by["Data centers turn to sustainability to unlock faster delivery"] == \
+            sb.MAX_SHOTS_PER_STORY
+        # 84 s: five cuts in an episode this long, and never more pictures.
+        assert by["Neighbors of proposed TSMC site speak out"] == 5
         assert by["Cerebras and NVIDIA Collaborate to Accelerate Agentic Inference"] == 0
         assert by["Top Story"] >= sb.LEAD_MIN_SHOTS
         assert sum(w.shots for w in ws) <= sb.MAX_TOTAL_SHOTS
@@ -223,8 +226,8 @@ class TestNarrativeOneStory:
         out = sb.plan(self._cfg(True), episode_num=179, chapters=self.CH,
                       audio_duration_s=392.1, headlines=[])
         assert out.active and out.variant == sb.VARIANT_ON
-        # ~30 s a picture over the intro and the section, not a news item's 4.
-        assert 9 <= len(out.briefs) <= sb.MAX_TOTAL_SHOTS
+        # ~15 s a picture over the intro and the section, not a news item's cap.
+        assert 2 * sb.MAX_SHOTS_PER_STORY <= len(out.briefs) <= sb.MAX_TOTAL_SHOTS
         sched = sb.plan_story_schedule(
             out.windows, {1: [Path(f"grok_{k:02d}.jpeg") for k in range(len(out.briefs))]},
             [Path("lib.jpg")], 392.1)
@@ -235,3 +238,113 @@ class TestNarrativeOneStory:
                       audio_duration_s=392.1, headlines=[])
         assert out.variant == sb.VARIANT_FALLBACK
         assert out.reason == "fewer than two story chapters"
+
+
+class TestEveryCutItsOwnPicture:
+    """Dec 28 2026: a picture every 15 s of a story, the real photographs
+    counted first, and a closer framing where the pictures run out."""
+
+    CLOSER = staticmethod(lambda p: Path(p).with_name(f"{Path(p).stem}_close.jpg"))
+
+    def test_the_config_and_the_module_say_the_same(self):
+        from engine.config import YouTubeConfig
+        yt = YouTubeConfig()
+        assert (yt.long_form_story_seconds_per_shot, yt.long_form_story_max_shots_per_story,
+                yt.long_form_story_max_shots) == (
+            sb.SECONDS_PER_SHOT, sb.MAX_SHOTS_PER_STORY, sb.MAX_TOTAL_SHOTS)
+
+    def test_no_frame_comes_back_inside_a_story(self):
+        ws = sb.plan_windows(CHAPTERS, DUR)
+        shots = _shots(ws)
+        plan = sb.plan_story_schedule(ws, shots, [Path("lib.jpeg")], DUR,
+                                      closer=self.CLOSER)
+        lead, seen, t = min(shots), {}, 0.0
+        for path, d in plan:
+            mid = t + d / 2
+            wi = next(i for i, w in enumerate(ws) if w.start <= mid < w.end)
+            seen.setdefault(lead if wi == 0 else wi, []).append(path)
+            t += d
+        for wi in shots:
+            pictures = seen[wi]
+            assert len(set(pictures)) == len(pictures), ws[wi].title
+            # Every drawn picture is seen, and before any second framing.
+            assert pictures[:len(shots[wi])] == shots[wi], ws[wi].title
+        assert any("_close" in p.name for p, _d in plan)
+
+    def test_the_intro_begins_what_the_lead_story_goes_on_with(self):
+        ws = sb.plan_windows(CHAPTERS, DUR)
+        shots = _shots(ws)
+        plan = sb.plan_story_schedule(ws, shots, [], DUR, closer=self.CLOSER)
+        cut, t = [], 0.0
+        for path, d in plan:
+            if t + d / 2 < ws[0].end:
+                cut.append(path)
+            t += d
+        after = plan[len(cut)][0]
+        assert cut == shots[min(shots)][:len(cut)] and after not in cut
+
+    def test_a_list_section_looks_back_and_never_at_a_closer_closer(self):
+        ws = sb.plan_windows(CHAPTERS, DUR)
+        plan = sb.plan_story_schedule(ws, _shots(ws), [], DUR, closer=self.CLOSER)
+        assert not any(p.stem.endswith("_close_close") for p, _d in plan)
+
+    def test_photographs_are_counted_before_a_picture_is_drawn(self):
+        plain = sb.plan_windows(CHAPTERS, DUR)
+        lead = next(i for i, w in enumerate(plain) if w.shots)
+        third = next(i for i, w in enumerate(plain) if w.shots and i > lead)
+        ws = sb.plan_windows(CHAPTERS, DUR, photographed={lead: 9, third: 2, 0: 4})
+        assert ws[third].shots == plain[third].shots - 2
+        assert ws[lead].shots == sb.LEAD_MIN_SHOTS        # its first picture is drawn
+        assert ws[0].shots == 0
+        assert all(a.shots == b.shots for i, (a, b) in enumerate(zip(plain, ws))
+                   if i not in (lead, third))
+        ws = sb.plan_windows(CHAPTERS, DUR, photographed={third: 9})
+        assert ws[third].shots == 1
+        out = sb.plan(_cfg("on"), episode_num=71, chapters=CHAPTERS, audio_duration_s=DUR,
+                      headlines=[], photographed={third: 2})
+        assert out.owners.count(third) == plain[third].shots - 2
+
+    def test_a_close_up_is_the_same_picture_nearer(self, tmp_path):
+        from PIL import Image
+        wide = tmp_path / "grok_07.jpeg"
+        im = Image.new("RGB", (2816, 1584), (12, 14, 18))
+        im.paste((240, 200, 90), (1700, 560, 2100, 900))    # what stands out
+        im.save(wide, quality=95)
+        near = sb.close_up(wide)
+        with Image.open(near) as got:
+            assert got.width / got.height == __import__("pytest").approx(16 / 9, rel=0.01)
+            assert got.width >= 1920
+            spot = got.convert("RGB").resize((64, 36))
+            assert any(spot.getpixel((x, y))[0] > 200 for x in range(20, 44) for y in range(8, 28))
+        assert sb.close_up(wide) == near
+        # It is never taken for one of the generated set.
+        assert sb.shot_owner_map([near], [0] * 10) == {}
+
+    def test_no_close_up_is_the_picture_itself(self, tmp_path):
+        assert sb.close_up(tmp_path / "gone.jpeg") == tmp_path / "gone.jpeg"
+
+
+class TestTheStoryItself:
+    """Dec 28 2026: five shows write the outlet after the headline, and the
+    picture writer was given that, or nothing, for the story."""
+
+    DIGEST = """### Top 15 Space & Astronomy Stories
+1. **Two spacecraft reach Mercury** \u2014 Science Daily
+   The orbiters separated in November and begin their survey of the planet in spring.
+
+2. **Webb looks at a dusty disk:** The telescope saw water ice in the disk around a young star.
+"""
+
+    def _context(self, title):
+        ws = [sb.StoryWindow(0.0, 60.0, title, shots=2)]
+        sb.attach_story_context(ws, [], self.DIGEST)
+        return ws[0].context
+
+    def test_the_outlet_is_not_the_story(self):
+        assert self._context("Two spacecraft reach Mercury") == (
+            "Two spacecraft reach Mercury. The orbiters separated in November and "
+            "begin their survey of the planet in spring.")
+
+    def test_a_story_on_its_headlines_own_line_still_reads(self):
+        assert self._context("Webb looks at a dusty disk").endswith(
+            "water ice in the disk around a young star.")

@@ -49,6 +49,9 @@ class DubVisuals:
     variant: str = ""
     #: ``"story"`` when every picture is of the Short's own story.
     pictures: str = ""
+    #: The real photographs among them, and the credits its description owes.
+    photos: int = 0
+    photo_credits: str = ""
 
 
 @dataclass
@@ -153,7 +156,8 @@ def short_visuals(
     source track. *headline* is the Short's story, in its language.
     """
     from engine import short_storyboard as boards
-    from engine.hook_motion_share import dub_short_kwargs, later_clips
+    from engine.hook_motion_share import dub_short_kwargs, later_clips, photos_for_dub
+    from engine.real_photos import ShortPhotos
 
     scenes = [Path(p) for p in scenes or []]
     out = DubVisuals(
@@ -176,8 +180,12 @@ def short_visuals(
                 clips = {0: (motion["clip_paths"][0], float(motion["clip_seconds"]))}
                 clips.update(later_clips(config, episode_num, work_dir,
                                          pictures=len(scenes)))
+            photos = ShortPhotos(config, lang=lang, episode_num=episode_num,
+                                 folder=work_dir, taken=clips,
+                                 chosen=photos_for_dub(config, episode_num) or {})
             shots = boards.shots_for(scenes, words, start_s, duration_s,
-                                     end_card_s=end_card_s, clips=clips) if whole else []
+                                     end_card_s=end_card_s, clips=clips,
+                                     photos=photos) if whole else []
             if not shots:
                 out.render.update(motion)
                 return out
@@ -186,6 +194,7 @@ def short_visuals(
                 out.variant = VARIANT_FULL_MOTION
             out.render["shots"] = shots
             out.thumbnail, out.pictures = scenes[0], "story"
+            out.photos, out.photo_credits = len(photos.on), photos.shown.description(lang)
             return out
         made = boards.picture_window(
             config, words=words, start_s=start_s, duration_s=duration_s,
@@ -196,12 +205,19 @@ def short_visuals(
         if made is not None and spend is not None:
             spend.images += len(made.pictures)
             spend.cost_usd += made.cost_usd
+        if made is None:
+            return out
+        # Its narration is not English; the scenes written from it are.
+        texts = [boards.scene_of(made.board, p) for p in made.pictures]
+        photos = ShortPhotos(config, lang=lang, episode_num=episode_num,
+                             folder=work_dir, headline=" ".join(texts), texts=texts)
         shots = boards.shots_for(
             made.pictures, words, start_s, duration_s, end_card_s=end_card_s,
-            beats=made.board.beats) if made is not None else []
+            beats=made.board.beats, photos=photos)
         if shots:
             out.render.update(scene_paths=made.pictures, shots=shots)
             out.thumbnail, out.pictures = made.pictures[0], "story"
+            out.photos, out.photo_credits = len(photos.on), photos.shown.description(lang)
         return out
     except Exception as exc:  # noqa: BLE001 — the Short renders as before
         logger.warning("dub Short %d keeps the episode's pictures: %s",
