@@ -159,9 +159,12 @@ drift-guarded.
     from the lineup. A show followed from a show page and never in the
     lineup is left alone.
   - `GET` / `POST /api/account/email` power the email panel on My Nerra.
+    `subscribe: true` starts the email for an address that gets none.
   - Stripe activation and cancellation set and clear `personal-paid`.
-  - `POST /api/admin/sync-email-tags` reconciles paid status nightly;
-    `?lineups=1` is a one-time backfill of lineups.
+  - `POST /api/admin/sync-email-tags` reconciles paid status nightly, with
+    `PERSONAL_DEMAND_TOKEN`. It asked for the admin token until Dec 28 2026,
+    which this repository does not hold, so it had skipped itself since Nov 1.
+    `?lineups=1` is a one-time backfill of lineups (admin token).
 - **Measurement:** `scripts/fetch_buttondown_stats.py`.
   - Per-email analytics for the last 30 days, and the last seven Nerra
     Daily sends in `nerra_daily`.
@@ -169,6 +172,27 @@ drift-guarded.
     carried none on this account).
   - Rates stay null under 30 recipients; the counts are the honest number.
   - Mission Control has a "Nerra Daily email" tile.
+
+## Who is on the list (Dec 28 2026)
+
+- **Look a reader up by address with `GET /v1/subscribers/{email}`.**
+  `?email=` is not a filter Buttondown has: it ignores it and lists everybody,
+  so a second sign-up put its tags on a stranger. `lookUp` in
+  `workers/gallery/src/buttondown.ts` and `_get_subscriber` in
+  `scripts/buttondown_tag_subscriber.py` are the two look-ups; Actions "Tag
+  Buttondown Subscriber" in `check` mode proves it on the live list.
+- **An address that gets no email is told so.** One that had unsubscribed stays
+  that way however often it signs up, and every form said "You're on the list".
+  A form now makes Buttondown ask it to confirm (`type: unactivated`), at most
+  once a day, and the answer carries `standing`: `confirm` or `stopped` (it
+  bounced or is blocked). A signed-in member who chooses how often on My Nerra
+  has proved the address, so the email simply starts again.
+- **Whoever subscribes on Buttondown's own page is adopted every night**
+  (`--adopt-untagged`): that page gives no tag, and the email goes to tags.
+- **No workflow prints or uploads the list.** This repository is public.
+
+Guards: `workers/gallery/test/email_again_2026_12_28.test.ts`,
+`tests/test_email_again_2026_12_28.py`.
 
 ## Operator
 
@@ -268,7 +292,7 @@ before. The links add about 4 KB to the largest copy (68.5 KB against a 74 KB
 budget on Dec 1); the existing size guard still drops these links first on a
 copy that would clip. Guard: `tests/test_email_more_links_2026_12_01.py`.
 
-## The welcome email path (Dec 1 2026, switched off)
+## The welcome email path (Dec 1 2026, on since that evening)
 
 Buttondown's Basic plan has no automations, so the welcome goes out from the
 gallery Worker through Resend. `python -m engine.nerra_welcome_email --worker`
@@ -280,13 +304,13 @@ in `waitUntil`, so it can never slow or fail a signup. It sends nothing unless
 the Worker variable `WELCOME_EMAIL` is exactly `on`, and nothing without
 `RATE_LIMIT_KV`: the key `welcome:<sha256(address)>` is claimed before the
 send, so an address is welcomed at most once and a failed send is not
-retried. `WELCOME_REPLY_TO` (optional) sets where "Reply to this email" goes.
+retried. Replies go to `hello@nerranetwork.com`, or to `WELCOME_REPLY_TO` when
+that is set. Since Dec 28 2026 its links to My Nerra sign the reader in
+(72 hours), and it says that a free Sunday edition is waiting.
 The welcome has the morning edition's navy masthead and a closing line
 pointing to My Nerra to change or stop the email.
-To turn it on: deploy the gallery Worker, check `RESEND_API_KEY` and
-`RESEND_FROM_EMAIL` are set (the magic-link email uses them), optionally
-`wrangler secret put WELCOME_REPLY_TO`, then set `WELCOME_EMAIL = "on"`
-under `[vars]` in the dashboard or `wrangler.toml`. Guards: the Python test
+The switch is the Worker secret `WELCOME_EMAIL`; it needs `RESEND_API_KEY` and
+`RESEND_FROM_EMAIL`, which the sign-in email uses too. Guards: the Python test
 above and `workers/gallery/test/welcome_email.test.ts`.
 
 ## Two small reader fixes (Dec 1 2026)

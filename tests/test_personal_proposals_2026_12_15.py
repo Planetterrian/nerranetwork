@@ -140,8 +140,8 @@ class TestBFreeWeekly:
         assert "weeklytok:${token}" in src
         assert "member.weekly_token === token && !member.weekly_off" in src
         # A verified record only: an unverified form never gets an edition.
-        assert ("rec.status !== \"active\" && !rec.weekly_off && rec.created_iat === undefined"
-                in src)
+        assert 'rec.status !== "active" && rec.created_iat === undefined' in src
+        assert "isFreeAccount(rec) && !rec.weekly_off" in src
 
 
 class TestDNerraDailyAsk:

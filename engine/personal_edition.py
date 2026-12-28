@@ -290,6 +290,14 @@ class PersonalSpec:
         free weekly edition, which has its own close (proposal B)."""
         return self.tier == "personal" and not self.weekly_free
 
+    @property
+    def feed_title(self) -> str:
+        """The podcast's name in the listener's app and on its cover. The
+        free edition comes once a week, so it is never called a daily (the
+        gallery Worker's starter feed, ``welcomeFeedXml``, says the same)."""
+        who = f"{self.first_name}'s" if self.first_name else "Your"
+        return f"{who} Nerra {'Sunday' if self.weekly_free else 'Daily'}"
+
 
 def validate_spec(raw: dict) -> Optional[PersonalSpec]:
     """Parse one raw spec dict; None (with a warning) on anything off.
@@ -1265,10 +1273,12 @@ def build_personal_feed_xml(
 
     fg = FeedGenerator()
     fg.load_extension("podcast")
-    who = f"{spec.first_name}'s" if spec.first_name else "Your"
-    fg.title(f"{who} Nerra Daily")
+    fg.title(spec.feed_title)
     fg.link(href="https://nerranetwork.com/join.html", rel="alternate")
     fg.description(
+        "A short Sunday edition of the Nerra Network: the shows you chose, "
+        "in your order, anchored by Mira. Private feed: it is yours alone."
+        if spec.weekly_free else
         "Your personal edition of the Nerra Network — the shows you chose, "
         "in your order, anchored by Mira. Private feed: don't share this "
         "URL; it is your subscription."
@@ -1807,7 +1817,7 @@ def transcript_vtt(cues: List[dict]) -> str:
 
 def cover_signature(spec: PersonalSpec) -> str:
     """What the artwork depends on — re-render only when this changes."""
-    return f"v1|{spec.first_name}|{spec.city}"
+    return f"v1|{spec.first_name}|{spec.city}" + ("|sunday" if spec.weekly_free else "")
 
 
 def render_cover(spec: PersonalSpec, base: Path, out: Path, size: int = 1400) -> bool:
@@ -1828,9 +1838,8 @@ def render_cover(spec: PersonalSpec, base: Path, out: Path, size: int = 1400) ->
         draw.rectangle([0, size - band_h, size, size], fill=(8, 10, 20, 214))
         font_big = _font(int(size * 0.075))
         font_small = _font(int(size * 0.045))
-        who = f"{spec.first_name}'s" if spec.first_name else "Your"
-        title = f"{who} Nerra Daily"
-        sub = spec.city or "Personal edition"
+        title = spec.feed_title
+        sub = spec.city or ("Sunday edition" if spec.weekly_free else "Personal edition")
         x = int(size * 0.06)
         y = size - band_h + int(band_h * 0.18)
         draw.text((x, y), title, font=font_big, fill=(255, 255, 255, 255))

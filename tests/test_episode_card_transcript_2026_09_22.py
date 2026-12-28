@@ -463,5 +463,7 @@ class TestNoPublicStringStillSaysDaily:
         """Its bespoke template is prose no registry check reaches."""
         src = (ROOT / "templates" / "show_page_dp_pod.html.j2").read_text(
             encoding="utf-8")
+        # Dec 28 2026: the briefing goes out inside Nerra Daily, an email's name.
+        src = src.replace("Nerra Daily", "")
         assert not self._CLAIMS.search(src), (
             "show_page_dp_pod.html.j2 still promises a daily briefing")

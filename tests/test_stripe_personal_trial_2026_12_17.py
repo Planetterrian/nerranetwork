@@ -20,8 +20,8 @@ def test_a_trial_without_a_card_cancels_never_pauses():
     # The Worker stops serving on `canceled`; `paused` and `past_due` are
     # not in its DEAD_STATUSES, so either would keep an unpaid feed live.
     assert mod.WANTED[END] == "cancel"
-    worker = (ROOT / "workers/gallery/src/personal.ts").read_text()
-    assert '"canceled"' in worker.split("DEAD_STATUSES")[1].split(")")[0]
+    billing = (ROOT / "workers/gallery/src/billing.ts").read_text()
+    assert '"canceled"' in billing.split("DEAD_STATUSES = ")[1].split(")")[0]
 
 
 def test_only_changed_parameters_are_sent():
@@ -139,3 +139,57 @@ def test_adding_events_resends_the_whole_list():
     assert mod.add_missing_events(S(), ep)
     assert sent["url"].endswith("/webhook_endpoints/we_1")
     assert sorted(v for _, v in sent["data"]) == sorted(mod.REQUIRED_EVENTS)
+
+
+# Dec 28 2026, second pass: the memberships by status, and what the key the
+# account Worker is given may do. The log of this repository is public.
+
+def test_a_card_on_the_customer_counts_and_unknown_is_not_no():
+    assert mod.has_card({"default_payment_method": "pm_1"}) is True
+    saved = {"customer": {"invoice_settings": {"default_payment_method": "pm_1"}}}
+    assert mod.has_card(saved) is True
+    assert mod.has_card({"customer": {"invoice_settings": {}}}) is False
+    assert mod.has_card({"customer": "cus_1"}) is None
+
+
+def test_a_membership_line_says_what_happened_and_never_who():
+    line = mod.membership_line({
+        "id": "sub_SECRET", "status": "past_due",
+        "customer": {"id": "cus_SECRET", "email": "someone@example.com", "name": "Someone",
+                     "invoice_settings": {"default_payment_method": "pm_SECRET"}},
+        "latest_invoice": {"id": "in_SECRET", "status": "open", "attempt_count": 1,
+                           "next_payment_attempt": 1_800_000_000}})
+    assert line == ("status=past_due, last invoice open after 1 attempt(s), "
+                    "Stripe will try again, card: yes")
+
+
+def test_the_worker_key_probes_change_nothing_and_quote_nothing(caplog):
+    asked = []
+
+    class S:
+        def request(self, method, url, data, timeout):
+            asked.append((method, url, data or {}))
+            denied = "configurations" in url
+
+            class R:
+                status_code = 403 if denied else 404
+                text = ("The provided key 'rk_live_abc123' needs "
+                        "rak_customer_portal_write" if denied else "No such object")
+            return R()
+
+    with caplog.at_level("INFO"):
+        verdicts = mod.report_worker_key(S())
+    assert list(verdicts.values()) == ["yes", "yes", "yes", "yes", "no"]
+    assert "rk_live" not in caplog.text
+    assert "needs rak_customer_portal_write" in caplog.text
+    # Every write names an object that cannot exist, or a value Stripe refuses.
+    for method, url, form in asked:
+        if method == "POST":
+            assert mod.NOBODY in url + "".join(form.values()) or "not-a-boolean" in form.values()
+    assert mod.probe_verdict(500) == "not known (HTTP 500)"
+
+
+def test_the_two_prices_are_the_workers():
+    toml = (ROOT / "workers/gallery/wrangler.toml").read_text()
+    for price in mod.MEMBER_PRICES:
+        assert f'"{price}"' in toml, price

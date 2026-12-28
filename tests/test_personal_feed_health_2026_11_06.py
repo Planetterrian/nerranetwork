@@ -88,7 +88,69 @@ class TestVerdict:
         assert check.verdict({**HEALTHY, "members": 0}, _eastern(11)) is None
 
 
+class TestAccountProblems:
+    """Dec 28 2026: billing, sign-in and sign-up, from the same answer."""
+    NOW = dt.datetime(2026, 12, 29, 16, 15, tzinfo=dt.timezone.utc)
+    CHECK = {"at": "2026-12-28T17:45:00.000Z", "members": 2, "unreadable": 0,
+             "emails_failed": 0, "billed_unmatched": 0}
+    FINE = {**HEALTHY, "settings": {k: True for k in check.WITHOUT}, "refused": {},
+            "billing_check": CHECK, "members_past_due": 1, "members_past_due_long": 0}
+
+    def _broken(self, **changed):
+        return check.account_problems({**self.FINE, **changed}, self.NOW)
+
+    def test_a_healthy_or_older_worker_says_nothing(self):
+        assert self._broken() == ([], [])
+        assert check.account_problems(HEALTHY, self.NOW) == ([], [])
+        assert check.account_problems({"error": "HTTP 500"}, self.NOW) == ([], [])
+
+    def test_the_missing_stripe_key_pages(self):
+        broken, _ = self._broken(settings={**self.FINE["settings"], "billing_page": False})
+        assert len(broken) == 1 and "billing page" in broken[0]
+
+    def test_a_refused_sign_in_key_pages_and_a_refused_build_only_warns(self):
+        broken, notes = self._broken(refused={"sign_in_email": "2026-12-28 HTTP 403",
+                                              "first_edition": "2026-12-28 HTTP 404"})
+        assert len(broken) == 1 and "sign-in link" in broken[0] and "HTTP 403" in broken[0]
+        assert len(notes) == 1 and "HTTP 404" in notes[0]
+
+    def test_somebody_charged_without_a_membership_pages(self):
+        broken, notes = self._broken(billing_check={**self.CHECK, "billed_unmatched": 1})
+        assert len(broken) == 1 and "charging for 1" in broken[0] and not notes
+        # Not listed is not zero, and not a page either.
+        assert self._broken(billing_check={**self.CHECK, "billed_unmatched": None}) \
+            == ([], ["Stripe would not list the two plans' subscriptions"])
+
+    def test_a_key_that_reads_nothing_pages_one_bad_answer_does_not(self):
+        assert self._broken(billing_check={**self.CHECK, "unreadable": 2})[0]
+        assert self._broken(billing_check={**self.CHECK, "unreadable": 1}) == ([], [])
+
+    def test_a_check_that_stopped_and_a_long_unpaid_member_are_named(self):
+        _, notes = self._broken(billing_check={**self.CHECK, "at": "2026-12-25T17:45:00.000Z"},
+                                members_past_due_long=1)
+        assert "2026-12-25" in notes[0] and "three weeks" in notes[1]
+
+    def test_the_names_are_the_workers(self):
+        worker = (ROOT / "workers/gallery/src/personal.ts").read_text(encoding="utf-8")
+        reported = worker.split("export function workerSettings")[1].split("};")[0]
+        assert set(re.findall(r"^\s+(\w+):", reported, re.M)) == set(check.WITHOUT)
+
+
 class TestFetch:
+    def test_the_free_sunday_edition_is_counted_too(self, monkeypatch, tmp_path, capsys):
+        """Dec 28 2026: it had been made for nobody since the day it shipped."""
+        import requests
+        monkeypatch.setenv("PERSONAL_DEMAND_TOKEN", "tok")
+        monkeypatch.delenv("PERSONAL_BATCH_DISPATCH_TOKEN", raising=False)
+        weekly = {"weekly_accounts": 3, "weekly_built_7d": 2, "weekly_fetched_7d": 1}
+        monkeypatch.setattr(requests, "Session", lambda: FakeSession(
+            {"personal-feed-health": FakeResp(200, {**HEALTHY, **weekly})}))
+        out = tmp_path / "health.json"
+        check.main(["--out", str(out)])
+        assert "Free Sunday edition: 3 account(s), 2 built this week, 1 fetched" in capsys.readouterr().out
+        feeds = json.loads(out.read_text(encoding="utf-8"))["feeds"]
+        assert {k: feeds[k] for k in weekly} == weekly
+
     def test_a_401_is_named_not_counted(self, monkeypatch):
         monkeypatch.setenv("PERSONAL_DEMAND_TOKEN", "tok\n")
         s = FakeSession({"personal-feed-health": FakeResp(401)})
@@ -156,6 +218,12 @@ class TestMain:
         err = capsys.readouterr().out
         assert "::error::" in err and "PERSONAL_ADMIN_TOKEN" in err
 
+    def test_a_worker_without_its_stripe_key_fails_the_step(self, monkeypatch, tmp_path, capsys):
+        code, rec = self._run(monkeypatch, tmp_path, {"personal-feed-health": FakeResp(
+            200, {**HEALTHY, "settings": {"billing_page": False}})})
+        assert code == 1 and rec["stale"] is False
+        assert "::error::NERRA ACCOUNTS" in capsys.readouterr().out
+
     def test_unreachable_worker_is_a_warning_and_null(self, monkeypatch, tmp_path, capsys):
         code, rec = self._run(monkeypatch, tmp_path, {})
         assert code == 0
@@ -167,7 +235,7 @@ class TestWiring:
     def test_the_daily_audit_runs_the_check_and_commits_its_record(self):
         wf = (ROOT / ".github/workflows/daily-audit.yml").read_text()
         assert "scripts/check_personal_feeds.py" in wf
-        step = wf.split("Nerra Personal private feeds have today's edition")[1].split("- name:")[0]
+        step = wf.split("Nerra Personal has today's edition; billing and sign-in work")[1].split("- name:")[0]
         assert "if: always()" in step
         assert "PERSONAL_DEMAND_TOKEN" in step
         # never the full admin token: the public repo holds only the counts token

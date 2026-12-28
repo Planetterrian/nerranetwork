@@ -13,7 +13,8 @@
  *     the ones the member removed from the lineup (a show followed from a
  *     show page and never in the lineup is left alone);
  *   - `POST /api/account/email` sets the email's shows and frequency
- *     directly (My Nerra's "Your Nerra Daily email" section);
+ *     directly (My Nerra's "Your Nerra Daily email" section), and starts the
+ *     email again for a member who had unsubscribed (`subscribe`);
  *   - Stripe activation and cancellation set and clear `personal-paid`.
  *
  * Every Buttondown call is best-effort: a failure is logged and the
@@ -22,11 +23,14 @@
  * subscriber first and writes the full new set.
  */
 
+import { findSubscriber, resubscribe, STOPPED_TYPES, subscribe } from "./buttondown";
 import type { Env } from "./types";
 
 const BUTTONDOWN_BASE = "https://api.buttondown.email/v1";
 
 export const MEMBER_TAG = "nerra-member";
+/** A sign-up on the gallery page. */
+export const GALLERY_TAG = "gallery-subscriber";
 export const PAID_TAG = "personal-paid";
 export const WEEKLY_ONLY_TAG = "nerra-daily-weekly";
 /** An account that gets no Nerra Daily: a sign-up in the app that left the
@@ -93,6 +97,9 @@ export interface EmailChange {
   frequency?: EmailFrequency;
   /** Set or clear `personal-paid`. `undefined` = leave as is. */
   paid?: boolean;
+  /** Start the email for an address that gets none: it had unsubscribed, or
+   *  was never on the list. Only ever a signed-in member's own request. */
+  subscribe?: boolean;
 }
 
 /** The tag array after `change`, from the subscriber's current `existing`
@@ -135,51 +142,31 @@ export function nextTags(existing: string[], change: EmailChange): string[] {
       if (on) add(tag);
       else drop(tag);
     }
+    // Asking for the email puts an address where the email goes.
+    if (change.frequency !== "off") add(MEMBER_TAG);
   }
   if (change.paid === true) add(PAID_TAG);
   if (change.paid === false) drop(PAID_TAG);
   return tags;
 }
 
-/** What My Nerra shows: the email's shows and frequency, from the tags. */
+/** What My Nerra shows: the email's shows and frequency, from the tags.
+ * Nerra Daily goes to the free account, a gallery sign-up or a followed show
+ * (engine.nerra_daily_email.audience_filter); an address with none of those,
+ * a Personal interest sign-up say, gets no email and reads "off". */
 export function emailStateFromTags(tags: string[], subscribed: boolean) {
   const have = new Set(tags.map((t) => t.toLowerCase()));
   const shows = Object.entries(EMAIL_SHOW_TAGS)
     .filter(([, tag]) => have.has(tag.toLowerCase()))
     .map(([slug]) => slug);
-  const frequency: EmailFrequency = have.has(DAILY_OFF_TAG) ? "off"
+  const reached = have.has(MEMBER_TAG) || have.has(GALLERY_TAG) || shows.length > 0;
+  const frequency: EmailFrequency = !reached || have.has(DAILY_OFF_TAG) ? "off"
     : have.has(WEEKLY_ONLY_TAG) ? "weekly" : "daily";
   return { subscribed, frequency, shows };
 }
 
-interface Subscriber {
-  id: string;
-  tags: string[];
-  type: string;
-}
-
-async function findSubscriber(apiKey: string, email: string): Promise<Subscriber | null> {
-  const resp = await fetch(
-    `${BUTTONDOWN_BASE}/subscribers?email=${encodeURIComponent(email)}`,
-    { headers: { Authorization: `Token ${apiKey}`, Accept: "application/json" } },
-  );
-  if (!resp.ok) throw new Error(`BUTTONDOWN_HTTP_${resp.status}`);
-  const body = (await resp.json()) as any;
-  const want = email.toLowerCase();
-  const row = (body?.results ?? []).find(
-    (r: any) => typeof r?.email_address === "string" &&
-      r.email_address.toLowerCase() === want,
-  );
-  if (!row || typeof row.id !== "string") return null;
-  return {
-    id: row.id,
-    tags: Array.isArray(row.tags) ? row.tags.filter((t: unknown) => typeof t === "string") : [],
-    type: String(row.type || row.subscriber_type || ""),
-  };
-}
-
-/** Apply `change` to the subscriber's tags. Returns the new tags, or null
- * when the address is not on the list or Buttondown could not be reached. */
+/** Apply `change` to the subscriber. Returns their new tags, or null when the
+ * address is not on the list or Buttondown could not be reached. */
 export async function applyEmailChange(
   env: Env,
   email: string,
@@ -189,12 +176,17 @@ export async function applyEmailChange(
   if (!apiKey || !email) return null;
   try {
     const sub = await findSubscriber(apiKey, email);
-    if (!sub) return null;
+    if (!sub) {
+      if (!change.subscribe) return null;
+      const first = nextTags([MEMBER_TAG], change);
+      return (await subscribe(apiKey, email, first)).ok ? first : null;
+    }
+    if (change.subscribe) await resubscribe(apiKey, sub);
     const next = nextTags(sub.tags, change);
     const same = next.length === sub.tags.length &&
       next.every((t, i) => t === sub.tags[i]);
     if (same) return next;
-    const patch = await fetch(`${BUTTONDOWN_BASE}/subscribers/${sub.id}`, {
+    const patch = await fetch(`${BUTTONDOWN_BASE}/subscribers/${encodeURIComponent(sub.id)}`, {
       method: "PATCH",
       headers: {
         Authorization: `Token ${apiKey}`,
@@ -214,7 +206,9 @@ export async function applyEmailChange(
   }
 }
 
-/** The email state for My Nerra, or null when Buttondown cannot be read. */
+/** The email state for My Nerra, or null when Buttondown cannot be read.
+ *  `stopped`: email to this address bounced or was blocked, and nothing the
+ *  member can choose here starts it again. */
 export async function readEmailState(env: Env, email: string) {
   const apiKey = env.BUTTONDOWN_API_KEY;
   if (!apiKey || !email) return null;
@@ -222,7 +216,10 @@ export async function readEmailState(env: Env, email: string) {
     const sub = await findSubscriber(apiKey, email);
     if (!sub) return emailStateFromTags([], false);
     const subscribed = !sub.type || sub.type === "regular" || sub.type === "premium";
-    return emailStateFromTags(sub.tags, subscribed);
+    return {
+      ...emailStateFromTags(sub.tags, subscribed),
+      ...(STOPPED_TYPES.has(sub.type) ? { stopped: true } : {}),
+    };
   } catch (e) {
     console.warn("email: state read skipped:", (e as Error).message);
     return null;

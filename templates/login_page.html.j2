@@ -62,6 +62,8 @@
 
     <!-- State 1: ask for the address -->
     <div class="nn-card" id="nn-ask">
+        <p id="nn-expired" role="status" hidden style="margin:0 0 var(--sp-3);"><strong>That sign-in link no longer works.</strong>
+           Links expire, so an email you keep can't open your account. Send yourself a new one here.</p>
         <form onsubmit="NNL.send(this);return false;">
             <label for="nn-login-email" class="nn-muted">The email you joined with</label>
             <input type="email" id="nn-login-email" name="email" placeholder="you@example.com" required autocomplete="email" autofocus style="margin:0.4rem 0 0.8rem;">
@@ -107,10 +109,29 @@ var NNL = (function () {
     return fetch(API + '/api/login?email=' + encodeURIComponent(email))
       .then(function (r) { if (!r.ok) throw new Error(r.status); });
   }
-  // Already signed in? Same probe the nav uses; fail-silent.
+  // Dec 28 2026: a link that has expired lands here (workers/gallery
+  // handleMagic), and the page says so.
+  var EXPIRED = /[?&]link=expired(&|$)/.test(window.location.search);
+  if (EXPIRED) {
+    el('nn-expired').hidden = false;
+    try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
+  }
+  // Already signed in? Same probe the nav uses; fail-silent. A session made
+  // by a form is not enough for a paid account, or for somebody who has just
+  // opened a link: they get the form, with their address in it.
   try {
     fetch(API + '/api/account', { credentials: 'include' })
-      .then(function (r) { if (r.ok) { show('nn-already'); } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) { return; }
+        var weekly = d.member && d.member.weekly;
+        var byForm = d.verify_required || (weekly && weekly.needs_link);
+        if (d.verify_required || (EXPIRED && byForm)) {
+          if (d.email && !el('nn-login-email').value) { el('nn-login-email').value = d.email; }
+          return;
+        }
+        show('nn-already');
+      })
       .catch(function () {});
   } catch (e) {}
   return {

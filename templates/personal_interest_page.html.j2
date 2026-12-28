@@ -415,6 +415,13 @@
       if (!r.ok || !r.data || r.data.ok !== true) {
         throw new Error("fail");
       }
+      var held = window.NNSubscribe && window.NNSubscribe.heldUp
+        ? window.NNSubscribe.heldUp(r.data) : null;
+      if (held) {
+        submitBtn.disabled = false;
+        say(held.text, held.state);
+        return;
+      }
       form.hidden = true;
       confirmEl.classList.add("is-visible");
       say("", "");

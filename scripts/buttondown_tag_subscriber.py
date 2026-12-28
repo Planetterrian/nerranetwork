@@ -10,6 +10,9 @@ Used to:
   - Audit which shows a subscriber is on, by passing ``--list``.
   - Audit the full subscriber roster across the network with
     ``--list-all`` (optionally filtered to one show with ``--show``).
+  - Prove that looking somebody up by address finds that person
+    (``--check``), and put readers who are on no list on Nerra Daily's
+    (``--adopt-untagged``, every night). Both print counts only.
 
 Reads ``BUTTONDOWN_API_KEY`` from the environment. Tag values come from
 each show's ``newsletter.tag`` in ``shows/<slug>.yaml``.
@@ -48,8 +51,10 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Dict, List, Optional, Set
+from urllib.parse import quote
 
 import requests
 import yaml
@@ -63,6 +68,11 @@ SHOWS_DIR = PROJECT_ROOT / "shows"
 # both hosts are live, and that write path is deliberately left alone
 # rather than flipped without a key to verify against.
 BUTTONDOWN_API_BASE = "https://api.buttondown.com/v1"
+#: The free account's tag (engine.nerra_daily_email.MEMBER_TAG): it alone puts
+#: an address in Nerra Daily's audience.
+MEMBER_TAG = "nerra-member"
+#: How many people ``--check`` looks up, from the end of the list.
+CHECK_SAMPLE = 25
 
 
 def _load_show_tags() -> Dict[str, str]:
@@ -93,19 +103,71 @@ def _is_valid_buttondown_tag(tag: str) -> bool:
 
 
 def _get_subscriber(email: str, api_key: str) -> Optional[dict]:
-    """Look up a subscriber by email. Returns the JSON record or None."""
+    """The one subscriber with exactly this address, or None.
+
+    Until Dec 28 2026 this asked for ``/subscribers?email=``, a filter
+    Buttondown does not have. It ignores it and lists everybody, so the row
+    this read, and tagged, was somebody else's.
+    """
     resp = requests.get(
-        f"{BUTTONDOWN_API_BASE}/subscribers",
+        f"{BUTTONDOWN_API_BASE}/subscribers/{quote(email.strip(), safe='')}",
         headers={"Authorization": f"Token {api_key}"},
-        params={"email": email},
         timeout=15,
     )
-    resp.raise_for_status()
-    payload = resp.json() or {}
-    results = payload.get("results") or []
-    if not results:
+    if resp.status_code == 404:
         return None
-    return results[0]
+    if resp.status_code != 200:
+        # Not raise_for_status(): its message carries the address into the log.
+        raise RuntimeError(f"Failed to look somebody up: {_refusal(resp)}")
+    return resp.json()
+
+
+def _untagged(people: List[dict]) -> List[dict]:
+    """The confirmed readers who are on no list at all."""
+    return [p for p in people if p.get("type") == "regular" and not p.get("tags")]
+
+
+def _check(api_key: str) -> int:
+    """Who is on the list, and does asking for an address find that person?
+
+    Counts only, never an address: this repo's run logs are public.
+    """
+    people = _list_all_subscribers(api_key)
+    kinds = Counter(str(p.get("type")) for p in people)
+    print(f"{len(people)} on file: {dict(sorted(kinds.items()))}; "
+          f"{len(_untagged(people))} regular with no tag")
+    sample = people[-CHECK_SAMPLE:]
+    right = sum((_get_subscriber(p["email_address"], api_key) or {}).get("id") == p["id"]
+                for p in sample)
+    ghost = _get_subscriber("nobody-here@example.com", api_key)
+    print(f"{right} of {len(sample)} found by address; an address nobody has finds "
+          f"{'nobody' if ghost is None else 'SOMEBODY'}")
+    return 0 if right == len(sample) and ghost is None else 1
+
+
+def _adopt_untagged(api_key: str) -> int:
+    """Send Nerra Daily to whoever subscribed on Buttondown's own page.
+
+    Every archived email has a subscribe form of Buttondown's. It gives no
+    tag, and Nerra Daily goes to tags, so nothing ever reached them (one
+    reader had waited since October when this was written, Dec 28 2026).
+    Counts only: this runs every night in a public log.
+    """
+    missed = _untagged(_list_all_subscribers(api_key))
+    for person in missed:
+        _patch_subscriber_tags(person["id"], [MEMBER_TAG], api_key)
+    print(f"{len(missed)} reader(s) were on no list and now get Nerra Daily")
+    return 0
+
+
+def _refusal(resp: requests.Response) -> str:
+    """``HTTP 400 tag_invalid``: Buttondown's code and never its sentence,
+    which can repeat an address into a public log."""
+    try:
+        code = (resp.json() or {}).get("code") or ""
+    except ValueError:
+        code = ""
+    return f"HTTP {resp.status_code} {code}".strip()
 
 
 def _create_subscriber(email: str, tags: List[str], api_key: str) -> dict:
@@ -116,13 +178,11 @@ def _create_subscriber(email: str, tags: List[str], api_key: str) -> dict:
             "Authorization": f"Token {api_key}",
             "Content-Type": "application/json",
         },
-        json={"email": email, "tags": tags, "type": "regular"},
+        json={"email_address": email, "tags": tags, "type": "regular"},
         timeout=15,
     )
     if resp.status_code not in (200, 201):
-        raise RuntimeError(
-            f"Failed to create subscriber {email}: HTTP {resp.status_code} {resp.text[:300]}"
-        )
+        raise RuntimeError(f"Failed to create the subscriber: {_refusal(resp)}")
     return resp.json() or {}
 
 
@@ -228,9 +288,7 @@ def _patch_subscriber_tags(sub_id: str, tags: List[str], api_key: str) -> dict:
         timeout=15,
     )
     if resp.status_code not in (200, 201):
-        raise RuntimeError(
-            f"Failed to update subscriber {sub_id}: HTTP {resp.status_code} {resp.text[:300]}"
-        )
+        raise RuntimeError(f"Failed to update subscriber {sub_id}: {_refusal(resp)}")
     return resp.json() or {}
 
 
@@ -276,6 +334,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         ),
     )
     parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Look real subscribers up by address and count the right answers.",
+    )
+    parser.add_argument(
+        "--adopt-untagged",
+        action="store_true",
+        help="Give confirmed readers who carry no tag the free account's tag.",
+    )
+    parser.add_argument(
         "--csv",
         action="store_true",
         help="Use CSV output for --list-all (defaults to a pretty table).",
@@ -290,6 +358,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not args.api_key:
         print("Error: BUTTONDOWN_API_KEY is not set.", file=sys.stderr)
         return 2
+
+    if args.check:
+        return _check(args.api_key)
+    if args.adopt_untagged:
+        return _adopt_untagged(args.api_key)
 
     show_tags = _load_show_tags()
 

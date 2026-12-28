@@ -1142,6 +1142,15 @@
             ? "recipients last send · " + fmtOrDash(nd.opens) + " opens · " +
               fmtOrDash(nd.clicks) + " clicks over " + fmtOrDash(nd.sends) + " sends"
             : "no send read yet") + " · " + subsDeltaText }));
+  // Dec 28 2026: these had been in dashboard.json since September and no
+  // tile showed them, so a renewal that stopped paying looked like the rest.
+  const mem = audience.membership || {};
+  tiles.appendChild(statTile("Nerra Personal", fmtOrDash(mem.paid_active_total),
+    { ops: true,
+      sub: "members served · " + fmtOrDash(mem.active_subscriptions) + " paying (" +
+           (mem.mrr_usd == null ? "—" : "$" + Number(mem.mrr_usd).toFixed(2)) + " a month) · " +
+           fmtOrDash(mem.past_due_subscriptions) + " payment failing · " +
+           fmtOrDash(mem.trialing) + " on trial" }));
   tiles.appendChild(statTile("Image library", gallery.configured ? compact(gallery.image_count) : "—",
     { sub: gallery.configured
         ? "CC-licensed images on /gallery.html"

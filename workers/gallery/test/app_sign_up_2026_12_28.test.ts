@@ -74,9 +74,9 @@ function fakeList(existing: string[] | null) {
       state.patches.push(state.tags!);
       return new Response("{}", { status: 200 });
     }
-    return new Response(JSON.stringify({ results: [
+    return new Response(JSON.stringify(
       { id: "sub_1", email_address: "fan@example.com", tags: state.tags ?? [], type: "regular" },
-    ] }), { status: 200 });
+    ), { status: 200 });
   }));
   return state;
 }
@@ -96,20 +96,22 @@ describe("a free account with the email left off", () => {
   it("the switch turned on is the site's own sign-up", async () => {
     const { tags, rules } = await signUp({ email: "fan@example.com", list: "member" });
     expect(tags).toEqual(["nerra-member", "gallery-subscriber"]);
-    expect(rules).toEqual({ drop: [DAILY_OFF_TAG] });
+    expect(rules).toEqual({ drop: [DAILY_OFF_TAG], wantsEmail: true });
   });
 
   it("asking for a show, or for the newsletter, is asking for the email", () => {
     const show = resolveSubscribeTags("account", undefined, ["SpaceX Daily"]).tags;
-    expect(dailyEmailRules("account", show)).toEqual({ drop: [DAILY_OFF_TAG] });
-    expect(dailyEmailRules("account", ["nerra-member"], { networkNewsletter: true }))
-      .toEqual({ drop: [DAILY_OFF_TAG] });
+    const asked = { drop: [DAILY_OFF_TAG], wantsEmail: true };
+    expect(dailyEmailRules("account", show)).toEqual(asked);
+    expect(dailyEmailRules("account", ["nerra-member"], { networkNewsletter: true })).toEqual(asked);
   });
 
-  it("the Russian lists and the plain interest form say nothing about it", () => {
-    for (const list of ["ru-spacex", "ru-tesla", "personal-interest"]) {
-      expect(dailyEmailRules(list, resolveSubscribeTags(list, undefined).tags)).toBeUndefined();
+  it("the Russian lists ask for their own email, the plain interest form for none", () => {
+    for (const list of ["ru-spacex", "ru-tesla"]) {
+      expect(dailyEmailRules(list, resolveSubscribeTags(list, undefined).tags))
+        .toEqual({ wantsEmail: true });
     }
+    expect(dailyEmailRules("personal-interest", ["personal-interest"])).toBeUndefined();
     const russianShow = resolveSubscribeTags("personal-interest", undefined, ["Privet Russian"]).tags;
     expect(dailyEmailRules("personal-interest", russianShow)).toBeUndefined();
   });
@@ -225,8 +227,7 @@ describe("POST /api/login", () => {
   });
 
   it("is a route of the Worker", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () =>
-      new Response(JSON.stringify({ results: [] }), { status: 200 })));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 404 })));
     const resp = await worker.fetch(post("/api/login", { email: "ghost@example.com" }), env(), {} as any);
     expect(resp.status).toBe(200);
     expect(await resp.json()).toEqual({ ok: true });

@@ -563,6 +563,32 @@ class TestReader:
 # ---------------------------------------------------------------------------
 
 
+def _record_every_page_writer(monkeypatch) -> list:
+    """Replace every ``generate_*`` in generate_html with a recorder and
+    return the ``(name, kwargs)`` list it fills.
+
+    Dec 8 2026: EVERY page writer, not a hand-kept list. The ``--network``
+    list missed generate_login_page and seven other static pages, so each run
+    rewrote them in the repository root (the "a test writes login.html" puzzle
+    of the Nov 30 review), and on xdist under the feet of tests reading them.
+    Dec 28 2026: the ``--show tesla`` list had missed
+    generate_tesla_narrative_page. Nobody saw it while the page came out the
+    same; the first pull request to change a shared script failed on it.
+    """
+    calls: list = []
+
+    def _rec(name):
+        def f(*a, **k):
+            calls.append((name, k))
+            return []
+        return f
+
+    for name in dir(G):
+        if name.startswith("generate_") and callable(getattr(G, name)):
+            monkeypatch.setattr(G, name, _rec(name))
+    return calls
+
+
 class TestThePerShowPathNeverWritesTheNetworkPage:
     def test_a_show_render_writes_only_its_own_ledger_page(self, tmp_path):
         written = G.generate_claims_pages(slugs=["tesla"], network_page=False,
@@ -582,20 +608,7 @@ class TestThePerShowPathNeverWritesTheNetworkPage:
         """Run the real ``main()`` for ``--show tesla`` with the generators
         replaced by recorders: the property is the KWARG the dispatch
         passes, not how the source spells it."""
-        calls = []
-
-        def _rec(name):
-            def f(*a, **k):
-                calls.append((name, k))
-                return []
-            return f
-
-        for name in ("generate_blog_posts", "generate_show_page",
-                     "generate_summaries_page", "generate_narrative_page",
-                     "generate_ru_landing_page", "generate_blog_index",
-                     "generate_network_page", "generate_claims_pages",
-                     "generate_tesla_dashboard"):
-            monkeypatch.setattr(G, name, _rec(name))
+        calls = _record_every_page_writer(monkeypatch)
         monkeypatch.setattr(sys, "argv",
                             ["generate_html.py", "--show", "tesla", "--blogs"])
         G.main()
@@ -609,22 +622,7 @@ class TestThePerShowPathNeverWritesTheNetworkPage:
         """The finalize job runs ``--network`` after every episode; its
         commit loop keeps origin's copy on a conflict, so the shared page
         lives there."""
-        calls = []
-
-        def _rec(name):
-            def f(*a, **k):
-                calls.append((name, k))
-                return []
-            return f
-
-        # Dec 8 2026: EVERY page writer is stubbed, not a hand-kept list.
-        # The list missed generate_login_page and seven other static pages,
-        # so each run of this test rewrote them in the repository root
-        # (the "a test writes login.html" puzzle of the Nov 30 review) --
-        # and on xdist, under the feet of tests reading those pages.
-        for name in dir(G):
-            if name.startswith("generate_") and callable(getattr(G, name)):
-                monkeypatch.setattr(G, name, _rec(name))
+        calls = _record_every_page_writer(monkeypatch)
         monkeypatch.setattr(sys, "argv", ["generate_html.py", "--network"])
         G.main()
         claims_calls = [k for n, k in calls if n == "generate_claims_pages"]

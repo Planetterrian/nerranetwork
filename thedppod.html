@@ -182,6 +182,8 @@
     background:var(--dp-green); color:#06130b; font-weight:700; font-size:0.95rem; cursor:pointer; }
   .dpc-pledge-form button:hover { filter:brightness(1.08); }
   .dpc-pledge-fine { margin-top:1rem; font-size:0.8rem; color:#7ba893; }
+  .dpc-pledge-status { margin:0.8rem 0 0; font-size:0.95rem; color:#cfeedd; }
+  .dpc-pledge-status:empty { display:none; }
   .dpc-founding { margin-top:1.3rem; padding-top:1.2rem; border-top:1px dashed rgba(232,196,104,0.25);
     font-size:0.88rem; color:#c9b98a; }
 
@@ -1187,13 +1189,25 @@
         <span class="pl-label">The invitation</span>
         <p class="dpc-pledge-text">“I'll give the good news ten minutes a week —
           and when a lever looks worth it, I'll try one.”</p>
-        <form class="dpc-pledge-form" action="https://buttondown.com/api/emails/embed-subscribe/patricknovak1" method="post" target="popupwindow">
+        <form class="dpc-pledge-form" method="post" action="#"
+              data-nn-subscribe="show-club"
+              data-list="member"
+              data-source="src-nerranetwork"
+              data-form-id="show-dp_pod-club"
+              data-label-loading="Joining…"
+              data-label-done="You’re in ✓"
+              data-label-status-done="You’re in. The DP Pod comes on Mondays, inside Nerra Daily, at 7:00 AM Eastern."
+              data-label-error="Try again"
+              data-label-status-error="Couldn’t save that just now. Try again in a moment."
+              data-label-idle="Join free — get the Monday briefing">
           <input type="hidden" name="tag" value="DP Pod">
-          <input type="email" name="email" required placeholder="you@example.com" aria-label="Email address">
+          <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" aria-label="Email address">
           <button type="submit">Join free — get the Monday briefing</button>
         </form>
-        <p class="dpc-pledge-fine">Your email is the membership card — the briefing
-          in your inbox every Monday, no spam, leave anytime. No oath required. And when you try a
+        <p class="nn-subscribe-status dpc-pledge-status" data-nn-subscribe-status role="status" aria-live="polite"></p>
+        <p class="dpc-pledge-fine">Your email is the membership card. The briefing comes on
+          Mondays, inside Nerra Daily, our free 7 AM email; the other mornings it brings the
+          day’s stories from our other shows. Leave anytime. No oath required. And when you try a
           lever, just hit reply: replies are how dispatches reach the show.</p>
         <div class="dpc-founding">
           ⭐ <b>Founding Members:</b> everyone who joins before Episode 100 is a Founding

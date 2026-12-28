@@ -364,6 +364,20 @@ describe("show demand (Oct 13 2026 gating)", () => {
     expect(body.demand.dp_pod).toBe(1);
   });
 
+  it("counts a free account once its owner has opened a sign-in link", async () => {
+    const env = envWith({ PERSONAL_DEMAND_TOKEN: "demand-token" });
+    seed(env);  // the cancelled member is one now
+    const kv = env.RATE_LIMIT_KV as unknown as FakeKV;
+    const free = { shows: [], tier: "free", status: "none", updated_at: "" };
+    kv.store.set("member:e@example.com", JSON.stringify({ ...free, weekly_off: true }));
+    kv.store.set("member:f@example.com", JSON.stringify({ ...free, created_iat: 1 }));
+    const res = await handleShowDemand(
+      new Request("https://api.example.com/api/admin/show-demand", {
+        headers: { Authorization: "Bearer demand-token" },
+      }), env);
+    expect(await res.json()).toMatchObject({ members: 3, free_accounts: 2 });
+  });
+
   it("is bearer-gated and carries counts only — no names, cities, emails or tokens", async () => {
     const env = envWith({ PERSONAL_DEMAND_TOKEN: "demand-token" });
     seed(env);
@@ -673,8 +687,8 @@ describe("plan switching (Sep 13 2026)", () => {
     const calls: string[] = [];
     vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
       calls.push(`${init?.method || "GET"} ${url}`);
-      if (url.endsWith("/subscriptions/sub_1")) {
-        return new Response(JSON.stringify({ id: "sub_1", customer: "cus_7" }));
+      if (url.includes("/subscriptions/sub_1")) {
+        return new Response(JSON.stringify({ id: "sub_1", customer: { id: "cus_7" } }));
       }
       if (url.endsWith("/billing_portal/sessions")) {
         expect(String(init?.body)).toContain("customer=cus_7");
@@ -1211,10 +1225,9 @@ describe("free trial (Sep 17 2026)", () => {
 
   it("records trial_ends_at from the subscription at checkout, clears it on conversion", async () => {
     const env = envWith({ STRIPE_SECRET_KEY: "rk_test", STRIPE_PRICE_PERSONAL: "price_p" });
+    let live: object = { id: "sub_t", status: "trialing", trial_end: 1790208000 };
     vi.stubGlobal("fetch", async (url: string) => {
-      if (url.endsWith("/subscriptions/sub_t")) {
-        return new Response(JSON.stringify({ id: "sub_t", status: "trialing", trial_end: 1790208000 }));
-      }
+      if (url.includes("/subscriptions/sub_t")) return new Response(JSON.stringify(live));
       return new Response("{}", { status: 500 });
     });
     await post(env, { type: "checkout.session.completed", data: { object: {
@@ -1227,9 +1240,9 @@ describe("free trial (Sep 17 2026)", () => {
       { headers: { Cookie: cookie } }), env)).json() as any;
     expect(acct.member.trial_ends_at).toBe("2026-09-24");
     // Trial converts: status active, no trial_end → cleared, still served.
-    await post(env, { type: "customer.subscription.updated", data: { object: {
-      id: "sub_t", status: "active", customer: "cus_t",
-      items: { data: [{ price: { id: "price_p" }, current_period_end: 1792800000 }] } } } });
+    live = { id: "sub_t", status: "active", customer: "cus_t",
+      items: { data: [{ price: { id: "price_p" }, current_period_end: 1792800000 }] } };
+    await post(env, { type: "customer.subscription.updated", data: { object: live } });
     expect(member(env).trial_ends_at).toBeUndefined();
     expect(member(env).status).toBe("active");
   });

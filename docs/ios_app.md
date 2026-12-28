@@ -12,8 +12,8 @@ records the network side, which lives here: the gallery Worker's routes
 | --- | --- | --- |
 | `POST /api/login` `{"email":"..."}` | the app | Sends the sign-in email. The address is in the body, never in the URL (Dec 28 2026); the website still uses `GET ?email=` |
 | `POST /api/login-code` with `"client":"app"` | the app | The existing six-digit code sign-in; also returns the session JWT in the body |
-| `POST /api/subscribe` `{"email":"...","list":"account"\|"member"}` | the app's sign-up | Makes the free account. `account`: no Nerra Daily email (a new subscriber gets `nerra-daily-off`); `member`: the listener asked for it as well. `docs/nerra_daily_email.md`, "Tags" |
-| `GET`, `POST /api/account/email` | the app and My Nerra | Which shows the Nerra Daily email carries, and how often: `daily`, `weekly` or `off` (Dec 28 2026) |
+| `POST /api/subscribe` `{"email":"...","list":"account"\|"member"}` | the app's sign-up | Makes the free account. `account`: no Nerra Daily email (a new subscriber gets `nerra-daily-off`); `member`: the listener asked for it as well. `docs/nerra_daily_email.md`, "Tags". `standing` in the answer (Dec 28 2026) says why an address on file gets no email: `confirm` (a link is in its inbox) or `stopped` (we cannot mail it) |
+| `GET`, `POST /api/account/email` | the app and My Nerra | Which shows the Nerra Daily email carries, and how often: `daily`, `weekly` or `off` (Dec 28 2026). `off` is also what an address that gets no email reads. `"subscribe": true` starts the email for one that gets none; `"stopped": true` in the answer means it bounced or is blocked |
 | any account route with `Authorization: Bearer <jwt>` | the app | The same session as the website's cookie; the cookie wins when both are sent |
 | `POST /api/account/delete` `{"confirm":"delete"}` | the app (and later the site) | Cancels Stripe now, then deletes the member record, feed and weekly tokens, private audio, devices and the Buttondown subscriber. A failed Stripe cancel deletes nothing |
 | `POST /api/app/push` `{platform, token, topics}` | the app | Registers a device. Topics: `edition`, `nerra_daily`, `show:<slug>`. No topics = forget the device |
@@ -21,6 +21,7 @@ records the network side, which lives here: the gallery Worker's routes
 | `POST /api/app/play` `{show, event}` | the app | Adds 1 to `appplay:<date>:<show>:<start|finish>`; no device, token or IP is kept |
 | `GET /api/app/play-counts?days=` | nightly build (`x-counts-key`) | Those counts by day |
 | `POST /api/account/ai-consent` `{"choice":"granted"\|"declined","version":"2026-12-20","via":"app"}` | the app's permission screen (App Store guideline 5.1.2(i)) | Records the member's choice. Declined: the edition is built from their shows alone, with nothing about them sent to xAI. Wording and version: `engine.brand.AI_DATA_CONSENT_*` |
+| `GET /api/account` → `member` | the app | Added Dec 28 2026: `trial_card` (`null` = not known), `trial_discount`, `past_due_since`, `weekly.needs_link`. `weekly.feed_url` is there from the first sign-in and opens with a one-item sample until the first Sunday |
 | `GET /api/account` → `member.ai_consent` | the app | `{choice, version, at}` or `null` (never asked). Ask again when the version is newer than the one recorded |
 | `POST /api/admin/push-send` `{topic, title, body, url?, time_sensitive?, dry_run?}` | the senders (admin token) | Sends through APNs to every iOS device on the topic and forgets dead tokens. Answers 503 `push_not_configured` until the `APNS_KEY_P8` and `APNS_KEY_ID` secrets exist |
 
@@ -77,7 +78,8 @@ committed files twice a day in Data checks.
 - A deleted account never keeps paying. The Worker's restricted Stripe key needs
   **Subscriptions: write** for the cancel; without it a paying member is told to
   cancel from Manage billing first (409 `cancel_billing_first`) or gets 502 and
-  nothing is deleted.
+  nothing is deleted. "Deploy Workers" gives the Worker this repository's key
+  when it has none, and checks that right first (`scripts/ensure_account_worker.py`).
 - Play counts and push targets never carry an email or a whole feed token in a log.
 - Guards: `workers/gallery/test/app_2026_12_20.test.ts`.
 
