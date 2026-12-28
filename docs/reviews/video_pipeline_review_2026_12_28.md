@@ -396,6 +396,21 @@ both had been there all year.
   was wrong on 87 of December's 203 tracks and is on about 5 now; addresses
   ("нерранетворк точка ком", "ФИС.org") and spelled letters ("l'O-N-U") read as
   written.
+- *Things on a desk.* A picture for every passage showed what the writer of
+  scenes does when a story has no look of its own: of the last two episodes'
+  scenes on each show, 54% of Models & Agents' were things lying on a desk, a
+  table or a windowsill, 47% of MAG 7's, and 39% of MAG 7's were screens (the
+  other shows 0-17%). The writer is now told to show the thing happening, and
+  the two shows' directions give a story about software, a price or a rule one
+  bold physical comparison and stay in that one world until the next story: a
+  smaller model beating a bigger one is a light aircraft leading a heavy one.
+  Five tries on the scene bench: Models & Agents 1%, MAG 7 5% on a table and
+  14% screens.
+- *A factory behind every car.* The one style line that still named things
+  ("real vehicles, factories, roads and charging", Tesla) put a smoking plant
+  and a row of chargers on the horizon of all 41 pictures of Dec 28, a family's
+  street and a mountain road included. A style line is a look now, on every
+  show with a direction, and a guard keeps it one.
 - *A cost nobody counted.* The long video's opening clip, $0.19 each and about
   $27 a month, was in the job's log and in no cost file since Dec 1. It is in
   the episode's cost and on the dashboard now.
