@@ -4,6 +4,8 @@ Flagship depth review, Dec 28 2026 (docs/reviews/flagship_depth_review_2026_12_2
 A hook 13 characters over the spoken ceiling sent a whole SpaceX digest back,
 and the second one dropped the day's six-outlet lead for an old flight.
 """
+import datetime as dt
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -305,12 +307,51 @@ class TestAnotherOpening:
         ("A Falcon 9 will fly from Vandenberg on Sunday, the first launch in 57 days.", ""),
         ("A Falcon 9 rocket flew the 27 satellites of a Japanese customer from Vandenberg.", "Japanese"),
         ("SpaceX won the race back to Vandenberg with 27 satellites on a Falcon 9.", "won"),
+        ("A Falcon 9 carried twenty-seven satellites from Vandenberg on Sunday.", "spells out twenty-seven"),
         ("Rockets keep crews busy at the coast before the holidays while people watch.", "something else"),
     ])
     def test_the_line_says_what_its_own_story_says(self, line, why):
         item = hf.other_stories(DAY, told)[0]
         wrong = hf.read_choices(f"[1] {line}", [item], told)[0][2]
         assert why in wrong if why else wrong == ""
+
+
+class TestTheCheckerReadsTheNewLine:
+    """A new line is read beside its story by the lead's checker (engine/lead_writer.py)."""
+    FALSE = "The first Falcon 9 flight from Vandenberg in 57 days put a booster down at sea for the 14th time."
+
+    def _choices(self, check, answer):
+        items = hf.other_stories(DAY, told)
+        judge = partial(hf.untrue, show_name="SpaceX Daily", episode_date=dt.date(2026, 12, 28), check=check)
+        return hf.read_choices(answer, items, told, judge)
+
+    def test_it_reads_each_line_beside_its_story_and_its_refusal_counts(self):
+        asked = []
+
+        def check(prompt):
+            asked.append(prompt)
+            return ('{"wrong": [{"n": 1, "quote": "The booster landed at sea for the 14th time", '
+                    '"why": "This booster has landed 14 times."}]}')
+        out = self._choices(check, f"[1] {self.FALSE}\n[1] SpaceX won it.\n[2] {PARK}")
+        assert [line for line, _, wrong in out if not wrong] == [PARK]
+        assert "landed 14 times" in out[0][2] and out[1][2] == "not a sentence"
+        # One call; the line the code refused is not in it.
+        assert len(asked) == 1 and "SpaceX won it" not in asked[0]
+        assert f"1. {self.FALSE}\n2. {PARK}" in asked[0]
+        assert "[1] SpaceX Launches 27" in asked[0] and "[2] Texas Agency Backs" in asked[0]
+        assert "first launch from there in" in asked[0] and "SpaceX Daily, Monday, December 28, 2026" in asked[0]
+
+    def test_a_refusal_whose_words_the_story_does_not_hold_is_none(self):
+        out = self._choices(lambda _: '{"wrong": [{"n": 1, "quote": "words that stand nowhere at all"}]}', f"[1] {NEW}")
+        assert out[0][2] == ""
+
+    def test_no_answer_refuses_nothing(self):
+        def check(_):
+            raise TimeoutError("late")
+        assert self._choices(check, f"[1] {NEW}")[0][2] == ""
+
+    def test_no_line_asks_nothing(self):
+        assert self._choices(None, "") == [] and self._choices(None, "[1] SpaceX won it.")[0][2]
 
 
 class TestAnotherOpeningInTheRun:
@@ -333,7 +374,8 @@ class TestAnotherOpeningInTheRun:
         monkeypatch.setattr(hf, "other_opening", other)
         metrics = _Metrics()
         done = run_show._open_on_another_story(
-            DAY, OLD, self.MATCH, self.Index(), [], None, StoryTokens([]), metrics)
+            DAY, OLD, self.MATCH, self.Index(), [], None, StoryTokens([]), metrics,
+            show_name="SpaceX Daily", episode_date=dt.date(2026, 12, 28))
         return done, metrics, seen
 
     def test_the_line_and_the_digest_change_together(self, monkeypatch):
@@ -342,6 +384,7 @@ class TestAnotherOpeningInTheRun:
         assert done == (opened, NEW) and metrics == {"digest_hook_moved": 1}
         assert seen["times"] == 4 and seen["lead"] == 0 and seen["hook"] == OLD
         assert seen["told"](OLD) and not seen["told"](NEW)
+        assert seen["judge"].keywords["show_name"] == "SpaceX Daily" and seen["judge"].keywords["check"]
 
     @pytest.mark.parametrize("kwargs", [{"answer": None}, {"answer": (DAY, NEW)}, {"script": "Hook. Script."}])
     def test_otherwise_the_digest_goes_back_as_before(self, monkeypatch, kwargs):
@@ -352,7 +395,8 @@ class TestAnotherOpeningInTheRun:
     def test_a_failure_costs_nothing(self, monkeypatch):
         import run_show
         assert run_show._open_on_another_story(
-            DAY, OLD, self.MATCH, None, None, None, None, _Metrics()) == (DAY, "")
+            DAY, OLD, self.MATCH, None, None, None, None, _Metrics(), show_name="SpaceX Daily",
+            episode_date=dt.date(2026, 12, 28)) == (DAY, "")
 
     def test_it_comes_before_the_lints_and_only_on_a_lead_story_show(self):
         src = (ROOT / "run_show.py").read_text(encoding="utf-8")
@@ -360,7 +404,7 @@ class TestAnotherOpeningInTheRun:
         opened = block.index("_open_on_another_story(")
         assert "if _hook_recurrence and _lead_tokens is not None:" in block[opened - 120:opened]
         assert opened < block.index("run_digest_lints(") < block.index("generate_digest_structural_retry")
-        assert "_hook_now, _hook_too_long, _hook_recurrence = _other_hook, False, None" in block[opened:opened + 400]
+        assert "_hook_now, _hook_too_long, _hook_recurrence = _other_hook, False, None" in block[opened:opened + 500]
 
 
 class TestTheItemThatMoves:
@@ -399,11 +443,38 @@ class TestTheBench:
         import lead_bench
         from engine import generator
         monkeypatch.setattr(lead_bench, "ROOT", tmp_path)
-        monkeypatch.setattr(generator, "_call_grok", lambda prompt, **k: (f"[2] {NEW}\n[2] No.", {}))
+        checks = []
+
+        def grok(prompt, **k):
+            if "THE ARTICLES" in prompt:
+                checks.append(prompt)
+                return '{"wrong": []}', {}
+            return f"[2] {NEW}\n[2] No.", {}
+        monkeypatch.setattr(generator, "_call_grok", grok)
         folder = tmp_path / "digests" / "spacex"
         folder.mkdir(parents=True)
+        (tmp_path / "shows").symlink_to(ROOT / "shows")
         (folder / "SpaceX_Daily_Ep206_20261228.md").write_text(DAY, encoding="utf-8")
         (folder / "spacex_content_tracker.json").write_text('{"episodes": []}', encoding="utf-8")
         text = lead_bench.other_report(lead_bench.digests(1)[0])
         assert f"--- used ({len(NEW)}): {NEW}" in text and "REFUSED: not a sentence" in text
         assert "item 1 now: SpaceX Launches 27 Satellites" in text
+        assert len(checks) == 1  # asked once, printed from the same answer
+
+    @pytest.mark.parametrize("wrong, verdict", [
+        ("", "right"), ('{"n": 1, "quote": "Russian units say they blocked", "why": "Russia says so."}', "UNTRUE")])
+    def test_a_past_opening_line_is_read_beside_its_story(self, monkeypatch, tmp_path, wrong, verdict):
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import lead_bench
+        from engine import generator
+        monkeypatch.setattr(lead_bench, "ROOT", tmp_path)
+        monkeypatch.setattr(generator, "_call_grok", lambda prompt, **k: (f'{{"wrong": [{wrong}]}}', {}))
+        folder = tmp_path / "digests" / "spacex"
+        folder.mkdir(parents=True)
+        (tmp_path / "shows").symlink_to(ROOT / "shows")
+        path = folder / "SpaceX_Daily_Ep206_20261228.md"
+        path.write_text(DAY, encoding="utf-8")
+        text = lead_bench.opening_report(path)
+        assert f"| {verdict} |" in text and OLD in text
+        assert ("its story: Russia Says It Jams" in text) == bool(wrong)

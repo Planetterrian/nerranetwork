@@ -62,3 +62,8 @@ jobs:
         env:
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
         run: python scripts/lead_bench.py --other 24
+      - name: Read past opening lines beside their stories
+        if: ${{ !inputs.days }}
+        env:
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+        run: python scripts/lead_bench.py --openings 60

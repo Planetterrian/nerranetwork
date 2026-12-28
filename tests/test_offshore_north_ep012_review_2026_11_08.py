@@ -121,7 +121,8 @@ class TestWiring:
     def test_run_show_builds_the_lint_context(self):
         src = (ROOT / "run_show.py").read_text(encoding="utf-8")
         assert "def _digest_lint_context(" in src
-        assert src.count("context=_lint_ctx") == 3
+        # Every run of the lints reads the same context: articles, past hooks, briefing.
+        assert src.count("context=_lint_ctx") == src.count("import run_digest_lints") >= 3
 
     def test_lint_context_reads_past_hooks_and_briefing(self):
         import run_show

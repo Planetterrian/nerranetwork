@@ -21,6 +21,7 @@ item; the counts only say where to look.
     python scripts/lead_bench.py --exam                        # what the checker catches
     python scripts/lead_bench.py --hooks 30                    # over-long opening lines
     python scripts/lead_bench.py --other 24                    # a line on another story
+    python scripts/lead_bench.py --openings 60                 # published lines beside their stories
 
 ``--items`` runs ``engine/item_writer.py`` on eleven days instead
 (``tests/fixtures/item_bench_2026_12.json``): every short item with its
@@ -32,7 +33,9 @@ faults through is no use, one that refuses good sentences does harm.
 shows whose opening line is over the spoken ceiling, each with the shorter
 versions the call wrote, what is wrong with each and the one a run would use.
 ``--other`` takes their latest digests as if each opened on a story told
-before, and prints the lines on other stories in the same way.
+before, and prints the lines on other stories in the same way. ``--openings``
+has the checker read their latest opening lines as published, each beside the
+story it opens on.
 
 A writer is ``model`` or ``model:effort``; ``researcher/writer`` names both,
 and ``+notes`` at the end shows the writer the notes and none of the articles.
@@ -55,6 +58,7 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache, partial
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 
@@ -359,6 +363,31 @@ def hook_report(path: Path) -> str:
     return "\n".join(out)
 
 
+def _checked(path: Path, spent: Dict[str, float]) -> Tuple[str, str, Callable]:
+    """The show and the date of the digest at *path*, and the checker that reads
+    its opening lines (engine/hook_fit.py, ``untrue``), once each."""
+    from engine import hook_fit
+    from engine.config import load_config
+
+    show = next(s for s, tracker in TRACKERS.items() if (ROOT / tracker).parent == path.parent)
+    day = dt.datetime.strptime(path.stem.rsplit("_", 1)[-1], "%Y%m%d").date()
+    return show, day.isoformat(), partial(
+        hook_fit.untrue, show_name=load_config(ROOT / "shows" / f"{show}.yaml").name, episode_date=day,
+        check=lru_cache(maxsize=None)(caller(lw.ask_checker, lw.CHECKER, spent)))
+
+
+def opening_report(path: Path) -> str:
+    from engine.digest_lint import hook_line
+    from engine.hook_item import promote_hook_item
+
+    digest = promote_hook_item(path.read_text(encoding="utf-8"))[0]
+    hook, item = hook_line(digest), lw.find_lead_item(digest)
+    spent: Dict[str, float] = {}
+    false = _checked(path, spent)[2]([(hook, item)]).get(hook)
+    out = f"=== {path.stem} | {'UNTRUE' if false else 'right'} | {_spent(spent)} | {hook}"
+    return f"{out}\n    the checker: {false}\n    its story: {item.headline}. {item.body}" if false else out
+
+
 def other_report(path: Path) -> str:
     from engine import hook_fit
     from engine.digest_lint import hook_line
@@ -366,9 +395,9 @@ def other_report(path: Path) -> str:
     from engine.story_recurrence import RecurrenceIndex
 
     digest = path.read_text(encoding="utf-8")
-    hook, day = hook_line(digest), path.stem.rsplit("_", 1)[-1]
-    show = next(s for s, tracker in TRACKERS.items() if (ROOT / tracker).parent == path.parent)
-    date = f"{day[:4]}-{day[4:6]}-{day[6:]}"
+    hook = hook_line(digest)
+    spent: Dict[str, float] = {}
+    show, date, judge = _checked(path, spent)
     episodes = json.loads((ROOT / TRACKERS[show]).read_text(encoding="utf-8")).get("episodes", [])
     index = RecurrenceIndex([e for e in episodes if str(e.get("date") or "") < date])
     tokens = StoryTokens(window_headlines(show, date))
@@ -381,10 +410,11 @@ def other_report(path: Path) -> str:
     items = hook_fit.other_stories(digest, _told)
     out = [f"\n=== {path.stem} | {len(items)} other stories | not to open on: {hook}"]
     kept: List[str] = []
-    done = hook_fit.other_opening(digest, hook, told=_told, times=3, call=_keeping(out, kept))
+    done = hook_fit.other_opening(digest, hook, told=_told, times=3, judge=judge, call=_keeping(out, kept))
     for text in kept:
         out += [f"    {len(line)}: {line}" + (f"  REFUSED: {why}" if why else "") + f"  [{item.headline}]"
-                for line, item, why in hook_fit.read_choices(text, items, _told)]
+                for line, item, why in hook_fit.read_choices(text, items, _told, judge)]
+    out.append(f"    the checker: {_spent(spent)}")
     out.append(f"--- used ({len(done[1])}): {done[1]}\n    item 1 now: "
                f"{hook_fit.find_lead_item(done[0]).headline}" if done else "--- NONE USABLE")
     return "\n".join(out)
@@ -401,6 +431,8 @@ def main() -> int:
                     help="shorten this many past over-long hooks instead")
     ap.add_argument("--other", type=int, default=0,
                     help="open this many past digests on another of their stories instead")
+    ap.add_argument("--openings", type=int, default=0,
+                    help="read this many past opening lines beside their stories instead")
     ap.add_argument("--items", action="store_true",
                     help="write the short items of past days again instead")
     ap.add_argument("--exam", action="store_true",
@@ -409,10 +441,11 @@ def main() -> int:
                     help="who sits the exam: model or model:effort, comma separated")
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, stream=sys.stdout)
-    if args.hooks or args.other:
+    if args.hooks or args.other or args.openings:
         with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
             for text in (pool.map(hook_report, long_hooks(args.hooks)) if args.hooks
-                         else pool.map(other_report, digests(args.other))):
+                         else pool.map(other_report, digests(args.other)) if args.other
+                         else pool.map(opening_report, digests(args.openings))):
                 print(text, flush=True)
         return 0
     if args.exam:

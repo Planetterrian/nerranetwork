@@ -17,23 +17,28 @@ not say (:func:`misfit`); with no such answer the caller sends the digest back
 as before.
 
 A line that opens on a story the show has told on earlier days had the same
-price, paid more often: SpaceX Daily drew its whole digest again for it on 14
+price, paid more often: SpaceX Daily drew its whole digest again for it on 15
 of the 31 days to Dec 28, and 9 of the 12 second drafts that shipped were
 shorter, by 17% at the median. :func:`other_opening` writes the line on another
 of the digest's stories and puts that story first; every other story stays.
+Such a line is new, so the lead's checker reads it beside its story too
+(:func:`untrue`): on the bench BYD's 4.6 million vehicles had become as many
+pure-electric ones, which no pattern sees.
 ⚠️ AUDIO: the line is read aloud first, word for word.
 """
 
 from __future__ import annotations
 
+import datetime as _dt
 import logging
 import re
 from pathlib import Path
-from typing import Any, Callable, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from engine.lead_writer import (
-    _FIRSTS_RE, Figure, LeadItem, _content, _lines, figures, find_lead_item, known_figures,
-    numbered_items, unsupported_figures, unsupported_names)
+    _FIRSTS_RE, SMALL_COUNT, Figure, LeadDraft, LeadFact, LeadItem, LeadSentence, LeadSource,
+    _content, _lines, check_prompt, figures, find_lead_item, known_figures, misread, numbered_items,
+    unsupported_figures, unsupported_names)
 from engine.titles import SPOKEN_HOOK_MAX_CHARS
 
 logger = logging.getLogger(__name__)
@@ -160,6 +165,9 @@ def misfit(line: str, hook: str, story: str, *, news: str = "") -> str:
         counts = {_counted_in(hook, g) for g in figures(hook) if abs(g.value - f.value) < 1e-9}
         if counts and _counted_in(line, f) not in counts:
             return f"does not say what {f.raw} counts"
+        if f.spelled and f.value > SMALL_COUNT and any(
+                not g.spelled and abs(g.value - f.value) < 1e-9 for g in figures(said)):
+            return f"spells out {f.raw}"
     half = {w.lower() for w, than in _COMPARED_RE.findall(line) if not than} & _compares(hook)
     if half:
         return f"does not say what is {sorted(half)[0]} than what"
@@ -280,7 +288,8 @@ def build_other_prompt(hook: str, items: List[LeadItem], times: int) -> str:
         f"opens on a story this show has already told on {times} recent days:\n{hook}\n\n"
         f"The episode opens on {which}\n\n"
         f"Write the line that opens on it, in {low} to {high} characters, from that story's own "
-        "words and figures and nothing else. Write it the way a person says it, with every article "
+        "words and figures and nothing else. A figure stands in digits and counts what it counts "
+        "in the story. Write it the way a person says it, with every article "
         "and small word in place, never the way a headline is written. A plan stays a plan and a "
         "claim stays a claim, with the name of who makes it.\n\n"
         "The rules for the line:\n" + _RULE_PATH.read_text(encoding="utf-8").strip()
@@ -290,7 +299,33 @@ def build_other_prompt(hook: str, items: List[LeadItem], times: int) -> str:
     )
 
 
-def read_choices(text: str, items: List[LeadItem], told: Callable[[str], bool]) -> List[Tuple[str, LeadItem, str]]:
+#: What is untrue of some lines, each read beside its story (:func:`untrue`).
+Judge = Callable[[Sequence[Tuple[str, LeadItem]]], Dict[str, str]]
+
+
+def untrue(choices: Sequence[Tuple[str, LeadItem]], *, show_name: str, episode_date: _dt.date,
+           check: Callable[[str], str]) -> Dict[str, str]:
+    """The lines that say something else than their story, each with what the
+    story says, as the lead's checker reads them (engine/lead_writer.py). No
+    answer from it refuses nothing."""
+    stories: Dict[str, LeadFact] = {}
+    for _, item in choices:
+        stories.setdefault(item.headline, LeadFact(n=0, kind="event", quote="", source=LeadSource(
+            number=len(stories) + 1, outlet=show_name, title=item.headline, url="", text=item.body,
+            published=episode_date)))
+    draft = LeadDraft(sentences=[LeadSentence(line, [stories[item.headline]]) for line, item in choices])
+    if not draft.sentences:
+        return {}
+    try:
+        answer = check(check_prompt(draft, show_name=show_name, episode_date=episode_date))
+    except Exception as exc:  # noqa: BLE001 - the checks in code have passed
+        logger.warning("Opening line not read by the checker (%s)", exc)
+        return {}
+    return misread(answer, draft)
+
+
+def read_choices(text: str, items: List[LeadItem], told: Callable[[str], bool],
+                 judge: Optional[Judge] = None) -> List[Tuple[str, LeadItem, str]]:
     """The lines the call wrote, each with its story and what is wrong with it
     ("" = usable)."""
     out: List[Tuple[str, LeadItem, str]] = []
@@ -303,16 +338,18 @@ def read_choices(text: str, items: List[LeadItem], told: Callable[[str], bool]) 
         begins = f"{item.headline}. {' '.join(_lines(item.body)[:2])}"
         out.append((line, item, misfit(line, begins, story, news=story)
                     or ("tells a story the show has told" if told(line) else "")))
-    return out
+    false = judge([(line, item) for line, item, wrong in out if not wrong]) if judge else {}
+    return [(line, item, wrong or false.get(line, "")) for line, item, wrong in out]
 
 
 def other_opening(digest: str, hook: str, *, told: Callable[[str], bool], times: int, lead: int = 0,
-                  tracker: Optional[dict] = None, budget_left_s: Optional[float] = None,
-                  call: Any = None) -> Optional[Tuple[str, str]]:
+                  judge: Optional[Judge] = None, tracker: Optional[dict] = None,
+                  budget_left_s: Optional[float] = None, call: Any = None) -> Optional[Tuple[str, str]]:
     """``(digest, line)`` with the digest opening on another of its stories,
     which comes first, or ``None``. *told* says whether a line is about a story
-    the show told on earlier days, *times* on how many it told this one, and
-    *lead* where the digest tells the day's most-carried story (0: nowhere)."""
+    the show told on earlier days, *times* on how many it told this one, *lead*
+    where the digest tells the day's most-carried story (0: nowhere), and
+    *judge* which lines say something else than their story."""
     from engine.hook_item import promote_item
 
     items = other_stories(digest, told, lead)
@@ -320,7 +357,7 @@ def other_opening(digest: str, hook: str, *, told: Callable[[str], bool], times:
         return None
     for line, item, wrong in read_choices(
             _ask(build_other_prompt(hook, items, times), tracker=tracker, budget_left_s=budget_left_s,
-                 call=call), items, told):
+                 call=call), items, told, judge):
         if wrong:
             logger.info("Other opening refused (%s): %s", wrong, line)
             continue

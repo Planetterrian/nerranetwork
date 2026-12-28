@@ -3489,12 +3489,13 @@ def run(args: argparse.Namespace) -> None:
                 logger.warning("Hook recurrence check failed (non-fatal): %s", _hr_exc)
         # Dec 28 2026: on such a show the opening line alone moves to another
         # of the day's stories (engine/hook_fit.py, ``other_opening``). Drawing
-        # the whole digest again for it was SpaceX's commonest retry (14 of 31
+        # the whole digest again for it was SpaceX's commonest retry (15 of 31
         # days), and what came back was shorter on 9 of the 12 it shipped.
         if _hook_recurrence and _lead_tokens is not None:
             x_thread, _other_hook = _open_on_another_story(
                 x_thread, _hr_hook, _hook_recurrence, _recurrence_index, articles,
-                _lead_story, _lead_tokens, metrics, tracker=tracker)
+                _lead_story, _lead_tokens, metrics, show_name=config.name,
+                episode_date=today, tracker=tracker)
             if _other_hook:
                 _hook_now, _hook_too_long, _hook_recurrence = _other_hook, False, None
         # Digest lints (Sep 23 2026, engine/digest_lint.py): the per-show
@@ -8554,13 +8555,15 @@ def _shorten_hook(x_thread, hook, metrics, *, tracker=None):
 
 
 def _open_on_another_story(x_thread, hook, match, recurrence_index, articles, lead_story,
-                           lead_tokens, metrics, *, tracker=None):
+                           lead_tokens, metrics, *, show_name, episode_date, tracker=None):
     """``(digest, line)`` with the episode opening on another of its stories
     (engine/hook_fit.py, ``other_opening``) when *hook* tells one the show has
     told before (*match*), or ``(x_thread, "")`` when no usable line comes or
     the script already opens on the old one. Never raises."""
     line = ""
     try:
+        from functools import partial
+
         from engine import hook_fit
         from engine.generator import peek_combined_script
         from engine.lead_story import measure_lead_item
@@ -8570,6 +8573,8 @@ def _open_on_another_story(x_thread, hook, match, recurrence_index, articles, le
             done = _call_with_deadline(lambda: hook_fit.other_opening(
                 x_thread, hook, told=_told_before(recurrence_index, articles, lead_tokens),
                 times=int(match["times"]), lead=lead, tracker=tracker,
+                judge=partial(hook_fit.untrue, show_name=show_name, episode_date=episode_date,
+                              check=_story_askers(metrics, tracker, 100, "hook")["check"]),
                 budget_left_s=_pipeline_budget_remaining()), 120)
             if done and _extract_hook(done[0]) == done[1]:
                 x_thread, line = done
