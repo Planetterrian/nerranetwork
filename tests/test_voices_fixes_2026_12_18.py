@@ -14,6 +14,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 VOICES = ROOT / "pipelines" / "voices"
 PROMPTS = VOICES / "prompts"
@@ -40,9 +42,19 @@ class TestLessonsThePromptCannotFix:
                     {"id": "c", "relapses": 5}, {"id": "d", "relapses": None}]
         assert [r["id"] for r in W.beyond_the_prompt(standing)] == ["a", "c"]
 
-    def _run(self, monkeypatch, now):
+    def _run(self, monkeypatch, booked=None, **how):
+        """One pass, with ``booked`` as what the bookings answer."""
         W = _fresh("adopt_lessons_weekly")
-        writes = []
+        writes, self.asked = [], []
+
+        def bookings(table, query=""):
+            self.asked.append((table, query))
+            if isinstance(booked, Exception):
+                raise booked
+            return [{"scheduled_at": booked}] if booked else []
+
+        monkeypatch.setattr(W, "sb_select", bookings)
+        self.writes = writes
         standing = [{"id": "L17", "lesson": "one", "relapses": 17},
                     {"id": "854dfc33-4c44-4e40-ac46-623494b3aa88", "lesson": "two",
                      "relapses": 0}]
@@ -60,23 +72,51 @@ class TestLessonsThePromptCannotFix:
         monkeypatch.setattr(W, "sb_update", lambda t, q, patch: writes.append(("update", q, patch)))
         monkeypatch.setattr(W, "tell_patrick", lambda *a, **k: writes.append(("mail",)))
         monkeypatch.setattr(W, "notify_operator", lambda *a, **k: None)
-        return W, W.run("age_of_ai", now=now), writes
+        return W, W.run("age_of_ai", now=self.MONDAY, **how), writes
 
-    def test_nothing_changes_her_prompt_before_the_booked_room(self, monkeypatch):
-        """The Monday pass runs at 14:51 UTC, two hours before the room."""
-        W, report, writes = self._run(
-            monkeypatch, dt.datetime(2026, 12, 21, 14, 51, tzinfo=UTC))
-        assert report["frozen"] is True
+    #: When GitHub really starts the Monday pass: hours after 14:51.
+    MONDAY = dt.datetime(2026, 12, 28, 20, 11, tzinfo=UTC)
+
+    def test_nothing_changes_her_prompt_while_a_guest_is_booked(self, monkeypatch):
+        """Dec 28 2026: the hold was a typed date for a booking that then
+        moved, and the next pass would have changed the rehearsed prompt a
+        week before that guest."""
+        _W, report, writes = self._run(monkeypatch, booked="2027-01-04T16:45:00+00:00")
+        assert report["frozen"] is True and report["held_for"] == "2027-01-04T16:45:00Z"
         assert report["adopted"] == [] and report["beyond_prompt"] == []
         assert report["superseded"] == 0
         assert not [w for w in writes if w[0] == "update"]
         assert all(w[1] == [] for w in writes if w[0] in ("adopt", "retire"))
-        assert W.PROMPT_CHANGES_FROM > BOOKED_ROOM
 
-    def test_the_next_pass_prunes_and_adopts(self, monkeypatch):
-        W, report, writes = self._run(
-            monkeypatch, dt.datetime(2026, 12, 28, 14, 51, tzinfo=UTC))
-        assert report["frozen"] is False
+    def test_the_hold_is_read_from_every_shows_bookings(self, monkeypatch):
+        W, _report, _writes = self._run(monkeypatch)
+        (table, query), = self.asked
+        assert table == "interviews" and "status=in.(briefed,scheduled)" in query
+        assert "show=" not in query          # the network's lessons are in every show's prompt
+        assert "scheduled_at=gte.2026-12-28T17:11:00Z" in query       # a guest three hours late
+        assert "scheduled_at=lte.2027-01-07T20:11:00Z" in query and "+" not in query
+        # longer than the week to the next pass, so no room falls between two
+        assert W.HOLD_BEFORE_A_ROOM > W.WEEK + dt.timedelta(days=2)
+
+    def test_bookings_that_cannot_be_read_stop_the_pass(self, monkeypatch):
+        with pytest.raises(RuntimeError):
+            self._run(monkeypatch, booked=RuntimeError("503"))
+        assert self.writes == []
+
+    def test_a_person_can_decide_anyway(self, monkeypatch):
+        _W, report, _writes = self._run(monkeypatch, booked="2027-01-04T16:45:00+00:00", despite_booking=True)
+        assert report["frozen"] is False and report["adopted"] == ["new"] and self.asked == []
+
+    def test_what_a_held_week_left_waiting_is_found_again(self, monkeypatch):
+        W = _fresh("adopt_lessons_weekly")
+        seen = []
+        monkeypatch.setattr(W, "sb_select", lambda table, q="": seen.append(q) or [])
+        W.proposals("age_of_ai")
+        assert "status=eq.proposed" in seen[0] and "created_at=gte" not in seen[0]
+
+    def test_a_pass_with_nobody_booked_prunes_and_adopts(self, monkeypatch):
+        W, report, writes = self._run(monkeypatch)
+        assert report["frozen"] is False and report["held_for"] is None
         assert report["adopted"] == ["new"]
         assert [b["relapses"] for b in report["beyond_prompt"]] == [17]
         assert report["superseded"] == 1

@@ -75,6 +75,12 @@ STUDY_MOMENTS = 36
 LOOKS = (40, 80, 120)
 STOP_UNDER = (0.50, 0.53)       # share of comparisons won, after the first and second look
 READERS = ("judge", "listener")
+#: More than this share of the calls without an answer and the exam is not
+#: finished: nothing is kept, and the next run sits it again. A healthy exam
+#: misses about three in a hundred. Dec 28 2026: the account refused every call
+#: for a day, and an exam caught halfway would have been written down as an idea
+#: that "did not win (0 of 0 comparisons)" and never tried again.
+UNANSWERED_MAX = 0.2
 EXAMINER_MODEL = "grok-4.7"
 EXAMINER_EFFORT = "high"
 EXAMINER_SEC = 900
@@ -265,6 +271,24 @@ def propose(brief: str, packet: str, readings: str, guests: str, history: str, s
 # The exam
 # ---------------------------------------------------------------------------
 
+class Unanswered(RuntimeError):
+    """Too few answers came back to decide anything on."""
+
+
+def check_answered(moments: Sequence[Dict[str, Any]], arm: str = "writer", against: str = "") -> None:
+    """Raises :class:`Unanswered` when the lines asked for, or the readers'
+    verdicts on the lines that came, mostly did not come back. A line the
+    room's own checks refused is an answer."""
+    lines = [m["arms"][a] for m in moments for a in (arm, against) if a]
+    shown = [m["arms"][arm] for m in moments
+             if m["arms"][arm].get("line") and (not against or m["arms"][against].get("line"))]
+    verdicts = [got.get(f"{who}@{against}" if against else who) for got in shown for who in READERS]
+    for name, lost, asked in (("lines", sum(1 for x in lines if x.get("failed")), len(lines)),
+                              ("verdicts", sum(1 for v in verdicts if not v), len(verdicts))):
+        if asked and lost / asked > UNANSWERED_MAX:
+            raise Unanswered(f"{lost} of {asked} {name} did not come back")
+
+
 def standing(moments: Sequence[Dict[str, Any]], arm: str = CANDIDATE, against: str = "writer") -> Dict[str, Any]:
     """How the changed brief stands against the brief as it is, both readers."""
     out: Dict[str, Any] = {"moments": len(moments)}
@@ -313,6 +337,7 @@ def sit(moments: List[Dict[str, Any]], brief: str, changed: str, key: str, meter
         for who in READERS:
             bench.judge_pairs(part, CANDIDATE, key, meter, bench.JUDGE_MODEL, "low", seed + look, parallel,
                               who=who, against="writer")
+        check_answered(part, CANDIDATE, "writer")
         used += part
         st = standing(used)
         verdict = decide(st, look)
@@ -342,16 +367,20 @@ def _keep(note: Dict[str, Any], cost: float) -> None:
 
 def ask_examiner(key: str, messages: List[dict], meter: Any) -> str:
     """One long think over everything the interviews showed. Streamed, and
-    asked again once: a week's exam is not lost to one dropped connection."""
+    asked again once: a week's exam is not lost to one dropped connection, and
+    an empty answer is not "no change to propose"."""
     for attempt in range(2):
         try:
-            return bench.chat(key, EXAMINER_MODEL, messages, meter=meter, temperature=0.3, effort=EXAMINER_EFFORT,
+            text = bench.chat(key, EXAMINER_MODEL, messages, meter=meter, temperature=0.3, effort=EXAMINER_EFFORT,
                               max_tokens=30000, timeout=EXAMINER_SEC, stream=True)[0]
+            if text.strip():
+                return text
+            logger.warning("the examiner answered nothing")
         except requests.exceptions.RequestException as exc:
             logger.warning("the examiner's call failed: %s", type(exc).__name__)
             if attempt:
                 raise
-    return ""
+    raise Unanswered("the examiner answered nothing, twice")
 
 
 def _output(**values: Any) -> None:
@@ -390,6 +419,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
     bench.write_lines(moments, "writer", key, meter, bench.WRITER_MODEL, "none", brief, 0.6, args.parallel)
     for who in READERS:
         bench.judge_pairs(moments, "writer", key, meter, bench.JUDGE_MODEL, "low", seed, args.parallel, who=who)
+    check_answered(moments)
     studied = {who: [sum(1 for m in moments if ((m["arms"]["writer"].get(who) or {}).get("verdict") == v))
                      for v in ("line", "aired")] for who in READERS}
     print(f"# Weekly exam\n\nBrief {brief_id(brief)}, {len(brief.split())} words. {len(new)} new interview(s);"
@@ -507,7 +537,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     b.add_argument("exam")
     b.set_defaults(func=_cmd_pr_body)
     args = p.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except Unanswered as exc:
+        print(f"Not finished: {exc}. Nothing is kept; the next run sits the exam again.")
+        return 1
 
 
 if __name__ == "__main__":

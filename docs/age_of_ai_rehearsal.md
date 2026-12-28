@@ -283,7 +283,17 @@ interviews it did not study, and opens a draft pull request only when it wins
 with both readers. The repo variable `VOICES_WEEKLY_EXAM=off` stops it. Its
 history is `producer_runs`, job `writer_exam`. To sit it on a branch, use the
 tier `writer_exam` (`--force` when there is no new interview, `--dry-run` to
-keep nothing); there it only prints the change and the score.
+keep nothing); there it only prints the change and the score. A week in which
+more than a fifth of the calls got no answer is not finished: the job goes red,
+nothing is kept, and the next run sits it again.
+
+**The weekly lessons pass** (`nerra_voices_weekly_lessons.yml`, Mondays) can
+change Mira's prompt by itself, so it reads the bookings first. While a guest is
+booked within ten days it changes nothing: that room runs on the brief that was
+rehearsed for it. With nobody booked it decides, and emails what changed;
+rehearse before the next guest. To change the prompt although a guest is booked,
+run it by hand with `despite_booking` and then rehearse. GitHub starts both
+Monday jobs five to twenty-one hours after the time in their files.
 
 **Cutting a finished interview again** (a guest asks for something out, or one
 of the two lists in the review email is worth acting on):

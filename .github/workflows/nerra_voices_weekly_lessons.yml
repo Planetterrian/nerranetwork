@@ -7,8 +7,12 @@
 # churned about a hundred lessons through the prompt while the grades did
 # not move. pipelines/voices/adopt_lessons_weekly.py has the rules.
 #
-# Monday 14:51 UTC (before the week's first room, after the weekend's
-# post-processing). Dispatch with dry_run to see the decision without it.
+# Monday 14:51 UTC on paper. GitHub started it five to twenty-one hours late
+# in all of its first nine weeks, so never count on it for an hour. While a
+# guest is booked within ten days it changes nothing in Mira's prompt, because
+# that room runs on the brief that was rehearsed for it; despite_booking is for
+# a person who will rehearse again. Dispatch with dry_run to see the decision
+# without it.
 name: Weekly lesson pass
 on:
   schedule:
@@ -19,6 +23,10 @@ on:
         description: 'Decide nothing; print what the pass would do'
         type: boolean
         default: true
+      despite_booking:
+        description: 'Decide although a guest is booked within ten days. Her brief must then be rehearsed again before that room'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -44,6 +52,7 @@ jobs:
         run: >-
           python pipelines/voices/adopt_lessons_weekly.py
           ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '' }}
+          ${{ (github.event_name == 'workflow_dispatch' && inputs.despite_booking) && '--despite-booking' || '' }}
         env:
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
           SUPABASE_URL: ${{ secrets.VOICES_SUPABASE_URL }}

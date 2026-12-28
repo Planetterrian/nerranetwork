@@ -15,7 +15,10 @@ audio metrics, its proposals — and decides. Rules that bind:
   turn, no second sign-off, not re-asking, overlap) is dropped with a note:
   a rule she breaks three times is a room defect, not a prompt defect;
 * one Grok call at most, to choose among the week's proposals; everything
-  else is deterministic. With fewer proposals than the cap, no call.
+  else is deterministic. With fewer proposals than the cap, no call. A call
+  that fails decides nothing: the proposals wait and the job goes red;
+* nothing here changes her prompt while a guest is booked inside
+  ``HOLD_BEFORE_A_ROOM``: that guest gets the brief that was rehearsed.
 
 Prints a summary and tells the operator on Slack what changed.
 """
@@ -49,11 +52,17 @@ WEEK = dt.timedelta(days=7)
 #: asked the real question: the room, or the edit.
 RELAPSE_CEILING = 5
 BEYOND_PROMPT = "beyond_prompt"
-#: Nothing this pass does may change Mira's prompt before this instant: a
-#: booked room (Dillon Mohr, Dec 21 17:00 UTC) runs on the brief that was
-#: rehearsed for it. Proposals are still triaged; adoption, retirement and
-#: the relapse ceiling wait.
-PROMPT_CHANGES_FROM = dt.datetime(2026, 12, 22, tzinfo=dt.timezone.utc)
+#: Nothing this pass does may change Mira's prompt while a guest is booked
+#: inside this long: that room runs on the brief that was rehearsed for it.
+#: Proposals are still triaged; adoption, retirement and the relapse ceiling
+#: wait. A week until the next pass, and three days in which a change can
+#: still be rehearsed. Dec 28 2026: this was one typed date, for a booking
+#: that then moved two weeks, so the next pass would have changed the
+#: rehearsed prompt a week before that guest. The bookings are read now.
+HOLD_BEFORE_A_ROOM = dt.timedelta(days=10)
+#: A guest who is late still gets the newest prompt: a staged run is brought
+#: up to date until they open the studio (fire_interviews.refresh_staged_prompt).
+LATE_GUEST = dt.timedelta(hours=3)
 
 #: Proposals about what the room enforces are dropped, not adopted. The
 #: shapes are described, never quoted, so this list can never seed a tic.
@@ -71,17 +80,42 @@ def _now() -> dt.datetime:
     return dt.datetime.now(dt.timezone.utc)
 
 
-def _since(now: dt.datetime) -> str:
-    """A week ago as a UTC instant safe to put raw in a PostgREST query.
+class NoDecision(RuntimeError):
+    """The chooser gave no usable answer, so nothing is decided this week."""
+
+
+def _z(t: dt.datetime) -> str:
+    """A UTC instant safe to put raw in a PostgREST query.
 
     Dec 18 2026: "Z", never "+00:00". An unencoded "+" reaches PostgREST as a
-    space, and this query had returned HTTP 400 on every Monday run since the
-    pass was built (Oct 21 2026): nothing was adopted, merged, dropped or
-    retired for eight weeks while the job showed green. The same defect was
-    fixed in fire_interviews (July), guest_survey and generate_briefs (Oct).
+    space, and the week's query had returned HTTP 400 on every Monday run
+    since the pass was built (Oct 21 2026): nothing was adopted, merged,
+    dropped or retired for eight weeks while the job showed green. The same
+    defect was fixed in fire_interviews (July), guest_survey and
+    generate_briefs (Oct).
     """
-    return ((now - WEEK).astimezone(dt.timezone.utc)
-            .isoformat().replace("+00:00", "Z"))
+    return t.astimezone(dt.timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def _since(now: dt.datetime) -> str:
+    """A week ago, for a query (``_z``)."""
+    return _z(now - WEEK)
+
+
+def next_room(now: dt.datetime) -> Optional[dt.datetime]:
+    """The next booked interview inside the hold, or ``None``.
+
+    On any show, because most lessons are the network's and reach every
+    show's prompt. A calendar that cannot be read raises, and the pass stops
+    there: no answer is not the same as nobody booked."""
+    rows = sb_select("interviews",
+                     "status=in.(briefed,scheduled)&session_kind=eq.interview"
+                     f"&scheduled_at=gte.{_z(now - LATE_GUEST)}"
+                     f"&scheduled_at=lte.{_z(now + HOLD_BEFORE_A_ROOM)}"
+                     "&select=scheduled_at&order=scheduled_at.asc&limit=1") or []
+    if not rows:
+        return None
+    return dt.datetime.fromisoformat(str(rows[0]["scheduled_at"]).replace("Z", "+00:00"))
 
 
 def week_rooms(show_slug: str, now: Optional[dt.datetime] = None) -> List[dict]:
@@ -110,11 +144,13 @@ def recent_metrics(show_slug: str, limit: int = GREEN_ROOMS) -> List[dict]:
     return out
 
 
-def proposals(show_slug: str, now: Optional[dt.datetime] = None) -> List[dict]:
-    now = now or _now()
+def proposals(show_slug: str) -> List[dict]:
+    """Every proposal nobody has decided on, oldest first, whatever its age:
+    a held week leaves its own waiting, and reading only the last seven days
+    would never find them again."""
     return sb_select("show_lessons",
                      f"status=eq.proposed&show=in.({show_slug},{NETWORK})"
-                     f"&created_at=gte.{_since(now)}&order=created_at.asc&limit=60") or []
+                     "&order=created_at.asc&limit=60") or []
 
 
 def active(show_slug: str) -> List[dict]:
@@ -154,7 +190,12 @@ def triage(items: List[dict], standing: List[dict]) -> Dict[str, List[dict]]:
 def choose(candidates: List[dict], rooms: List[dict],
            cap: int = MAX_ADOPT_PER_WEEK) -> List[dict]:
     """At most ``cap`` lessons, positive. One model call when there is a
-    choice to make; none when every candidate fits."""
+    choice to make; none when every candidate fits.
+
+    Raises when the call fails or its answer names none of the proposals, and
+    ``[]`` is a choice like any other. Dec 28 2026 (the xAI account refused
+    every call for a day): both used to put the first six proposals in her
+    prompt, unread."""
     if not candidates:
         return []
     if len(candidates) <= cap and all(not NEGATIVE_OPEN.match(str(c.get("lesson") or ""))
@@ -181,27 +222,19 @@ def choose(candidates: List[dict], rooms: List[dict],
         "stays one sentence, names no guest and quotes no line. Keep its id. "
         "Return ONE JSON array of {\"id\": ..., \"lesson\": ...} and nothing else."
     )
-    try:
-        chosen = parse_json_lenient(llm(prompt, temperature=0.2, max_tokens=1200)) or []
-    except Exception:  # noqa: BLE001 — the deterministic answer stands
-        logger.exception("weekly chooser failed; adopting the first candidates")
-        chosen = []
+    chosen = parse_json_lenient(llm(prompt, temperature=0.2, max_tokens=1200))
     by_id = {str(c.get("id")): c for c in candidates}
+    known = [row for row in chosen if isinstance(row, dict)
+             and str(row.get("id")) in by_id] if isinstance(chosen, list) else []
+    if not known and chosen != []:
+        raise NoDecision("the chooser's answer names none of the proposals")
     out: List[dict] = []
-    for row in chosen if isinstance(chosen, list) else []:
-        if not isinstance(row, dict):
-            continue
-        base = by_id.get(str(row.get("id")))
-        if not base:
-            continue
+    for row in known[:cap]:
+        base = by_id[str(row.get("id"))]
         text = str(row.get("lesson") or base.get("lesson") or "").strip()
         if not text or NEGATIVE_OPEN.match(text):
             text = str(base.get("lesson") or "").strip()
         out.append({**base, "lesson": text})
-        if len(out) >= cap:
-            break
-    if not out:
-        out = candidates[:cap]
     return out
 
 
@@ -254,20 +287,26 @@ def tell_patrick(show_slug: str, report: Dict[str, Any]) -> None:
             + _list(f"Taken out of her prompt after {RELAPSE_CEILING} or more relapses. "
                     "A sentence did not fix these; each needs a decision between "
                     "the room enforcing it and the edit removing it",
-                    [f"{b.get('lesson')} ({b.get('relapses')} relapses)" for b in beyond]))
+                    [f"{b.get('lesson')} ({b.get('relapses')} relapses)" for b in beyond])
+            + "<p>This can change what she walks in with. Rehearse it before the next "
+              "booked guest: Actions, \"Nerra Voices — rehearsal\", tier voice.</p>")
         send_email(OPERATOR_EMAIL, f"Mira's lessons this week ({show_slug})", body)
     except Exception:  # noqa: BLE001
         logger.exception("weekly lessons email not sent (non-fatal)")
 
 
-def run(show_slug: str, dry_run: bool = False, now: Optional[dt.datetime] = None) -> Dict[str, Any]:
+def run(show_slug: str, dry_run: bool = False, now: Optional[dt.datetime] = None,
+        despite_booking: bool = False) -> Dict[str, Any]:
+    """One show's week. ``despite_booking``: a person decided to change her
+    prompt although a guest is booked, and will rehearse it before that room."""
     now = now or _now()
+    booked = None if despite_booking else next_room(now)
     rooms = week_rooms(show_slug, now)
     standing = active(show_slug)
     latest = recent_metrics(show_slug)
-    items = proposals(show_slug, now)
+    items = proposals(show_slug)
     split = triage(items, standing)
-    frozen = now < PROMPT_CHANGES_FROM
+    frozen = booked is not None
     chosen = [] if frozen else choose(split["candidates"], rooms)
     beyond = [] if frozen else beyond_the_prompt(standing)
     beyond_ids = {str(r.get("id")) for r in beyond}
@@ -290,6 +329,8 @@ def run(show_slug: str, dry_run: bool = False, now: Optional[dt.datetime] = None
                           for r in beyond],
         "superseded": len(superseded),
         "frozen": frozen,
+        # This log is public: when the room is, never whose it is.
+        "held_for": _z(booked) if booked else None,
     }
     if dry_run:
         logger.info("[dry run] %s", json.dumps(report, ensure_ascii=False, indent=1))
@@ -321,7 +362,7 @@ def run(show_slug: str, dry_run: bool = False, now: Optional[dt.datetime] = None
     chosen_ids = {str(c.get("id")) for c in chosen}
     for item in split["candidates"]:
         if frozen:
-            break  # left proposed: next week's pass decides
+            break  # left proposed: the first pass with nobody booked decides
         if str(item.get("id")) not in chosen_ids:
             sb_update("show_lessons", f"id=eq.{item['id']}",
                       {"status": "dropped", "decided_at": now.isoformat(),
@@ -343,7 +384,8 @@ def run(show_slug: str, dry_run: bool = False, now: Optional[dt.datetime] = None
     notify_operator(
         f"Weekly lessons ({show_slug}): {len(rooms)} room(s), {len(items)} proposed, "
         f"{len(adopted)} adopted, {len(to_retire)} retired by metric, "
-        f"{len(split['drop'])} dropped as room-enforced, {len(split['merge'])} merged.")
+        f"{len(split['drop'])} dropped as room-enforced, {len(split['merge'])} merged."
+        + (f" Held: an interview is booked for {report['held_for']}." if frozen else ""))
     return report
 
 
@@ -352,6 +394,8 @@ def main() -> int:
     ap.add_argument("--show", action="append", default=None,
                     help="show slug (repeatable); default: every voice show")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--despite-booking", action="store_true",
+                    help="decide although a guest is booked; rehearse her brief before that room")
     args = ap.parse_args()
     slugs = args.show
     if not slugs:
@@ -360,7 +404,7 @@ def main() -> int:
     failed = []
     for slug in slugs:
         try:
-            run(slug, dry_run=args.dry_run)
+            run(slug, dry_run=args.dry_run, despite_booking=args.despite_booking)
         except Exception:  # noqa: BLE001 — one show never blocks the other
             logger.exception("weekly pass failed for %s", slug)
             failed.append(slug)

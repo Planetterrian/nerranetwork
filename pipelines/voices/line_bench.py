@@ -482,18 +482,19 @@ def write_lines(moments: List[Dict[str, Any]], arm: str, key: str, meter: Meter,
     def one(pair):
         m, messages = pair
         try:
-            return chat(key, model, messages, meter=meter, temperature=temperature, effort=effort,
-                        max_tokens=400, conv=f"bench-{arm}-{m['run']}")
+            text, took = chat(key, model, messages, meter=meter, temperature=temperature, effort=effort,
+                              max_tokens=400, conv=f"bench-{arm}-{m['run']}")
+            return text, took, False
         except Exception as exc:  # noqa: BLE001 — one failed call is one refusal, not a failed bench
             logger.warning("writer call failed: %s", type(exc).__name__)
-            return "", 0.0
+            return "", 0.0, True
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         replies = list(pool.map(one, zip(moments, built)))
     lines = node([{"op": "line", "text": text, "answer": m["answer"], "asked": m["asked"], "said": m["said"],
                    "state": dict(m["state"], known=briefs[m["run"]] + " " + " ".join(m["said"]))}
-                  for m, (text, _s) in zip(moments, replies)])
-    for m, (text, took), got in zip(moments, replies, lines):
+                  for m, (text, _s, _f) in zip(moments, replies)])
+    for m, (_text, took, failed), got in zip(moments, replies, lines):
         reply = got.get("reply") or {}
         m["arms"][arm] = {"line": got.get("line") or "", "faults_code": got.get("faults") or [],
                           "move": reply.get("move") or "", "detail": reply.get("detail") or "",
@@ -501,6 +502,8 @@ def write_lines(moments: List[Dict[str, Any]], arm: str, key: str, meter: Meter,
                           "dropped_before": reply.get("before") if not got.get("before") else "",
                           "refused_ask": "" if got.get("line") else reply.get("ask") or "",
                           "seconds": round(took, 2)}
+        if failed:
+            m["arms"][arm]["failed"] = True      # no answer, which a refused line is not
 
 
 SPEAK = ("\n\nYou are speaking aloud in the interview now. Reply with only the words you say next, as speech:"

@@ -49,7 +49,7 @@ class TestWeeklyLessonsQuery:
     def test_a_failed_show_fails_the_job(self, monkeypatch):
         W = _fresh("adopt_lessons_weekly")
 
-        def boom(slug, dry_run=False):
+        def boom(slug, **k):
             raise RuntimeError("400 Client Error")
 
         monkeypatch.setattr(W, "run", boom)
@@ -58,7 +58,7 @@ class TestWeeklyLessonsQuery:
 
     def test_a_clean_pass_exits_zero(self, monkeypatch):
         W = _fresh("adopt_lessons_weekly")
-        monkeypatch.setattr(W, "run", lambda slug, dry_run=False: {})
+        monkeypatch.setattr(W, "run", lambda slug, **k: {})
         monkeypatch.setattr(sys, "argv", ["adopt_lessons_weekly.py", "--show", "age_of_ai"])
         assert W.main() == 0
 
