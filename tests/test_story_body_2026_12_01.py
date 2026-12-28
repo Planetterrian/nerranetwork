@@ -62,7 +62,8 @@ class TestWindows:
             sb.MAX_SHOTS_PER_STORY
         # 84 s: five cuts in an episode this long, and never more pictures.
         assert by["Neighbors of proposed TSMC site speak out"] == 5
-        assert by["Cerebras and NVIDIA Collaborate to Accelerate Agentic Inference"] == 0
+        # Told in 12 s, under its own headline: one picture, and its own.
+        assert by["Cerebras and NVIDIA Collaborate to Accelerate Agentic Inference"] == 1
         assert by["Top Story"] >= sb.LEAD_MIN_SHOTS
         assert sum(w.shots for w in ws) <= sb.MAX_TOTAL_SHOTS
 
@@ -283,8 +284,8 @@ class TestEveryCutItsOwnPicture:
         for wi in shots:
             pictures = seen[wi]
             assert len(set(pictures)) == len(pictures), ws[wi].title
-            # Every drawn picture is seen, and before any second framing.
-            assert pictures[:len(shots[wi])] == shots[wi], ws[wi].title
+            # Every drawn picture is seen whole, in the order it was written.
+            assert [p for p in pictures if "_close" not in p.name] == shots[wi]
         assert any("_close" in p.name for p, _d in plan)
 
     def test_the_intro_begins_what_the_lead_story_goes_on_with(self):
@@ -364,3 +365,162 @@ class TestTheStoryItself:
     def test_a_story_on_its_headlines_own_line_still_reads(self):
         assert self._context("Webb looks at a dusty disk").endswith(
             "water ice in the disk around a young star.")
+
+
+class TestThePictureFollowsTheWords:
+    """Dec 28 2026. First Principles' film about a loom of 1924 was drawn from
+    "The Opportunity", and a MAG 7 chapter that had moved on to a tablet went on
+    showing warehouses: a picture is written from what is said over it."""
+
+    #: A word every half second, a sentence every six.
+    WORDS = [{"word": f"w{n}" + ("." if n % 12 == 11 else ""),
+              "start": n / 2, "end": n / 2 + 0.4} for n in range(int(DUR * 2))]
+
+    @staticmethod
+    def _spoken(passage):
+        return [int(w[1:].rstrip(".")) / 2 for w in passage.split() if w[0] == "w"]
+
+    def test_a_story_goes_forward_through_its_pictures(self):
+        for pictures in range(1, 9):
+            for cuts in range(1, 2 * pictures + 1):
+                order = sb.running_order(pictures, cuts)
+                whole = [k for k, close in order if not close]
+                assert len(order) == cuts and whole == list(range(min(pictures, cuts)))
+                assert len(set(order)) == cuts          # no frame twice
+                if pictures > 1:
+                    assert all(a[0] != b[0] for a, b in zip(order, order[1:])), order
+        assert sb.running_order(6, 9)[:2] == [(0, False), (1, False)]
+        assert sb.running_order(1, 3) == [(0, False), (0, True), (0, False)]
+
+    def test_the_words_are_those_over_the_picture(self):
+        ws = sb.plan_windows(CHAPTERS, DUR, lists=True)
+        sb.attach_passages(ws, DUR, self.WORDS)
+        shots = _shots(ws)
+        plan = sb.plan_story_schedule(ws, shots, [], DUR, transcript_words=self.WORDS,
+                                      closer=TestEveryCutItsOwnPicture.CLOSER)
+        lead, up, t = min(shots), {}, 0.0
+        for path, d in plan:
+            wi = next(i for i, w in enumerate(ws) if w.start <= t + d / 2 < w.end)
+            if wi in shots or wi == 0:
+                up.setdefault(path.stem.replace("_close", ""), []).append((t, t + d))
+            t += d
+        for i, w in enumerate(ws):
+            assert len(w.passages) == w.shots
+            for k, passage in enumerate(w.passages):
+                spoken = self._spoken(passage)
+                assert spoken, (w.title, k)
+                on_screen = up[f"grok_{i:02d}_{k}"]
+                assert all(any(a - 0.5 <= s < b for a, b in on_screen) for s in spoken)
+        # The intro's words are the lead story's first pictures'.
+        assert self._spoken(ws[lead].passages[0])[0] == 0.0
+
+    def test_a_list_of_short_items_is_drawn_from_its_words_or_not_at_all(self):
+        silent = {w.title: w.shots for w in sb.plan_windows(CHAPTERS, DUR)}
+        spoken = {w.title: w.shots for w in sb.plan_windows(CHAPTERS, DUR, lists=True)}
+        assert silent["Also Today"] == silent["On the Horizon"] == 0
+        assert spoken["Also Today"] >= 2 and spoken["On the Horizon"] >= 1
+        assert spoken["Closing"] == 0
+        ws = sb.plan_windows(CHAPTERS, DUR, lists=True)
+        assert "Also Today" not in [t for _s, _e, t in sb.story_labels(ws)]
+        sb.attach_story_context(ws, ["Also Today in chips"], "")
+        assert next(w for w in ws if w.title == "Also Today").context == sb.SHORT_ITEMS
+
+    def test_the_photographs_take_their_turns_first(self):
+        ws = sb.plan_windows(CHAPTERS, DUR, lists=True)
+        third = next(i for i, w in enumerate(ws) if w.title.startswith("CXMT"))
+        plain = sb.plan_windows(CHAPTERS, DUR, lists=True, photographed={third: 2})
+        sb.attach_passages(plain, DUR, self.WORDS, {third: 2})
+        sb.attach_passages(ws, DUR, self.WORDS)
+        assert plain[third].shots < ws[third].shots
+        assert len(plain[third].passages) == plain[third].shots
+        # What is said over a photograph is written for no drawn picture.
+        said = {t for p in plain[third].passages for t in self._spoken(p)}
+        assert len(said) < len({t for p in ws[third].passages for t in self._spoken(p)})
+
+    def _plan(self, monkeypatch, answer, **kwargs):
+        import json
+        asked = []
+
+        def grok(prompt, **_k):
+            asked.append(prompt)
+            return json.dumps(answer(prompt)), {}
+
+        monkeypatch.setattr("engine.generator._call_grok", grok)
+        cfg = _cfg("on")
+        cfg.youtube.scene_briefs_enabled = True
+        cfg.narrative_mode = bool(kwargs.pop("narrative", False))
+        out = sb.plan(cfg, episode_num=71, audio_duration_s=DUR, headlines=[], **kwargs)
+        return out, asked[0]
+
+    def test_every_passage_is_asked_for_and_keeps_its_place(self, monkeypatch):
+        import re
+
+        def answer(prompt):
+            places = re.findall(r"^   (\d+)\.(\d+) ", prompt, re.M)
+            stories = [[] for _ in range(max(int(i) for i, _k in places))]
+            for i, k in places:
+                stories[int(i) - 1].append(
+                    " ".join(f"thing{i}x{k}y{n}" for n in range(4)) + " in window light")
+            stories[0][1] = "a chart"           # breaks a rule
+            return stories
+
+        out, prompt = self._plan(monkeypatch, answer, chapters=CHAPTERS, words=self.WORDS)
+        assert out.active and out.model_written
+        assert "w0 w1 " in prompt and "(no words)" not in prompt
+        # The one that broke a rule is its neighbour from another place; the
+        # ones after it did not move up.
+        assert out.briefs[1].startswith(out.briefs[0] + ", ")
+        assert out.briefs[2].startswith("thing1x3y0 ")
+
+    def test_a_show_of_one_story_says_so_and_needs_no_chapter(self, monkeypatch):
+        """First Principles Ep195: "Introduction" and "Closing", nothing else."""
+        chapters = {"chapters": [{"startTime": 0.0, "title": "Introduction"},
+                                 {"startTime": 700.0, "title": "Closing"}]}
+        out, prompt = self._plan(
+            monkeypatch, lambda _p: [[
+                " ".join(f"part{k}x{n}" for n in range(4)) + " on an oak bench"
+                for k in range(99)]],
+            chapters=chapters, words=self.WORDS, narrative=True,
+            hook="A loom that stopped itself")
+        assert out.active and "The episode tells ONE story" in prompt
+        assert "A loom that stopped itself" in prompt
+        assert {out.windows[o].title for o in out.owners} == {"Introduction"}
+        assert sb.least_stories(SimpleNamespace(narrative_mode=True)) == 1
+        assert sb.least_stories(SimpleNamespace(narrative_mode=False)) == 2
+        assert not sb.plan(_cfg("on"), episode_num=71, chapters=chapters,
+                           audio_duration_s=DUR, headlines=[], words=self.WORDS).active
+
+    def test_the_quick_cuts_are_the_first_minutes_only(self):
+        """They ran to the end of a window that began in it: a five-minute lead
+        cut every 8 s showed its six pictures five times each (AI Chips Ep91)."""
+        ws = [sb.StoryWindow(0.0, 20.0, "Introduction"),
+              sb.StoryWindow(20.0, 320.0, "A long lead", shots=10),
+              sb.StoryWindow(320.0, 400.0, "Another story", shots=5)]
+        plan = sb.plan_story_schedule(
+            ws, {i: [Path(f"grok_{i}_{k}.jpeg") for k in range(w.shots)]
+                 for i, w in enumerate(ws) if w.shots}, [], 400.0)
+        t = 0.0
+        for _p, d in plan:
+            assert d <= (8.01 if t < 59.0 else 15.01), t
+            assert t < 60.0 or d > 9.0, t
+            t += d
+
+    def test_a_long_story_has_the_pictures_for_its_cuts(self):
+        """Six at most, whatever its length, came back four times each."""
+        chapters = {"chapters": [
+            {"startTime": 0.0, "title": "Introduction"},
+            {"startTime": 20.0, "title": "A lead of five minutes"},
+            {"startTime": 330.0, "title": "Another story"},
+            {"startTime": 400.0, "title": "Closing"}]}
+        ws = sb.plan_windows(chapters, 450.0)
+        assert ws[1].shots > sb.MAX_SHOTS_PER_STORY
+        plan = sb.plan_story_schedule(ws, _shots(ws), [], 450.0,
+                                      closer=TestEveryCutItsOwnPicture.CLOSER)
+        frames = [p for p, _d in plan]
+        assert len(set(frames)) == len(frames)
+
+    def test_the_lead_keeps_its_pictures_when_the_budget_is_short(self):
+        full = sb.plan_windows(CHAPTERS, DUR)
+        tight = sb.plan_windows(CHAPTERS, DUR, max_total=sum(w.shots for w in full) - 4)
+        lead = next(i for i, w in enumerate(full) if w.shots)
+        assert tight[lead].shots == full[lead].shots

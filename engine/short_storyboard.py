@@ -421,7 +421,7 @@ def write_scenes(
     """
     from engine.picture_people import RULE as _NO_REAL_PEOPLE
     from engine.picture_people import anonymise
-    from engine.scene_briefs import _brief_ok, _clean_brief, dedupe_briefs
+    from engine.scene_briefs import BY_ITS_LOOKS, _brief_ok, _clean_brief, dedupe_briefs
     from engine.story_body import _parse_nested
 
     beats = list(beats or [])
@@ -458,8 +458,9 @@ def write_scenes(
         "done, a telling detail) and the distance (wide, medium, close), so "
         "that no two look alike. One clear subject per picture, never a "
         "collage. Rules: no text, numbers, logos, charts, captions, screens "
-        f"with writing or signage in any scene; {_NO_REAL_PEOPLE}; never "
-        "invent facts beyond the narration and the report.\n\n"
+        f"with writing or signage in any scene; {_NO_REAL_PEOPLE}; "
+        f"{BY_ITS_LOOKS}; never invent facts beyond the narration and the "
+        "report.\n\n"
         f"Return ONLY a JSON array of {n} strings."
     )
     try:

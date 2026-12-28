@@ -25,8 +25,9 @@ sys.path.insert(0, str(ROOT))
 from engine import grok_imagine, scene_briefs  # noqa: E402
 from engine.config import load_config  # noqa: E402
 
-DIRECTED = ("ai_chips", "first_principles", "mag7", "models_agents", "modern_investing",
-            "omni_view", "planetterrian", "spacex", "tesla", "unintended_consequences")
+DIRECTED = ("ai_chips", "fascinating_frontiers", "first_principles", "mag7",
+            "models_agents", "modern_investing", "omni_view", "planetterrian", "spacex",
+            "tesla", "unintended_consequences")
 
 
 def _yt(**over):

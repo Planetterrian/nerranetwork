@@ -9878,10 +9878,11 @@ def _publish_youtube(
     _long_photos = None
     # ---- Story body (Dec 1 2026, engine/story_body.py) ----
     # In the story arm the 16:9 set is a picture per ~15 s of each
-    # story's airtime, written as different shots of that story, and the
+    # story's airtime, each written from the words it is shown over, and the
     # long-form shows each story only its own. Off / control / any
     # shortfall keeps everything above exactly as it was.
     _story_body = None
+    _sb_words: "list[dict] | None" = None       # the narration, on the video's clock
     if (_long_form_produced and _policy_publish_long
             and image_provider == "grok" and video_provider != "grok"
             and not recap_pool_used):
@@ -9900,10 +9901,15 @@ def _publish_youtube(
                 _photo_windows = _sb.story_windows(_sb_chapters, **_sb_story)
                 _photo_own, _long_photos = for_windows(
                     config, _photo_windows, episode_num=episode_num, folder=work_dir)
+            if transcript_path is not None and getattr(yt, "long_form_sentence_cuts", True):
+                from engine.visual_reuse import _shift_words, load_transcript_words
+                _sb_words = _shift_words(
+                    load_transcript_words(_caption_tx(transcript_path)),
+                    float(getattr(config.audio, "voice_intro_delay", 0.0) or 0.0))
             if _sb.mode(config) != "off":
                 _story_body = _sb.plan(
                     config, episode_num=episode_num, chapters=_sb_chapters,
-                    tracker=tracker, **_sb_story,
+                    hook=hook or "", words=_sb_words, tracker=tracker, **_sb_story,
                     photographed={i: len(p) for i, p in _photo_own.items()})
                 result.update(_story_body.as_metric())
                 if _story_body.active:
@@ -10288,8 +10294,9 @@ def _publish_youtube(
 
     # ---- Story body schedule (Dec 1 2026, engine/story_body.py) ----
     # Each story shows only its own shots; the plan replaces the chapter
-    # planner's only when at least two stories got pictures. Anything less
-    # ships the chapter plan and records the fallback.
+    # planner's only when enough stories got pictures: two, or the one story
+    # of a narrative show. Anything less ships the chapter plan and records
+    # the fallback.
     _story_labels = None
     if _story_body is not None and _story_body.active:
         try:
@@ -10298,17 +10305,10 @@ def _publish_youtube(
             _sb_fresh = {Path(p) for p in fresh_long_scenes}
             _sb_filler = [Path(p) for p in (_visual_plan.get("scene_paths") or [])
                           if Path(p) not in _sb_fresh]
-            _sb_words = None
-            if transcript_path is not None and getattr(
-                    config.youtube, "long_form_sentence_cuts", True):
-                from engine.visual_reuse import _shift_words, load_transcript_words
-                _sb_words = _shift_words(
-                    load_transcript_words(transcript_path),
-                    float(getattr(config.audio, "voice_intro_delay", 0.0) or 0.0))
             _sb_sched = (_sb.plan_story_schedule(
                 _story_body.windows, _sb_shots, _sb_filler, _ep_duration,
-                transcript_words=_sb_words,
-                closer=_sb.close_up) if len(_sb_shots) >= 2 else [])
+                transcript_words=_sb_words, closer=_sb.close_up)
+                if len(_sb_shots) >= _sb.least_stories(config) else [])
             if len(_sb_sched) >= 2:
                 _visual_plan["scene_schedule"] = _sb_sched
                 _visual_plan["mode"] = "story_schedule"
