@@ -42,6 +42,11 @@ both, and nothing committed could say whether a payment had failed or
 somebody had left. The log of this public repository gets a status, a reason
 and a count; never an id, a name, an address or a time.
 
+And what this key may do that the account Worker needs (``WORKER_PROBES``):
+the Worker has never had a Stripe key, so its billing page answered 503 to
+every member, and scripts/ensure_worker_secrets.py gives it this one. Each
+probe names an object that cannot exist, so nothing can be made or changed.
+
 Dry run by default: it reads the links and prints what it would change.
 The Stripe account is shared with another business, so links are matched
 by their exact public URL and nothing else on the account is touched.
@@ -51,6 +56,7 @@ from __future__ import annotations
 import argparse
 import logging
 import os
+import re
 import sys
 import time
 
@@ -94,6 +100,25 @@ MEMBER_PRICES = {
     "price_1U7jGMKE2gtsD9sRPflF3axu": "Nerra Personal",
     "price_1U7jGNKE2gtsD9sR63qV7lRL": "Personal News Network",
 }
+
+
+#: An id Stripe can never have issued (its ids carry no underscore after the
+#: prefix), so a permitted request ends in "no such ..." and changes nothing.
+NOBODY = "nerra_permission_probe"
+
+#: What the account Worker does with its Stripe key: (what it is for, method,
+#: path, form). Stripe checks a restricted key's permission before it looks at
+#: the request, so 403 means "this key may not", and 400 or 404 means it may.
+WORKER_PROBES = (
+    ("open the billing page", "POST", "/billing_portal/sessions",
+     {"customer": f"cus_{NOBODY}"}),
+    ("read a membership", "GET", f"/subscriptions/sub_{NOBODY}", {}),
+    ("read a member's saved card", "GET", f"/customers/cus_{NOBODY}", {}),
+    ("cancel a membership when its account is deleted", "POST",
+     f"/subscriptions/sub_{NOBODY}", {"metadata[probe]": "1"}),
+    ("make Nerra's own billing page", "POST", "/billing_portal/configurations",
+     {"features[subscription_cancel][enabled]": "not-a-boolean"}),
+)
 
 
 def _form(value) -> object:
@@ -305,6 +330,30 @@ def report_memberships(session: requests.Session, now: int) -> None:
             log.info("  %s", membership_line(sub))
 
 
+def probe_verdict(status: int) -> str:
+    """"yes", "no", or "not known" for one permission probe's answer."""
+    if status == 403:
+        return "no"
+    if status in (400, 404):
+        return "yes"
+    return f"not known (HTTP {status})"
+
+
+def report_worker_key(session: requests.Session) -> dict[str, str]:
+    """What this key may do that the account Worker needs. Nothing is made
+    or changed: see ``WORKER_PROBES``. Stripe's own message is not printed,
+    because it quotes part of the key and this log is public; only the
+    permission's name is."""
+    verdicts: dict[str, str] = {}
+    for what, method, path, form in WORKER_PROBES:
+        r = session.request(method, f"{API}{path}", data=form or None, timeout=30)
+        verdicts[what] = probe_verdict(r.status_code)
+        needs = re.search(r"\brak_[a-z_]+", r.text or "")
+        log.info("  may it %s: %s%s", what, verdicts[what],
+                 f" (needs {needs.group(0)})" if needs else "")
+    return verdicts
+
+
 def add_missing_events(session: requests.Session, endpoint: dict) -> bool:
     """With --apply: subscribe the Worker's endpoint to the events it acts
     on. Stripe replaces the whole list, so every event it has is resent."""
@@ -432,6 +481,8 @@ def main(argv: list[str] | None = None) -> int:
                                 apply=args.apply):
         failed += 1
     report_memberships(session, int(time.time()))
+    log.info("what this key may do that the account Worker needs:")
+    report_worker_key(session)
     return 1 if failed else 0
 
 
