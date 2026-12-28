@@ -60,6 +60,16 @@ class TestNoTrackedBlobOverTwoMBUnderDigests:
         fixture = (3 * 1024 * 1024, "digests/tesla_shorts_time/youtube_tmp/fixture.bin")
         assert oversized(tracked_sizes() + [fixture]) == [fixture]
 
+    @pytest.mark.parametrize("name", [
+        "real_PIA00159-wide-ec2eff42.jpg", "real_PIA00159.jpg",
+        "X_Ep297_20261228_transcript_short_identity.json",
+        "X_Ep297_20261228_short_source.flac", "ff_ep297_short.mp4"])
+    def test_what_a_render_fetches_or_cuts_is_ignored(self, name):
+        """Dec 28 2026: the first real photographs went into main with their
+        episode, 2.4 MB in one file, and turned the merge gate red."""
+        path = f"digests/fascinating_frontiers/youtube_tmp/{name}"
+        assert subprocess.run(["git", "check-ignore", "-q", path], cwd=ROOT).returncode == 0
+
     def test_the_allow_list_is_empty(self):
         assert ALLOWED_OVER_LIMIT == frozenset()
 
