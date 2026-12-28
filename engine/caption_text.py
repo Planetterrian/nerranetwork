@@ -24,7 +24,7 @@ when, and only when, it is clearly a name:
 * both runs are at most four words.
 
 A name that was heard right but written in another shape takes the script's
-too: "chat GPT" is ChatGPT, "OmniView" is Omni View, "co-pilot" is Copilot.
+too: "chat GPT" is ChatGPT, "OmniView" is Omni View, "starlink" is Starlink.
 
 Everything else keeps Whisper's words, and the timings are never touched:
 a corrected run occupies the first word's slot. A run of plain lowercase
@@ -89,7 +89,7 @@ def _initial_flags(script: str) -> List[bool]:
     text = script or ""
     for m in _TOKEN.finditer(text):
         before = text[prev_end:m.start()]
-        opens = not flags or bool(re.search(r"[.?!:\n]\s*[\"'“(]*\s*$", before)) \
+        opens = not flags or bool(re.search(r"[.?!:\n]\s*[-–—]?\s*[\"'“«„(]*\s*$", before)) \
             or (flags and text[max(0, m.start() - 2):m.start()].strip() == "" and
                 bool(re.search(r"[.?!]$", text[:m.start()].rstrip())))
         flags.append(bool(opens))
@@ -161,6 +161,12 @@ def _takes_script(ws: Sequence[str], ss: Sequence[str],
 
 #: Capitals a name keeps wherever it stands: "ChatGPT", "xAI", "GLP-1".
 _INNER_CAPITAL = re.compile(r"[^\W\d_A-Z][A-Z]|[A-Z]{2}")
+#: A capital on one of these is a title's or a quotation's, never a name's.
+_SMALL_WORDS = frozenset(
+    "a an and are as at be but by can did do does for from had has have he her "
+    "his how if in into is it its my no nor not now of off on or our out over "
+    "she so than that the their them then there these they this to up was we "
+    "were what when where which who why will with yes you your".split())
 #: "U.S.", "J.D.", "U.S.-led": Whisper and the scripts write these both ways.
 _DOTTED = re.compile(r"(?:[^\W\d_]\.)+[^\W\d_]?(?:[-'][\w'-]+)?")
 
@@ -177,11 +183,11 @@ def _lost_shape(ws: Sequence[str], ss: Sequence[str],
 
     In the last 209 English episodes of December 2026 the captions had
     ChatGPT as "chat GPT" 50 times, the network's own Omni View as "OmniView"
-    40 times and GLP-1 as "GLP1" or "glp-1" 60 times. A dotted initialism
-    ("US" for the script's "U.S."), an accent and a title's plain capitals
-    are Whisper's to write, and so is a token that begins or ends on a sign
-    ("S" + "&P", "Al" + "-Jazeera", "C++"), which the script's token leaves
-    out."""
+    40 times and GLP-1 as "GLP1" or "glp-1" 60 times, and some twenty names an
+    episode without their capital: "starlink", "super heavy", "vancouver". A
+    dotted initialism ("US" for the script's "U.S.") and an accent are
+    Whisper's to write, and so is a token that begins or ends on a sign ("S" +
+    "&P", "Al" + "-Jazeera", "C++"), which the script's token leaves out."""
     if not ws or not ss or len(ws) > MAX_RUN or len(ss) > MAX_RUN:
         return False
     if _norm("".join(ws)) != _norm("".join(ss)) or _letter_run(ss):
@@ -195,7 +201,13 @@ def _lost_shape(ws: Sequence[str], ss: Sequence[str],
         return False
     if _DOTTED.fullmatch(heard) or _DOTTED.fullmatch(shown):
         return False
-    return heard.lower() != shown.lower() or bool(_INNER_CAPITAL.search(shown))
+    return (heard.lower() != shown.lower() or bool(_INNER_CAPITAL.search(shown))
+            or _lost_capital(heard, shown))
+
+
+def _lost_capital(heard: str, shown: str) -> bool:
+    return (heard[:1].islower() and shown[:1].isupper()
+            and heard.lower() == shown.lower() and heard not in _SMALL_WORDS)
 
 
 # Dec 8 2026 (translated shows review): the French dub's caption track is
@@ -482,11 +494,14 @@ def correct_words(words: Sequence[str], script: str,
     sn = [_norm(s) for s in stoks]
     sm = difflib.SequenceMatcher(None, wn, sn, autojunk=False)
     for op, i1, i2, j1, j2 in sm.get_opcodes():
-        if op == "equal" and not lang:
+        if op == "equal":
             for i, j in zip(range(i1, i2), range(j1, j2)):
                 heard = words[i].strip()
-                if _lost_shape([heard], [stoks[j]], [initial[j]]):
-                    core = heard.strip(_TRAIL + _LEAD)
+                core = heard.strip(_TRAIL + _LEAD)
+                # A dub's script may spell a word for the voice, so there only
+                # a capital comes back, and only on a word always written so.
+                if (wn[i] in names and _lost_capital(core, stoks[j]) if lang
+                        else _lost_shape([heard], [stoks[j]], [initial[j]])):
                     out[i] = words[i].replace(core, stoks[j], 1)
                     swaps.append((core, stoks[j]))
             continue
