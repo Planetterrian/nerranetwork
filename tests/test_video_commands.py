@@ -1363,7 +1363,9 @@ def test_short_form_filter_graph_end_card_image_uses_overlay():
     )
     # Overlay filter sourcing the image label, with the alpha fade-in.
     assert "[3:v]format=rgba,fade=t=in:st=52.00:d=0.45:alpha=1[endcard]" in graph
-    assert "[endcard]overlay=x=0:y=0:enable='between(t,52.00,55.00)'[v]" in graph
+    # Dec 28 2026: it rises its last 44 px into place while it fades in.
+    assert ("[endcard]overlay=x=0:y='44*pow(1-clip((t-52.00)/0.45,0,1),3)':"
+            "enable='between(t,52.00,55.00)'[v]") in graph
     # Drawtext fallback is NOT emitted.
     assert "drawbox" not in graph
     assert "SUBSCRIBE" not in graph
@@ -2235,14 +2237,14 @@ class TestNetworkGrade:
         from engine.video import _GRADE_CHAIN, _grade
         grade = _GRADE_CHAIN
         assert "eq=contrast=1.05:saturation=1.08:gamma=0.98" in grade
-        assert "vignette=angle=PI/5" in grade
+        assert "vignette=angle=PI/9" in grade
         assert "gradfun=3.5:8" in grade
         # Deliberately NO noise grain — it fights the 4 Mbps maxrate
         # ceiling (see _VIDEO_ENCODE).
         assert "noise" not in grade
         drawn = _grade("[0:v]null", tag="t", width=1920, height=1080, fps=30)
         assert "noise" not in drawn
-        assert "cos(PI/5*" in drawn
+        assert "cos(PI/9*" in drawn
 
     def test_long_form_video_bg_branch_is_graded(self):
         graph = _long_form_filter_graph(bg_is_video=True)
@@ -2287,9 +2289,9 @@ class TestNetworkGrade:
 
 
 class TestRenderLookVersion:
-    def test_constant_is_two(self):
+    def test_constant_is_three(self):
         from engine.video import RENDER_LOOK_VERSION
-        assert RENDER_LOOK_VERSION == 2
+        assert RENDER_LOOK_VERSION == 3
 
     def test_run_show_records_it_next_to_visual_mode(self):
         import pathlib

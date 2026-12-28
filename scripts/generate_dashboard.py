@@ -2393,6 +2393,49 @@ def _episode_counter_shares(root: Path, anchor_d: _dt.date, days: int = 7,
     }
 
 
+#: The shows whose pictures were darkest in December 2026.
+_DARK_SHOWS = ("models_agents", "mag7", "modern_investing", "ai_chips")
+_PHOTO_SHOWS = ("fascinating_frontiers", "spacex")
+
+
+def _long_form_picture_metrics(root: Path, anchor_d: _dt.date, days: int = 14,
+                               min_n: int = 5) -> Dict[str, Any]:
+    """What the long-forms of the last *days* showed (Dec 28 2026), from the
+    per-episode counters: how light the pictures of the four darkest shows are,
+    the share of Fascinating Frontiers and SpaceX long-forms with a real
+    photograph in them, and the share of a story-arm long-form's cuts that
+    repeat a frame. Null under *min_n* episodes, never 0."""
+    cutoff = anchor_d - _dt.timedelta(days=days)
+    lights: List[float] = []
+    photos: List[bool] = []
+    repeats: List[float] = []
+    digests = root / "digests"
+    for show_dir in (sorted(digests.iterdir()) if digests.is_dir() else []):
+        if not show_dir.is_dir():
+            continue
+        for ep, d in _episode_dates_from_digests(show_dir).items():
+            if d < cutoff:
+                continue
+            counters = (_load_json(show_dir / f"metrics_ep{ep:03d}.json") or {}).get(
+                "counters") or {}
+            if show_dir.name in _DARK_SHOWS and counters.get("grok_image_light") is not None:
+                lights.append(float(counters["grok_image_light"]))
+            if show_dir.name in _PHOTO_SHOWS and isinstance(
+                    counters.get("real_photos_long"), list):
+                photos.append(bool(counters["real_photos_long"]))
+            if (counters.get("long_form_story_body") in ("story_body", "story_body_on")
+                    and counters.get("long_form_repeat_share") is not None):
+                repeats.append(float(counters["long_form_repeat_share"]))
+    return {
+        "picture_light_median_14d": (
+            round(sorted(lights)[len(lights) // 2]) if len(lights) >= min_n else None),
+        "real_photo_long_share_14d": (
+            round(sum(photos) / len(photos), 2) if len(photos) >= min_n else None),
+        "long_form_repeat_share_14d": (
+            round(sorted(repeats)[len(repeats) // 2], 2) if len(repeats) >= min_n else None),
+    }
+
+
 def _loudness_in_spec_share(lufs: List[float], min_n: int) -> Optional[float]:
     """Share of readings within ``PUBLISHED_LOUDNESS_LUFS ± LOUDNESS_TOLERANCE_LU``;
     None under ``min_n`` readings."""
@@ -2525,6 +2568,17 @@ def _experiment_live_metrics(root: Path) -> Dict[str, Any]:
     out["short_reach_d3_same_show_ratio_en"] = _same_show_shift(
         root, anchor_d, kind="short", field="views_by_age", age=3,
         window_days=7, ratio=True, digits=2)
+    # Dec 28 2026: what the growth report measured on Shorts told in pictures
+    # of their own story, and on the hook Shorts told in clips throughout
+    # (scripts/build_youtube_growth.py). Points of the Short held; null until
+    # a channel has enough of them to call.
+    growth = _load_json(root / "api" / "youtube_growth.json") or {}
+    out["shorts_storyboard_held_points"] = _called_points(
+        (growth.get("shorts_storyboard") or {}).get("cells"),
+        lambda c: c["held_points_by_show"])
+    out["hook_full_motion_held_points"] = _called_points(
+        (growth.get("hook_full_motion_ab") or {}).get("channels"),
+        lambda c: c["arms"]["full_motion"]["held_pct"] - c["arms"]["motion_open"]["held_pct"])
     # RSS-ingested copies the channel carries beside the rendered long-form
     # (fetch_youtube_analytics ``unindexed_recent``): copies published in the
     # last 14 analytics days. Null when the uploads read is absent — never 0.
@@ -2769,7 +2823,7 @@ def _experiment_live_metrics(root: Path) -> Dict[str, Any]:
                     and str(v.get("published") or "")[:10] >= win_lo
                     and v.get("variant") in _HOOK_MOTION_VARIANTS):
                 mo_n += 1
-                if v.get("variant") == "motion_open":
+                if v.get("variant") in ("motion_open", "full_motion"):
                     mo_hit += 1
     out["hook_short_motion_share_14d"] = (
         round(mo_hit / mo_n, 2) if mo_n >= 10 else None)
@@ -2787,6 +2841,7 @@ def _experiment_live_metrics(root: Path) -> Dict[str, Any]:
     # slates) and how many a same-model retry recovered.
     out.update(_pinned_model_metrics(root, anchor_d))
     out.update(_episode_counter_shares(root, anchor_d))
+    out.update(_long_form_picture_metrics(root, anchor_d))
     out.update(_voices_live_metrics(root))
     out.update(_script_stage_p95_metrics(root, anchor_d))
     out.update(_editorial_score_live_metrics(root))
@@ -3036,7 +3091,8 @@ def build_voices_section(root: Path) -> Dict[str, Any]:
 # Sep 22 2026 — the spoken-open shape arm (shows/prompts hook_shape
 # include); everything else on the EN slate is the control.
 _SPOKEN_OPEN_ARM = frozenset({"tesla", "spacex", "fascinating_frontiers"})
-_HOOK_MOTION_VARIANTS = frozenset({"motion_open", "broll_open", "hook_stills"})
+_HOOK_MOTION_VARIANTS = frozenset({"motion_open", "full_motion",
+                                   "broll_open", "hook_stills"})
 _HOOK_MOTION_CONTROLS = frozenset({"control_stills", "control_broll"})
 
 
@@ -3183,6 +3239,18 @@ def _same_show_shift(root: Path, anchor_d, *, kind: str, field: str, age: int,
     if len(shifts) < min_shows:
         return None
     return round(_med(shifts), digits)
+
+
+def _called_points(cells: Optional[dict], points) -> Optional[float]:
+    """Median of ``points(cell)`` over the cells of a growth-report block that
+    carry a verdict; ``None`` while none does, never 0."""
+    called = sorted(float(points(c)) for c in (cells or {}).values()
+                    if c.get("verdict") is not None)
+    if not called:
+        return None
+    n = len(called)
+    return round(called[n // 2] if n % 2 else
+                 (called[n // 2 - 1] + called[n // 2]) / 2, 1)
 
 
 def _open_holds_5pct(stats: dict, *, slugs=None, exclude: bool = False) -> list:

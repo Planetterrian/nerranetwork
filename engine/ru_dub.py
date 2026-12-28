@@ -31,6 +31,7 @@ import time
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from engine import dub_long
 from engine.youtube_policy import MAX_SHORTS_PER_EPISODE
 
 logger = logging.getLogger(__name__)
@@ -121,20 +122,37 @@ def _fresh_manifest_path(dest_dir: Path, *,
     return manifest_path
 
 
-def gallery_images_for_episode(
+#: Pictures of one set are uploaded one after another, seconds apart. A
+#: longer gap means the episode's pictures were made twice (a re-render).
+_NEW_SET_GAP_S = 300
+
+
+def _made_at(entry: dict) -> float:
+    try:
+        return datetime.datetime.fromisoformat(
+            str(entry.get("generated_at") or "").replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return 0.0
+
+
+def gallery_entries_for_episode(
     show_slug: str, episode_num: int, *,
     intended_use: str = "segment_card",
     manifest_path: Path = _MANIFEST,
-) -> List[str]:
-    """Public R2 URLs of this episode's scene images, in document order.
+) -> List[dict]:
+    """This episode's scene images, as gallery rows, in story order.
 
     Filters the committed gallery manifest by ``show_slug`` + ``episode_id``
     + ``intended_use`` (``segment_card`` = the 16:9 long-form scenes;
-    ``social`` = the 9:16 Shorts scenes). Empty list when the manifest has no
-    entry yet (the manifest rebuild can lag the newest episode —
-    ``publish_ru_dub`` defers a FRESH scene-less episode as ``no_scenes_yet``
-    so a later sweep retries with the real scenes; genuinely old episodes
-    fall back to the cover image).
+    ``social`` = the 9:16 Shorts scenes). Story order is the order they were
+    made in: the runner uploads a set one by one. The manifest itself lists
+    the NEWEST first, and until Dec 28 2026 it was read as it stood, so every
+    dub long-form, thumbnail and Short opened on the last story's picture.
+    When an episode's pictures were made twice, only the newest set is
+    returned. Empty list when the manifest has no entry yet (the manifest
+    rebuild can lag the newest episode — ``publish_ru_dub`` defers a FRESH
+    scene-less episode as ``no_scenes_yet`` so a later sweep retries with the
+    real scenes; genuinely old episodes fall back to the cover image).
     """
     import json
     try:
@@ -143,14 +161,28 @@ def gallery_images_for_episode(
         logger.info("ru_dub: gallery manifest unreadable (%s) — no scenes", exc)
         return []
     eid = _episode_id(episode_num)
-    urls: List[str] = []
-    for img in data.get("images", []):
-        if (img.get("show_slug") == show_slug
+    rows = [img for img in data.get("images", [])
+            if (img.get("show_slug") == show_slug
                 and (img.get("episode_id") or "").lower() == eid
                 and img.get("intended_use") == intended_use
-                and img.get("original_url")):
-            urls.append(img["original_url"])
-    return urls
+                and img.get("original_url"))]
+    rows.sort(key=_made_at)
+    for i in range(len(rows) - 1, 0, -1):
+        if _made_at(rows[i]) - _made_at(rows[i - 1]) > _NEW_SET_GAP_S:
+            return rows[i:]
+    return rows
+
+
+def gallery_images_for_episode(
+    show_slug: str, episode_num: int, *,
+    intended_use: str = "segment_card",
+    manifest_path: Path = _MANIFEST,
+) -> List[str]:
+    """Public R2 URLs of this episode's scene images, in story order
+    (:func:`gallery_entries_for_episode`)."""
+    return [row["original_url"] for row in gallery_entries_for_episode(
+        show_slug, episode_num, intended_use=intended_use,
+        manifest_path=manifest_path)]
 
 
 def _download_images(urls: List[str], dest_dir: Path) -> List[Path]:
@@ -250,7 +282,8 @@ def _ru_long_description(config, ru_desc: str, *,
                          episode_num: int = 0,
                          kind: str = "long",
                          variant: str = "",
-                         on: str = "") -> str:
+                         on: str = "",
+                         real_photos: str = "") -> str:
     """RU description with a funnel-tagged, Russian-language destination.
 
     Before July 2026 this linked the bare English homepage with no UTM:
@@ -259,7 +292,8 @@ def _ru_long_description(config, ru_desc: str, *,
     resolves ``funnel.destinations.ru`` (the Russian landing page for
     shows in the pilot) and falls back to the show page for everyone
     else, so an un-piloted show's only change is that its clicks are now
-    countable.
+    countable. *real_photos* are the credits of the photographs it shows
+    (``engine.real_photos``).
     """
     from engine import funnel as _funnel
 
@@ -284,6 +318,8 @@ def _ru_long_description(config, ru_desc: str, *,
             _bl = ""
         if _bl:
             lines += ["", _bl]
+    if real_photos:
+        lines += ["", real_photos]
     lines += ["", _AI_DISCLOSURE_RU]
     tags = _hashtags(config)
     if tags:
@@ -673,9 +709,11 @@ def publish_ru_dub(
         long_urls = gallery_images_for_episode(
             config.slug, episode_num, intended_use="segment_card",
             manifest_path=manifest_path)
-        short_urls = gallery_images_for_episode(
+        short_entries = gallery_entries_for_episode(
             config.slug, episode_num, intended_use="social",
             manifest_path=manifest_path)
+        long_rows = dub_long.gallery_rows(config, episode_num, manifest_path)
+    short_urls = [e["original_url"] for e in short_entries]
     if len(long_urls) < 2 and _is_fresh_episode(date_str):
         logger.info("ru_dub: %s Ep%s has %d gallery scene(s) and is fresh — "
                     "deferring until the manifest rebuild catches up",
@@ -766,10 +804,14 @@ def publish_ru_dub(
             # number rides the index row — the dub paths have no metrics
             # file, and the Oct 30 readout had to take it from the runs API.
             _long_render_started = time.monotonic()
+            # Dec 28 2026: the English video's pictures, at its moments.
+            _long = dub_long.plan(config, episode_num, audio=audio,
+                                  rows=long_rows, folder=tmp)
             try:
                 build_long_form_video(
                     audio, cover, long_mp4,
                     scene_paths=long_scenes if len(long_scenes) >= 2 else None,
+                    **_long.render("ru"),
                     show_name=config.name,
                     outro_card_path=outro_card,
                     outro_card_duration=float(getattr(
@@ -791,7 +833,8 @@ def publish_ru_dub(
                     description=_ru_long_description(
                         config, ru_desc,
                         episode_num=episode_num, kind="long",
-                        on=date_str),
+                        on=date_str,
+                        real_photos=_long.photo_credits("ru")),
                     tags=_dub_tags(config, ru_title),
                     category_id=int(getattr(yt, "category_id", 28)),
                     default_language="ru",
@@ -806,6 +849,8 @@ def publish_ru_dub(
                     kind="long", title=ru_title, hook=ru_title, published=date_str,
                     watch_url=long_url, channel="ru",
                     render_duration_s=result["long_form_render_duration_s"],
+                    pictures="story" if _long else "",
+                    photos=len(_long.photos.by_path),
                     index_path=PROJECT_ROOT / config.episode.output_dir
                     / "youtube_videos.ru.json")
                 pl = (getattr(yt, "ru_podcast_playlist_id", None) or "").strip()
@@ -951,26 +996,24 @@ def publish_ru_dub(
                 for w in (windows or [])[:len(short_plan)]
             ] if windows else [""]
 
-            # End-card CTA (Russian) — shared across Shorts; reuse the RU
-            # long-form thumbnail.
+            # End-card CTA (Russian), one for all of the episode's Shorts.
             end_card_png = None
             try:
                 from engine.publisher import generate_shorts_end_card
-                if thumb_path is not None:
-                    _site_panel = None
-                    if bool(getattr(yt, "shorts_end_card_site_panel", True)):
-                        try:
-                            from engine.promo_card import short_site_panel
-                            _site_panel = short_site_panel(config.slug, "ru")
-                        except Exception:  # noqa: BLE001 — best-effort
-                            _site_panel = None
-                    ec = tmp / f"ru_short_ep{episode_num:03d}_endcard.png"
-                    generate_shorts_end_card(
-                        thumb_path, ec, show_name=config.name,
-                        main_text=_RU_END_CARD_MAIN, sub_text=_RU_END_CARD_SUB,
-                        site_image_path=_site_panel)
-                    if ec.exists():
-                        end_card_png = ec
+                _site_panel = None
+                if bool(getattr(yt, "shorts_end_card_site_panel", True)):
+                    try:
+                        from engine.promo_card import short_site_panel
+                        _site_panel = short_site_panel(config.slug, "ru")
+                    except Exception:  # noqa: BLE001 — best-effort
+                        _site_panel = None
+                ec = tmp / f"ru_short_ep{episode_num:03d}_endcard.png"
+                generate_shorts_end_card(
+                    cover, ec, show_name=config.name,
+                    main_text=_RU_END_CARD_MAIN, sub_text=_RU_END_CARD_SUB,
+                    site_image_path=_site_panel)
+                if ec.exists():
+                    end_card_png = ec
             except Exception as exc:  # noqa: BLE001
                 logger.warning("ru_dub: end-card render failed (%s)", exc)
 
@@ -1003,6 +1046,12 @@ def publish_ru_dub(
                     _stagger_times = []
 
             short_urls_out: list = []
+            # Dec 28 2026: a Short that tells another story than the hook gets
+            # pictures of its own (engine/dub_shorts.py), and what they cost.
+            from engine.dub_shorts import DubSpend, episode_headlines, short_visuals
+            _spend = DubSpend.start(config, episode_num)
+            _headlines = episode_headlines(
+                PROJECT_ROOT / config.episode.output_dir, episode_num)
             # Oct 28 2026: the dub's own Whisper words, so each Short ends on
             # its last full sentence like the EN Shorts do (fixed 35 s cut
             # mid-word before; the EN measurement was four in five).
@@ -1089,25 +1138,31 @@ def publish_ru_dub(
                                 "ru_dub: ASS captions failed for short %d "
                                 "(%s)", short_idx + 1, exc)
 
-                    # Nov 29 2026: the hook Short opens on the EN hook
-                    # Short's clip of this episode (no model cost) and
-                    # records the same arm (engine/hook_motion_share.py).
-                    from engine.hook_motion_share import dub_short_kwargs
-                    _motion_kwargs, _motion_variant = dub_short_kwargs(
-                        config, episode_num, short_idx, window_label, tmp)
+                    # The pictures (engine/dub_shorts.py). The hook Short is
+                    # shown with the EN hook Short's own, clips included (Nov
+                    # 29 2026, no model cost), and records the same arm;
+                    # every other Short with pictures of its own story.
+                    _visuals = short_visuals(
+                        config, episode_num, short_idx=short_idx,
+                        window_label=window_label, lang="ru",
+                        words=_src_words, start_s=start_offset,
+                        duration_s=this_dur, scenes=short_scenes,
+                        entries=short_entries, work_dir=tmp, cover=cover,
+                        headline=(_overlay or opening_text or ""),
+                        headlines=_headlines, spend=_spend)
+                    _motion_variant = _visuals.variant
                     build_short_video(
                         _src_audio, cover, short_mp4,
                         start_offset=start_offset,
                         duration=this_dur,
                         hook=_overlay,
-                        scene_paths=short_scenes if len(short_scenes) >= 2 else None,
                         show_name=config.name,
                         subtitles_path=ass_path,
                         end_card=True,
                         end_card_main_text=_RU_END_CARD_MAIN,
                         end_card_sub_text=_RU_END_CARD_SUB,
                         end_card_image_path=end_card_png,
-                        **_motion_kwargs)
+                        **_visuals.render)
                     if _motion_variant:
                         result["hook_short_motion"] = _motion_variant
 
@@ -1120,10 +1175,10 @@ def publish_ru_dub(
                     # Custom Short thumbnail (Aug 2026 parity): dub
                     # Shorts used to take YouTube's auto-picked frame —
                     # frequently a mid-crossfade blur on a slideshow
-                    # render. Cycle the episode's scene images like the
-                    # EN path does. Best-effort.
+                    # render. Made from the Short's own first picture.
+                    # Best-effort.
                     _short_thumb = None
-                    if short_scenes:
+                    if _visuals.thumbnail is not None:
                         try:
                             from engine.publisher import (
                                 generate_shorts_thumbnail,
@@ -1135,7 +1190,7 @@ def publish_ru_dub(
                             # Short since Aug 2026 went up with YouTube's
                             # auto-picked frame.
                             generate_shorts_thumbnail(
-                                short_scenes[short_idx % len(short_scenes)],
+                                _visuals.thumbnail,
                                 episode_num=episode_num, date_str=date_str,
                                 output_path=_cand,
                                 hook=_overlay or ru_title,
@@ -1151,7 +1206,8 @@ def publish_ru_dub(
                         title=short_title,
                         description=_ru_long_description(
                             config, ru_desc,
-                            episode_num=episode_num, kind="short"),
+                            episode_num=episode_num, kind="short",
+                            real_photos=_visuals.photo_credits),
                         tags=_dub_tags(config, opening_text or ru_title),
                         category_id=int(getattr(yt, "category_id", 28)),
                         default_language="ru",
@@ -1226,6 +1282,8 @@ def publish_ru_dub(
                         window=window_label,
                         map_cut_s=_map_cut_s,
                         variant=_motion_variant,
+                        pictures=_visuals.pictures,
+                        photos=_visuals.photos,
                         index_path=PROJECT_ROOT / config.episode.output_dir
                         / "youtube_videos.ru.json")
                     # Shorts never join the PODCAST playlist (YouTube
@@ -1249,6 +1307,8 @@ def publish_ru_dub(
                                    short_idx + 1, episode_num, exc)
                     result["short_error"] = str(exc)
 
+            _spend.save(PROJECT_ROOT / config.episode.output_dir, date_str,
+                        episode_num)
             if short_urls_out:
                 result["short_url"] = short_urls_out[0]
                 result["short_urls"] = short_urls_out

@@ -37,6 +37,7 @@ Schema (``schema_version`` 1)::
           "variant": "stills" | "grok_video"   # optional; A/B arm — or, on a
                                                # hook Short of a hook_short_motion
                                                # show (Sep 22 2026): "motion_open"
+                                               # | "full_motion" (Dec 28 2026)
                                                # | "broll_open" | "hook_stills"
         },
         ...
@@ -112,6 +113,8 @@ def record_video(
     story_body: str = "",
     pill: str = "",
     identity: str = "",
+    pictures: str = "",
+    photos: int = 0,
     index_path: Optional[Path] = None,
 ) -> bool:
     """Append (or update) one published-video record. Best-effort.
@@ -170,6 +173,14 @@ def record_video(
         # "identity_kept", engine.short_furniture). Only written when set.
         if identity:
             row["identity"] = identity
+        # Dec 28 2026: "story" when a Short's pictures were all drawn for its
+        # own narration (engine/short_storyboard.py). Only written when set.
+        if pictures:
+            row["pictures"] = pictures
+        # Dec 28 2026: how many real photographs it shows
+        # (engine/real_photos.py). Only written when it shows one.
+        if photos:
+            row["photos"] = int(photos)
         # Dec 1 2026: the YouTube release arm ("slot" | "upload",
         # engine.release_schedule.youtube_release_for), written only while
         # the A/B runs. Only written when set.

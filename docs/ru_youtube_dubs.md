@@ -2,8 +2,9 @@
 
 Publishes Russian-language videos of the English shows to the **@NerraRU**
 channel, built from the Russian **audio** track the multilingual pipeline
-already generates for every English show. No new audio, no new images — it
-reuses both.
+already generates for every English show. No new audio, and the English
+episode's own images; only a Short that tells another story than the hook gets
+a few pictures of its own (Dec 28 2026).
 
 ## What it does
 
@@ -12,8 +13,20 @@ workflow, after generating the episode's `ru` audio track, also:
 
 1. Pulls the episode's **already-generated Grok scene images** from the gallery
    manifest's public R2 URLs (`segment_card` = 16:9 long-form, `social` = 9:16
-   Short) — **zero extra image-generation cost**.
-2. Renders a long-form video (RU audio + those scenes) and a 1 Short.
+   Short) — **zero extra image-generation cost**. The manifest lists the
+   newest image first; `gallery_entries_for_episode` puts them back in story
+   order and keeps the newest set when an episode was rendered twice.
+2. Renders a long-form video (RU audio + those scenes) and its Shorts. The
+   long-form shows the English one's pictures at the same share of its own
+   length, its closer framings and real photographs included
+   (`engine/dub_long.py`; the English video job writes them down in
+   `digests/<slug>/long_pictures.json`). Without that row it runs the episode's
+   scenes on a timer. Switch `youtube.long_form_pictures_dubs`.
+   `engine/dub_shorts.py` decides what a Short is shown with: the hook Short
+   takes the English hook Short's pictures and clips in the same order, cut to
+   the Russian words; every other Short gets four pictures of its own story
+   (`engine/short_storyboard.py`, about $0.08, recorded in the episode's
+   `credit_usage_*_multilingual.json` under `image_api`).
 3. Uploads both to **@NerraRU** (`channel: ru` token) with the Russian
    title/description from the translation record + the Russian AI-voice
    disclosure, and adds them to the show's @NerraRU playlist.

@@ -225,6 +225,26 @@ def _distinct_stories(stories: Sequence[str], *, threshold: float = 0.6) -> List
     return out
 
 
+#: The drawing model knows Falcon 9 by name and not Mars Odyssey: told only
+#: "the orbiter", it drew a Space Shuttle over Mars (Dec 28 2026 rehearsal).
+BY_ITS_LOOKS = (
+    "a machine, a spacecraft or a device is given with its looks (shape, size, "
+    "main parts) beside its name, because the artist may not know the name"
+)
+
+
+def house_style(youtube, default: str = "photorealistic news photo") -> str:
+    """What every picture editor is told about a show's pictures: its style
+    line, then what they show and never show (``youtube.picture_direction``).
+
+    The image model is given the style line alone: name a thing it must leave
+    out, and it draws one.
+    """
+    style = str(getattr(youtube, "grok_image_descriptor", default) or "").strip()
+    direction = " ".join(str(getattr(youtube, "picture_direction", "") or "").split())
+    return f"{style.rstrip('.')}. {direction.rstrip('.')}" if direction else style
+
+
 def generate_scene_briefs(
     headlines: Sequence[str],
     *,
@@ -294,7 +314,7 @@ def generate_scene_briefs(
         f"lighting, and a camera angle. {_MIN_WORDS}-{_MAX_WORDS} words each. "
         f"Rules: describe only things that can be photographed; no text, "
         f"numbers, logos, charts, captions or signage in the scene; "
-        f"{_NO_REAL_PEOPLE}; never invent facts beyond the story line; keep "
+        f"{_NO_REAL_PEOPLE}; {BY_ITS_LOOKS}; never invent facts beyond the story line; keep "
         f"the subject matter faithful to the story's actual topic."
         f"{_style_feedback_line(style_feedback)}\n\n"
         f"Stories:\n{numbered}\n\n"

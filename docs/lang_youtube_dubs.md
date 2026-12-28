@@ -39,7 +39,15 @@ channel-keyed).
 
 Language-NEUTRAL machinery (manifest refresh, scene lookup/download, cover
 resolution, title-index lookup, word trimming) is imported from
-`engine.ru_dub` — one implementation, no drift.
+`engine.ru_dub` — one implementation, no drift. What a dub Short is shown with
+is decided for every language in `engine/dub_shorts.py`, and a dub long-form's
+pictures in `engine/dub_long.py`.
+
+To see a dub's videos before they ship: Actions "Render Episode Video" with
+`rehearse: true` and `dubs: fr` (or `ru,fr`). It renders the English video of a
+published episode, then the dubs from the pictures it just made, publishes
+nothing, attaches the files, and prints a contact sheet of each into the log
+(`python scripts/rehearse_video.py --sheets-from job.log --out sheets/`).
 
 ## Adding a future language (e.g. Spanish)
 

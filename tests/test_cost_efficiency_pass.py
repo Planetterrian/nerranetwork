@@ -105,7 +105,7 @@ class TestSceneGenerationFollowsTheRender:
         # the render — those shows render long-form regardless of tier.
         idx = src.index("_long_form_produced = bool(")
         window = src[idx:idx + 200]
-        assert "config.video_podcast.enabled" in window
+        assert "renders_alone(config)" in window
         assert "_policy_publish_long" in window
 
     def test_the_shorts_aspect_is_never_reduced(self):

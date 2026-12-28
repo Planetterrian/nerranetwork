@@ -43,6 +43,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from engine import dub_long
 from engine.ru_dub import _dub_tags
 from engine.youtube_policy import MAX_SHORTS_PER_EPISODE
 from engine.ru_dub import (  # language-neutral helpers — single source
@@ -56,6 +57,7 @@ from engine.ru_dub import (  # language-neutral helpers — single source
     _is_fresh_episode,
     _clause_trim,
     _window_short_headline,
+    gallery_entries_for_episode,
     gallery_images_for_episode,
 )
 
@@ -147,13 +149,16 @@ def _playlist_id(config, lang: DubLanguage) -> str:
 
 
 def _long_description(config, desc: str, lang: DubLanguage, *,
-                      episode_num: int = 0, kind: str = "long") -> str:
+                      episode_num: int = 0, kind: str = "long",
+                      real_photos: str = "") -> str:
     """Description with a funnel-tagged destination for this language.
 
     Same change the RU dub got: resolve ``funnel.destinations[<lang>]``
     (a localized landing page when the show has one) and fall back to the
     show page, always UTM-tagged so @NerraFR's clicks are countable. A
     show with no localized destination is unchanged apart from the tag.
+    *real_photos* are the credits of the photographs it shows
+    (``engine.real_photos``).
     """
     from engine import funnel as _funnel
 
@@ -165,7 +170,10 @@ def _long_description(config, desc: str, lang: DubLanguage, *,
         channel=lang.code, kind=kind,
         placement=_funnel.PLACEMENT_DESCRIPTION,
     ) or dest
-    lines = [desc.strip(), "", f"🎧 {link}", "", lang.disclosure]
+    lines = [desc.strip(), "", f"🎧 {link}"]
+    if real_photos:
+        lines += ["", real_photos]
+    lines += ["", lang.disclosure]
     tags = _hashtags(config)
     if tags:
         lines += ["", tags]
@@ -392,9 +400,11 @@ def publish_lang_dub(
         long_urls = gallery_images_for_episode(
             config.slug, episode_num, intended_use="segment_card",
             manifest_path=manifest_path)
-        short_urls = gallery_images_for_episode(
+        short_entries = gallery_entries_for_episode(
             config.slug, episode_num, intended_use="social",
             manifest_path=manifest_path)
+        long_rows = dub_long.gallery_rows(config, episode_num, manifest_path)
+    short_urls = [e["original_url"] for e in short_entries]
     if len(long_urls) < 2 and _is_fresh_episode(date_str):
         logger.info("lang_dub[%s]: %s Ep%s has %d scene(s) and is fresh — "
                     "deferring until the manifest catches up",
@@ -483,11 +493,15 @@ def publish_lang_dub(
             # Nov 3 2026: the render is timed (RU parity) and the number
             # rides the index row — committed data for the dub readout.
             _long_render_started = time.monotonic()
+            # Dec 28 2026: the English video's pictures, at its moments.
+            _long = dub_long.plan(config, episode_num, audio=audio,
+                                  rows=long_rows, folder=tmp)
             try:
                 build_long_form_video(
                     audio, cover, long_mp4,
                     scene_paths=(long_scenes
                                  if len(long_scenes) >= 2 else None),
+                    **_long.render(lang.code),
                     show_name=config.name,
                     outro_card_path=outro_card,
                     outro_card_duration=float(getattr(
@@ -505,9 +519,9 @@ def publish_lang_dub(
                 up = upload_video(
                     long_mp4, credentials=creds,
                     title=title,
-                    description=_long_description(config, desc, lang,
-                                                  episode_num=episode_num,
-                                                  kind="long"),
+                    description=_long_description(
+                        config, desc, lang, episode_num=episode_num, kind="long",
+                        real_photos=_long.photo_credits(lang.code)),
                     tags=_dub_tags(config, title),
                     category_id=int(getattr(yt, "category_id", 28)),
                     default_language=lang.default_language,
@@ -523,6 +537,8 @@ def publish_lang_dub(
                     hook=title, published=date_str, watch_url=long_url,
                     channel=lang.channel,
                     render_duration_s=result["long_form_render_duration_s"],
+                    pictures="story" if _long else "",
+                    photos=len(_long.photos.by_path),
                     index_path=idx_path)
                 if playlist:
                     try:
@@ -658,23 +674,22 @@ def publish_lang_dub(
             end_card_png = None
             try:
                 from engine.publisher import generate_shorts_end_card
-                if thumb_path is not None:
-                    _site_panel = None
-                    if bool(getattr(yt, "shorts_end_card_site_panel", True)):
-                        try:
-                            from engine.promo_card import short_site_panel
-                            _site_panel = short_site_panel(
-                                config.slug, lang.channel)
-                        except Exception:  # noqa: BLE001 — best-effort
-                            _site_panel = None
-                    ec = tmp / f"{lang.code}_endcard_ep{episode_num:03d}.png"
-                    generate_shorts_end_card(
-                        thumb_path, ec, show_name=config.name,
-                        main_text=lang.end_card_main,
-                        sub_text=lang.end_card_sub,
-                        site_image_path=_site_panel)
-                    if ec.exists():
-                        end_card_png = ec
+                _site_panel = None
+                if bool(getattr(yt, "shorts_end_card_site_panel", True)):
+                    try:
+                        from engine.promo_card import short_site_panel
+                        _site_panel = short_site_panel(
+                            config.slug, lang.channel)
+                    except Exception:  # noqa: BLE001 — best-effort
+                        _site_panel = None
+                ec = tmp / f"{lang.code}_endcard_ep{episode_num:03d}.png"
+                generate_shorts_end_card(
+                    cover, ec, show_name=config.name,
+                    main_text=lang.end_card_main,
+                    sub_text=lang.end_card_sub,
+                    site_image_path=_site_panel)
+                if ec.exists():
+                    end_card_png = ec
             except Exception as exc:  # noqa: BLE001
                 logger.warning("lang_dub[%s]: end-card failed (%s)",
                                lang.code, exc)
@@ -709,6 +724,12 @@ def publish_lang_dub(
                     _stagger_times = []
 
             short_urls_out: List[str] = []
+            # Dec 28 2026: a Short that tells another story than the hook gets
+            # pictures of its own (engine/dub_shorts.py), and what they cost.
+            from engine.dub_shorts import DubSpend, episode_headlines, short_visuals
+            _spend = DubSpend.start(config, episode_num)
+            _headlines = episode_headlines(
+                PROJECT_ROOT / config.episode.output_dir, episode_num)
             # Oct 28 2026: the dub's own Whisper words, so each Short ends on
             # its last full sentence like the EN Shorts (a fixed 35 s cut
             # mid-word before).
@@ -795,26 +816,31 @@ def publish_lang_dub(
                                 "lang_dub[%s]: captions failed for short "
                                 "%d (%s)", lang.code, short_idx + 1, exc)
 
-                    # Nov 29 2026: the hook Short opens on the EN hook
-                    # Short's clip of this episode (no model cost) and
-                    # records the same arm (engine/hook_motion_share.py).
-                    from engine.hook_motion_share import dub_short_kwargs
-                    _motion_kwargs, _motion_variant = dub_short_kwargs(
-                        config, episode_num, short_idx, window_label, tmp)
+                    # The pictures (engine/dub_shorts.py). The hook Short is
+                    # shown with the EN hook Short's own, clips included (Nov
+                    # 29 2026, no model cost), and records the same arm;
+                    # every other Short with pictures of its own story.
+                    _visuals = short_visuals(
+                        config, episode_num, short_idx=short_idx,
+                        window_label=window_label, lang=lang.code,
+                        words=_src_words, start_s=start_offset,
+                        duration_s=this_dur, scenes=short_scenes,
+                        entries=short_entries, work_dir=tmp, cover=cover,
+                        headline=(_overlay or opening_text or ""),
+                        headlines=_headlines, spend=_spend)
+                    _motion_variant = _visuals.variant
                     build_short_video(
                         _src_audio, cover, short_mp4,
                         start_offset=start_offset,
                         duration=this_dur,
                         hook=_overlay,
-                        scene_paths=(short_scenes
-                                     if len(short_scenes) >= 2 else None),
                         show_name=config.name,
                         subtitles_path=ass_path,
                         end_card=True,
                         end_card_main_text=lang.end_card_main,
                         end_card_sub_text=lang.end_card_sub,
                         end_card_image_path=end_card_png,
-                        **_motion_kwargs)
+                        **_visuals.render)
                     if _motion_variant:
                         result["hook_short_motion"] = _motion_variant
 
@@ -826,9 +852,10 @@ def publish_lang_dub(
                     )
                     # Custom Short thumbnail (Aug 2026 parity with EN):
                     # otherwise YouTube auto-picks a frame, frequently a
-                    # mid-crossfade blur on a slideshow render.
+                    # mid-crossfade blur on a slideshow render. Made from the
+                    # Short's own first picture.
                     _short_thumb = None
-                    if short_scenes:
+                    if _visuals.thumbnail is not None:
                         try:
                             from engine.publisher import (
                                 generate_shorts_thumbnail,
@@ -839,7 +866,7 @@ def publish_lang_dub(
                             # number and date, raised TypeError into the except
                             # below, and no dub Short ever got this thumbnail.
                             generate_shorts_thumbnail(
-                                short_scenes[short_idx % len(short_scenes)],
+                                _visuals.thumbnail,
                                 episode_num=episode_num, date_str=date_str,
                                 output_path=_cand,
                                 hook=_overlay or title,
@@ -854,9 +881,9 @@ def publish_lang_dub(
                     sup = upload_video(
                         short_mp4, credentials=creds,
                         title=st,
-                        description=_long_description(config, desc, lang,
-                                                      episode_num=episode_num,
-                                                      kind="short"),
+                        description=_long_description(
+                            config, desc, lang, episode_num=episode_num,
+                            kind="short", real_photos=_visuals.photo_credits),
                         tags=_dub_tags(config, opening_text or title),
                         category_id=int(getattr(yt, "category_id", 28)),
                         default_language=lang.default_language,
@@ -877,6 +904,8 @@ def publish_lang_dub(
                         channel=lang.channel, window=window_label,
                         map_cut_s=_map_cut_s,
                         variant=_motion_variant,
+                        pictures=_visuals.pictures,
+                        photos=_visuals.photos,
                         index_path=idx_path)
                     # Shorts never join the podcast playlist (YouTube
                     # Music ingests it as the show's podcast) — same fix
@@ -914,6 +943,8 @@ def publish_lang_dub(
                                    short_idx + 1, episode_num, exc)
                     result["short_error"] = str(exc)
 
+            _spend.save(PROJECT_ROOT / config.episode.output_dir, date_str,
+                        episode_num)
             if short_urls_out:
                 result["short_url"] = short_urls_out[0]
                 result["short_urls"] = short_urls_out

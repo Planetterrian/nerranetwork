@@ -562,6 +562,128 @@ def identity_ab(reach: Optional[dict], age: int = SHORT_AGE) -> dict:
     return out
 
 
+#: Dec 28 2026: Shorts told in pictures of their own story
+#: (engine/short_storyboard.py). Rows carry ``pictures: story``.
+STORYBOARD_START = "2026-12-29"
+STORYBOARD_BASELINE_DAYS = 28
+#: Points of the Short held (view-weighted average view percentage, show
+#: against show) that call the change on a channel.
+STORYBOARD_MIN_POINTS = 4.0
+
+
+def _held_pct(rows: list, age: int) -> Optional[float]:
+    """Average view percentage at *age* over *rows*, weighted by views: a
+    Short with two views never counts as much as one with two hundred."""
+    pairs = [(_at_age(v, "views_by_age", age), _at_age(v, "avp_by_age", age)) for v in rows]
+    pairs = [(w, a) for w, a in pairs if w and a is not None]
+    total = sum(w for w, _ in pairs)
+    return (round(sum(w * a for w, a in pairs) / total, 1)
+            if len(pairs) >= MIN_N and total else None)
+
+
+def storyboard_shift(reach: Optional[dict], start: str = STORYBOARD_START,
+                     age: int = SHORT_AGE) -> dict:
+    """Dec 28 2026: did Shorts hold longer once their pictures were their own
+    story's?
+
+    A before-and-after, not an A/B: every Short changed on one day. Each
+    show is compared with itself, per channel, for the hook Short and for the
+    others, at *age* days; the figure per cell is the median over its shows.
+    Shorts of the full-motion arm are left out (:func:`full_motion_ab` reads
+    those). ``None`` under ``MIN_N`` Shorts on either side of a show.
+    """
+    since = (_dt.date.fromisoformat(start)
+             - _dt.timedelta(days=STORYBOARD_BASELINE_DAYS)).isoformat()
+    cells: Dict[str, Dict[str, Dict[str, list]]] = {}
+    for v in ((reach or {}).get("videos") or {}).values():
+        pub = str(v.get("published") or "")
+        if (v.get("kind") != "short" or pub < since or not v.get("show")
+                or v.get("variant") == "full_motion"
+                or _at_age(v, "views_by_age", age) is None):
+            continue
+        if pub < start:
+            side = "before"
+        elif v.get("pictures") == "story":
+            side = "after"
+        else:
+            continue
+        cell = "{}_{}".format(v.get("channel") or "en",
+                              "hook" if v.get("window") == "hook_open" else "other")
+        cells.setdefault(cell, {}).setdefault(v["show"], {}).setdefault(side, []).append(v)
+    out: dict = {"start": start, "age_days": age, "cells": {}}
+    for cell, shows in sorted(cells.items()):
+        ratios, points, rows = [], [], {}
+        for show, sides in sorted(shows.items()):
+            b, a = sides.get("before") or [], sides.get("after") or []
+            row = {side: {"n": len(vs),
+                          "median_views": _median(_at_age(v, "views_by_age", age) for v in vs),
+                          "held_pct": _held_pct(vs, age)}
+                   for side, vs in (("before", b), ("after", a))}
+            rows[show] = row
+            if row["before"]["median_views"] and row["after"]["median_views"] is not None:
+                ratios.append(row["after"]["median_views"] / row["before"]["median_views"])
+            if None not in (row["before"]["held_pct"], row["after"]["held_pct"]):
+                points.append(row["after"]["held_pct"] - row["before"]["held_pct"])
+        gain = _median(points, min_n=1)
+        n_after = sum(len(s.get("after") or []) for s in shows.values())
+        out["cells"][cell] = {
+            "shows": rows,
+            "views_ratio_by_show": _median(ratios, min_n=1),
+            "held_points_by_show": gain,
+            "verdict": (None if n_after < AB_MIN_N or gain is None
+                        else "holds_longer" if gain >= STORYBOARD_MIN_POINTS
+                        else "holds_shorter" if gain <= -STORYBOARD_MIN_POINTS
+                        else "no_difference"),
+        }
+    return out
+
+
+#: Dec 28 2026: a hook Short told in clips throughout against one that only
+#: opens on a clip (engine.hook_short_motion.plan_story_motion).
+FULL_MOTION_ARMS = ("full_motion", "motion_open")
+#: Points of the Short held at day 7, pooled over views, that call it.
+FULL_MOTION_MIN_POINTS = 5.0
+
+
+def full_motion_ab(reach: Optional[dict], start: str = STORYBOARD_START,
+                   age: int = LONG_AGE, age_views: int = SHORT_AGE) -> dict:
+    """Dec 28 2026: the full-motion hook-Short A/B, per channel.
+
+    Only shows that shipped both arms count, from *start*, so the arms differ
+    in nothing but the later beats. The dub hook Shorts ship the same arm as
+    the English one, so each channel is a read of its own.
+    """
+    vids = [v for v in ((reach or {}).get("videos") or {}).values()
+            if v.get("kind") == "short" and v.get("window") == "hook_open"
+            and str(v.get("published") or "") >= start
+            and v.get("variant") in FULL_MOTION_ARMS]
+    enrolled = {v.get("show") for v in vids if v["variant"] == "full_motion"}
+    out: dict = {"start": start, "age_days": age, "views_age_days": age_views,
+                 "min_n_per_arm": AB_MIN_N, "channels": {}}
+    for channel in sorted({v.get("channel") or "en" for v in vids}):
+        arms = {}
+        for arm in FULL_MOTION_ARMS:
+            rows = [v for v in vids if (v.get("channel") or "en") == channel
+                    and v["variant"] == arm and v.get("show") in enrolled]
+            week = [v for v in rows if _at_age(v, "views_by_age", age) is not None]
+            arms[arm] = {
+                "shorts": len(week),
+                "median_views": _median(_at_age(v, "views_by_age", age_views) for v in rows),
+                "median_avd_s": _median(_at_age(v, "avd_by_age", age) for v in week),
+                "held_pct": _held_pct(week, age),
+            }
+        full, opening = arms["full_motion"], arms["motion_open"]
+        verdict = None
+        if (min(full["shorts"], opening["shorts"]) >= AB_MIN_N
+                and None not in (full["held_pct"], opening["held_pct"])):
+            gain = full["held_pct"] - opening["held_pct"]
+            verdict = ("full_ahead" if gain >= FULL_MOTION_MIN_POINTS
+                       else "opening_ahead" if gain <= -FULL_MOTION_MIN_POINTS
+                       else "no_difference")
+        out["channels"][channel] = {"arms": arms, "verdict": verdict}
+    return out
+
+
 #: Dec 15 2026: the EN long-form narrowing test. From this date the shows
 #: carrying ``youtube.long_form_hold_until`` publish no EN long-form.
 NARROWING_START = "2026-12-16"
@@ -712,6 +834,8 @@ def build(root: Path = ROOT, today: Optional[_dt.date] = None) -> dict:
         "release_ab": release_ab(reach),
         "shorts_pill_ab": pill_ab(reach),
         "shorts_identity_ab": identity_ab(reach),
+        "shorts_storyboard": storyboard_shift(reach),
+        "hook_full_motion_ab": full_motion_ab(reach),
         "en_long_narrowing": narrowing_test(
             reach, reach_file, held_long_shows(root / "shows"), today),
         "reach_instrument": reach_instrument(reach_file),

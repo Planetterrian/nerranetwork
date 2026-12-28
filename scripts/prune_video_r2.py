@@ -115,9 +115,11 @@ def _referenced_keys() -> Set[str]:
                   f"referenced", file=sys.stderr)
             return set()
         for row in data.get("episodes", []):
-            url = row.get("url")
-            if url:
-                keys.add(_key_from_url(str(url)))
+            # Dec 28 2026: a full-motion Short's later clips are named too.
+            for url in [row.get("url")] + [
+                    c.get("url") for c in row.get("clips") or []]:
+                if url:
+                    keys.add(_key_from_url(str(url)))
 
     keys.discard("")
     return keys

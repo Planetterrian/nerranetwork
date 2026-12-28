@@ -23,9 +23,9 @@ imports the generator.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
+from typing import Dict, Mapping, Optional, Tuple
 
 from engine.picture_people import anonymise
 
@@ -38,8 +38,11 @@ VARIANT_BROLL_OPEN = "broll_open"
 #: a planned control is never read as a failed clip (``hook_stills``).
 VARIANT_CONTROL_STILLS = "control_stills"
 VARIANT_CONTROL_BROLL = "control_broll"
-VARIANTS = (VARIANT_MOTION_OPEN, VARIANT_BROLL_OPEN, VARIANT_HOOK_STILLS,
-            VARIANT_CONTROL_STILLS, VARIANT_CONTROL_BROLL)
+#: Dec 28 2026: the beats after the opening are clips of their own pictures
+#: too (:func:`plan_story_motion`), not only the first four seconds.
+VARIANT_FULL_MOTION = "full_motion"
+VARIANTS = (VARIANT_MOTION_OPEN, VARIANT_FULL_MOTION, VARIANT_BROLL_OPEN,
+            VARIANT_HOOK_STILLS, VARIANT_CONTROL_STILLS, VARIANT_CONTROL_BROLL)
 CONTROL_REASON = "alternate-day control"
 
 #: The pipeline must have at least this much wall-clock left before the
@@ -69,6 +72,9 @@ class HookMotion:
     #: scene means that still should not follow it straight away.
     model: str = ""
     source_image: Optional[Path] = None
+    #: Dec 28 2026: clips in the Short, counted only when there is more than
+    #: the opening one (:func:`plan_story_motion`).
+    clips: int = 0
 
     def as_metric(self) -> dict:
         out = {
@@ -78,6 +84,8 @@ class HookMotion:
         }
         if self.model:
             out["hook_short_motion_model"] = self.model
+        if self.clips > 1:
+            out["hook_short_motion_clips"] = int(self.clips)
         return out
 
 
@@ -123,7 +131,18 @@ def motion_prompt(scene_brief: str, hook: str) -> str:
     return f"{subject}{_MOTION_SUFFIX}"
 
 
-def animate_prompt(scene_brief: str, hook: str) -> str:
+#: The camera move of each beat's clip, by turns, so a Short told in clips
+#: is not one push-in after another. The opening keeps the first.
+CAMERA_MOVES = (
+    "Slow cinematic camera push-in",
+    "Slow sideways camera move with depth between the near and the far",
+    "Slow arc of the camera around the subject",
+    "Slow pull-back of the camera that reveals the place",
+)
+
+
+def animate_prompt(scene_brief: str, hook: str, *,
+                   move: str = CAMERA_MOVES[0]) -> str:
     """The prompt when the clip animates the scene itself (image to video).
 
     The picture already carries the subject, so the prompt asks only for
@@ -133,7 +152,7 @@ def animate_prompt(scene_brief: str, hook: str) -> str:
     subject = anonymise(" ".join(str(scene_brief or hook or "").split()).rstrip("."))
     lead = f"Bring this picture to life: {subject}. " if subject else (
         "Bring this picture to life. ")
-    return (lead + "Slow cinematic camera push-in, natural motion in the "
+    return (lead + f"{move}, natural motion in the "
             "scene, keep the composition and lighting of the picture"
             + _MOTION_SUFFIX)
 
@@ -273,3 +292,133 @@ def plan_hook_motion(
         seconds, result.cost_usd,
     )
     return result
+
+
+# ---------------------------------------------------------------------------
+# Motion through the whole Short (Dec 28 2026)
+# ---------------------------------------------------------------------------
+#
+# The opening clip (Nov 29) more than doubled how long a viewer stays (EN
+# hook Shorts at day 3, Dec 27: 21 s watched against 13-15 s on the control
+# days) and did not move how many views a Short gets (16.5 against 24-26).
+# The rest of the Short is stills, so this asks whether motion that goes on
+# holds the viewer further: with ``youtube.hook_short_full_motion`` the
+# storyboard's next beats (engine/short_storyboard.py) are clips of their own
+# pictures as well. "ab" gives it to half of a show's episodes, by a hash with
+# its own salt; the other half keeps the opening clip alone, so the two arms
+# differ in nothing else. About $0.48 a Short on 1.5-lite.
+
+FULL_OFF, FULL_AB, FULL_ON = "off", "ab", "on"
+#: Clips after the opening one. The last beat stays a still: the end card
+#: covers most of it.
+FULL_MOTION_CLIPS = 3
+#: Fewer landed clips than this and the Short ships as the opening clip alone.
+FULL_MOTION_MIN_CLIPS = 2
+
+
+@dataclass
+class StoryMotion:
+    """The clips made for the beats after the opening: ``{beat: (path,
+    seconds)}``. Empty when the arm did not land, whatever it cost."""
+
+    clips: Dict[int, Tuple[Path, float]] = field(default_factory=dict)
+    cost_usd: float = 0.0
+    reason: str = ""
+
+
+def full_motion(config, episode_num) -> bool:
+    """Whether this episode's hook Short is told in clips throughout."""
+    import hashlib
+
+    yt = getattr(config, "youtube", None)
+    mode = getattr(yt, "hook_short_full_motion", FULL_OFF)
+    mode = FULL_ON if mode is True else str(mode or FULL_OFF).strip().lower()
+    if mode == FULL_ON:
+        return True
+    if mode != FULL_AB:
+        return False
+    try:
+        digest = hashlib.sha256(
+            f"hook-full-motion:{config.slug}:{int(episode_num)}".encode()).digest()
+    except (AttributeError, TypeError, ValueError):
+        return False
+    return digest[-1] % 2 == 0
+
+
+def plan_story_motion(
+    config,
+    *,
+    work_dir: Path,
+    episode_num: int,
+    pictures: Mapping[int, Path],
+    scenes: Mapping[int, str],
+    hook: str = "",
+    pipeline_budget_left_s: Optional[float] = None,
+) -> StoryMotion:
+    """Animate the beats after the opening, all at once. Never raises.
+
+    *pictures* maps a beat to its picture and *scenes* to the scene it was
+    drawn from. The cost is checked against the price table before any
+    request, as for the opening clip.
+    """
+    out = StoryMotion()
+
+    def _skip(reason: str) -> StoryMotion:
+        out.clips, out.reason = {}, reason
+        logger.warning("Hook Short full motion: the opening clip alone (%s)", reason)
+        return out
+
+    try:
+        yt = config.youtube
+        beats = [b for b in sorted(pictures)
+                 if b > 0 and Path(pictures[b]).exists()][:FULL_MOTION_CLIPS]
+        if len(beats) < FULL_MOTION_MIN_CLIPS:
+            return _skip(f"{len(beats)} pictures to animate")
+        if (pipeline_budget_left_s is not None
+                and float(pipeline_budget_left_s) < PIPELINE_BUDGET_FLOOR_S):
+            return _skip("under the pipeline budget floor")
+        from engine.grok_video import (IMAGE_INPUT_COST_USD, IMAGE_TO_VIDEO_MODELS,
+                                       video_cost_per_second)
+        from engine.grok_video_clips import generate_short_clips
+
+        model = clip_model(config)
+        if model not in IMAGE_TO_VIDEO_MODELS:
+            return _skip(f"{model} does not animate a picture")
+        seconds = max(3, min(int(getattr(yt, "hook_short_full_motion_seconds", 5) or 5), 8))
+        ceiling = float(getattr(yt, "hook_short_full_motion_max_cost_usd", 0.60) or 0.60)
+        projected = len(beats) * (
+            video_cost_per_second(model, "720p") * seconds + IMAGE_INPUT_COST_USD)
+        if projected > ceiling:
+            return _skip(f"cost ceiling (${projected:.2f} projected > ${ceiling:.2f})")
+
+        def _one(beat: int):
+            return beat, generate_short_clips(
+                work_dir=Path(work_dir) / f"hook_motion_b{beat}",
+                episode_num=int(episode_num), contexts=[scenes.get(beat) or hook],
+                hook=hook, show_config=config, count=1, seconds=seconds,
+                resolution="720p", aspect="9:16",
+                budget_s=float(getattr(
+                    yt, "hook_short_full_motion_budget_seconds", 180.0) or 180.0),
+                prompt_override=animate_prompt(
+                    scenes.get(beat) or "", hook,
+                    move=CAMERA_MOVES[beat % len(CAMERA_MOVES)]),
+                model=model, image_path=Path(pictures[beat]))
+
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=len(beats)) as pool:
+            made = list(pool.map(_one, beats))
+        for beat, clip_set in made:
+            out.cost_usd += float(getattr(clip_set, "total_cost_usd", 0.0) or 0.0)
+            paths = [Path(p) for p in getattr(clip_set, "paths", []) or []]
+            paths = [p for p in paths if p.exists() and p.stat().st_size > 0]
+            if paths:
+                out.clips[beat] = (paths[0], float(seconds))
+        out.cost_usd = round(out.cost_usd, 4)
+        if len(out.clips) < FULL_MOTION_MIN_CLIPS:
+            return _skip(f"{len(out.clips)} of {len(beats)} clips landed")
+        logger.info("Hook Short full motion: %d more clips ($%.2f)",
+                    len(out.clips), out.cost_usd)
+        return out
+    except Exception as exc:  # noqa: BLE001 — never block a publish
+        return _skip(f"failed: {exc}")

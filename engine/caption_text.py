@@ -18,9 +18,13 @@ when, and only when, it is clearly a name:
   product) and the two sides do not already read the same once case,
   spaces and punctuation are ignored;
 * neither side carries a digit (Whisper's "$920 million" reads better than
-  the script's spelled-out number) and the script side is not a spelled
-  letter run ("T S L A");
+  the script's spelled-out number), unless the script writes the same digits
+  inside a name ("Quen 3" is Qwen3, "high 4.1" is Hy4.1);
+* the script side is not a spelled letter run ("T S L A");
 * both runs are at most four words.
+
+A name that was heard right but written in another shape takes the script's
+too: "chat GPT" is ChatGPT, "OmniView" is Omni View, "co-pilot" is Copilot.
 
 Everything else keeps Whisper's words, and the timings are never touched:
 a corrected run occupies the first word's slot. A run of plain lowercase
@@ -41,6 +45,7 @@ MAX_RUN = 4
 # "ric Duhaime" and "Jyv skyl" on Top World and Planetterrian.
 _TOKEN = re.compile(r"[^\W_][\w'’.\-]*[^\W_]|[^\W_]")
 _TRAIL = ".,;:!?\"')”"
+_LEAD = "\"'(“‘"
 
 
 def _norm(text: str) -> str:
@@ -49,6 +54,27 @@ def _norm(text: str) -> str:
     folded = unicodedata.normalize("NFKD", (text or "").lower())
     return "".join(c for c in folded if c.isalnum() and not unicodedata.combining(c)
                    and c != "_")
+
+
+#: What the English letters are called when a script spells a ticker for the
+#: voice (``shows/pronunciation_map.yaml``: SPCX is read "Ess Pee See Ex").
+_LETTER_NAMES = {
+    "Ay": "A", "Bee": "B", "Cee": "C", "See": "C", "Dee": "D", "Ee": "E",
+    "Eff": "F", "Gee": "G", "Aitch": "H", "Eye": "I", "Jay": "J", "Kay": "K",
+    "El": "L", "Ell": "L", "Em": "M", "En": "N", "Oh": "O", "Pee": "P",
+    "Cue": "Q", "Queue": "Q", "Ar": "R", "Arr": "R", "Ess": "S", "Tee": "T",
+    "You": "U", "Vee": "V", "Ex": "X", "Wye": "Y", "Why": "Y", "Zee": "Z",
+    "Zed": "Z",
+}
+_NAMED_LETTERS = re.compile(
+    r"\b(?:%s)(?: (?:%s)){2,}\b" % (("|".join(sorted(_LETTER_NAMES, key=len, reverse=True)),) * 2))
+
+
+def letters_written(script: str) -> str:
+    """*script* with a ticker spelled for the voice put back as it is written:
+    a viewer reads SPCX, never "Ess Pee See Ex"."""
+    return _NAMED_LETTERS.sub(
+        lambda m: "".join(_LETTER_NAMES[w] for w in m.group(0).split()), script or "")
 
 
 def script_tokens(script: str) -> List[str]:
@@ -71,6 +97,22 @@ def _initial_flags(script: str) -> List[bool]:
     return flags
 
 
+def _names_elsewhere(tokens: Sequence[str], initial: Sequence[bool]) -> frozenset:
+    """Words of the script that carry a capital in the middle of a sentence
+    and are never written without one: names, wherever they stand.
+
+    A name opening a sentence was never respelled, because its capital could
+    be the sentence's own: "Kutryk has now logged ..." was captioned
+    "Kutrick" three lines after "Joshua Kutryk" had been put right."""
+    capital, small = set(), set()
+    for token, opens in zip(tokens, initial):
+        if token[:1].islower():
+            small.add(_norm(token))
+        elif not opens and token[:1].isupper():
+            capital.add(_norm(token))
+    return frozenset(capital - small)
+
+
 def _is_name(token: str, initial: bool) -> bool:
     if re.search(r"[a-z]\.(com|org|net|ca|io|ai)$", token.lower()):
         return True   # a web address ("nerranetwork.com")
@@ -85,13 +127,27 @@ def _letter_run(tokens: Sequence[str]) -> bool:
     return sum(1 for t in tokens if len(t) == 1 and t.isalpha()) >= 2
 
 
+def _digits(tokens: Sequence[str]) -> str:
+    return re.sub(r"\D", "", "".join(tokens))
+
+
+def _same_number_in_a_name(ws: Sequence[str], ss: Sequence[str]) -> bool:
+    """The script writes the digits Whisper heard inside a name: "Quen 3" /
+    "Qwen3", "Climethal 111" / "CLIMB THAL-111". The number itself is never
+    what a swap changes, and a plain number is not a name."""
+    return _digits(ws) == _digits(ss) and any(
+        t[:1].isalpha() and re.search(r"\d", t) and any(c.isupper() for c in t)
+        for t in ss)
+
+
 def _takes_script(ws: Sequence[str], ss: Sequence[str],
-                  initial: Sequence[bool]) -> bool:
+                  initial: Sequence[bool], dub: bool = False) -> bool:
     if not ws or not ss or len(ws) > MAX_RUN or len(ss) > MAX_RUN:
         return False
     if len(_norm("".join(ss))) < 2:
         return False   # one letter is never worth a swap ("-wide" / "Y")
-    if any(re.search(r"\d", t) for t in list(ws) + list(ss)):
+    if (any(re.search(r"\d", t) for t in list(ws) + list(ss))
+            and (dub or not _same_number_in_a_name(ws, ss))):
         return False
     if _letter_run(ss):
         return False
@@ -101,6 +157,45 @@ def _takes_script(ws: Sequence[str], ss: Sequence[str],
     if a == b or a == b + "s" or b == a + "s":
         return False   # same word, or only a possessive/plural apart
     return True
+
+
+#: Capitals a name keeps wherever it stands: "ChatGPT", "xAI", "GLP-1".
+_INNER_CAPITAL = re.compile(r"[^\W\d_A-Z][A-Z]|[A-Z]{2}")
+#: "U.S.", "J.D.", "U.S.-led": Whisper and the scripts write these both ways.
+_DOTTED = re.compile(r"(?:[^\W\d_]\.)+[^\W\d_]?(?:[-'][\w'-]+)?")
+
+
+def _plain(text: str) -> str:
+    """Accents folded and one kind of apostrophe: neither is worth a swap."""
+    folded = unicodedata.normalize("NFKD", text.replace("’", "'"))
+    return "".join(c for c in folded if not unicodedata.combining(c))
+
+
+def _lost_shape(ws: Sequence[str], ss: Sequence[str],
+                initial: Sequence[bool]) -> bool:
+    """The same letters, but the name is not written as the script writes it.
+
+    In the last 209 English episodes of December 2026 the captions had
+    ChatGPT as "chat GPT" 50 times, the network's own Omni View as "OmniView"
+    40 times and GLP-1 as "GLP1" or "glp-1" 60 times. A dotted initialism
+    ("US" for the script's "U.S."), an accent and a title's plain capitals
+    are Whisper's to write, and so is a token that begins or ends on a sign
+    ("S" + "&P", "Al" + "-Jazeera", "C++"), which the script's token leaves
+    out."""
+    if not ws or not ss or len(ws) > MAX_RUN or len(ss) > MAX_RUN:
+        return False
+    if _norm("".join(ws)) != _norm("".join(ss)) or _letter_run(ss):
+        return False
+    if not any(_is_name(t, f) for t, f in zip(ss, initial)):
+        return False
+    from engine.captions import join_split_text
+    heard = _plain(join_split_text(" ".join(ws)).strip(_TRAIL + _LEAD))
+    shown = _plain(" ".join(ss))
+    if heard == shown or not (heard[:1].isalnum() and heard[-1:].isalnum()):
+        return False
+    if _DOTTED.fullmatch(heard) or _DOTTED.fullmatch(shown):
+        return False
+    return heard.lower() != shown.lower() or bool(_INNER_CAPITAL.search(shown))
 
 
 # Dec 8 2026 (translated shows review): the French dub's caption track is
@@ -376,14 +471,25 @@ def correct_words(words: Sequence[str], script: str,
     if lang == "ru":   # «40-9 лет»: Whisper's split of «сорок девять»
         out = [_RU_SPLIT_TENS.sub(r"\1\2", w) for w in out]
     swaps: List[Tuple[str, str]] = []
+    script = letters_written(script)
     stoks = script_tokens(script)
     initial = _initial_flags(script)
     if not words or not stoks:
         return out, swaps
+    names = _names_elsewhere(stoks, initial)
+    initial = [f and _norm(t) not in names for t, f in zip(stoks, initial)]
     wn = [_norm(w) for w in words]
     sn = [_norm(s) for s in stoks]
     sm = difflib.SequenceMatcher(None, wn, sn, autojunk=False)
     for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == "equal" and not lang:
+            for i, j in zip(range(i1, i2), range(j1, j2)):
+                heard = words[i].strip()
+                if _lost_shape([heard], [stoks[j]], [initial[j]]):
+                    core = heard.strip(_TRAIL + _LEAD)
+                    out[i] = words[i].replace(core, stoks[j], 1)
+                    swaps.append((core, stoks[j]))
+            continue
         if op != "replace":
             continue
         ws = [w.strip() for w in words[i1:i2]]
@@ -408,7 +514,8 @@ def correct_words(words: Sequence[str], script: str,
                     out[k] = ""
                 swaps.append((" ".join(ws), fixed))
                 continue
-        if not _takes_script(ws, ss, initial[j1:j2]):
+        if not (_takes_script(ws, ss, initial[j1:j2], dub=bool(lang))
+                or (not lang and _lost_shape(ws, ss, initial[j1:j2]))):
             continue
         shown = " ".join(ss)
         if lang:
@@ -463,7 +570,13 @@ def captioned_transcript(transcript_path, script: Optional[str], out_dir=None,
     builders only. The timings are the transcript's own; a swapped run's
     later words are folded into its first word (that word's end moves to the
     run's end). With no script, no swap, or any failure the original path
-    comes back unchanged."""
+    comes back unchanged.
+
+    A copy with the map cut out (``engine.short_furniture``) says what it was
+    cut from. It is respelled whole and cut again: against the script, the
+    missing sentences pulled the alignment out of step around the join, and
+    the first names of the story ("a Neil Menon" for Anil Menon) stayed as
+    Whisper heard them."""
     import json
     import logging
     from pathlib import Path
@@ -473,7 +586,19 @@ def captioned_transcript(transcript_path, script: Optional[str], out_dir=None,
         if not script or transcript_path is None:
             return transcript_path, 0
         src = Path(transcript_path)
+        out = Path(out_dir) if out_dir else src.parent
+        dst = out / f"{src.stem}_captions.json"
         data = json.loads(src.read_text(encoding="utf-8"))
+        cut = data.get("spliced") or {}
+        if cut.get("source") and Path(cut["source"]).exists():
+            from engine.short_furniture import splice_transcript
+            whole, n = captioned_transcript(cut["source"], script, out, lang)
+            if not n:
+                return transcript_path, 0
+            data = splice_transcript(
+                json.loads(Path(whole).read_text(encoding="utf-8")), *cut["cut"])
+            dst.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            return dst, n
         segments = data.get("segments") or []
         flat = []
         for seg in segments:
@@ -504,9 +629,7 @@ def captioned_transcript(transcript_path, script: Optional[str], out_dir=None,
             seg["text"] = join_split_text(" ".join(
                 str(w.get("word", "")).strip() for w in ws
                 if isinstance(w, dict)).strip())
-        out = Path(out_dir) if out_dir else src.parent
         out.mkdir(parents=True, exist_ok=True)
-        dst = out / f"{src.stem}_captions.json"
         dst.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         return dst, len(swaps)
     except Exception as exc:  # noqa: BLE001 — captions fall back to Whisper's words

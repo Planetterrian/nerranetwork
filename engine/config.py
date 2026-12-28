@@ -644,6 +644,11 @@ class VideoPodcastConfig:
     rss_file: str = ""          # default: <audio rss>.video.rss
     channel_description: str = ""
     channel_image: str = ""
+    # Dec 28 2026: while the show's YouTube long-form is held
+    # (youtube.long_form_hold_until), make no video for this feed alone. For a
+    # feed nobody plays: docs/video_podcasts.md, "Who watches the feeds". The
+    # feed keeps its episodes and grows again when the hold ends.
+    pause_with_youtube: bool = False
 
 
 @dataclass
@@ -1069,10 +1074,22 @@ class YouTubeConfig:
     # ``grok-imagine-image-pro`` id) is the higher-quality tier the
     # YouTube-image shows opt into via their YAML.
     grok_image_model: str = "grok-imagine-image"
+    # Dec 28 2026: another picture model on half the show's episodes
+    # (engine.grok_imagine.picture_model, a hash of show and episode), so the
+    # two can be told apart on the same weeks' stories. "" = no trial. A pinned
+    # id, never a floating alias.
+    grok_image_model_trial: str = ""
     # Optional one-line tone descriptor injected into every Grok prompt.
     # Defaults to a generic photojournalism cue; shows can override
     # (e.g. UC's narrative tone might want "documentary archival photo").
     grok_image_descriptor: str = "photorealistic news photo"
+    # Dec 28 2026: what this show's pictures show and never show, in a few
+    # plain sentences, for the models that WRITE the scenes
+    # (engine.scene_briefs.house_style: the day's stories, the long-form's
+    # shots, the Shorts' storyboards). Never sent to the image model, which
+    # draws what it is told to leave out. "" changes nothing. Describe the
+    # kind of picture, never a scene somebody could copy.
+    picture_direction: str = ""
 
     # ---- Video generation (June 2026 Grok Video experiment) ----
     # When set to "grok", generates full-length videos from the podcast
@@ -1175,6 +1192,15 @@ class YouTubeConfig:
     # Nov 29 2026: the dub hook Shorts (RU/FR) open on the EN hook Short's
     # clip of the same episode (engine/hook_motion_share.py); no model cost.
     hook_short_motion_dubs: bool = True
+    # Dec 28 2026 (register hook-short-full-motion-2026-12-28): the hook
+    # Short's next three beats are clips of their own pictures as well
+    # (engine.hook_short_motion.plan_story_motion; needs shorts_storyboard).
+    # "off" | "ab" (half a show's episodes, a hash) | "on". About $0.48 a
+    # Short on 1.5-lite; the ceiling covers these clips, not the opening one.
+    hook_short_full_motion: str = "off"
+    hook_short_full_motion_seconds: int = 5
+    hook_short_full_motion_max_cost_usd: float = 0.60
+    hook_short_full_motion_budget_seconds: float = 180.0
 
     # ---- Visual reuse + chapter-aligned scenes (June 2026) ----
     # These gate engine/visual_reuse.py, the composition layer over
@@ -1339,6 +1365,27 @@ class YouTubeConfig:
     # shorts_identity_arm / identity_cut). Experiment
     # shorts-skip-identity-2026-12-01.
     shorts_skip_identity: str = "off"
+    # Dec 28 2026 — a Short is told in pictures of its own story
+    # (engine/short_storyboard.py): one picture per beat of its narration,
+    # written from that narration, in two framings each. The hook Short on
+    # every channel, and the dub channels' window Shorts. False = the
+    # episode's one-picture-per-story set, as before. Register
+    # shorts-storyboard-2026-12-28.
+    shorts_storyboard: bool = False
+    # The dub channels' part of it (engine/dub_shorts.py): their hook Shorts
+    # reuse the English storyboard at no cost; every other dub Short gets four
+    # pictures of its own story, about $0.08. False = the episode's pictures.
+    shorts_storyboard_dubs: bool = True
+    # Dec 28 2026 — a dub's long video shows the English one's pictures at the
+    # same moments (engine/dub_long.py), at no cost. False = the episode's
+    # pictures on a timer, from the first again when they run out.
+    long_form_pictures_dubs: bool = True
+    # Dec 28 2026 — a story that names a spacecraft, a world or a launch site
+    # somebody has photographed shows that photograph among its drawn pictures,
+    # captioned and credited on screen (engine/real_photos.py; the library is
+    # data/real_photos.json). The English long-form and every Short. No
+    # model cost. Register real-photos-2026-12-28.
+    real_photos: bool = False
     # Nov 24 2026 — the EN long-form opens on the story: the map sentence is
     # spliced out of the YouTube long-form's source (and its captions,
     # chapters and cards move with it) the same way as the hook Short.
@@ -1367,9 +1414,11 @@ class YouTubeConfig:
     # the whole story. "off" | "ab" (hash of show and episode, own salt) |
     # "on". Experiment long-form-story-body-2026-12-01.
     long_form_story_body: str = "off"
-    long_form_story_seconds_per_shot: float = 30.0
-    long_form_story_max_shots_per_story: int = 4
-    long_form_story_max_shots: int = 24
+    # Dec 28 2026: a picture for every 15 s of a story (it was 30, and each
+    # picture came back once or twice): about ten more a video, $0.20.
+    long_form_story_seconds_per_shot: float = 15.0
+    long_form_story_max_shots_per_story: int = 6
+    long_form_story_max_shots: int = 36
 
     # End-screen CTA card on Shorts (May 2026). When enabled, the last
     # ``shorts_end_card_duration_seconds`` of the Shorts MP4 overlay a

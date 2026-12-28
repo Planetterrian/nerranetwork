@@ -26,7 +26,7 @@ import json
 import logging
 import os
 from pathlib import Path
-from typing import Optional
+from typing import Dict, Mapping, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -55,13 +55,15 @@ def _load(path: Path) -> dict:
     return {"schema_version": _SCHEMA_VERSION, "episodes": []}
 
 
-def r2_key(config, episode: int) -> str:
+def r2_key(config, episode: int, beat: int = 0) -> str:
+    """The opening clip's key; a later beat's clip adds ``_bN``."""
     vp = getattr(config, "video_podcast", None)
     prefix = str(getattr(vp, "r2_prefix", "") or "video").strip("/")
-    return f"{prefix}/{config.slug}/{R2_SUBDIR}/ep{int(episode):03d}.mp4"
+    tail = f"_b{int(beat)}" if beat else ""
+    return f"{prefix}/{config.slug}/{R2_SUBDIR}/ep{int(episode):03d}{tail}.mp4"
 
 
-def _upload(clip: Path, config, episode: int) -> str:
+def _upload(clip: Path, config, episode: int, beat: int = 0) -> str:
     """Upload *clip* to R2 and return its public URL ('' on any failure)."""
     storage = getattr(config, "storage", None)
     if not storage or getattr(storage, "provider", "") != "r2":
@@ -77,7 +79,7 @@ def _upload(clip: Path, config, episode: int) -> str:
         from engine.storage import upload_to_r2
 
         return upload_to_r2(
-            Path(clip), r2_key(config, episode),
+            Path(clip), r2_key(config, episode, beat),
             bucket=storage.bucket,
             endpoint_url=endpoint,
             access_key=access_key,
@@ -93,11 +95,19 @@ def _upload(clip: Path, config, episode: int) -> str:
 
 def publish(config, episode: int, *, variant: str, clip: Optional[Path] = None,
             seconds: float = 0.0, model: str = "", date: str = "",
+            more_clips: Optional[Mapping[int, Tuple[Path, float]]] = None,
+            pictures: int = 0,
+            photos: Optional[Mapping[int, str]] = None,
             project_root: Optional[Path] = None,
             upload: bool = True) -> Optional[dict]:
     """Record the EN hook Short's arm (and share its clip). Never raises.
 
-    Returns the row written, or None when nothing could be written.
+    *more_clips* (Dec 28 2026) are the later beats' clips of a full-motion
+    Short, ``{beat: (path, seconds)}``, and *pictures* how many pictures the
+    Short was cut from, so a dub that is missing one never lays a clip over
+    another picture's beat. *photos* (``{beat: id}``) are the real photographs
+    it shows (``engine.real_photos``). Returns the row written, or None when
+    nothing could be written.
     """
     try:
         url = ""
@@ -117,6 +127,17 @@ def publish(config, episode: int, *, variant: str, clip: Optional[Path] = None,
                         "seconds": round(float(seconds or 0.0), 2)})
         if model:
             row["model"] = model
+        if pictures:
+            row["pictures"] = int(pictures)
+        if photos:
+            row["photos"] = {str(beat): str(key) for beat, key in photos.items()}
+        if url and more_clips:
+            row["clips"] = [
+                {"beat": int(beat), "url": more_url, "seconds": round(float(secs), 2)}
+                for beat, (more, secs) in sorted(more_clips.items())
+                for more_url in [_upload(Path(more), config, episode, beat)
+                                 if upload and Path(more).exists() else ""]
+                if more_url]
         path = record_path(config, project_root)
         data = _load(path)
         rows = [r for r in data["episodes"] if r.get("episode") != int(episode)]
@@ -185,6 +206,50 @@ def clip_for_dub(config, episode: int, work_dir: Path, *,
         logger.warning("[%s] hook motion clip unavailable for the dub: %s",
                        getattr(config, "slug", "?"), exc)
         return None, "hook_stills", 0.0
+
+
+def later_clips(config, episode: int, work_dir: Path, *, pictures: int = 0,
+                project_root: Optional[Path] = None) -> Dict[int, Tuple[Path, float]]:
+    """``{beat: (path, seconds)}`` of a full-motion hook Short's later clips
+    (Dec 28 2026). ``{}`` when the EN Short had none, when it was cut from
+    another number of *pictures* than the dub has, or when any fetch fails: a
+    Short is told in clips throughout or not at all, so the arms stay clean.
+    Never raises."""
+    try:
+        from engine.http_download import download_to
+
+        row = row_for(config, episode, project_root) or {}
+        if pictures and int(row.get("pictures") or pictures) != int(pictures):
+            return {}
+        out: Dict[int, Tuple[Path, float]] = {}
+        for item in row.get("clips") or []:
+            beat = int(item["beat"])
+            dest = Path(work_dir) / f"hook_motion_ep{int(episode):03d}_b{beat}.mp4"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if not dest.exists() or dest.stat().st_size == 0:
+                download_to(str(item["url"]), dest, label=f"hook motion ep{episode} b{beat}")
+            if not dest.exists() or dest.stat().st_size == 0:
+                return {}
+            out[beat] = (dest, float(item.get("seconds") or 5.0))
+        return out
+    except Exception as exc:  # noqa: BLE001 — the dub opens on the first clip alone
+        logger.warning("[%s] later hook clips unavailable for the dub: %s",
+                       getattr(config, "slug", "?"), exc)
+        return {}
+
+
+def photos_for_dub(config, episode: int, *,
+                   project_root: Optional[Path] = None) -> Optional[Dict[int, str]]:
+    """``{beat: id}`` of the photographs the EN hook Short shows, ``{}`` when it
+    shows none, ``None`` when it recorded nothing. Never raises."""
+    try:
+        row = row_for(config, episode, project_root)
+        return None if row is None else {
+            int(beat): str(key) for beat, key in (row.get("photos") or {}).items()}
+    except Exception as exc:  # noqa: BLE001 — the dub shows its drawn pictures
+        logger.warning("[%s] photographs of ep%s unreadable: %s",
+                       getattr(config, "slug", "?"), episode, exc)
+        return {}
 
 
 def dub_short_kwargs(config, episode: int, short_idx: int, window_label: str,

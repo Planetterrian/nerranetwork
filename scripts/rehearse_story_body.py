@@ -246,7 +246,8 @@ def rehearse(spec: str, out: Path, work: Path, every: float) -> dict:
     sb = story_body.plan(forced, episode_num=episode, chapters=chapters,
                          audio_duration_s=dur,
                          headlines=extract_story_headlines(digest_text, 12),
-                         digest_text=digest_text, tracker=tracker)
+                         digest_text=digest_text, hook=hook or "", words=words,
+                         tracker=tracker)
     report["story"] = {"variant": sb.variant, "reason": sb.reason,
                        "shots": len(sb.briefs), "model_written": sb.model_written,
                        "briefs": [{"chapter": sb.windows[o].title, "brief": b}

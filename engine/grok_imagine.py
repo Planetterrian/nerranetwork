@@ -30,6 +30,7 @@ metrics.
 from __future__ import annotations
 
 import base64
+import hashlib
 import logging
 import os
 import re
@@ -518,6 +519,35 @@ def _api_aspect_ratio(aspect: str) -> str:
     return "16:9"
 
 
+def picture_model(config, episode_num: int) -> str:
+    """The model that draws this episode's pictures: the show's own
+    (``youtube.grok_image_model``) or, on half its episodes, the one it is
+    trying (``youtube.grok_image_model_trial``). The arm is a hash of show and
+    episode with its own salt; the gallery and the credit file record the model
+    that drew."""
+    yt = config.youtube
+    trial = str(getattr(yt, "grok_image_model_trial", "") or "").strip()
+    if trial:
+        key = f"picture-model:{getattr(config, 'slug', '')}:{int(episode_num)}"
+        if hashlib.sha256(key.encode()).digest()[-1] % 2 == 0:
+            return trial
+    return str(getattr(yt, "grok_image_model", "") or DEFAULT_MODEL)
+
+
+def picture_light(image_bytes: bytes) -> Optional[float]:
+    """How light a picture is: its mean brightness, 0 to 255. ``None`` when it
+    cannot be read. Never raises."""
+    try:
+        import io
+
+        from PIL import Image, ImageStat
+        with Image.open(io.BytesIO(image_bytes)) as im:
+            im.draft("L", (256, 256))
+            return round(ImageStat.Stat(im.convert("L").resize((64, 64))).mean[0], 1)
+    except Exception:  # noqa: BLE001 — diagnostics only
+        return None
+
+
 def probe_image_size(image_bytes: bytes) -> tuple:
     """``(width, height)`` of *image_bytes*, or ``(0, 0)`` if Pillow can't
     read them. Best-effort — never raises."""
@@ -705,6 +735,8 @@ class GrokSceneResult:
     # the only way to know what the endpoint actually returned (a
     # requested size is not a delivered size; see ``DEFAULT_RESOLUTION``).
     widths: List[int] = field(default_factory=list)
+    # Dec 28 2026: how light each one is (:func:`picture_light`).
+    lights: List[float] = field(default_factory=list)
 
 
 def fetch_scene_images_grok(
@@ -779,6 +811,7 @@ def fetch_scene_images_grok(
     scenes: List[Scene] = []
     failures: List[str] = []
     widths: List[int] = []
+    lights: List[float] = []
     images_generated = 0
     cost_usd = 0.0
 
@@ -815,6 +848,9 @@ def fetch_scene_images_grok(
                     episode_num, label_suffix, idx, w, h,
                     aspect_ratio, resolution or "default",
                 )
+            light = picture_light(img_bytes)
+            if light is not None:
+                lights.append(light)
             scenes.append(Scene(
                 path=out_path,
                 photographer="Grok Imagine (xAI)",
@@ -858,4 +894,5 @@ def fetch_scene_images_grok(
         images_generated=images_generated,
         failures=failures,
         widths=widths,
+        lights=lights,
     )

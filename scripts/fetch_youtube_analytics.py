@@ -1252,6 +1252,9 @@ def fetch(digests_dir: Path, days: int,
             "pill": (v.get("pill") or ""),
             # Dec 1 2026: the hook Short's identity-line arm.
             "identity": (v.get("identity") or ""),
+            # Dec 28 2026: "story" when a Short's pictures are its own
+            # story's (engine/short_storyboard.py).
+            "pictures": (v.get("pictures") or ""),
             "title": v.get("title", ""),
             "hook": v.get("hook", ""),
             "published": v.get("published", ""),

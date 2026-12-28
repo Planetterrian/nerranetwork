@@ -1,0 +1,79 @@
+name: Find real photos
+
+# The videos' real-photo library (data/real_photos.json, engine/
+# real_photos.py) holds only photographs somebody has looked at. This is how
+# they are looked at: candidates for the subjects in data/real_photo_wants.json,
+# or the library itself as the videos crop it, printed into the log as contact
+# sheets (scripts/rehearse_video.py --sheets-from turns the log back into
+# pictures). That reads only: no secret, no commit.
+#
+# On main, a change to the library stores its new crops with the network's own
+# files (R2, photos/), so a render never waits for an agency's server.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'find = candidates for the wants file, check = the library as the videos crop it, store = keep new crops on R2'
+        type: choice
+        options: ['find', 'check', 'store']
+        default: 'check'
+      only:
+        description: 'Subjects (or photo ids), comma-separated; empty = all'
+        default: ''
+  push:
+    branches: ['main', 'claude/**']
+    paths:
+      - 'data/real_photo_wants.json'
+      - 'data/real_photos.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: find-real-photos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  look:
+    runs-on: ubuntu-26.04
+    # Every original is fetched whole, some over 100 MB: about ten a minute, so
+    # the library is done in quarters, side by side.
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    env:
+      IN_MODE: ${{ inputs.mode || (github.ref == 'refs/heads/main' && 'store') || 'both' }}
+      IN_ONLY: ${{ inputs.only }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: ./.github/actions/setup-python
+        with:
+          python-version: '3.14'
+          requirements-file: 'requirements.txt'
+          extra-packages: "pyyaml requests pillow"
+          skip-checkout: 'true'
+
+      - name: Print the contact sheets
+        if: env.IN_MODE != 'store'
+        run: |
+          if [ "${IN_MODE}" != "check" ] && [ "${{ matrix.part }}" = 1 ]; then
+            python scripts/find_real_photos.py --only "${IN_ONLY}"
+          fi
+          if [ "${IN_MODE}" != "find" ]; then
+            python scripts/find_real_photos.py --check --only "${IN_ONLY}" --part "${{ matrix.part }}/4"
+          fi
+
+      - name: Store the new crops
+        if: env.IN_MODE == 'store'
+        env:
+          R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python scripts/find_real_photos.py --store --only "${IN_ONLY}" --part "${{ matrix.part }}/4"

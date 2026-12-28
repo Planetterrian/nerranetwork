@@ -672,6 +672,10 @@ youtube:
   # Nov 29 2026: the clip animates the Short's own first scene
   # (rehearsals/video_2026_11_29; $0.13 a clip with the input image).
   hook_short_motion_model: grok-imagine-video-1.5-lite
+  # Dec 28 2026 (register hook-short-full-motion-2026-12-28): on half the
+  # episodes the next three beats of the hook Short are clips of their own
+  # pictures too, about $0.48 a Short; the other half keeps the opening clip.
+  hook_short_full_motion: "ab"
   podcast_playlist_id: PLRHMnzNNXPYCRrcYpPwAzjaRXqzKRUl23
   enabled: true                 # Phase-1 rollout show
   channel: en
@@ -789,7 +793,19 @@ youtube:
   # back to ``pexels`` if engagement metrics don't justify the spend.
   image_provider: grok
   grok_image_model: grok-imagine-image
-  grok_image_descriptor: "high-energy Tesla news photo — real vehicles, factories, charging and software on screens, automotive-press lighting, ultra-detailed"
+  grok_image_descriptor: "high-energy automotive press photograph, real vehicles, factories, roads and charging, natural light, ultra-detailed"
+  # Dec 28 2026 (register picture-direction-2026-12-28): what this show's
+  # pictures show, for the model that writes the scenes. The image model never
+  # sees it.
+  picture_direction: >-
+    Real roads, real weather, real places: the vehicle where it is used, the
+    factory floor and its robots, the charger at the roadside, the battery site
+    in its landscape, the parts themselves, the town a story happens in. For a
+    story about money, sales, software or rules, show the cars, the plant, the
+    port or the street it is about. Mostly daylight, and a different place for
+    every story. A driver is seen from behind or not at all. Never a dashboard
+    display, an app, a monitor, a chart, a boardroom, paperwork or people in
+    suits.
   tags:
     - tesla
     - tsla

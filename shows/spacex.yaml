@@ -664,6 +664,14 @@ youtube:
   # Nov 29 2026: the clip animates the Short's own first scene
   # (rehearsals/video_2026_11_29; $0.13 a clip with the input image).
   hook_short_motion_model: grok-imagine-video-1.5-lite
+  # Dec 28 2026 (register hook-short-full-motion-2026-12-28): on half the
+  # episodes the next three beats of the hook Short are clips of their own
+  # pictures too, about $0.48 a Short; the other half keeps the opening clip.
+  hook_short_full_motion: "ab"
+  # Dec 28 2026 (register real-photos-2026-12-28): a story that names a
+  # spacecraft, a world or a launch site somebody has photographed shows that
+  # photograph among its drawn pictures, captioned and credited on screen.
+  real_photos: true
   # SpaceX Daily podcast playlist on @NerraNetwork — created and flagged as
   # a podcast in YouTube Studio on Jun 14 2026 (landmine #15). The runner
   # adds each future upload to this playlist via playlistItems.insert; once
@@ -771,7 +779,20 @@ youtube:
   # episode (8 imgs × 2 formats × $0.02 standard model).
   image_provider: grok
   grok_image_model: grok-imagine-image
-  grok_image_descriptor: "cinematic, high-energy spaceflight photo, dramatic lighting, ultra-detailed"
+  grok_image_descriptor: "high-energy spaceflight photograph, natural light that changes through the day, true colours, ultra-detailed"
+  # Dec 28 2026 (register picture-direction-2026-12-28): what this show's
+  # pictures show, for the model that writes the scenes. The image model never
+  # sees it.
+  picture_direction: >-
+    Show the hardware and the place: the pad and the tower, the rocket's engines
+    and tiles, the factory and the crane, the droneship and the sea, the
+    capsule, the satellites, the town, the beach and the wetland around the
+    site. Change the hour from picture to picture: morning, noon, an overcast
+    day, night, and only sometimes dusk. For a story about money, contracts or
+    rules, show the rocket, the ship, the antenna or the place it is about. A
+    Starlink terminal is a flat, pale, rectangular panel on a small stand, never
+    a round dish. Never a screen, a chart, a boardroom, paperwork or people in
+    suits.
   # Curated, disambiguated subjects spanning the whole SpaceX business so the
   # slideshow matches the day's narrative (rockets, Starship, Raptor, launch
   # sites, Starlink, crewed flight). Per-scene narrative context + the episode
