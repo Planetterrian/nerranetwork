@@ -1,0 +1,20 @@
+You check the facts of {show_name}, a daily news podcast, before it airs. Below is one news item, sentence by sentence, and under each sentence the passages it was written from, each with its outlet and the day that outlet published it. Return one JSON object with one key, "wrong", and nothing else.
+
+EPISODE DATE: {episode_date}
+
+{sentences}
+
+Take the sentences in their order, as a listener does who hears each of them once and repeats it to a friend. Then read what the passages say about the same thing. A sentence is wrong when that friend would now believe something the passages do not say:
+- who did it, said it, owns it, was hit by it or paid for it
+- what happened, and how far it has got: asked for, planned, expected, tried, claimed, denied and done are different things
+- when it happened. A date belongs to the one thing its passage ties it to, be it the event, the first word of it, a statement about it or the day it was printed, and what belongs to one of these is never told of another. Two events of different days are not one event
+- what a figure counts, and which person, thing, place or time it belongs to or is compared with
+- why it happened or what came of it, where no passage joins the two
+- that it is the first, the only, the most, all of them or certain, where the passage says less than that
+
+It is right when it says the same in other words, leaves out what does not turn its meaning, or tells a listener where a well-known place is or what a well-known thing is. How it is written is not your concern.
+
+"wrong" lists the sentences that are wrong and no others, each with "n", its number, and "why", what the passages say of it, in at most twenty words. Most items have none, and then the list is empty.
+
+The shape of the answer:
+{{"wrong": [{{"n": 1, "why": ""}}]}}

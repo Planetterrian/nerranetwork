@@ -18,12 +18,16 @@ item; the counts only say where to look.
     python scripts/lead_bench.py --days spacex:2026-12-24 --writers grok-4.3+notes,grok-4.6:low/grok-4.3
 
     python scripts/lead_bench.py --items                       # the other stories
+    python scripts/lead_bench.py --exam                        # what the checker catches
     python scripts/lead_bench.py --hooks 30                    # over-long opening lines
 
 ``--items`` runs ``engine/item_writer.py`` on ten of those days instead
 (``tests/fixtures/item_bench_2026_12.json``): every short item with its
 published text, its sources, the text written from them and what the checks
-removed. ``--hooks`` tries ``engine/hook_fit.py``: the latest digests of the two
+removed. ``--exam`` hands the checker sentences whose fault is known, and as
+many that are right (``tests/fixtures/check_exam_2026_12.json``): a checker that
+lets faults through is no use, one that refuses good sentences does harm.
+``--hooks`` tries ``engine/hook_fit.py``: the latest digests of the two
 shows whose opening line is over the spoken ceiling, each with the shorter
 versions the call wrote, what is wrong with each and the one a run would use.
 
@@ -59,6 +63,7 @@ from engine.lead_story import LeadStory, StoryTokens  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "lead_bench_2026_12.json"
 ITEMS_FIXTURE = ROOT / "tests" / "fixtures" / "item_bench_2026_12.json"
+EXAM_FIXTURE = ROOT / "tests" / "fixtures" / "check_exam_2026_12.json"
 TRACKERS = {
     "spacex": "digests/spacex/spacex_content_tracker.json",
     "tesla": "digests/tesla_shorts_time/tesla_content_tracker.json",
@@ -167,7 +172,8 @@ def report(day: dict, writers: List[str]) -> str:
             return spent, lw.rewrite_lead(
                 digest, show_name=day["show_name"], episode_date=dt.date.fromisoformat(date),
                 articles=day["articles"], story=story_of(day), tokens=tokens, reads_articles=reads,
-                research=_research, write=caller(lw.ask_writer, writer, spent))
+                research=_research, write=caller(lw.ask_writer, writer, spent),
+                check=caller(lw.ask_checker, lw.CHECKER, spent))
         except Exception as exc:  # noqa: BLE001 - a bench reports, never raises
             return spent, exc
 
@@ -216,7 +222,11 @@ def told_lines(res: lw.LeadRewrite) -> List[str]:
         run = lw.copied_run(s.text, res.sources)
         facts = ", ".join(str(f.n) if f.n else f"“{f.quote}”" for f in s.facts)
         out.append(f"    {i}. {s.text} [{facts}]" + (f" copies {run}" if run > 6 else ""))
+    for text, why in res.misread:
+        out.append(f"    the checker refused ({why}): {text}")
     for text, reason in res.draft.dropped:
+        if reason.startswith("misread"):
+            continue
         out.append(f"    removed ({reason}): {text}")
         if reason.startswith("quotation"):
             for quote in lw.quotations(text):
@@ -242,6 +252,7 @@ def items_report(day: dict) -> str:
         episode_date=dt.date.fromisoformat(date),
         research=caller(lw.ask_researcher, lw.RESEARCHER, spent),
         write=caller(lw.ask_writer, lw.WRITER, spent),
+        check=caller(lw.ask_checker, lw.CHECKER, spent),
         fetch_more=partial(lw.read_more, pages=iw.ITEM.pages))
     out = [f"\n=== {show} {date} | {len(res.rewritten)} of {len(res.items)} short items written again | "
            f"{time.time() - t0:.0f} s | {_spent(spent)}"]
@@ -256,6 +267,45 @@ def items_report(day: dict) -> str:
             out += [f"    ({f.n}) {f.kind} {f.weight} | {f.note}" for f in r.draft.facts]
             out += told_lines(r)
     return "\n".join(out)
+
+
+def exam_drafts() -> List[Tuple[lw.LeadDraft, List[str]]]:
+    """The exam's items, each with what is wrong with its sentences ("" = right)."""
+    exam = json.loads(EXAM_FIXTURE.read_text(encoding="utf-8"))
+    facts = {
+        name: lw.LeadFact(n=0, kind="detail", quote=p["text"], source=lw.LeadSource(
+            number=0, outlet=p["outlet"], title="", url="", text=p["text"],
+            published=dt.date.fromisoformat(p["published"])))
+        for name, p in exam["passages"].items()}
+    return [(lw.LeadDraft(sentences=[
+        lw.LeadSentence(s["text"], [facts[name] for name in s["passages"]]) for s in item]),
+        [s["wrong"] for s in item]) for item in exam["items"]]
+
+
+def exam_report() -> str:
+    """What the checker caught, missed and refused for nothing."""
+    day = dt.date.fromisoformat(json.loads(EXAM_FIXTURE.read_text(encoding="utf-8"))["episode_date"])
+    spent: Dict[str, float] = {}
+    ask = caller(lw.ask_checker, lw.CHECKER, spent)
+    exam = exam_drafts()
+    with ThreadPoolExecutor(max_workers=len(exam)) as pool:
+        answers = list(pool.map(
+            lambda e: ask(lw.check_prompt(e[0], show_name="Orbit Daily", episode_date=day)), exam))
+    out: List[str] = []
+    count = {"caught": 0, "MISSED": 0, "right": 0, "REFUSED FOR NOTHING": 0}
+    for (draft, faults), answer in zip(exam, answers):
+        found = lw.misread(answer, draft)
+        for s, fault in zip(draft.sentences, faults):
+            if fault:
+                verdict = "caught" if s.text in found else "MISSED"
+            else:
+                verdict = "REFUSED FOR NOTHING" if s.text in found else "right"
+            count[verdict] += 1
+            out.append(f"    {verdict}: {s.text}" + "".join(
+                f"\n        {who}: {why}" for who, why in (("fault", fault), ("checker", found.get(s.text)))
+                if why))
+    return ("=== the checker's exam | " + ", ".join(f"{n} {what}" for what, n in count.items())
+            + f" | {_spent(spent)}\n" + "\n".join(out))
 
 
 def long_hooks(count: int) -> List[Path]:
@@ -305,12 +355,17 @@ def main() -> int:
                     help="shorten this many past over-long hooks instead")
     ap.add_argument("--items", action="store_true",
                     help="write the short items of past days again instead")
+    ap.add_argument("--exam", action="store_true",
+                    help="hand the checker sentences whose fault is known instead")
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, stream=sys.stdout)
     if args.hooks:
         with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
             for text in pool.map(hook_report, long_hooks(args.hooks)):
                 print(text, flush=True)
+        return 0
+    if args.exam:
+        print(exam_report(), flush=True)
         return 0
     writers = [m.strip() for m in args.writers.split(",") if m.strip()]
     wanted = {d.strip() for d in args.days.split(",") if d.strip()}

@@ -8484,9 +8484,10 @@ def _shorten_hook(x_thread, hook, metrics, *, tracker=None):
 
 
 def _story_askers(metrics, tracker, seconds, step):
-    """The researcher's and the writer's calls of one step (engine/lead_writer.py).
-    Together they end within *seconds*, and each is on the episode's bill as
-    ``<step>_research`` / ``<step>_writer``. Several items may ask at once."""
+    """The researcher's, the writer's and the checker's calls of one step
+    (engine/lead_writer.py), by the names ``rewrite_item`` takes them. Together
+    they end within *seconds*, and each is on the episode's bill as
+    ``<step>_research`` / ``_writer`` / ``_check``. Several items may ask at once."""
     import threading
 
     from engine import lead_writer as lw
@@ -8505,7 +8506,9 @@ def _story_askers(metrics, tracker, seconds, step):
             return text
         return _call
 
-    return _asker(lw.ask_researcher, f"{step}_research"), _asker(lw.ask_writer, f"{step}_writer")
+    return {"research": _asker(lw.ask_researcher, f"{step}_research"),
+            "write": _asker(lw.ask_writer, f"{step}_writer"),
+            "check": _asker(lw.ask_checker, f"{step}_check")}
 
 
 def _why_not_rewritten(seconds):
@@ -8535,12 +8538,11 @@ def _write_lead_item(x_thread, config, metrics, *, articles, story, tokens, note
             logger.warning("Lead writer: item 1 stays (%s)", no)
             metrics.record("lead_writer_reason", no)
             return x_thread
-        research, write = _story_askers(metrics, tracker, lw.LEAD_DEADLINE_S, "lead")
         result = lw.rewrite_lead(
             x_thread, show_name=config.name, episode_date=episode_date,
             articles=articles, story=_if_item_one_tells(story, x_thread, tokens),
-            tokens=tokens, research=research, write=write, fetch_more=lw.read_more,
-            notes=_notes_by_article(articles, notes))
+            tokens=tokens, fetch_more=lw.read_more, notes=_notes_by_article(articles, notes),
+            **_story_askers(metrics, tracker, lw.LEAD_DEADLINE_S, "lead"))
     except Exception as exc:  # noqa: BLE001 — the item the digest wrote still ships
         logger.warning("Lead writer failed (non-fatal): %s", exc)
         metrics.record("lead_writer_reason", f"error: {type(exc).__name__}")
@@ -8588,13 +8590,13 @@ def _write_short_items(x_thread, config, metrics, *, articles, story, tokens, no
         if no:
             logger.warning("Item writer: the items stay (%s)", no)
             return x_thread
-        research, write = _story_askers(metrics, tracker, iw.ITEMS_DEADLINE_S, "item")
         result = iw.write_items(
             x_thread, articles=articles, tokens=tokens, most=config.item_writer,
             story=_if_item_one_tells(story, x_thread, tokens),
-            show_name=config.name, episode_date=episode_date, research=research, write=write,
+            show_name=config.name, episode_date=episode_date,
             fetch_more=partial(lw.read_more, pages=iw.ITEM.pages),
-            notes=_notes_by_article(articles, notes))
+            notes=_notes_by_article(articles, notes),
+            **_story_askers(metrics, tracker, iw.ITEMS_DEADLINE_S, "item"))
     except Exception as exc:  # noqa: BLE001 — the items the digest wrote still ship
         logger.warning("Item writer failed (non-fatal): %s", exc)
         return x_thread
@@ -8633,8 +8635,11 @@ def _log_rewrite(result):
     """What the counts do not say: the two texts, and what was left out."""
     for s in result.aside:
         logger.info("  set aside, another story: %s | %s", s.outlet, s.title[:120])
+    for text, why in result.misread:
+        logger.info("  the checker refused (%s): %s", why, text[:240])
     for text, why in (result.draft.dropped if result.draft else []):
-        logger.info("  removed (%s): %s", why, text[:240])
+        if not why.startswith("misread"):
+            logger.info("  removed (%s): %s", why, text[:240])
     if result.new_text:
         logger.info("  the item it %s", f"replaced: {result.old_text}" if result.rewritten
                     else f"wrote: {result.new_text}")

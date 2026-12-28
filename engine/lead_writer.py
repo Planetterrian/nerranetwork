@@ -14,16 +14,20 @@ aside a piece that tells another story, and returns every distinct fact with
 the words that state it, a note in its own words and a weight. The second call
 tells the story from those notes, with the articles beside them to understand
 it by.
-Code checks both answers before a word replaces the item:
+Code checks both answers, and a third call reads what is left, before a word
+replaces the item:
 
 * a fact counts only when its quoted words are in the source it names, and a
   note only when its figures, names, days and quotations are;
 * a sentence ships only when it rests on such a fact, every figure, name, date
   and quotation in it is in the sources and stands beside what it belongs to,
   it is not an article's own wording, and it tells something the sentences
-  before it did not. A draft with anything to put right goes back to the
-  writer once, sentence by sentence with the editor's marks, and the draft
-  that tells more is used;
+  before it did not;
+* a checker reads every sentence that stands beside the passages it was written
+  from, for what no pattern sees: a cap set in October and admitted in
+  December had become one "first admitted in October". A draft with anything
+  to put right goes back to the writer once, sentence by sentence with the
+  editor's marks, and the draft that tells more is used;
 * the new item ships only when it does not tell clearly less than the old one
   and still tells its headline and what the hook promises (a promise that none
   of its articles holds keeps the old item's sentence). Anything else keeps
@@ -45,6 +49,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
+from functools import partial
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, Iterator, List, Optional, Sequence, Set, Tuple
 
@@ -58,13 +63,15 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 _PROMPTS = _REPO_ROOT / "shows" / "prompts" / "_shared"
 RESEARCH_PROMPT_PATH = _PROMPTS / "lead_research.txt"
 PROMPT_PATH = _PROMPTS / "lead_writer.txt"
+CHECK_PROMPT_PATH = _PROMPTS / "lead_check.txt"
 
-#: Who makes the two calls, each a model and its reasoning effort. The bench
+#: Who makes the calls, each a model and its reasoning effort. The bench
 #: (``scripts/lead_bench.py``) reads others beside them.
 Who = Tuple[str, Optional[str]]
 RESEARCHER: Who = ("grok-4.6", "low")
 WRITER: Who = ("grok-4.6", "low")
-#: Asked when either gives no answer.
+CHECKER: Who = ("grok-4.6", "low")
+#: Asked when one of them gives no answer.
 STAND_IN: Who = ("grok-4.3", None)
 #: Whether the writer sees the articles beside the notes, and how many drafts
 #: it may write.
@@ -72,13 +79,14 @@ WRITER_READS_ARTICLES = True
 MAX_DRAFTS = 2
 RESEARCH_TEMPERATURE = 0.2
 WRITER_TEMPERATURE = 0.5
+CHECK_TEMPERATURE = 0.0
 LEAD_MAX_TOKENS = 8000
 #: Three of the first sixteen bench calls died on a dropped connection, so a
 #: call that breaks off is made up to three times. One that runs out of time
 #: would only do so again: the stand-in is asked instead.
 LEAD_TIMEOUT_S = 90.0
 LEAD_ATTEMPTS = 3
-#: Seconds both calls, their attempts and their rate-limit waits may take
+#: Seconds all calls, their attempts and their rate-limit waits may take
 #: together. The item the digest call wrote is on hand, so the episode never
 #: waits longer.
 LEAD_DEADLINE_S = 240.0
@@ -477,11 +485,16 @@ def _source_blocks(sources: Sequence[LeadSource]) -> str:
 
 
 def research_prompt(*, show_name: str, episode_date: _dt.date, headline: str,
-                    sources: Sequence[LeadSource], depth: Depth = LEAD) -> str:
+                    sources: Sequence[LeadSource], told: str = "", depth: Depth = LEAD) -> str:
+    """The researcher's prompt. *told* is the item the digest call wrote."""
     return RESEARCH_PROMPT_PATH.read_text(encoding="utf-8").format_map({
         "show_name": show_name,
         "episode_date": _date_label(episode_date),
         "headline": headline,
+        "told": (
+            "\nTHE SHOW'S FIRST VERSION (a colleague's, not a source: a fact in it that a source "
+            f"states is among your entries, one that no source states is not):\n{told}\n")
+        if told else "",
         "sources": _source_blocks(sources),
         "max_facts": depth.max_facts,
     })
@@ -542,6 +555,28 @@ def writer_prompt(*, show_name: str, episode_date: _dt.date, headline: str, hook
     })
 
 
+def _passage(fact: "LeadFact") -> str:
+    """The article around the words of *fact*, those words once."""
+    around = _around(fact.quote, fact.source)
+    beside = around[len(fact.quote):].strip()
+    return beside if _flat(fact.quote) in _flat(beside) else around
+
+
+def check_prompt(draft: "LeadDraft", *, show_name: str, episode_date: _dt.date) -> str:
+    """Every sentence of *draft* above the passages it rests on."""
+    blocks = []
+    for i, s in enumerate(draft.sentences, 1):
+        passages = dict.fromkeys(
+            f"   ({f.source.outlet}, {_date_label(f.source.published)}) {_passage(f)}"
+            for f in s.facts)
+        blocks.append("\n".join([f"{i}. {s.text}", *passages]))
+    return CHECK_PROMPT_PATH.read_text(encoding="utf-8").format_map({
+        "show_name": show_name,
+        "episode_date": _date_label(episode_date),
+        "sentences": "\n\n".join(blocks),
+    })
+
+
 def _broke_off(exc: BaseException) -> bool:
     from openai import APIConnectionError, APITimeoutError, InternalServerError
     return (isinstance(exc, (APIConnectionError, InternalServerError))
@@ -583,6 +618,10 @@ def ask_writer(prompt: str, who: Optional[Who] = None) -> Tuple[str, dict]:
     return _ask(prompt, WRITER, who, WRITER_TEMPERATURE)
 
 
+def ask_checker(prompt: str, who: Optional[Who] = None) -> Tuple[str, dict]:
+    return _ask(prompt, CHECKER, who, CHECK_TEMPERATURE)
+
+
 # ---------------------------------------------------------------------------
 # The answers
 # ---------------------------------------------------------------------------
@@ -616,6 +655,17 @@ def set_aside(answer: str, sources: Sequence[LeadSource]) -> List[LeadSource]:
     named = _read_object(answer).get("other_story")
     numbers = {_int(n) for n in named} if isinstance(named, list) else set()
     return [s for s in sources if s.number in numbers]
+
+
+def misread(answer: str, draft: "LeadDraft") -> Dict[str, str]:
+    """The sentences of *draft* that the checker found to say something else
+    than their passages, each with what the passages say."""
+    out: Dict[str, str] = {}
+    for entry in parse_answer(answer, "wrong"):
+        n = _int(entry.get("n"))
+        if 1 <= n <= len(draft.sentences):
+            out[draft.sentences[n - 1].text] = " ".join(str(entry.get("why") or "").split())[:200]
+    return out
 
 
 # --- figures ----------------------------------------------------------------
@@ -1717,7 +1767,7 @@ def _note_of(raw: str, quote: str, source: LeadSource, sources: Sequence[LeadSou
              known: str, given: Sequence[Figure], episode_date: _dt.date) -> str:
     """The researcher's note when every figure, name, day and quotation in it
     is in the sources; otherwise the quoted words, their day words pinned."""
-    note = right_weekday(unmark(_plain_dollars(" ".join((raw or "").split())), sources), episode_date)
+    note = right_weekday(unmark(_plain_figures(" ".join((raw or "").split())), sources), episode_date)
     note = drop_year(note, episode_date)
     years = range(episode_date.year - 1, episode_date.year + 2)
     if (len(note.split()) >= 3
@@ -1807,9 +1857,11 @@ _US_AFTER_RE = re.compile(
     r"(\$[\d.,]*\d(?:[\s-](?:thousand|million|billion|trillion))?)\s+USD?\b(?=\s+[a-z]|\s*[.,;:)]|\s*$)")
 
 
-def _plain_dollars(text: str) -> str:
-    """The sum as it is said, whatever shape its outlet prints it in."""
+def _plain_figures(text: str) -> str:
+    """Sums and rough numbers as they are said, whatever shape an outlet
+    prints them in."""
     text = re.sub(r"\$\s+(?=\d)", "$", text.replace("US$", "$"))
+    text = re.sub(r"~\s?(?=[$€£]?\d)", "about ", text)
     return _unquoted(text, lambda part: _US_AFTER_RE.sub(r"\1", part))
 
 
@@ -1818,7 +1870,7 @@ def _one_each(raw: Sequence[dict]) -> List[dict]:
     joins are two to a listener."""
     out: List[dict] = []
     for entry in raw:
-        text = _plain_dollars(" ".join(str(entry.get("text") or "").replace("**", "").split()))
+        text = _plain_figures(" ".join(str(entry.get("text") or "").replace("**", "").split()))
         parts = [x.strip() for x in _unquoted(
             text, lambda part: part.replace("; ", "\x00")).split("\x00")]
         if ":" in parts[0] or min(len(x.split()) for x in parts) < MIN_CLAUSE_WORDS:
@@ -1833,10 +1885,14 @@ def _one_each(raw: Sequence[dict]) -> List[dict]:
 def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequence[LeadSource],
                 *, headline: str, hook: str, episode_date: _dt.date,
                 before: Sequence[str] = (), taken: Sequence[str] = (),
+                wrong: Optional[Dict[str, str]] = None, trimmed: bool = True,
                 depth: Depth = LEAD) -> LeadDraft:
     """Every sentence of the story held against the facts and the sources.
-    *taken* are the sentences another item of the episode already tells."""
+    *taken* are the sentences another item of the episode already tells,
+    *wrong* what the checker found (``misread``); not *trimmed*, the story is
+    as long as it was written."""
     draft = LeadDraft(facts=list(facts))
+    wrong = {text.rstrip("."): why for text, why in (wrong or {}).items()}
     by_n = {f.n: f for f in facts}
     given = " ".join([headline, hook, *before])
     outlets = [s.outlet for s in sources]
@@ -1886,6 +1942,8 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
         reason = ""
         if not support:
             reason = "no source"
+        elif text.rstrip(".") in wrong:
+            reason = f"misread: {wrong[text.rstrip('.')]}"
         elif _META_RE.search(text):
             reason = "about the coverage"
         elif _FIRST_PERSON_RE.search(_QUOTE_RE.sub(" ", text)):
@@ -1930,7 +1988,8 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
         draft.written.append(text)
         told |= own
         draft.sentences.append(LeadSentence(text=text, facts=support))
-    trim(draft, depth)
+    if trimmed:
+        trim(draft, depth)
     return draft
 
 
@@ -1962,6 +2021,7 @@ def _why(reason: str) -> str:
         "out of place": f"in the articles, {what} belongs to something else",
         "two events": f"it tells what happened on {what} as one event",
         "far unit": f"its listener does not count or tell time in {what}: say it in full, or leave it out",
+        "misread": f"the articles say something else: {what}",
         "copied": f"it repeats {what} in a row of an article's own wording",
     }.get(kind, "")
 
@@ -2021,6 +2081,9 @@ class LeadRewrite:
     sources: List[LeadSource] = field(default_factory=list)
     #: What the researcher read and found to tell another story.
     aside: List[LeadSource] = field(default_factory=list)
+    #: ``(sentence, what its passages say)`` for every one the checker refused,
+    #: in either draft.
+    misread: List[Tuple[str, str]] = field(default_factory=list)
     metrics: Dict[str, Any] = field(default_factory=dict)
 
 
@@ -2259,6 +2322,7 @@ def rewrite_item(
     notes: Optional[Dict[int, str]] = None,
     research: Callable[[str], str],
     write: Callable[[str], str],
+    check: Optional[Callable[[str], str]] = None,
     fetch_more: Optional[Callable[[List[dict]], None]] = None,
     reads_articles: bool = WRITER_READS_ARTICLES,
     taken: Sequence[str] = (),
@@ -2267,9 +2331,10 @@ def rewrite_item(
     """*item* of *digest* written from *candidates*, the articles that may
     tell its story, best first.
 
-    *notes* maps an article's ``id()`` to its running-story note. *research*
-    and *write* take a prompt and return the answer's text; *write* is called
-    a second time when the first draft lost something the story needs.
+    *notes* maps an article's ``id()`` to its running-story note. *research*,
+    *write* and *check* take a prompt and return the answer's text; *write* is
+    called a second time when the first draft lost something the story needs,
+    and *check* reads each draft.
     *fetch_more* may read the pages of candidates that carry no full text yet,
     in place. *taken* are sentences another item of the episode tells.
     """
@@ -2294,7 +2359,7 @@ def rewrite_item(
         hook = ""  # it opens the episode on another story
     found = research(research_prompt(
         show_name=show_name, episode_date=episode_date, headline=item.headline,
-        sources=out.sources, depth=depth))
+        sources=out.sources, told=item.body, depth=depth))
     out.aside = set_aside(found, out.sources)
     out.metrics["lead_writer_other_story"] = len(out.aside)
     out.sources = sources = [s for s in out.sources if s not in out.aside]
@@ -2314,6 +2379,22 @@ def rewrite_item(
         out.reason = f"only {len(facts)} facts found"
         return out
     elsewhere = told_elsewhere(digest, item, tokens, [s.url for s in sources])
+
+    def _checked(raw: List[dict]) -> LeadDraft:
+        hold = partial(check_story, raw, facts, sources, headline=item.headline, hook=hook,
+                       episode_date=episode_date, before=before, taken=taken, depth=depth)
+        wrong: Dict[str, str] = {}
+        whole = hold(trimmed=False) if check is not None else None
+        if whole is not None and whole.sentences:
+            try:
+                wrong = misread(check(check_prompt(
+                    whole, show_name=show_name, episode_date=episode_date)), whole)
+            except Exception as exc:  # noqa: BLE001 - it held up against every check in code
+                logger.warning("Lead writer: a draft was not read beside its articles (%s)", exc)
+        out.misread += wrong.items()
+        out.metrics["lead_writer_misread"] = len(out.misread)
+        return hold(wrong=wrong)
+
     drafts: List[Tuple[LeadDraft, str]] = []
     returned = ""
     for attempt in range(MAX_DRAFTS):
@@ -2331,8 +2412,7 @@ def rewrite_item(
         raw_story = parse_answer(answer, "story")
         if not raw_story:
             continue
-        draft = check_story(raw_story, facts, sources, headline=item.headline, hook=hook,
-                            episode_date=episode_date, before=before, taken=taken, depth=depth)
+        draft = _checked(raw_story)
         draft.unfounded = unfounded
         carry_over(draft, item, hook, sources)
         drafts.append((draft, _verdict(draft, item, hook, depth)))

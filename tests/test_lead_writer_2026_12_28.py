@@ -3,15 +3,17 @@
 The depth review gave the digest call the day's lead from four outlets, and
 the rehearsals still told it from one to three, one fact twice. The step in
 ``engine/lead_writer.py`` writes item 1 alone: one call takes notes from its
-sources, a second tells the story from the notes. These guards hold the part
-that makes it safe to publish: what replaces the item is checked against the
-sources word by word, and anything short of a better item leaves the digest
-untouched.
+sources, a second tells the story from the notes, a third reads the story
+beside the sources. These guards hold the part that makes it safe to publish:
+what replaces the item is checked against the sources word by word, and
+anything short of a better item leaves the digest untouched.
 """
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -770,6 +772,7 @@ class TestOneSentenceEach:
         ("It started at $84,990 USD, or US$ 80,000.", "It started at $84,990, or $80,000."),
         ("A $2 billion US Air Force contract.", "A $2 billion US Air Force contract."),
         ("“It cost $40 million US,” said Dahl.", "“It cost $40 million US,” said Dahl."),
+        ("It has a ~130 mile range and cost ~$5,000.", "It has a about 130 mile range and cost about $5,000."),
     ])
     def test_a_sum_is_in_dollars_once(self, printed, said):
         # Dec 19: "a $40 million US grant", from a Canadian outlet.
@@ -1356,6 +1359,93 @@ class TestTheCall:
         assert lead_bench.pair_of("grok-4.6:low/grok-4.3+notes") == (("grok-4.6", "low"), ("grok-4.3", None), False)
 
 
+class TestTheChecker:
+    """Dec 27, SpaceX: a speed cap set in October and admitted in December
+    aired on the bench as one "first publicly admitted in October". Every
+    name, figure and date of it was in the article."""
+
+    BENT = ("Harbor introduced the cap in the February letter, after Vostrian units turned up on captured drones.", [4])
+
+    def _run(self, *stories, wrong=(), **kw):
+        """*wrong*: per draft, the sentences the checker refuses."""
+        prompts, arts = {"write": [], "check": []}, _articles()
+
+        def _write(prompt):
+            prompts["write"].append(prompt)
+            return _answer(story=stories[len(prompts["write"]) - 1])[1]
+
+        def _check(prompt):
+            prompts["check"].append(prompt)
+            found = wrong[len(prompts["check"]) - 1] if len(prompts["check"]) <= len(wrong) else {}
+            if isinstance(found, Exception):
+                raise found
+            numbers = {t: n for n, t in re.findall(r"^(\d+)\. (.+)$", prompt, re.M)}
+            return json.dumps({"wrong": [{"n": int(numbers[t]), "why": why} for t, why in found.items()]})
+
+        res = lw.rewrite_lead(DIGEST, show_name="Orbit Daily", episode_date=DAY, articles=arts, story=_story(arts),
+                              research=lambda p: _answer()[0], write=_write, check=_check, **kw)
+        return res, prompts
+
+    def test_it_reads_every_sentence_above_the_passages_it_rests_on(self):
+        _res, prompts = self._run(STORY)
+        (prompt,) = prompts["check"]
+        assert "EPISODE DATE: Thursday, December 24, 2026" in prompt
+        block = prompt.split(f"4. {STORY[3][0]}\n")[1].split("\n\n")[0]
+        assert block.startswith("   (One, Thursday, December 24, 2026) The admission came in a letter")
+        assert block.count("introduced in February after Vostrian units") == 1
+        assert "Harbor said a unit above the limit loses its link" in block  # the sentence beside it
+        assert "[4]" not in prompt and "detail" not in prompt  # the notes can be what is wrong
+
+    def test_what_it_refuses_goes_back_with_what_the_articles_say(self):
+        story = STORY[:3] + [self.BENT] + STORY[4:]
+        why = "the cap dates from February, the letter from December 22"
+        res, prompts = self._run(story, STORY, wrong=[{self.BENT[0]: why}])
+        assert f"4. {self.BENT[0]} [REFUSED: the articles say something else: {why}]" in prompts["write"][1]
+        assert res.rewritten and STORY[3][0] in res.new_text and self.BENT[0] not in res.new_text
+        assert res.misread == [(self.BENT[0], why)] and res.metrics["lead_writer_misread"] == 1
+
+    def test_what_it_refuses_in_the_last_draft_is_not_told(self):
+        story = STORY[:3] + [self.BENT] + STORY[4:]
+        res, prompts = self._run(story, story, wrong=[{self.BENT[0]: "no"}] * 2)
+        assert len(prompts["write"]) == lw.MAX_DRAFTS == len(prompts["check"])
+        assert res.rewritten and self.BENT[0] not in res.new_text and STORY[6][0] in res.new_text
+
+    def test_it_reads_what_the_ceiling_would_take_out(self, monkeypatch):
+        # What it refuses leaves room for a sentence that nobody had read.
+        monkeypatch.setattr(lw, "LEAD", dataclasses.replace(lw.LEAD, max_words=60))
+        res, prompts = self._run(STORY, STORY, depth=lw.LEAD)
+        assert len(res.draft.sentences) < len(STORY)
+        assert all(text in prompts["check"][0] for text, _facts in STORY)
+
+    def test_a_checker_that_does_not_answer_holds_nothing_up(self):
+        res, _prompts = self._run(STORY, wrong=[RuntimeError("Service temporarily unavailable")])
+        assert res.rewritten and not res.misread
+
+    def test_a_number_that_is_no_sentence_refuses_nothing(self):
+        draft = lw.LeadDraft(sentences=[lw.LeadSentence("The cap dates from February.")])
+        answer = json.dumps({"wrong": [{"n": 0, "why": "x"}, {"n": 2, "why": "x"}, {"n": "one"}, "1"]})
+        assert lw.misread(answer, draft) == {} == lw.misread("nothing wrong", draft)
+
+    def test_its_exam_holds_as_many_right_sentences_as_wrong_ones(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import lead_bench
+        exam = lead_bench.exam_drafts()
+        faults = [bool(fault) for _draft, found in exam for fault in found]
+        assert len(faults) >= 24 and faults.count(True) == faults.count(False)
+        for draft, _found in exam:
+            prompt = lw.check_prompt(draft, show_name="Orbit Daily", episode_date=DAY)
+            for s in draft.sentences:
+                assert s.text in prompt and all(prompt.count(f.quote) == 1 for f in s.facts)
+
+    def test_the_researcher_reads_the_first_version(self):
+        # Dec 18: the mated booster and the 2027 debut went with the old item.
+        prompt = lw.research_prompt(show_name="Orbit Daily", episode_date=DAY, headline="x", sources=_sources(),
+                                    told="Harbor said it limits rovers.")
+        assert "not a source" in prompt and "\nHarbor said it limits rovers.\n" in prompt
+        assert "FIRST VERSION" not in lw.research_prompt(
+            show_name="Orbit Daily", episode_date=DAY, headline="x", sources=_sources())
+
+
 class TestTheRun:
     """``run_show._write_lead_item``: the step inside a show run."""
 
@@ -1417,7 +1507,9 @@ class TestTheRun:
         same = dict(stream=True, max_tokens=lw.LEAD_MAX_TOKENS, timeout=lw.LEAD_TIMEOUT_S)
         assert calls == [
             dict(model=who[0], reasoning_effort=who[1], temperature=t, **same)
-            for who, t in ((lw.RESEARCHER, lw.RESEARCH_TEMPERATURE), (lw.WRITER, lw.WRITER_TEMPERATURE))]
+            for who, t in ((lw.RESEARCHER, lw.RESEARCH_TEMPERATURE), (lw.WRITER, lw.WRITER_TEMPERATURE),
+                           (lw.CHECKER, lw.CHECK_TEMPERATURE))]
+        assert metrics["lead_check_model"] == lw.CHECKER[0] and metrics["lead_writer_misread"] == 0
 
     def test_the_run_log_holds_the_text_that_was_not_used(self, run, caplog):
         # Read against each other: the first rehearsal kept the old item and

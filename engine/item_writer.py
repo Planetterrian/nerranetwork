@@ -2,22 +2,22 @@
 
 The digest call writes every story of the day in one answer, and past the lead
 most of them come out as the headline and a sentence. Over the month to Dec 27
-half of the numbered items of SpaceX Daily and Tesla Shorts Time held under
-thirty words, and three in ten of Tesla's told nothing that their headline did
+more than half of the numbered items of SpaceX Daily and Tesla Shorts Time held
+under thirty words, and a third of Tesla's told nothing that their headline did
 not (``docs/reviews/flagship_depth_review_2026_12_28.md``). The rest of the
 story stood on the page the item's own Source line names. The pages a run
 reads are chosen before the digest call chooses its stories, so many of those
 pages were never opened.
 
 This step runs when the digest is final, after the lead's. It opens the page of
-each short item and writes the item again with the lead's two calls and the
-lead's checks (``engine/lead_writer.py``), in the space of a short item
-(``ITEM``). An article tells one item: the one that cites it, else the lead
-when the lead's step reads it, else the item whose headline it shares most
-with. The items are written side by side, each knowing what the lead tells; a
-fact the lead or an earlier item tells is not told again. An item stays as it
-was when it has no page or its page cannot be read, when the page holds no
-more than the item tells, or when the new text does not hold up.
+each short item and writes the item again with the lead's calls and the lead's
+checks (``engine/lead_writer.py``), in the space of a short item (``ITEM``). An
+article tells one item: the one that cites it, else the lead when the lead's
+step reads it, else the item whose headline it shares most with. The items are
+written side by side, each knowing what the lead tells; a fact the lead or an
+earlier item tells is not told again. An item stays as it was when it has no
+page or its page cannot be read, when the page holds no more than the item
+tells, or when the new text does not hold up.
 
 Opt-in per show (``item_writer: <the most items a run may write again>``);
 0 is byte-identical. Like the lead's step it needs a script that is written
@@ -28,7 +28,7 @@ from __future__ import annotations
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Sequence, Set
+from typing import Any, Dict, List, Optional, Sequence, Set
 
 from engine.digest_overlap import _BRIEF_SECTION_RE
 from engine.lead_story import MIN_SHARED, STRONG_SHARED, LeadStory, StoryTokens
@@ -39,14 +39,14 @@ from engine.lead_writer import (
 
 logger = logging.getLogger(__name__)
 
-#: How far an ordinary item is told: about half a minute of the episode. Given
-#: fourteen notes, the writer told eight of them in a hundred words, and the
-#: small words went.
-ITEM = Depth(role="one story", pages=2, sources=3, min_chars=500, max_facts=10, min_sentences=2,
-             max_sentences=6, max_words=100, parts="two to four",
+#: How far an ordinary item is told: about forty seconds of the episode. Given
+#: ten or fourteen notes, the writer squeezed seven or eight of them into its
+#: words, and the small words went.
+ITEM = Depth(role="one story", pages=2, sources=3, min_chars=500, max_facts=8, min_sentences=2,
+             max_sentences=6, max_words=110, parts="two to four",
              quotes="One direct quote when the notes hold one",
-             room=" What does not fit is left out whole: five notes that a listener can follow are "
-                  "worth more than eight squeezed into the same words.")
+             room=" What does not fit is left out whole: a few notes told so that a listener follows "
+                  "them are worth more than all of them squeezed into the same words.")
 #: An item with this many words of its own was told by the digest call.
 TOLD_WORDS = 60
 #: Words a new item must add to be worth the change.
@@ -82,6 +82,7 @@ class ItemRewrites:
             "item_writer_words_after": _sum("words_after"),
             "item_writer_facts_before": _sum("facts_before"),
             "item_writer_facts_after": _sum("facts_after"),
+            "item_writer_misread": sum(len(r.misread) for r in self.results),
         }
 
 
@@ -146,8 +147,6 @@ def write_items(
     tokens: StoryTokens,
     most: int,
     story: Optional[LeadStory] = None,
-    research: Callable[[str], str],
-    write: Callable[[str], str],
     **how: Any,
 ) -> ItemRewrites:
     """The short items of *digest* that have a page to read, up to *most* of
@@ -173,8 +172,7 @@ def write_items(
     def _one(item: LeadItem) -> LeadRewrite:
         try:
             return rewrite_item(
-                digest, item, pages[item.start], tokens=tokens,
-                research=research, write=write, taken=told, depth=ITEM, **how)
+                digest, item, pages[item.start], tokens=tokens, taken=told, depth=ITEM, **how)
         except Exception as exc:  # noqa: BLE001 - the item the digest call wrote is on hand
             return LeadRewrite(digest=digest, old_text=item.body, headline=item.headline,
                                reason=f"error: {type(exc).__name__}: {str(exc)[:120]}")
