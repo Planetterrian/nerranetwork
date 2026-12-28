@@ -844,6 +844,8 @@ def attach_passages(windows: Sequence[StoryWindow], audio_duration_s: float,
 
 
 def _words_between(words: Optional[Sequence[dict]], start: float, end: float) -> str:
+    from engine.captions import join_split_text
+
     out = []
     for w in words or []:
         try:
@@ -851,7 +853,7 @@ def _words_between(words: Optional[Sequence[dict]], start: float, end: float) ->
                 out.append(str(w.get("word") or "").strip())
         except (KeyError, TypeError, ValueError):
             continue
-    return " ".join(t for t in out if t)
+    return join_split_text(" ".join(t for t in out if t))    # "25 ,846" is one number
 
 
 def shot_owner_map(paths: Sequence[Path], owners: Sequence[int]) -> Dict[int, List[Path]]:

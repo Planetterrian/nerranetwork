@@ -505,6 +505,11 @@ class TestThePictureFollowsTheWords:
         # The intro's words are the lead story's first pictures'.
         assert self._spoken(ws[lead].passages[0])[0] == 0.0
 
+    def test_a_number_is_read_in_one_piece(self):
+        said = [" 25", " ,846", " ships", " grew", " 10", " .8", "%"]
+        words = [{"word": w, "start": i / 2, "end": i / 2 + 0.4} for i, w in enumerate(said)]
+        assert sb._words_between(words, 0.0, 9.0) == "25,846 ships grew 10.8%"
+
     def test_a_list_of_short_items_is_drawn_from_its_words_or_not_at_all(self):
         silent = {w.title: w.shots for w in sb.plan_windows(CHAPTERS, DUR)}
         spoken = {w.title: w.shots for w in sb.plan_windows(CHAPTERS, DUR, lists=True)}

@@ -359,7 +359,10 @@ both had been there all year.
   audio gate checks it), so where the two sound alike the script's words are
   shown now (`engine/same_sounds.py`: the consonants, voiced and voiceless
   alike, 0.8 the same). Over 120 random episodes of Dec 10-28: 35 caption lines
-  an episode change, and of 70 read by hand every one was for the better.
+  an episode change, and of 70 read by hand every one was for the better. The
+  machine also writes "and" for "in" about once an episode (91 times in 72 of
+  them, its own mistake in all 45 read), so a lone "in", "an" or "and" follows
+  the script too.
 - *The Russian lesson.* Привет, Русский! speaks two languages and its captions
   were in neither: "Roo, bashka", "yana sure rubashko", and Russian letters for
   English words. Its whole script is laid over what was heard by sound, on all
@@ -369,9 +372,10 @@ both had been there all year.
   time out evenly), and the transcript in the podcast feeds takes the same
   words: only Whisper's record, which the audio gate reads, stays as heard.
 - *Writing in pictures.* One drawing in the lesson had three garments with
-  gibberish labels, because the scene asked for "labeled garments". A scene
-  that asks for something to read (labels, handwriting, a price chart, a code
-  page) is turned down and written again; 17 of 1,108 were.
+  gibberish labels, because the scene asked for "labeled garments". The scene
+  writers are told that nothing in a picture is there to be read, and a scene
+  that still asks for it (labels, handwriting, a price chart, a code page) is
+  turned down and asked for again: 26 of 2,216 on past benches.
 
 **Found while watching the first videos post: a merge during the slate cost
 every running job up to 8 minutes.** Jobs clone one commit. `git pull --rebase`

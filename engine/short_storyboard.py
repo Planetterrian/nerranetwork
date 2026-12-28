@@ -295,6 +295,8 @@ def plan_beats(words, start_s: float, duration_s: float, n: int, *,
     end; the beats share the time before it, and the last one runs on under
     it. Fewer beats come back when the Short is too short for *n*.
     """
+    from engine.captions import join_split_text
+
     try:
         duration = float(duration_s)
         visible = duration - max(0.0, float(end_card_s or 0.0))
@@ -323,7 +325,8 @@ def plan_beats(words, start_s: float, duration_s: float, n: int, *,
             last = i == len(edges) - 2
             beat = Beat(start=edges[i], end=edges[i + 1],
                         visible_end=visible if last else edges[i + 1],
-                        text=" ".join(t[0] for t in tokens[firsts[i]:firsts[i + 1]]))
+                        text=join_split_text(" ".join(
+                            t[0] for t in tokens[firsts[i]:firsts[i + 1]])))
             beat.cut = _framing_cut(beat, bounds)
             beats.append(beat)
         return beats

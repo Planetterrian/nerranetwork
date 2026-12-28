@@ -103,6 +103,12 @@ class TestBeats:
         assert NARRATION.startswith(said)
         assert beats[0].text.startswith("Engineers at the launch site")
 
+    def test_a_number_is_read_in_one_piece(self):
+        # Whisper hands "25,846" over as "25" and ",846".
+        words = _words("The count of ships reached 25 ,846 by noon. " * 6)
+        said = " ".join(b.text for b in sb.plan_beats(words, 0.0, 32.0, 3))
+        assert "25,846" in said and " ," not in said
+
     def test_a_short_that_starts_later_reads_its_own_words(self):
         # A window Short starts mid-episode, on the episode's clock.
         beats = sb.plan_beats(_words(start=100.0), 100.0, 32.0, 4, end_card_s=3.0)
