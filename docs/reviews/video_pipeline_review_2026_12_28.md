@@ -345,7 +345,24 @@ for real craft, telescope views and sunlit worlds, in both halves.
 
 **Captions, again.** Read over a month of episodes, names the first pass still
 missed (ChatGPT, GLP-1, Qwen3, Omni View, Multi-AZ) are put right too, and a
-word is left alone where the script writes it both ways.
+word is left alone where the script writes it both ways. A rehearsed SpaceX
+Short then showed "For starlink group 313" on its fact card: names keep their
+capital now, in captions and on cards, 19 of them an episode over 427 English
+episodes of December, and on the dubs where the script never writes the word
+without one.
+
+**Found while watching the first videos post: a merge during the slate cost
+every running job up to 8 minutes.** Jobs clone one commit. `git pull --rebase`
+then asks for all that main's new tip reaches and this one commit does not, and
+a pull request merged with a merge commit reaches the whole history through its
+second parent: 586,137 objects, over 4 GB. On Dec 28, with seven pull requests
+merged between 09:14 and 09:47 UTC, three episodes and two videos waited 331 to
+498 s to be pushed and two refreshes of the shared pages over 420 s, against 4
+to 16 s on Dec 27. An episode's early push is stopped at 300 s, which is where
+Top World's stopped on Oct 18, a morning with two merges just before it.
+`scripts/rebase_on_main.sh` fetches the tip alone (2.6 s against the merges of
+Dec 28) and every push loop goes through it (guard
+`tests/test_rebase_on_main_2026_12_28.py`).
 
 **What it costs**, once everything is on: about $100-120 a month against the
 $115-130 estimated. Short pictures about $30 ($8 for the hooks, $22 for the

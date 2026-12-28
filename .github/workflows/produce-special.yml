@@ -114,7 +114,7 @@ jobs:
                 git rebase --abort 2>/dev/null || true
                 rm -rf "$gd/rebase-merge" "$gd/rebase-apply"
               fi
-              if git pull --rebase -q origin main; then
+              if bash scripts/rebase_on_main.sh -q; then
                 git push -q origin HEAD:main && return 0
               else
                 echo "::warning::rebase onto main failed (attempt $i) — aborting it"
@@ -203,7 +203,7 @@ jobs:
                 git rebase --abort 2>/dev/null || true
                 rm -rf "$gd/rebase-merge" "$gd/rebase-apply"
               fi
-              if git pull --rebase -q origin main; then
+              if bash scripts/rebase_on_main.sh -q; then
                 git push -q origin HEAD:main && return 0
               else
                 echo "::warning::rebase onto main failed (attempt $i) — aborting it"
@@ -213,7 +213,7 @@ jobs:
             done
             return 1
           }
-          git pull -q --rebase origin main
+          bash scripts/rebase_on_main.sh -q
           python scripts/release_special.py --series "$SERIES" --confirm
           python generate_html.py --static-pages
           for show in $(python -c "from engine.specials import find_series; print(' '.join(find_series('$SERIES').tease_shows))"); do

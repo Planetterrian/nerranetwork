@@ -844,6 +844,7 @@ class TestTheRehearsal:
                           (hook_motion_share, "_upload"), (http_download, "download_to"),
                           (ru_dub, "_fresh_manifest_path"), (lang_dub, "_fresh_manifest_path")):
             monkeypatch.setattr(mod, name, getattr(mod, name))
+        monkeypatch.setattr(gallery_library, "DEFAULT_MANIFEST", tmp_path / "none.json")
         shelf = rv.LocalShelf(tmp_path / "shelf")
         shelf.install()
         for i in range(3):

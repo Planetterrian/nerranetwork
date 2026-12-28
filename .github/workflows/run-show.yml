@@ -991,7 +991,7 @@ jobs:
             # without this abort every later attempt dies on "unmerged
             # files" (the 2026-08-26 shared-pages failure shape).
             git rebase --abort 2>/dev/null || true
-            git pull --rebase origin main && git push origin main && exit 0
+            bash scripts/rebase_on_main.sh && git push origin main && exit 0
             sleep $((2 ** i))
           done
           echo "::warning::Could not push topic-queue cooldown state (non-fatal; a rerun re-records it)"
@@ -1293,7 +1293,12 @@ jobs:
           skip-checkout: 'true'
 
       - name: Pull latest changes from all show jobs
-        run: git pull origin main
+        # The tip alone: once a pull request was merged with a merge commit, a
+        # plain pull brings the whole history (432 s on Dec 28 2026, see
+        # scripts/rebase_on_main.sh). Nothing is generated yet, nothing is lost.
+        run: |
+          git fetch --depth=1 origin main
+          git reset --hard origin/main
 
       - name: Regenerate shared pages
         env:
@@ -1408,7 +1413,7 @@ jobs:
           # (lower stakes than per-episode artifacts; pages are fully regenerable
           # from the per-show commits that already landed).
           for attempt in 1 2 3 4 5; do
-            if git pull --rebase origin main; then
+            if bash scripts/rebase_on_main.sh; then
               :
             else
               # A concurrent push can land newer copies of the very files

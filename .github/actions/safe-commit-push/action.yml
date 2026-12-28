@@ -83,7 +83,7 @@ runs:
           fi
         }
         abort_stale_rebase
-        git pull --rebase --autostash origin main || abort_stale_rebase
+        bash scripts/rebase_on_main.sh --autostash || abort_stale_rebase
 
     - name: Add files
       shell: bash
@@ -220,7 +220,7 @@ runs:
             exit 0
           fi
           echo "Push failed (attempt $attempt), rebasing and retrying in $((attempt * 2))s..."
-          git pull --rebase --autostash origin main || abort_stale_rebase
+          bash scripts/rebase_on_main.sh --autostash || abort_stale_rebase
           sleep $((attempt * 2))
         done
         abort_stale_rebase

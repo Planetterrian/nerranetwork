@@ -117,7 +117,7 @@ class TestNamesWithANumberOrAShapeOfTheirOwn:
 
     @pytest.mark.parametrize("heard, script, want", [
         (["Tencent's", " high", " 4", ".1", " flash"], "Tencent's Hy4.1 Flash",
-         "Tencent's Hy4.1 flash"),
+         "Tencent's Hy4.1 Flash"),
         (["the", " Quen", " 3", " team"], "the Qwen3 team", "the Qwen3 team"),
         (["the", " Climethal", " 111", " trial"], "the CLIMB THAL-111 trial",
          "the CLIMB THAL-111 trial"),
@@ -140,6 +140,10 @@ class TestNamesWithANumberOrAShapeOfTheirOwn:
         (["a", " GLP1", " drug"], "a GLP-1 drug", "a GLP-1 drug"),
         (["ask", " chatgpt's", " team"], "ask ChatGPT's team", "ask ChatGPT's team"),
         (["at", " T", " -S", " -L", " -A,", " up"], "at TSLA, up", "at TSLA, up"),
+        (["25", " satellites", " for", " starlink", " group", " 313."],
+         "25 satellites for Starlink Group 3-13.", "25 satellites for Starlink Group 313."),
+        (["a", " super", " heavy", " booster,", " heavy", " lift"],
+         "a Super Heavy booster, heavy lift", "a Super Heavy booster, heavy lift"),
     ])
     def test_a_name_keeps_its_own_shape(self, heard, script, want):
         out, _ = ct.correct_words(heard, script)
@@ -152,7 +156,7 @@ class TestNamesWithANumberOrAShapeOfTheirOwn:
         (["on", " Al", " -Jazeera", " today"], "on Al Jazeera today"),
         (["in", " C++", " code"], "in C++ code"),
         (["says", " Antonio", " Guterres"], "says António Guterres"),
-        (["the", " moon", " landing"], "the Moon landing"),
+        (["what", " the", " commission", " said"], "what The commission said"),
         (["NASA's", " rover"], "NASA’s rover"),
     ])
     def test_what_only_looks_different_stays(self, heard, script):
@@ -161,3 +165,11 @@ class TestNamesWithANumberOrAShapeOfTheirOwn:
     def test_a_dub_is_left_to_its_own_rules(self):
         heard = ["avec", " chat", " GPT", " et", " Quen", " 3"]
         assert ct.correct_words(heard, "avec ChatGPT et Qwen3", "fr")[0] == heard
+
+    def test_a_dub_gets_its_capitals_back_on_names_alone(self):
+        """A word the script writes both ways keeps the way it was heard, and
+        a quotation's first word is no name."""
+        heard = ["спутники", " старлинк", " и", " луна,", " а", " луна", " «да»"]
+        script = "спутники Старлинк и Луна, а луна. «Да», и ещё"
+        assert "".join(ct.correct_words(heard, script, "ru")[0]) == (
+            "спутники Старлинк и луна, а луна «да»")

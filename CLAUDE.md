@@ -1318,6 +1318,10 @@ decision); everything else has a live status card.
     **Dec 1 2026:** the dub sweep pushes via `push_show_artifacts.sh`, imports
     parked dub records first (`tests/test_multilingual_push_2026_12_01.py`).
 
+    **Dec 28 2026: a job never runs a bare `git pull`** but
+    `scripts/rebase_on_main.sh` (after a merge commit a one-commit clone pulls
+    all of history: 8 min). Guard `tests/test_rebase_on_main_2026_12_28.py`.
+
 24. **Schedule punctuality: exact-time dispatcher + duplicate guard (June
     2026)** — GitHub delivers cron `schedule` events 1-6 h late (Tesla's
     11:00 slot observed starting 13:54). Fix: run-show crons moved to
