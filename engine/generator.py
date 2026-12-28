@@ -3547,6 +3547,10 @@ def generate_digest(
     return text
 
 
+#: The rule and heading lines a block opens a section with.
+_SECTION_OPENING_RE = re.compile(r"\A\s*(?:[━─—=*_-]{3,}[ \t]*\n\s*)?#{1,6}[ \t]+\S[^\n]*(?:\n|\Z)")
+
+
 def _strip_duplicate_stories(
     digest_text: str,
     *,
@@ -3559,7 +3563,11 @@ def _strip_duplicate_stories(
     non-adjacent blocks via ``calculate_similarity``, and drops the LATER
     occurrence when similarity meets or exceeds ``threshold``.  Only blocks
     long enough to represent a story (>= 40 characters) are considered,
-    so headers, separators, and short labels are never removed.
+    so headers, separators, and short labels are never removed. A story that
+    shares its block with its section's heading leaves the heading to the
+    stories after it (Dec 28 2026: SpaceX's AI & Compute lost its heading with
+    its first item, and the three stories under it told as part of The
+    Counterpoint).
     """
     from engine.utils import calculate_similarity
 
@@ -3593,7 +3601,23 @@ def _strip_duplicate_stories(
     if not drop_indices:
         return digest_text
 
-    kept = [b for i, b in enumerate(blocks) if i not in drop_indices]
+    def _opens_for_others(i: int) -> bool:
+        """Whether a story stays between block *i* and the next heading."""
+        for j in range(i + 1, len(blocks)):
+            if _SECTION_OPENING_RE.match(blocks[j]):
+                return False
+            if j not in drop_indices and re.search(r"\w", blocks[j]):
+                return True
+        return False
+
+    kept = []
+    for i, block in enumerate(blocks):
+        if i not in drop_indices:
+            kept.append(block)
+            continue
+        opening = _SECTION_OPENING_RE.match(block)
+        if opening and _opens_for_others(i):
+            kept.append(opening.group(0).strip())
     return "\n\n".join(kept)
 
 

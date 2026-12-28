@@ -1914,8 +1914,8 @@ Guards `tests/test_seo_push_2026_12_08.py`. **A template with no JSON-LD gets `e
 
 ### The lead, told whole (Dec 28 2026)
 
-[review](docs/reviews/flagship_depth_review_2026_12_28.md); guards `tests/test_{flagship_lead_depth,lead_writer,hook_fit,story_notes_follow_articles}_2026_12_28.py`.
-**On SpaceX and Tesla `engine/lead_writer.py` writes item 1 again from every outlet; read a change to it or its prompts on "Lead writer bench" first. A story note belongs to its article, never to a list position.** ⚠️ AUDIO.
+[review](docs/reviews/flagship_depth_review_2026_12_28.md); guards `tests/test_{flagship_lead_depth,lead_writer,item_writer,hook_fit,story_notes_follow_articles}_2026_12_28.py`.
+**On SpaceX and Tesla `engine/lead_writer.py` writes item 1 again from every outlet, `engine/item_writer.py` the short items from their own pages; read a change to either or its prompts on "Lead writer bench" / "Item writer bench" first. A story note belongs to its article, never to a list position.** ⚠️ AUDIO.
 
 ### Pipeline hardening (Nov 24 2026)
 

@@ -179,3 +179,16 @@ class TestDuplicateStoryStrip:
     def test_short_blocks_are_never_dropped(self):
         text = "\n\n".join(["Short line.", self.B, "Short line.", self.C])
         assert gen._strip_duplicate_stories(text).count("Short line.") == 2
+
+    def test_a_section_keeps_its_heading_for_the_stories_after_a_dropped_one(self):
+        """SpaceX's rehearsal of Dec 28: AI & Compute opened with the post Also
+        Today had told, and its heading went with it."""
+        for rule in ("", "━━━━━━━━━━━━━━━━━━━━\n"):
+            section = f"{rule}### AI & Compute"
+            text = "\n\n".join([self.A, self.B, f"{section}\n{self.A}", self.C, "### Market Watch\nFlat."])
+            out = gen._strip_duplicate_stories(text)
+            assert out == "\n\n".join([self.A, self.B, section, self.C, "### Market Watch\nFlat."])
+
+    def test_a_section_with_nothing_left_goes_with_its_heading(self):
+        text = "\n\n".join([self.A, self.B, f"### AI & Compute\n{self.A}", "━━━━━━━━━━━━━━━━━━━━\n### Market Watch\nFlat."])
+        assert "AI & Compute" not in gen._strip_duplicate_stories(text)
