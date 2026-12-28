@@ -345,7 +345,50 @@ for real craft, telescope views and sunlit worlds, in both halves.
 
 **Captions, again.** Read over a month of episodes, names the first pass still
 missed (ChatGPT, GLP-1, Qwen3, Omni View, Multi-AZ) are put right too, and a
-word is left alone where the script writes it both ways.
+word is left alone where the script writes it both ways. A rehearsed SpaceX
+Short then showed "For starlink group 313" on its fact card: names keep their
+capital now, in captions and on cards, 19 of them an episode over 427 English
+episodes of December, and on the dubs where the script never writes the word
+without one.
+
+**Then the first live videos, watched.** Two more faults of the captions, and
+both had been there all year.
+
+- *Ordinary words.* The name rule left "cord or" for corridor and "Keeve" for
+  Kyiv when the machine heard a plain word. The script is what was spoken (the
+  audio gate checks it), so where the two sound alike the script's words are
+  shown now (`engine/same_sounds.py`: the consonants, voiced and voiceless
+  alike, 0.8 the same). Over 120 random episodes of Dec 10-28: 35 caption lines
+  an episode change, and of 70 read by hand every one was for the better. The
+  machine also writes "and" for "in" about once an episode (91 times in 72 of
+  them, its own mistake in all 45 read), so a lone "in", "an" or "and" follows
+  the script too.
+- *The Russian lesson.* Привет, Русский! speaks two languages and its captions
+  were in neither: "Roo, bashka", "yana sure rubashko", and Russian letters for
+  English words. Its whole script is laid over what was heard by sound, on all
+  22 episodes there are, so a learner reads `рубашка` and `ru-BASH-ka` as they
+  are said.
+- A caption comes on with its own first word (a long passage used to share its
+  time out evenly), and the transcript in the podcast feeds takes the same
+  words: only Whisper's record, which the audio gate reads, stays as heard.
+- *Writing in pictures.* One drawing in the lesson had three garments with
+  gibberish labels, because the scene asked for "labeled garments". The scene
+  writers are told that nothing in a picture is there to be read, and a scene
+  that still asks for it (labels, handwriting, a price chart, a code page) is
+  turned down and asked for again: 26 of 2,216 on past benches.
+
+**Found while watching the first videos post: a merge during the slate cost
+every running job up to 8 minutes.** Jobs clone one commit. `git pull --rebase`
+then asks for all that main's new tip reaches and this one commit does not, and
+a pull request merged with a merge commit reaches the whole history through its
+second parent: 586,137 objects, over 4 GB. On Dec 28, with seven pull requests
+merged between 09:14 and 09:47 UTC, three episodes and two videos waited 331 to
+498 s to be pushed and two refreshes of the shared pages over 420 s, against 4
+to 16 s on Dec 27. An episode's early push is stopped at 300 s, which is where
+Top World's stopped on Oct 18, a morning with two merges just before it.
+`scripts/rebase_on_main.sh` fetches the tip alone (2.6 s against the merges of
+Dec 28) and every push loop goes through it (guard
+`tests/test_rebase_on_main_2026_12_28.py`).
 
 **What it costs**, once everything is on: about $100-120 a month against the
 $115-130 estimated. Short pictures about $30 ($8 for the hooks, $22 for the

@@ -6938,6 +6938,14 @@ def _make_feed_writer(
         transcript_vtt_url = None
         transcript_vtt = digests_dir / f"{_ep_prefix}_transcript.vtt"
         if transcript_vtt.exists():
+            # Dec 28 2026: in the script's words where they sound the same, as
+            # the captions are. An app showed "Keeve" for Kyiv, and a Russian
+            # lesson's English in Russian letters.
+            _reader_txt = digests_dir / f"{_ep_prefix}_reader.txt"
+            if _reader_txt.exists():
+                from engine.caption_text import vtt_as_written
+                logger.info("Published transcript: %d run(s) in the script's words", vtt_as_written(
+                    transcript_vtt, transcript_json, _reader_txt.read_text(encoding="utf-8")))
             transcript_vtt_url = (
                 f"{config.publishing.base_url}/{config.publishing.audio_subdir}"
                 f"/{_ep_prefix}_transcript.vtt"

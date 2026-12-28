@@ -140,7 +140,8 @@ def clone(tmp_path):
     _git("config", "user.email", "t@example.com", cwd=work)
     _git("config", "user.name", "T", cwd=work)
     (work / "scripts").mkdir()
-    for name in ("checkpoint_publish.sh", "stage_show_artifacts.sh", "push_show_artifacts.sh"):
+    for name in ("checkpoint_publish.sh", "stage_show_artifacts.sh", "push_show_artifacts.sh",
+                 "rebase_on_main.sh"):
         shutil.copy(ROOT / "scripts" / name, work / "scripts" / name)
     (work / "digests" / "s").mkdir(parents=True)
     (work / "digests" / "s" / "old.md").write_text("old\n")

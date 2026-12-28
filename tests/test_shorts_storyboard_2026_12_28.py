@@ -103,6 +103,12 @@ class TestBeats:
         assert NARRATION.startswith(said)
         assert beats[0].text.startswith("Engineers at the launch site")
 
+    def test_a_number_is_read_in_one_piece(self):
+        # Whisper hands "25,846" over as "25" and ",846".
+        words = _words("The count of ships reached 25 ,846 by noon. " * 6)
+        said = " ".join(b.text for b in sb.plan_beats(words, 0.0, 32.0, 3))
+        assert "25,846" in said and " ," not in said
+
     def test_a_short_that_starts_later_reads_its_own_words(self):
         # A window Short starts mid-episode, on the episode's clock.
         beats = sb.plan_beats(_words(start=100.0), 100.0, 32.0, 4, end_card_s=3.0)
@@ -241,6 +247,22 @@ class TestScenes:
         self._answer(monkeypatch, SCENES[:2])
         assert sb.write_scenes(beats, hook="h") == []
         assert sb.make_board(_words(), 0.0, 32.0, 5, end_card_s=3.0) is None
+
+    def test_an_answer_with_things_to_read_is_asked_for_once_more(self, beats, monkeypatch):
+        """One scene may be missing; two sheets of code in one answer are not
+        a reason to show the day's other stories."""
+        from engine.scene_briefs import NOTHING_TO_READ
+        page = "a printed code page pinned to a cork board beside a window, close view"
+        answers = [SCENES[:3] + [page, page.replace("cork", "white")], SCENES]
+        asked = []
+
+        def _call(prompt, **_kw):
+            asked.append(prompt)
+            return json.dumps(answers[len(asked) - 1]), {}
+        monkeypatch.setattr("engine.generator._call_grok", _call)
+        assert sb.write_scenes(beats, hook="h") == SCENES
+        assert len(asked) == 2 and NOTHING_TO_READ in asked[0]
+        assert asked[1].startswith(asked[0]) and "turned down" in asked[1]
 
     def test_a_failed_call_keeps_the_old_pictures(self, beats, monkeypatch):
         def _boom(*_a, **_k):
@@ -844,6 +866,7 @@ class TestTheRehearsal:
                           (hook_motion_share, "_upload"), (http_download, "download_to"),
                           (ru_dub, "_fresh_manifest_path"), (lang_dub, "_fresh_manifest_path")):
             monkeypatch.setattr(mod, name, getattr(mod, name))
+        monkeypatch.setattr(gallery_library, "DEFAULT_MANIFEST", tmp_path / "none.json")
         shelf = rv.LocalShelf(tmp_path / "shelf")
         shelf.install()
         for i in range(3):

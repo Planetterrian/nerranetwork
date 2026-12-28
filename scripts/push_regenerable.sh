@@ -8,8 +8,10 @@
 # five failed attempts; the pages regenerate on the next finalize or nightly.
 set -u
 
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 for attempt in 1 2 3 4 5; do
-  if ! git pull --rebase origin main; then
+  if ! bash "$HERE/rebase_on_main.sh"; then
     CONFLICTS=$(git diff --name-only --diff-filter=U || true)
     if [ -n "$CONFLICTS" ]; then
       echo "$CONFLICTS" | while IFS= read -r f; do

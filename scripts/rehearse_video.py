@@ -214,9 +214,17 @@ class LocalShelf:
         return f"{LOCAL_URL}{name}"
 
     def manifest(self, *_a, **_k) -> Path:
-        """The gallery manifest as its builder writes it: newest first."""
+        """The gallery manifest as its builder writes it, newest first: this
+        run's pictures where the published episode's stand, and every other
+        episode's, because a long video borrows from those."""
+        from engine.gallery_library import load_manifest
+
+        mine = {(row["show_slug"], row["episode_id"]) for row in self.rows}
+        others = [row for row in load_manifest().get("images") or []
+                  if (row.get("show_slug"), row.get("episode_id")) not in mine]
         path = self.folder / "gallery-manifest.json"
-        path.write_text(json.dumps({"images": self.rows[::-1]}), encoding="utf-8")
+        path.write_text(json.dumps({"images": self.rows[::-1] + others}),
+                        encoding="utf-8")
         return path
 
     def install(self) -> None:

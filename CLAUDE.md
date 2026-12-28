@@ -1187,7 +1187,7 @@ RU reach is a Studio read, not a pipeline fix. A sub-10 s chapter is dropped (th
 ### A Short is told in pictures of its own story (Dec 28 2026)
 
 Register `shorts-storyboard-2026-12-28`, `hook-short-full-motion-2026-12-28`; guards `tests/test_shorts_storyboard_2026_12_28.py`.
-**`engine/short_storyboard.py` plans a Short's pictures, `engine/dub_shorts.py` a dub's.** **The gallery manifest lists the newest first; story order is `gallery_entries_for_episode`.** **Names are respelled before the map is cut out.** **A video rehearsal prints contact sheets** (`rehearse_video.py --sheets-from LOG`; `dubs: ru,fr`).
+**`engine/short_storyboard.py` plans a Short's pictures, `engine/dub_shorts.py` a dub's.** **The gallery manifest lists the newest first; story order is `gallery_entries_for_episode`.** **Names are respelled before the map is cut out; a caption takes the script's words where they sound alike (`engine/same_sounds.py`).** **A video rehearsal prints contact sheets** (`rehearse_video.py --sheets-from LOG`; `dubs: ru,fr`).
 
 ### The long-form body: each story its own pictures (Dec 1 2026)
 
@@ -1317,6 +1317,10 @@ decision); everything else has a live status card.
 
     **Dec 1 2026:** the dub sweep pushes via `push_show_artifacts.sh`, imports
     parked dub records first (`tests/test_multilingual_push_2026_12_01.py`).
+
+    **Dec 28 2026: a job never runs a bare `git pull`** but
+    `scripts/rebase_on_main.sh` (after a merge commit a one-commit clone pulls
+    all of history: 8 min). Guard `tests/test_rebase_on_main_2026_12_28.py`.
 
 24. **Schedule punctuality: exact-time dispatcher + duplicate guard (June
     2026)** — GitHub delivers cron `schedule` events 1-6 h late (Tesla's

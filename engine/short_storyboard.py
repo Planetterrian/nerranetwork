@@ -295,6 +295,8 @@ def plan_beats(words, start_s: float, duration_s: float, n: int, *,
     end; the beats share the time before it, and the last one runs on under
     it. Fewer beats come back when the Short is too short for *n*.
     """
+    from engine.captions import join_split_text
+
     try:
         duration = float(duration_s)
         visible = duration - max(0.0, float(end_card_s or 0.0))
@@ -323,7 +325,8 @@ def plan_beats(words, start_s: float, duration_s: float, n: int, *,
             last = i == len(edges) - 2
             beat = Beat(start=edges[i], end=edges[i + 1],
                         visible_end=visible if last else edges[i + 1],
-                        text=" ".join(t[0] for t in tokens[firsts[i]:firsts[i + 1]]))
+                        text=join_split_text(" ".join(
+                            t[0] for t in tokens[firsts[i]:firsts[i + 1]])))
             beat.cut = _framing_cut(beat, bounds)
             beats.append(beat)
         return beats
@@ -416,12 +419,13 @@ def write_scenes(
 
     *n* pictures tell the beats (default one each); with fewer pictures than
     beats a picture returns for a later beat, and its scene is written for
-    both. One Grok text call. ``[]`` when the call fails or too few scenes are
-    usable: the caller keeps its own pictures.
+    both. One Grok text call, and one more when too few of its scenes are
+    usable. ``[]`` when that fails too: the caller keeps its own pictures.
     """
     from engine.picture_people import RULE as _NO_REAL_PEOPLE
     from engine.picture_people import anonymise
-    from engine.scene_briefs import BY_ITS_LOOKS, _brief_ok, _clean_brief, dedupe_briefs
+    from engine.scene_briefs import (
+        BY_ITS_LOOKS, NOTHING_TO_READ, _brief_ok, _clean_brief, dedupe_briefs)
     from engine.story_body import _parse_nested
 
     beats = list(beats or [])
@@ -457,8 +461,7 @@ def write_scenes(
         "both the subject (the place, the machine or object, the work being "
         "done, a telling detail) and the distance (wide, medium, close), so "
         "that no two look alike. One clear subject per picture, never a "
-        "collage. Rules: no text, numbers, logos, charts, captions, screens "
-        f"with writing or signage in any scene; {_NO_REAL_PEOPLE}; "
+        f"collage. Rules: {NOTHING_TO_READ}; {_NO_REAL_PEOPLE}; "
         f"{BY_ITS_LOOKS}; never invent facts beyond the narration and the "
         "report.\n\n"
         f"Return ONLY a JSON array of {n} strings."
@@ -467,15 +470,21 @@ def write_scenes(
         from engine.generator import _call_grok
         from engine.tracking import record_llm_usage_from_meta
 
-        text, meta = _call_grok(prompt, model=model, temperature=0.6,
-                                max_tokens=90 * n + 300)
-        record_llm_usage_from_meta(tracker, "short_storyboard", meta)
-        raw = _parse_nested(text) or []
-        scenes = [anonymise(s) for s in (_clean_brief(x) for x in raw if isinstance(x, str))
-                  if _brief_ok(s)]
-        scenes = dedupe_briefs(scenes)[:n]
-        if len(scenes) < max(2, n - 1):
-            raise ValueError(f"only {len(scenes)} of {n} scenes usable")
+        again, scenes = "", []
+        for _attempt in range(2):
+            text, meta = _call_grok(prompt + again, model=model, temperature=0.6,
+                                    max_tokens=90 * n + 300)
+            record_llm_usage_from_meta(tracker, "short_storyboard", meta)
+            raw = _parse_nested(text) or []
+            scenes = [anonymise(s) for s in (_clean_brief(x) for x in raw if isinstance(x, str))
+                      if _brief_ok(s)]
+            scenes = dedupe_briefs(scenes)[:n]
+            if len(scenes) >= max(2, n - 1):
+                break
+            again = (" An earlier answer was turned down: pictures were missing, had "
+                     "something in them to read, or were alike.")
+        else:
+            raise ValueError(f"only {len(scenes)} of {n} scenes usable, asked twice")
         logger.info("Short storyboard: %d scenes written", len(scenes))
         return scenes
     except Exception as exc:  # noqa: BLE001 — the Short keeps its own pictures

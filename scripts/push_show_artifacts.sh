@@ -42,6 +42,7 @@ set -uo pipefail
 SHOW="${SHOW:-}"
 ATTEMPTS="${PUSH_ATTEMPTS:-4}"
 LANG_FEED_RESOLVED=0
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # What stopped the push, for scripts/create_recovery_pr.sh to put in the
 # PR body. Dec 1 2026: both recovery PRs said "a GitHub server-side error"
 # when the cause was a content conflict in two language feeds, and the
@@ -182,7 +183,7 @@ clear_stale_rebase() {
 
 for attempt in $(seq 1 "$ATTEMPTS"); do
   clear_stale_rebase
-  if git pull --rebase origin main; then
+  if bash "$HERE/rebase_on_main.sh"; then
     if git push origin main; then
       echo "Push succeeded on attempt $attempt (rebase)"
       exit 0
