@@ -132,40 +132,29 @@ def _check(api_key: str) -> int:
     kinds = Counter(str(p.get("type") or "unknown") for p in people)
     print(f"{len(people)} on file: "
           + ", ".join(f"{kind} {n}" for kind, n in sorted(kinds.items())))
-    # The last ones listed: an unfiltered answer never starts with them.
-    sample = people[-CHECK_SAMPLE:]
+    print("fields:", ", ".join(sorted(people[0])) if people else "none")
+    for kind in sorted(kinds):
+        rows = [p for p in people if str(p.get("type") or "unknown") == kind]
+        for field in ("creation_date", "source"):
+            seen = Counter(str(p.get(field) or "none")[:7] for p in rows)
+            print(f"{kind} by {field}: {dict(sorted(seen.items()))}")
+        mine = Counter(t for p in rows for t in (p.get("tags") or [])
+                       if t in ("nerra-member", "gallery-subscriber", "personal-interest"))
+        print(f"{kind} lists: {dict(mine)}; no tag at all: "
+              f"{sum(1 for p in rows if not p.get('tags'))}")
+    print("addresses stored with a capital letter:",
+          sum(1 for p in people if p["email_address"] != p["email_address"].lower()))
     for base in (BUTTONDOWN_API_BASE, WORKER_API_BASE):
         for label, shape in (("as stored", str), ("upper case", str.upper)):
-            right = 0
             codes = Counter()
-            for person in sample:
-                try:
-                    found = _get_subscriber(shape(person["email_address"]), api_key, base)
-                    right += (found or {}).get("id") == person.get("id")
-                except (RuntimeError, requests.RequestException) as e:
-                    codes[str(e) if isinstance(e, RuntimeError) else type(e).__name__] += 1
-            print(f"{base} filter, {label}: {right} of {len(sample)} right {dict(codes)}")
-        right = 0
-        codes = Counter()
-        for person in sample:
-            resp = requests.get(
-                f"{base}/subscribers/{quote(person['email_address'], safe='')}",
-                headers={"Authorization": f"Token {api_key}"}, timeout=15)
-            codes[resp.status_code] += 1
-            right += resp.status_code == 200 and resp.json().get("id") == person.get("id")
-        print(f"{base} by path: {right} of {len(sample)} right {dict(codes)}")
-        nobody = _get_subscriber("nobody-here@example.com", api_key, base)
-        resp = requests.get(f"{base}/subscribers/nobody-here%40example.com",
-                            headers={"Authorization": f"Token {api_key}"}, timeout=15)
-        print(f"{base} an address nobody has: filter "
-              f"{'finds nobody' if nobody is None else 'WRONG'}, path HTTP {resp.status_code}")
-        resp = requests.get(f"{base}/subscribers", params={"email_address": "nobody-here@example.com"},
-                            headers={"Authorization": f"Token {api_key}"}, timeout=15)
-        print(f"{base} rows sent back for it: {len(resp.json().get('results') or [])}")
-        resp = requests.get(f"{base}/subscribers",
-                            headers={"Authorization": f"Token {api_key}"}, timeout=15)
-        body = resp.json()
-        print(f"{base} one plain page holds {len(body.get('results') or [])} of {body.get('count')}")
+            right = 0
+            for person in people[-CHECK_SAMPLE:]:
+                resp = requests.get(
+                    f"{base}/subscribers/{quote(shape(person['email_address']), safe='')}",
+                    headers={"Authorization": f"Token {api_key}"}, timeout=15)
+                codes[resp.status_code] += 1
+                right += resp.status_code == 200 and resp.json().get("id") == person.get("id")
+            print(f"{base} by path, {label}: {right} right {dict(codes)}")
     return 0
 
 
