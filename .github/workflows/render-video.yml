@@ -19,7 +19,7 @@ name: Render Episode Video
 # retries a handoff that already has a run: a failed run may have uploaded
 # before it died, and a second upload would be a duplicate public video.
 
-run-name: "${{ github.event_name == 'schedule' && 'Render video: sweep' || format('Render video: {0} {1}{2}', inputs.show, inputs.date, inputs.rehearse && ' (rehearsal)' || '') }}"
+run-name: "${{ github.event_name == 'schedule' && 'Render video: sweep' || format('Render video: {0} {1}{2}{3}', inputs.show, inputs.date, inputs.rehearse && ' (rehearsal)' || '', inputs.rehearse && inputs.pictures == 'new' && ' new pictures' || '') }}"
 
 on:
   workflow_dispatch:
@@ -46,6 +46,12 @@ on:
         required: false
         default: false
         type: boolean
+      pictures:
+        description: 'With a rehearsal: own = the pictures the published episode already has, nothing bought (under $0.10); new = buy new pictures and clips (about $1), only for a change to the pictures themselves'
+        required: false
+        default: own
+        type: choice
+        options: [own, new]
       dubs:
         description: 'With a rehearsal: also rehearse these dub channels, e.g. ru,fr (cut from the pictures the English video just made)'
         required: false
@@ -98,6 +104,7 @@ jobs:
       IN_SHOW: ${{ inputs.show }}
       IN_DATE: ${{ inputs.date }}
       IN_DUBS: ${{ inputs.dubs }}
+      IN_PICTURES: ${{ inputs.pictures }}
     steps:
       - name: Checkout main
         uses: actions/checkout@v7
@@ -137,7 +144,7 @@ jobs:
           if [ "${{ inputs.rehearse }}" = "true" ]; then
             # Publishes nothing: the script removes every publishing
             # credential before it imports anything and fakes YouTube.
-            python scripts/rehearse_video.py "${IN_SHOW}" --date "${IN_DATE}" --dubs "${IN_DUBS}" --out rehearsal
+            python scripts/rehearse_video.py "${IN_SHOW}" --date "${IN_DATE}" --dubs "${IN_DUBS}" --pictures "${IN_PICTURES:-own}" --out rehearsal
             exit $?
           fi
           FORCE=""

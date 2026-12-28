@@ -221,8 +221,9 @@ class TestTheSweep:
     def test_run_title_matches_the_workflow_run_name(self):
         from scripts.video_job import run_title
         # A real run's name is exactly run_title(); a rehearsal adds " (rehearsal)".
-        assert ("format('Render video: {0} {1}{2}', inputs.show, inputs.date, "
-                "inputs.rehearse && ' (rehearsal)' || '')") in VIDEO_WF
+        assert ("format('Render video: {0} {1}{2}{3}', inputs.show, inputs.date, "
+                "inputs.rehearse && ' (rehearsal)' || '', "
+                "inputs.rehearse && inputs.pictures == 'new' && ' new pictures' || '')") in VIDEO_WF
         assert run_title("spacex", "2026-10-18") == "Render video: spacex 2026-10-18"
 
     def test_starts_only_lost_dispatches(self):
