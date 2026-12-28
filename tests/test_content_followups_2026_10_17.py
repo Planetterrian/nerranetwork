@@ -366,7 +366,8 @@ class TestTeardownFromAReadArticle:
 
     def test_run_show_passes_the_articles(self):
         src = (ROOT / "run_show.py").read_text(encoding="utf-8")
-        assert src.count("context=_lint_ctx") == 3  # Nov 8 2026: articles + past hooks + briefing
+        # Every run of the lints reads the same context: articles, past hooks, briefing.
+        assert src.count("context=_lint_ctx") == src.count("import run_digest_lints") >= 3
         assert '_lint_ctx: dict = {"articles": articles}' in src
 
 

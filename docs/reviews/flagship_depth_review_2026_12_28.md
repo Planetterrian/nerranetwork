@@ -9,7 +9,10 @@ Read: SpaceX Daily Ep175-205 and Tesla Shorts Time Ep680-708 (Nov 28 - Dec
 `listed_shows` in the nerra-voices Supabase), replayed through the code.
 Register entries: `flagship-lead-depth-2026-12-28` (readout Jan 11),
 `story-notes-follow-articles-2026-12-28`, `lead-writer-2026-12-28` and
-`item-writer-2026-12-28` (Jan 12).
+`item-writer-2026-12-28` (Jan 12); from the second half of the day
+`spacex-lists-its-day-2026-12-28`, `missed-stories-2026-12-28`,
+`essay-writer-2026-12-28`, `opening-line-alone-2026-12-28` and
+`map-names-its-segments-2026-12-28` (Jan 12).
 
 ## The month in numbers
 
@@ -403,6 +406,206 @@ The sixth round showed three things the steps do not reach:
   article, says what the rule is: a bar on equipment from China and other
   countries under an arms embargo.
 
+## The first episodes with the writers (Dec 28)
+
+SpaceX Ep206 and Tesla Ep709 were the first to air with the lead and the item
+writers on.
+
+| | SpaceX Ep206 | Tesla Ep709 |
+|---|---|---|
+| The lead, before → after | 161 → 183 words, seven facts → nine | 180 → 210 words, 14 of the 18 facts its articles hold |
+| Numbered stories | 3 | 12 |
+| ...in 60 words or more | 3 | 8 (the month's median: 2) |
+| Short items written again | none to write | 4 of 6 |
+| Script | 1,042 words | 1,516 words |
+| Claims | 17, all verified | 30, all verified |
+
+Tesla's is the episode this review asked for. Its household power launch in
+Britain, the recalls in China and an import ban proposed in Argentina went from
+18 words each to 64, 112 and 108. SpaceX's is not. Its digest numbered three
+stories of the 38 articles in its prompt; the factory it bought in Southaven,
+Musk's claims for Grok at chip design and a bill to pause its federal funds went
+untold. The next five sections are what the two episodes led to.
+
+## What the digest leaves out
+
+Asked for eight stories and for each of them in full, in one answer, the digest
+call tells three or four and gives the rest a bold line or nothing. Three
+changes:
+
+1. **SpaceX's brief asks for the list** and leaves the telling to the pages:
+   every story with an article behind it, up to eight in Top News and the AI
+   ones in AI & Compute, one or two sentences each. The item writer takes up to
+   twelve of them (`item_writer: 12`, was 8).
+2. **A second reader names what is missing** (`engine/missed_stories.py`;
+   `missed_stories: 3` on SpaceX, 2 on Tesla). One call reads the listed
+   articles beside the finished digest and names the stories it does not tell.
+   Code checks each name and figure against the article, and that no item and
+   no recent headline of the show tells the story. A story that names something
+   its articles do not is written once more without it: on Dec 20 one such word
+   each (NASA, California, Florida) had cost all three. One whose page opens becomes
+   an item, which the item writer then tells; one whose page does not open gets
+   a sentence in Also Today. A digest of fewer than eight stories is filled up
+   to eight.
+3. **The expansion retry stands by.** It asks a thin digest for more words and
+   had fired on 14 of Tesla's last 31 episodes and six of SpaceX's. On Dec 28 it
+   took SpaceX from 581 words to 943 on the same three stories, too long for the
+   item writer to touch. Its floors are now 500 and 700 words (were 640 and
+   1,000), under every first draft of the month.
+
+On thirteen past days (Actions "Missed stories bench", run 52294561716) the second
+reader added 19 items and six sentences, at least one on every day, for two cents
+and under half a minute a day. Read by hand, about two in three are plainly worth
+their place: Germany's Assisted Driving rollout, $250 billion of Nvidia chips,
+public Cybercab rides in Dallas. The rest are small.
+
+## One fault, and the whole day drawn again
+
+A digest with a structural fault is sent back once, and what comes back is
+another draw of everything: it mends the fault it was asked to and loses
+stories nobody asked about. Over the month SpaceX drew 19 of its 30 digests
+again and Tesla 17. SpaceX's usual reason, on 15 days, was an opening line on a
+story the show had told on two or more earlier days; the second draft shipped on
+twelve of them, and the median was 15% shorter than the first. The first
+rehearsal of the steps above lost its episode that way (run 52283056009): the
+second draft came back at 4,237 characters for 6,943, and the script fell under
+the floor.
+
+- **The opening line moves by itself.** `engine/hook_fit.py` (`other_opening`)
+  writes it on another of the day's stories, that story goes first, and nothing
+  else in the digest changes. On a day with a most-carried story, only that one
+  can take the line. On 24 past days (Actions "Lead writer bench", run
+  52297044478) all 24 had a usable line, each read beside its story.
+- **A missing story is added, not asked for again.** The second reader does it,
+  unless the story is the one most outlets carry.
+- **A second draft that keeps under three quarters of the first one's stories is
+  refused.**
+
+Of the month's 36 second draws these would have left about two on SpaceX and
+six on Tesla.
+
+## An opening line that says more than its story
+
+The opening line is written with the digest, before any story is told in full,
+and it is the one sentence every listener hears. The lead's checker read the
+last 60 published ones, each beside the story it opened. It refused 19; read by
+hand, 12 of those do say more than the story:
+
+| Aired | Its own story |
+|---|---|
+| "Arizona clears Tesla to run driverless Robotaxis in eight Phoenix-area cities [...]" (Tesla, Dec 18) | cleared to test them with no one in the driver's seat |
+| "SpaceX engineers have cleared the core technical barriers to orbital compute [...]" (SpaceX, Nov 29) | Elon Musk says they have |
+| "SpaceX caught both the Super Heavy booster and Ship sequentially in one mission, proving full orbital recovery is now operational." (SpaceX, Dec 26) | a first, and nothing about operational |
+
+Every day's line is now read that way once its story is finished, and one that
+says something else is written again as the story has it (`true_opening`). It
+tells the news of the story's first sentences: a rehearsal had put a true line in
+place of an untrue one, but of a step two months old. A line stays as it was when
+no truer one passes the same checks. The episode's title is written with the old
+line and often says the same ("Orbital Compute Cleared"), so it is asked for
+again with the new one. On the last bench (run 52297044478)
+17 of 61 lines, one of them that rehearsal's, said more than their story and 16
+got one that does not, in ten to twenty seconds. None came for Europe's parking
+rules, a story that says FSD and never Tesla: all four were refused for "Tesla".
+The company a show is named after may now be named.
+
+## The closing essay
+
+Both shows end on an essay (Tesla First Principles, SpaceX's Engineering Deep
+Dive). It is about a fifth of the digest and was written in the digest call. Of
+the month's sixty, one rested on an article the run had read, and 15 of the
+audit's 37 Repetitive flags quote one. SpaceX explained the tower catch on five
+days (Nov 28, Nov 30, Dec 16, 24 and 27): the record of what a show has explained
+keeps titles, and these essays have none.
+
+`engine/essay_writer.py` (`essay_writer: true` on both) now runs when it is
+known what the episode tells. One call asks three questions a listener is left
+with: how or why something in the day's stories works. A web search finds pages
+that explain the first, and the second and third are tried when those pages do
+not hold the answer. One writer reads the pages and explains the answer step by
+step, under the lead's checker and its checks in code. Past essays are now
+remembered by their first sentence.
+
+| Tried on eleven to thirteen past days | What came back |
+|---|---|
+| A researcher's notes, and a writer who sees only the notes | true, and a list of facts nobody could follow by ear |
+| The same with the pages beside the notes, told to explain | half of eleven worth hearing |
+| The same at medium effort | every call over its time limit |
+| One writer who reads the pages, finds the answer and explains it | 12 of 13 written, 116 to 200 words; this ships (run 52287710482) |
+
+It takes 80 seconds and seven cents a day at the median. One of them (Dec 22).
+As aired:
+
+> The ISS external cooling loops use ammonia as the working fluid to transport
+> heat from internal systems to external radiators. Loop B’s unexpected pump
+> shutdown forced immediate load shedding to Loop A, which continued to handle
+> life-support and critical hardware. [...]
+
+Written from pages on the subject:
+
+> The International Space Station has to throw away the heat that people,
+> computers and experiments make, or the air inside would get too hot to live
+> in. In the vacuum around the station there is no air to carry heat away, so
+> big radiator panels on the outside shine the heat into space as infrared
+> light. Inside the living modules, water loops pick up that heat because water
+> holds a lot of heat and is not poisonous. Those water pipes cannot run outside,
+> because the station swings from baking sun to deep shadow and water would
+> freeze in the lines. So the water only goes as far as metal heat exchangers on
+> the hull, where it hands the heat to a second loop that stays outside. That
+> outside loop is filled with ammonia because ammonia stays liquid even when it
+> is extremely cold, so the pumps can still move it. [...]
+
+## Where a listener loses the thread
+
+Smaller faults, found by reading the two episodes and the rehearsals as someone
+who hears them once:
+
+- **A map of names nobody hears again.** The sentence after the opening told
+  what is coming, segments included ("then the Counterpoint"), while the scripts
+  are told not to announce a segment. Over two weeks of news shows 64 of 90
+  such names were never spoken again. A segment is now named only when the
+  script says its name later (`engine/intros.py`, every news show).
+- **An opening line that names nobody.** Tesla's opened on the first private
+  buyer of a Cybercab; its first story then began with Matt Holm, president of
+  the Tesla Owners Club, and never said he is that buyer. The first sentence
+  now names the one at the centre of the opening line. Asked to name whatever
+  the line had left out, two rehearsals opened on "Ukraine is the country where"
+  and "is the agency on the certification case", so it asks for that one only.
+- **A car without wheels.** Tesla's episode of the day opened on "its first
+  wheel-less Cybercab", short for one with no steering wheel. The word is mended
+  before the opening line is read, which also titles the video and the feed item.
+- **Seven digits read out.** A figure of more than three digits that matter is
+  rounded in the script; years, dates, model numbers and the share price stay.
+- **A second article on the story, not read.** The deadline for Tesla's British
+  power licence, March 11, stood in a second article whose headline shared too
+  few words with the item's. An article that no other item claims is now read
+  with the item that holds three or more of its words.
+- **Two outlets that disagree.** One had Tesla selling power in Britain, the
+  other had it still to start, and the item said both. The researcher and the
+  writer now tell one of the two, and the checker refuses a thing told as done
+  that another article shows is still to come.
+- **A name that is no outlet.** "Howl dot link" was read out as a source: it is
+  Google News's name for pages behind a link shortener. Such an entry carries
+  no publisher and no page. The two flagships no longer take them; over 45 days
+  they were 88 of the listed articles on twelve shows, 17 of them aired.
+
+## Rehearsals of all of it (Dec 28, nothing published)
+
+| Run | What came back |
+|---|---|
+| Tesla 52269830397, SpaceX 52271919993 | The second reader and the essay writer on for the first time: both passed, scripts of 1,370 and 1,142 words |
+| SpaceX 52283056009 | Skipped: a second draft of the whole digest, above |
+| Tesla 52283059183 | Passed on 955 words. A rehearsal after the day's episode saw only the news the episode had left over; it now reads the news as the episode did (`content_tracker.rehearse`) |
+| SpaceX 52287729321 | Passed on the full day's news. Lead 135 → 281 words, five facts → nine; three short items 13 to 26 words → 96 to 118; one missing story added (Grok on chip design); an essay on why a Starlink dish loses the satellite when it moves too fast; all 36 claims verified; script 957 words, -16.3 LUFS |
+| Tesla 52287732442 | Passed. Lead 176 → 220 words from four outlets; nine of eleven stories told in depth; two missing stories added (1,375 reported U.S. robotaxi crashes, recalls in China counted twice); an essay on how a railroad crossing's lights know a car is waiting, after the day's rail-crossing story; 43 of 45 claims verified; script about 1,740 words, -16.6 LUFS |
+| SpaceX 52292950173 | Passed, with the opening line read beside its story for the first time. Lead 101 → 271 words, four facts → ten; two short items 21 and 17 words → 106 and 94; two missing stories added (the Southaven factory, Starbase's tax deal); an essay on why the crawler that carries Starship moves at one mile an hour; script 1,052 words, -16.4 LUFS. The corrected opening line told a step two months old |
+| Tesla 52292953506 | Passed. Lead 208 → 243 words, 15 of the 21 facts its articles hold; three of five short items written again; two missing stories added (a U.S. rule on foreign grid batteries, the share of recalls in China counted twice); an essay on counting the empty squares past a crossing before driving on; script 1,372 words, -16.6 LUFS |
+| SpaceX 52297064631, Tesla 52297068356 | Neither finished: xAI refused every call from 12:47 UTC. What changed since the two above (how the opening line is written and chosen, and the words mended before it is read) has been read on the bench and in the tests only |
+
+Read as someone who hears them once, the leads of the last complete pair hold the
+whole story and are still a flat run of facts, one sentence as long as the next.
+Tesla also told its British power licence twice in Also Today.
+
 ## Instruments
 
 Per episode, from the next run: `lead_story_outlets`, `lead_story_full_text`
@@ -417,7 +620,11 @@ before and after, the outlets, the drafts, the sentences removed and those the
 checker refused (`lead_writer_misread`); the other stories record
 `item_writer_tried`, `item_writer_rewritten` and the same words, facts and
 refusals summed over the items; `digest_hook_shortened` says whether an
-over-long opening line was said again.
+over-long opening line was said again. The later steps record
+`missed_stories_named`, `_added` and `_short`; `essay_writer_rewritten` with its
+reason, questions, sources and words; `digest_hook_moved` for an opening line
+that went to another story; and `digest_hook_untrue` and
+`digest_hook_corrected` for one read beside its story.
 The register entry reads them with the Also Today count, the expansion retry and
 the daily audit's Repetitive flag. Predictions (scored at the Jan 11
 readout): item 1 is the lead on at least 70% of lead days on both shows;
@@ -437,9 +644,15 @@ least 160 prose words; no lost episode; Repetitive no higher than Dec 14-27
   what gives way under them is for the first week's listens.
 - **A page can be wrong, or older than its headline.** The step tells what the
   page says and nothing else; it does not weigh one outlet against another.
-- **Tesla's Also Today cap can shorten a digest under its 1,000-word floor**
-  and fire the expansion retry more often. The longer lead should offset it;
-  read `digest_expansion_fired` at the readout.
+- **A thin day has less behind it.** The expansion retry no longer pads a
+  digest above 500 (SpaceX) or 700 words (Tesla); the second reader fills it
+  with stories instead. Should it find none, the script is short, and under 600
+  or 840 words the episode is skipped. Read the script's words and
+  `missed_stories_added` on the shortest days.
+- **More steps after the digest.** The five of them take about five minutes on a
+  usual day and sixteen in the worst case. Each stops at its own time limit and
+  leaves what it was given, and none starts when the episode's own budget is
+  short.
 - **False joins.** On the month's listings the matcher picked the right story
   on every big day; on quieter days it occasionally pulls in one article from
   a neighbouring story (Tesla Dec 19: a Dallas launch beside the Round Rock
@@ -461,19 +674,30 @@ least 160 prose words; no lost episode; Repetitive no higher than Dec 14-27
   (`lead_story_outlets`, `lead_writer`) and a third for the other stories
   (`item_writer`); a show whose digest and script are written in one call needs
   its script written after the digest first.
-- **The two essays** (Tesla First Principles, SpaceX's Engineering Deep Dive) are
-  a fifth of each digest and are written in the digest call, often on a story
-  whose page it does not hold. They are the next text to write from its own
-  articles.
-- Stories told in one un-numbered paragraph (Tesla's Short Spot, SpaceX's
-  Counterpoint and AI & Compute) are still the digest call's own.
+- **The day's second-biggest story** gets an item's 110 words from up to five
+  pages, not a lead's 260 from eight. On a day with two big stories the second
+  could be told as a lead is.
+- The Counterpoint and Tesla's Short Spot are still the digest call's own text.
 - About three short items in ten name a page the run cannot read. A search for
   another outlet on the same story could fill them.
+- The digest call still writes an essay that the essay writer then replaces. A
+  shorter brief for it would leave the call more room for the stories.
 - The checker reads only the sentences the two steps write. The rest of the
   digest still has the claims gate and nothing else.
-- The shorter opening line runs on the two flagships only. Modern Investing
-  sends the most digests back for one (31 since Sep 22), and every show still
-  accepts a retry's over-long line unchecked.
+- The opening line's three checks (too long, already told, says more than its
+  story) run on the two flagships only. Modern Investing sends the most digests
+  back for an over-long one (31 since Sep 22), and every other show still
+  accepts a retry's unchecked.
+- Two faults still send a whole flagship digest back: a story told as two items,
+  which code could join, and an opening line a sister show led with.
+- Google News's link-shortener entries are off on the two flagships only; ten
+  other shows still list them.
+- **The claims gate can miss a quote that is there.** `engine.claims.fuzzy_contains`
+  slides its window by half the quote's length, so whether an almost exact quote
+  is found depends on where in the page it stands: with one stray mark in it, 76
+  of 240 simulated quotes were not. It is every show's gate, so it wants its own
+  change with a replay. It marked 71 of the last month's 5,400 claims
+  `unverified_quote_mismatch`; how many of those are this is not known.
 - The network-wide repeat-hook gate still never asks about today's coverage
   on shows that have not opted in.
 - Tesla's expansion retry padded Ep708 by copying an X post's file list; the

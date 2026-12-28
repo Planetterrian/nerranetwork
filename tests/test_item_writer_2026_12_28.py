@@ -155,6 +155,21 @@ class TestWhichItems:
         digest = DIGEST.replace(whole, " ".join([whole] * 8))
         assert [i.headline[:5] for i in iw.short_items(digest, StoryTokens())] == ["Ferry"]
 
+    def test_a_second_numbered_list_is_read_like_the_first(self):
+        """SpaceX's AI & Compute and Community Buzz: only a numbered item under
+        a section has its page read, and the paragraphs those two sections
+        used to hold were never opened."""
+        listed = DIGEST.replace("### Also Today", (
+            "## Community Buzz\n1. **Dredger returns to the outer basin**\n"
+            "   The dredger is back. Source: https://five.example/dredger\n\n"
+            "### AI & Compute\n1. **Port opens a computing hall**\n"
+            "   The hall opened. Source: https://six.example/hall\n\n### Also Today"))
+        assert [i.headline.split()[0] for i in iw.short_items(listed, StoryTokens())] == [
+            "Pier", "Ferry", "Dredger", "Port"]
+        loose = listed.replace("1. **Port opens a computing hall**", "**Port opens a computing hall**")
+        assert "Port" not in [
+            i.headline.split()[0] for i in iw.short_items(loose, StoryTokens())]
+
     def test_of_two_items_on_one_story_the_first_is_told_whole(self):
         # Dec 28, Tesla's rehearsal: the UK household-power plan was two items.
         digest = DIGEST.replace(
@@ -190,6 +205,27 @@ class TestWhichItems:
         told = {i.headline: [a["url"] for a in iw.item_candidates(i, items, [page], StoryTokens())]
                 for i in items[1:]}
         assert {h for h, urls in told.items() if urls} == {"Pier 4 crane lifts turbine parts by voice"}
+
+    def test_a_page_whose_fact_the_item_tells_is_read_with_it(self):
+        # Dec 28, Tesla: "must secure regulatory approval by March 11" stood in
+        # an item that credited Simply Wall St. The deadline was EVXL's, whose
+        # headline shares no word with the item's; the new text lost it.
+        digest = DIGEST.replace("passed its load test. Source", "passed its load test and needs "
+                                "a licence by March 11. Source")
+        page = {"title": "Westhaven has until March 11 for its licence", "source_name": "Nine",
+                "url": "https://nine.example/licence", "full_text": CRANE}
+
+        def _read(text, **more):
+            items = list(lw.numbered_items(text))
+            return [[a["url"] for a in iw.item_candidates(i, items, [*_articles(), {**page, **more}],
+                                                          StoryTokens())] for i in items[1:3]]
+        assert _read(digest) == [["https://two.example/crane", "https://nine.example/licence"],
+                                 ["https://three.example/ferry"]]
+        assert _read(DIGEST)[0] == ["https://two.example/crane"], "no fact of it stands in the item"
+        # The pipeline's own copy is no reporting, and what the lead tells of is the lead's.
+        assert _read(digest, recurrence_exempt=True)[0] == ["https://two.example/crane"]
+        lead = digest.replace(LEAD, LEAD + " Westhaven grants its licence on March 11.")
+        assert _read(lead)[0] == ["https://two.example/crane"]
 
     def test_the_leads_pages_stay_with_the_lead(self):
         # Dec 24, Tesla: "Two Cybercab deliveries completed on first day", a
@@ -402,7 +438,7 @@ class TestThePass:
         assert on == {"spacex", "tesla"}
         for slug in on:
             config = load_config(str(ROOT / "shows" / f"{slug}.yaml"))
-            assert config.item_writer == 8
+            assert config.item_writer == {"spacex": 12, "tesla": 8}[slug]
             # The script is written after the digest on these shows; one that
             # came with it would tell the items this step replaces.
             assert config.llm.podcast_model and config.llm.podcast_model != config.llm.model
@@ -420,8 +456,9 @@ class TestTheBench:
         assert {d["show"] for d in days} == {"spacex", "tesla"}
         for day in days:
             digest = ROOT / day["digest"]
-            if not digest.is_file():  # an episode's text can be corrected or withdrawn
-                continue
-            items = list(lw.numbered_items(digest.read_text(encoding="utf-8")))
+            if not day.get("digest_text") and not digest.is_file():
+                continue  # an episode's text can be corrected or withdrawn
+            text = day.get("digest_text") or digest.read_text(encoding="utf-8")
+            items = list(lw.numbered_items(text))
             assert any(iw.item_candidates(i, items, day["articles"], StoryTokens())
-                       for i in iw.short_items(digest.read_text(encoding="utf-8"), StoryTokens()))
+                       for i in iw.short_items(text, StoryTokens()))

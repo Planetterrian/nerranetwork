@@ -1320,12 +1320,17 @@ def build_cold_open_spec(show_slug: str = "", *, is_ru: bool = False,
 # the model invent a segment ("a First Principles Spotlight on the material
 # floor", FPD Ep137 — no such segment exists), and on the North America
 # desk it listed six items and called an eight-minute episode "the hour".
+# Dec 28 2026: a segment is named only when the script says its name. In two
+# weeks of maps 64 of the 90 segment names were never spoken again (Tesla 17 of
+# 19): its prompt tells the script to enter those segments without a name.
 _NEWS_MAP = (
     "- THE MAP comes right after the identity line: ONE sentence that "
     "gives the listener the shape of the episode — the two or three "
     "stories that follow the lead, never more than three, each in a few "
-    "plain words and in the order they will come, then any recurring "
-    "segment by its name. It is a map, not a tease: no count of items, no "
+    "plain words and in the order they will come, then a recurring segment "
+    "by its name, and only one whose name the script says aloud when it "
+    "gets there: a name the listener never hears again is left out. "
+    "It is a map, not a tease: no count of items, no "
     "number from any story, no promise language, no length or duration "
     "word, never the lead story again (the open just told it), and never "
     "the same sentence shape as yesterday's. A listener who hears it knows "

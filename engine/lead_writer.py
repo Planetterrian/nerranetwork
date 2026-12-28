@@ -858,6 +858,7 @@ _OPENERS = frozenset(
     "even another other such few fewer neither either whether whose who what which how why "
     "again already always never often now today soon later recently currently separately "
     "elsewhere overall above below behind beneath beside toward towards per plus once twice "
+    "should had were having using citing asked former rival fellow "
     "i my me us".split())
 #: One name written two ways that share too few letters to match by stem.
 _SAME_NAME = {
@@ -869,7 +870,7 @@ _SAME_NAME = {
     "polish": ("poland",), "denmark": ("danish",), "danish": ("denmark",),
     "netherlands": ("dutch",), "dutch": ("netherlands",), "switzerland": ("swiss",),
     "swiss": ("switzerland",), "kyiv": ("kiev",), "european": ("eu",), "europe": ("eu",),
-    "union": ("eu",), "kingdom": ("uk", "u.k"), "nations": ("un", "u.n"),
+    "union": ("eu",), "kingdom": ("uk", "u.k"), "nations": ("un", "u.n"), "elon": ("musk",),
 }
 
 
@@ -925,7 +926,8 @@ def unsupported_names(sentence: str, source_text: str) -> List[str]:
                 continue
             # A designation is the whole of it: B1088 is not B1087.
             if not re.search(r"\d", tok) and (
-                    any(_same_stem(key, w) for w in by_four.get(key[:4], ()))
+                    ("&" in key and key in low)
+                    or any(_same_stem(key, w) for w in by_four.get(key[:4], ()))
                     or any(a in known for a in _SAME_NAME.get(key, ()))
                     or (len(key) >= 5 and key in low)):
                 continue
@@ -1529,6 +1531,10 @@ _OFF_THE_PAD_RE = re.compile(r"\b(?:leaving|(?:it |they )?left|clearing|(?:it )?
 _UNIT_WORDS = r"(?:second|minute|hour|day|week|month|year)s?"
 _APPROX_WORDS = (r"(?:about|around|nearly|almost|roughly|approximately|some|over|under|more than|"
                  r"less than|at least|up to|close to|just|only|as \w+ as)")
+#: The words a length of time hangs on; without it they hang in the air.
+_HANGING_RE = re.compile(
+    r"(?:[\s,]+(?:for|in|within|by|until|till|from|between|at|of|to|and|or|only|just|lasting|starting))+\s*$",
+    re.IGNORECASE)
 #: One moment under several names.
 _SAME_MOMENT = ({"liftoff", "launch", "launching", "launched", "lifted", "lifting", "takeoff"},
                 {"landing", "landed", "touchdown", "touched"},
@@ -1543,6 +1549,17 @@ def _moment(text: str) -> Set[str]:
         if words & group:
             words |= group
     return {w for w in words if len(w) >= 4 and w not in _OPENERS}
+
+
+def _range_start(text: str, start: int) -> int:
+    """Where the range opens that closes on the figure at *start*: "for 5 to
+    12 minutes before it fades" lost its second half and kept "for 5 to"."""
+    join = re.search(r"(?:\s+(?:to|and|or)\s+|\s*[-–]\s*)$", text[:start], re.IGNORECASE)
+    if join:
+        for f in figures(text[:join.start()]):
+            if f.start + len(f.raw) == join.start():
+                return f.start
+    return start
 
 
 def uncount(text: str, sources: Sequence[LeadSource]) -> Tuple[str, str]:
@@ -1582,12 +1599,13 @@ def uncount(text: str, sources: Sequence[LeadSource]) -> Tuple[str, str]:
                         return text, ""
         if not known:
             continue
-        start = f.start
+        start = _range_start(text, f.start)
         lead = re.search(r"\b" + _APPROX_WORDS + r"\s+$", text[:start], re.IGNORECASE)
         start = lead.start() if lead else start
         removed, head, tail = text[start:end], text[:start], text[end:]
         if head.strip() and tail.strip(" .;!?"):
             return "", removed
+        head = _HANGING_RE.sub("", head)
         if not head.strip():
             tail = tail.lstrip(" ,;")
             tail = tail[:1].upper() + tail[1:]
@@ -1982,7 +2000,7 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
             text = pin_day_words(text, support[0].source.published, episode_date)
         text = mark_quotations(unmark(text, sources, notes), sources)
         text = drop_year(right_weekday(text, episode_date), episode_date)
-        text = undated(text, sources, episode_date)
+        text = month_first(house_capitals(undated(text, sources, episode_date)))
 
         def _refuse(sentence: str, why: str) -> None:
             nonlocal gone
@@ -2190,6 +2208,31 @@ MAX_REFUSED = 0.3
 MIN_REFUSED = 3
 
 
+def house_capitals(text: str) -> str:
+    """"Nasa" and "Nato" as this network prints them: British and Indian
+    outlets write a spoken abbreviation like a name."""
+    return re.sub(r"\b(?:Nasa|Esa|Jaxa|Nato|Isro)\b", lambda m: m.group(0).upper(), text)
+
+
+#: "On 14 November", "Wednesday, 23 December 2025". A bare "14 November" can
+#: count something ("flew 14 November missions") or end a range ("3 to 14
+#: November"), so the word before it has to place an event.
+_DAY_FIRST_RE = re.compile(
+    r"((?:^|\b(?:[Oo]n|[Bb]y|[Uu]ntil|[Ss]ince|[Bb]efore|[Aa]fter|" + "|".join(_DAYS) + r"),?\s+))"
+    r"(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(" + "|".join(_MONTHS) + r")\b"
+    r"(?:,?\s+(20\d\d)\b)?")
+
+
+def month_first(text: str) -> str:
+    """"On November 14" where a British outlet prints "On 14 November"; a
+    quotation keeps its words."""
+    def _sub(m: re.Match) -> str:
+        day = f"{m.group(1)}{m.group(3)} {int(m.group(2))}"
+        return f"{day}, {m.group(4)}" if m.group(4) else day
+
+    return _unquoted(text, lambda part: _DAY_FIRST_RE.sub(_sub, part))
+
+
 def headline_told(headline: str, text: str) -> float:
     """The share of the headline's words and figures, its year aside, that
     *text* has."""
@@ -2203,12 +2246,22 @@ def headline_told(headline: str, text: str) -> float:
 SAME_TITLE = 0.8
 
 
-def tells_headline(draft: LeadDraft, headline: str) -> bool:
-    """The text has the headline's words, or it opens on the news of an
+#: Share of the old item's first sentence a text has when both tell one story:
+#: 0.38 to 0.61 on the benches where only the headline's words were other ones
+#: ("annual" for "per year"), at most 0.08 where the story was another.
+SAME_STORY = 1 / 3
+
+
+def tells_headline(draft: LeadDraft, headline: str, old: str = "") -> bool:
+    """The text has the headline's words, or those of the *old* item's first
+    sentence, which tells the same news, or it opens on the news of an
     article that bears this headline and has its figures: "back on top in race
     to be Europe's best-seller" came out as "moved ahead of the Dacia Sandero
     for 2026 so far" and was thrown away for it."""
     if headline_told(headline, draft.text) >= MIN_HEADLINE_TOLD:
+        return True
+    news = next(iter(_lines(old)), "")
+    if _content(news) and headline_told(news, draft.text) >= SAME_STORY:
         return True
     counts = {f.value for f in figures(headline) if f.value > 1 and not 1990 <= f.value < 2100}
     return (counts <= {f.value for f in figures(draft.text)}
@@ -2288,7 +2341,7 @@ def _verdict(draft: LeadDraft, item: LeadItem, hook: str, depth: Depth = LEAD) -
         return f"{new_facts} facts against the item's {old_facts}"
     if lost:
         return "the hook's " + ", ".join(lost) + " went missing"
-    if not tells_headline(draft, item.headline):
+    if not tells_headline(draft, item.headline, item.body):
         return HEADLINE_LOST
     if draft.opening_lost and headline_told(
             item.headline, draft.sentences[0].text) < MIN_OPENING_TOLD:

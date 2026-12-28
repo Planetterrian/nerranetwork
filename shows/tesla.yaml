@@ -38,6 +38,21 @@ lead_writer: true
 # words each. Changes what is spoken: read a change to it on the "Item writer
 # bench" workflow, then rehearse. 0 turns it off.
 item_writer: 8
+# Dec 28 2026 (same review): before the items are written, a second reader
+# names the day's stories the digest left out (engine/missed_stories.py), at
+# most this many a day as items of their own, which item_writer then tells;
+# one whose page does not open gets a sentence in Also Today. Changes what is
+# spoken: read a change to it on the "Missed stories bench" workflow, then
+# rehearse. 0 turns it off.
+missed_stories: 2
+# Dec 28 2026 (same review): last, the closing essay is written again from
+# pages that explain its subject (engine/essay_writer.py). One call asks what
+# a listener is left wondering, a web search finds pages that explain it, one
+# writer reads them and explains the answer in at most 200 words, under the
+# lead writer's checks; the digest's own essay stays when that fails. Changes
+# what is spoken: read a change to it on the "Essay writer bench" workflow,
+# then rehearse. false turns it off.
+essay_writer: true
 # Sep 30 2026 (network review): rotation memory for sentence frames — the
 # openers the last six scripts leaned on are banned for today's script
 # (engine/frame_memory.py). Prompt context: A/B-listen the first episode.
@@ -51,11 +66,11 @@ frame_memory: true
 # (never the lead item). Changes what is spoken: rehearse before merging.
 digest_overlap_claiming_sections:
 - Short Spot
-# Dec 8 2026 (readout review): when Tesla First Principles re-tells a body
-# item, the essay keeps the story; the item is removed from the digest and
-# its earlier telling from the script (engine/deep_dive_claim.py). Never the
-# lead or the hook's item. Changes what is spoken: rehearse before merging.
-deep_dive_claims_item: true
+# Dec 8 2026 (readout review): when Tesla First Principles re-told a body
+# item, the essay kept the story and the item was removed from the digest
+# (engine/deep_dive_claim.py). Dec 28 2026: off, because essay_writer writes the
+# essay last, on what no item tells, and the item is a story worth its place.
+deep_dive_claims_item: false
 digest_lints:
 # Dec 4 2026 (flagship news review): Ep182/Ep685 both missed the merger
 # reports four wires carried. broad_story_told fires when a story at least
@@ -91,8 +106,8 @@ digest_lints:
 # Nov 11 2026 (Tesla review) listed the firing form, deep_dive_distinct.
 # Dec 8 2026: it fired on 9 of Ep655-688 and the regeneration cleared it
 # once (Ep671); a second draft picks its essay from the same day's stories.
-# It is replaced by deep_dive_claims_item below: the essay keeps the story
-# and the body item goes (the measure form above still records the share).
+# essay_writer replaces both: the essay is written last, on what no item
+# tells (the measure form above still records the share).
 - deep_dive_fetched_source
 preferred_domains:
 - tesla.com
@@ -238,6 +253,9 @@ exclude_sources:
   - BigGo Finance
   - kucoin.com
   - ad-hoc-news.de
+  # Google News's name for pages behind a link shortener: no publisher, a
+  # t.co address as the Source line ("Howl dot link", Dec 28 2026).
+  - howl.link
 min_articles: 10
 min_articles_skip: 6
 
@@ -458,7 +476,12 @@ llm:
   # floor is a thin-day tripwire at about the 25th percentile of the last 14
   # first drafts (850-1,953 words, median 1,128), so it fires on about 3 of 14 days instead of
   # 12 of 14. The skip floor is unchanged. ⚠️ AUDIO: most days ship shorter.
-  min_digest_words: 1000
+  # Dec 28 2026: 1000 -> 700, under every first draft of the 31 days before
+  # (731 the lowest). It fired on 14 of them, and an item it lengthens is out
+  # of the item writer's reach, which writes the short ones from their own
+  # pages; the stories a thin digest lacks come from the second reader
+  # (missed_stories). What is left is for a day with no news.
+  min_digest_words: 700
   digest_expand_below_target: true
   # Oct 14 2026: one pass left the digest 4-23% under its floor on the
   # first slate (Ep634 1,231 / 1,600; Ep222 1,159 / 1,400); a second pass

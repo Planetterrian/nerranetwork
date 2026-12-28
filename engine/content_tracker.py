@@ -31,6 +31,7 @@ import re
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from engine.titles import clip_words
 from engine.utils import calculate_similarity, norm_headline_for_similarity
 
 logger = logging.getLogger(__name__)
@@ -683,6 +684,15 @@ _IDENTITY_QUERY_KEYS = frozenset({"id", "v", "p", "prid", "doi", "articleid", "a
                                   "storyid", "newsid", "nid", "docid"})
 
 
+#: Characters kept of an untitled essay's first sentence.
+ESSAY_SUBJECT_MAX = 200
+_TO_THE_LISTENER_RE = re.compile(r"\b(?:you|your|you['’]re|imagine|вы|вам|вас|представьте)\b", re.IGNORECASE)
+
+
+def _is_deep_dive_key(key: str) -> bool:
+    return any(name in key for name in ("deep_dive", "first_principles", "explain_like"))
+
+
 def _extract_deep_dive_topic(text: str) -> Optional[str]:
     """Extract the topic from a deep-dive section for cross-episode dedup.
 
@@ -717,7 +727,17 @@ def _extract_deep_dive_topic(text: str) -> Optional[str]:
         if not re.match(r"(?:HOOK|Date|Source|What|Why|How)\b", candidate, re.IGNORECASE):
             return candidate[:120]
 
-    return None
+    # Pattern 4 (Dec 28 2026): an essay in plain prose has no title, so its
+    # first sentence stands for its subject. Both flagships write theirs that
+    # way, and none of their 92 tracked episodes had a topic: the writer read
+    # "no previous deep dives" every day, and SpaceX Daily explained the tower
+    # catch five times in a month. A sentence that speaks to the listener sets
+    # a scene and names no subject.
+    prose = " ".join(re.sub(r"(?m)^\s*#+[^\n]*$", " ", text).split())
+    first = re.split(r"(?<=[a-z0-9%)”\"][.?!])\s+(?=[A-Z“\"])", prose, maxsplit=1)[0]
+    if len(first.split()) < 6 or _TO_THE_LISTENER_RE.search(first):
+        return None
+    return clip_words(first, ESSAY_SUBJECT_MAX)
 
 
 def _extract_quote_author(text: str) -> Optional[str]:
@@ -756,6 +776,17 @@ class ContentTracker:
             "aired_schema": AIRED_SCHEMA,
             "episodes": [],
         }
+        #: True in a rehearsal: nothing is written back to the file.
+        self.read_only = False
+
+    def rehearse(self) -> None:
+        """Ready the loaded tracker for ``--rehearse``: today's record is set
+        aside and the file stays as it is. A rehearsal after the day's episode
+        used to get only the news that episode had left (Dec 28 2026: nine
+        articles on SpaceX Daily, which usually has 46)."""
+        today = datetime.date.today().isoformat()
+        self.data["episodes"] = [ep for ep in self.data["episodes"] if ep.get("date") != today]
+        self.read_only = True
 
     def load(self) -> None:
         """Load tracker from JSON file with shared lock."""
@@ -795,6 +826,8 @@ class ContentTracker:
         Uses ``fcntl.flock()`` to prevent concurrent writes from
         parallel show runs corrupting the tracker JSON.
         """
+        if self.read_only:
+            return
         self._prune_old_episodes()
         self.data["last_updated"] = datetime.date.today().isoformat()
         try:
@@ -936,15 +969,22 @@ class ContentTracker:
                 break
         return items
 
-    def get_recent_deep_dive_topics(self, max_items: int = 14) -> List[str]:
+    def get_recent_deep_dive_topics(self, max_items: int = 14, before: str = "") -> List[str]:
         """Return deep dive topics from recent episodes for freshness enforcement.
 
         Looks for a ``deep_dive_topic`` field on each episode record (set by
-        ``record_episode`` when a deep-dive section pattern matches).
+        ``record_episode`` when a deep-dive section pattern matches). *before*
+        (an ISO date) leaves out the episodes from that day on: a run records
+        its own draft before the later steps read this list.
         """
         topics: List[str] = []
         for ep in reversed(self.data["episodes"]):
-            topic = ep.get("deep_dive_topic")
+            if before and str(ep.get("date") or "") >= before:
+                continue
+            # Records from before a topic could be read carry the section.
+            topic = ep.get("deep_dive_topic") or next(filter(None, (
+                _extract_deep_dive_topic(body) for key, body in (ep.get("sections") or {}).items()
+                if _is_deep_dive_key(key))), None)
             if topic:
                 topics.append(topic)
             if len(topics) >= max_items:
@@ -1287,7 +1327,7 @@ class ContentTracker:
                         episode_record["quote_author"] = author
 
                 # Extract deep dive topic from deep-dive-style sections
-                if "deep_dive" in key or "first_principles" in key or "explain_like" in key:
+                if _is_deep_dive_key(key):
                     topic = _extract_deep_dive_topic(m.group(0))
                     if topic:
                         episode_record["deep_dive_topic"] = topic

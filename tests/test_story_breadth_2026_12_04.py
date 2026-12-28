@@ -204,7 +204,9 @@ class TestOptIns:
         for slug in ("spacex", "tesla"):
             assert "broad_story_told" in load_config(ROOT / "shows" / f"{slug}.yaml").digest_lints
         sx = load_config(ROOT / "shows" / "spacex.yaml").digest_lints
-        assert "thin_selection" in sx and "deep_dive_distinct" in sx
+        # Dec 28 2026: deep_dive_distinct is out, the essay is written last
+        # (engine/essay_writer.py).
+        assert "thin_selection" in sx and "deep_dive_distinct" not in sx
 
     def test_the_other_news_shows_measure_first(self):
         for slug in ("models_agents", "ai_chips", "mag7", "omni_view", "omni_view_world",

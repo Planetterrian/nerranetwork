@@ -20,8 +20,10 @@ item; the counts only say where to look.
     python scripts/lead_bench.py --items                       # the other stories
     python scripts/lead_bench.py --exam                        # what the checker catches
     python scripts/lead_bench.py --hooks 30                    # over-long opening lines
+    python scripts/lead_bench.py --other 24                    # a line on another story
+    python scripts/lead_bench.py --openings 60                 # published lines beside their stories
 
-``--items`` runs ``engine/item_writer.py`` on ten of those days instead
+``--items`` runs ``engine/item_writer.py`` on eleven days instead
 (``tests/fixtures/item_bench_2026_12.json``): every short item with its
 published text, its sources, the text written from them and what the checks
 removed. ``--exam`` hands the checker sentences whose fault is known, and more
@@ -30,6 +32,10 @@ faults through is no use, one that refuses good sentences does harm.
 ``--hooks`` tries ``engine/hook_fit.py``: the latest digests of the two
 shows whose opening line is over the spoken ceiling, each with the shorter
 versions the call wrote, what is wrong with each and the one a run would use.
+``--other`` takes their latest digests as if each opened on a story told
+before, and prints the lines on other stories in the same way. ``--openings``
+has the checker read their latest opening lines as published, each beside the
+story it opens on.
 
 A writer is ``model`` or ``model:effort``; ``researcher/writer`` names both,
 and ``+notes`` at the end shows the writer the notes and none of the articles.
@@ -52,6 +58,7 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache, partial
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 
@@ -242,7 +249,7 @@ def items_report(day: dict) -> str:
 
     show, date = day["show"], day["date"]
     spent: Dict[str, float] = {}
-    digest = (ROOT / day["digest"]).read_text(encoding="utf-8")
+    digest = day.get("digest_text") or (ROOT / day["digest"]).read_text(encoding="utf-8")
     story = next((story_of(d) for d in json.loads(FIXTURE.read_text(encoding="utf-8"))["days"]
                   if (d["show"], d["date"]) == (show, date)), None)
     t0 = time.time()
@@ -309,39 +316,131 @@ def exam_report(spec: str) -> str:
             + f" | {_spent(spent)}\n" + "\n".join(out))
 
 
-def long_hooks(count: int) -> List[Path]:
-    """The latest *count* digests of the two shows with a hook over the ceiling."""
+def digests(count: int, *, over: int = 0) -> List[Path]:
+    """The latest *count* digests of the two shows with a hook over *over*
+    characters."""
     from engine.digest_lint import hook_line
-    from engine.titles import SPOKEN_HOOK_MAX_CHARS
 
     found = [p for tracker in TRACKERS.values() for p in (ROOT / tracker).parent.glob("*_Ep*.md")
-             if len(hook_line(p.read_text(encoding="utf-8"))) > SPOKEN_HOOK_MAX_CHARS]
+             if len(hook_line(p.read_text(encoding="utf-8"))) > over]
     return sorted(found, key=lambda p: p.stem.rsplit("_", 1)[-1], reverse=True)[:count]
+
+
+def long_hooks(count: int) -> List[Path]:
+    from engine.titles import SPOKEN_HOOK_MAX_CHARS
+
+    return digests(count, over=SPOKEN_HOOK_MAX_CHARS)
+
+
+def rehearsed_openings() -> List[Path]:
+    """Opening lines a rehearsal once said again badly, each with its story."""
+    return sorted((ROOT / "tests" / "fixtures" / "openings").glob("*.md"))
+
+
+def _keeping(out: List[str], kept: List[str], who: Optional[lw.Who] = None) -> Callable:
+    """The run's call, which adds its seconds to *out* and its answer to *kept*."""
+    def _call(prompt: str):
+        with CALLS_AT_ONCE:
+            t0 = time.time()
+            text, meta = lw.ask_writer(prompt, who)
+        out.append(f"    ({time.time() - t0:.0f} s)")
+        kept.append(text)
+        return text, meta
+
+    return _call
 
 
 def hook_report(path: Path) -> str:
     from engine import hook_fit
     from engine.digest_lint import hook_line
-    from engine.generator import _call_grok
 
     digest = path.read_text(encoding="utf-8")
     hook, story = hook_line(digest), hook_fit.lead_story_text(digest)
     out = [f"\n=== {path.stem} | {len(hook)} characters: {hook}"]
     kept: List[str] = []
-
-    def _call(prompt: str, **kwargs):
-        with CALLS_AT_ONCE:
-            t0 = time.time()
-            text, meta = _call_grok(prompt, **kwargs)
-        out.append(f"    ({time.time() - t0:.0f} s)")
-        kept.append(text)
-        return text, meta
-
-    line = hook_fit.shorter_hook(digest, hook, call=_call)
+    line = hook_fit.shorter_hook(digest, hook, call=_keeping(out, kept))
     for text in kept:
         out += [f"    {len(ln)}: {ln}" + (f"  REFUSED: {why}" if why else "")
                 for ln, why in hook_fit.read_answer(text, hook, story)]
     out.append(f"--- used ({len(line)}): {line}" if line else "--- NONE USABLE")
+    return "\n".join(out)
+
+
+def _checked(path: Path, spent: Dict[str, float]) -> Tuple[str, str, Callable]:
+    """The show and the date of the digest at *path*, and the checker that reads
+    its opening lines (engine/hook_fit.py, ``untrue``), once each."""
+    from engine import hook_fit
+    from engine.config import load_config
+
+    show = next(s for s in TRACKERS if path.stem.lower().startswith(s))
+    day = dt.datetime.strptime(path.stem.rsplit("_", 1)[-1], "%Y%m%d").date()
+    return show, day.isoformat(), partial(
+        hook_fit.untrue, show_name=load_config(ROOT / "shows" / f"{show}.yaml").name, episode_date=day,
+        check=lru_cache(maxsize=None)(caller(lw.ask_checker, lw.CHECKER, spent)))
+
+
+def opening_report(path: Path, writers: List[str]) -> str:
+    from engine import hook_fit
+    from engine.digest_lint import hook_line
+    from engine.hook_item import promote_hook_item
+
+    digest = promote_hook_item(path.read_text(encoding="utf-8"))[0]
+    hook, item = hook_line(digest), hook_fit.story_of(digest, hook_line(digest))
+    spent: Dict[str, float] = {}
+    judge = _checked(path, spent)[2]
+    show_name = judge.keywords["show_name"]
+    false = (judge([(hook, item)]) or {}).get(hook, "") if item else ""
+    out = [f"=== {path.stem} | {'UNTRUE' if false else 'right'} | {_spent(spent)} | {hook}"]
+    if not item:
+        return f"{out[0]}\n    NO STORY OF ITS OWN"
+    if not false:
+        return out[0]
+    out += [f"    the checker: {false}", f"    its story: {item.headline}. {item.body}"]
+    for spec in writers:
+        took: List[str] = []
+        kept: List[str] = []
+        first = [{hook: false}]  # it is read once for all of the writers
+        line = hook_fit.true_opening(
+            digest, hook, show_name=show_name, judge=lambda lines: first.pop() if first else judge(lines),
+            call=_keeping(took, kept, who_of(spec)))[1]
+        out += [f"    {len(ln)}: {ln}" + (f"  REFUSED: {why}" if why else "") for text in kept
+                for ln, _, why in hook_fit.read_choices(text, [item], lambda _: False, judge, show_name)]
+        out.append(f"--- {spec}{took[0].strip() if took else ''} "
+                   + (f"used ({len(line)}): {line}" if line else "NONE USABLE"))
+    return "\n".join(out)
+
+
+def other_report(path: Path) -> str:
+    from engine import hook_fit
+    from engine.digest_lint import hook_line
+    from engine.lead_story import MIN_SHARED
+    from engine.story_recurrence import RecurrenceIndex
+
+    digest = path.read_text(encoding="utf-8")
+    hook = hook_line(digest)
+    spent: Dict[str, float] = {}
+    show, date, judge = _checked(path, spent)
+    show_name = judge.keywords["show_name"]
+    episodes = json.loads((ROOT / TRACKERS[show]).read_text(encoding="utf-8")).get("episodes", [])
+    index = RecurrenceIndex([e for e in episodes if str(e.get("date") or "") < date])
+    tokens = StoryTokens(window_headlines(show, date))
+    old = tokens.tokens(hook)
+
+    def _told(line: str) -> bool:
+        return (len(old & tokens.tokens(line)) >= MIN_SHARED
+                or int((index.hook_match(line) or {}).get("times", 0)) > 1)
+
+    items = hook_fit.other_stories(digest, _told)
+    out = [f"\n=== {path.stem} | {len(items)} other stories | not to open on: {hook}"]
+    kept: List[str] = []
+    done = hook_fit.other_opening(digest, hook, told=_told, times=3, judge=judge, show_name=show_name,
+                                  call=_keeping(out, kept))
+    for text in kept:
+        out += [f"    {len(line)}: {line}" + (f"  REFUSED: {why}" if why else "") + f"  [{item.headline}]"
+                for line, item, why in hook_fit.read_choices(text, items, _told, judge, show_name)]
+    out.append(f"    the checker: {_spent(spent)}")
+    out.append(f"--- used ({len(done[1])}): {done[1]}\n    item 1 now: "
+               f"{hook_fit.find_lead_item(done[0]).headline}" if done else "--- NONE USABLE")
     return "\n".join(out)
 
 
@@ -354,6 +453,10 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=16, help="days at one time")
     ap.add_argument("--hooks", type=int, default=0,
                     help="shorten this many past over-long hooks instead")
+    ap.add_argument("--other", type=int, default=0,
+                    help="open this many past digests on another of their stories instead")
+    ap.add_argument("--openings", type=int, default=0,
+                    help="read this many past opening lines beside their stories instead")
     ap.add_argument("--items", action="store_true",
                     help="write the short items of past days again instead")
     ap.add_argument("--exam", action="store_true",
@@ -362,16 +465,19 @@ def main() -> int:
                     help="who sits the exam: model or model:effort, comma separated")
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, stream=sys.stdout)
-    if args.hooks:
+    writers = [m.strip() for m in args.writers.split(",") if m.strip()]
+    if args.hooks or args.other or args.openings:
         with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
-            for text in pool.map(hook_report, long_hooks(args.hooks)):
+            for text in (pool.map(hook_report, long_hooks(args.hooks)) if args.hooks
+                         else pool.map(other_report, digests(args.other)) if args.other
+                         else pool.map(lambda p: opening_report(p, writers),
+                                       digests(args.openings) + rehearsed_openings())):
                 print(text, flush=True)
         return 0
     if args.exam:
         for spec in args.checkers.split(","):
             print(exam_report(spec.strip()), flush=True)
         return 0
-    writers = [m.strip() for m in args.writers.split(",") if m.strip()]
     wanted = {d.strip() for d in args.days.split(",") if d.strip()}
     fixture = ITEMS_FIXTURE if args.items else FIXTURE
     days = [d for d in json.loads(fixture.read_text(encoding="utf-8"))["days"]

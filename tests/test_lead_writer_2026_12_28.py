@@ -275,7 +275,9 @@ class TestTheOldItemStays:
     def test_a_story_that_left_its_headline(self):
         # Bench, Nov 30: the item was one bank's upgrade; its articles told the merger.
         digest = DIGEST.replace("1. **Harbor caps rover speeds in Norland**",
-                                "1. **Brokerage upgrades Harbor shares, lifts price target on depot sales**")
+                                "1. **Brokerage upgrades Harbor shares, lifts price target on depot sales**").replace(
+            "Harbor said it limits rovers in Norland to 80 miles per hour. The letter",
+            "Ostby Securities raised its price target for the shares from 40 to 55 crowns. The letter")
         res, _ = _rewrite(digest=digest)
         assert not res.rewritten and res.digest == digest
         assert res.reason == "it no longer tells its headline"
@@ -528,6 +530,10 @@ class TestNames:
         "Booster B1088 is the oldest.", "Units in Ukraine lost their link on Tuesday.",
         "The U.S. Air Force knew.", "Lawmakers asked for a review.",
         "Besides Starship nothing flew.", "Who asked first is not known.", "Beyond Britain nobody asked.",
+        # Bench 9: the sentence on what a rule still has to settle, the item's
+        # most interesting, was "out of place: Should".
+        "Should foreign cells count, nobody knows.", "Having asked, they left.", "Rival rockets waited.",
+        "Citing cost, lawmakers asked.", "Former crews flew it.",
     ])
     def test_known(self, sentence):
         assert lw.unsupported_names(sentence, self.SOURCE) == []
@@ -540,6 +546,16 @@ class TestNames:
                          "The United Kingdom abstained.", "The United Nations took no view."):
             assert lw.unsupported_names(sentence, source) == [], sentence
         assert lw.unsupported_names("The United Nations took no view.", "The panel took no view.") == ["Nations"]
+
+    def test_a_name_with_an_ampersand(self):
+        """Four good openings on the bench were refused for "PG&E"."""
+        assert lw.unsupported_names("On Monday PG&E sent limits.", "PG&E sends each site its limits.") == []
+        assert lw.unsupported_names("On Monday PG&E sent limits.", "A utility sent limits.") == ["PG&E"]
+
+    def test_the_first_name_every_article_leaves_out(self):
+        """A missed story was left out for "Elon": its article said "Musk"."""
+        assert lw.unsupported_names("On Monday Elon Musk compared the two.", "Musk compares the two.") == []
+        assert lw.unsupported_names("On Monday Elon Musk compared the two.", "A rival compares the two.")
 
     @pytest.mark.parametrize("sentence, name", [
         ("It flew from Starbase.", "Starbase"), ("Booster B1087 is the oldest.", "B1087"),
@@ -683,6 +699,29 @@ class TestTheYear:
         assert lw.drop_year(text, DAY) == out
 
 
+class TestHouseCapitals:
+    def test_a_spoken_abbreviation_is_not_a_name(self):
+        # Item bench 5, Dec 21: a British outlet's "Nasa" went on through the notes.
+        assert lw.house_capitals("Nasa and Esa told Nato that Nasa’s crew, Nasal spray aside, is well.") == (
+            "NASA and ESA told NATO that NASA’s crew, Nasal spray aside, is well.")
+
+
+class TestMonthFirst:
+    """Item bench 9: three items took a British outlet's "On 14 November" over."""
+
+    @pytest.mark.parametrize("text, out", [
+        ("On 14 November the ship came back.", "On November 14 the ship came back."),
+        ("Teller said Thursday, 24 December, that it might.", "Teller said Thursday, December 24, that it might."),
+        ("It ran until the 5th of May 2025.", "It ran until May 5, 2025."),
+        # A count, a range and a quotation are no such date.
+        ("Harbor flew 14 November missions.", "Harbor flew 14 November missions."),
+        ("It is open from 3 to 14 November.", "It is open from 3 to 14 November."),
+        ("Teller wrote “I saw it on 15 November.”", "Teller wrote “I saw it on 15 November.”"),
+    ])
+    def test_a_date_is_said_month_first(self, text, out):
+        assert lw.month_first(text) == out
+
+
 class TestANameInTheWrongPlace:
     """Bench 3, Dec 21: a launch abandoned in Texas was told at Florida's Pad 39A,
     which the articles name for something else."""
@@ -749,6 +788,17 @@ class TestALengthOfTime:
                           self.SPACE)[0] == ""
         assert lw.uncount("The booster can come down on the droneship as early as six minutes after liftoff.",
                           self.SPACE)[0] == "The booster can come down on the droneship."
+
+    def test_a_range_goes_whole_and_takes_its_preposition_along(self):
+        # Essay bench 4, Dec 20: "glows for 5 to 12 minutes before it fades" came back as "for 5 to."
+        sky = [lw.LeadSource(1, "Sky", "A spiral", "https://sky.example/a",
+                             "The cloud can hang there from 5 to 12 minutes after the burn ends.", DAY)]
+        assert lw.uncount("The bright spiral hangs in the evening sky for 5 to 12 minutes before it fades.", sky) == (
+            "The bright spiral hangs in the evening sky.", "5 to 12 minutes before it fades")
+        assert lw.uncount("The bright spiral hangs in the evening sky for about 5-12 minutes before sunrise.", sky)[
+            0] == "The bright spiral hangs in the evening sky."
+        assert lw.uncount("The booster landed on the droneship in the Pacific Ocean within six minutes after liftoff.",
+                          self.SPACE)[0] == "The booster landed on the droneship in the Pacific Ocean."
 
     def test_ahead_is_before_what_the_sentence_is_about(self):
         # Bench, Dec 26: "Warmup can start as far as, stays on 20 minutes past that time".
@@ -1342,6 +1392,20 @@ class TestASecondDraft:
         told = "On Monday five men opened fire on the car. It took 13 shots, and the daughter was unhurt."
         assert lw.headline_told("Car stops 13 bullets in 2026, daughter unhurt", told) == 4 / 6
 
+    def test_a_headline_in_other_words_than_its_own_item(self):
+        # Rehearsal, Dec 28: "FSD Railroad Crossing Behavior to Improve" over an item on railway
+        # crossings; benches 16 to 20: "10,000 annual launches", told as launches per year.
+        headline = "Harbor units' annual outage behavior to improve"
+        old = "Harbor said the units go dark too readily at tunnels and that a repair is on its way. It gave no date."
+        draft = lw.LeadDraft(sentences=[lw.LeadSentence(
+            "On Sunday a Harbor engineer wrote that its rovers go dark far too readily near tunnels, and that a "
+            "repair is under test.", [])])
+        assert lw.headline_told(headline, draft.text) < lw.MIN_HEADLINE_TOLD
+        assert not lw.tells_headline(draft, headline)
+        assert lw.tells_headline(draft, headline, old)
+        other = "Ostby Securities raised its price target for Harbor from 40 to 55 crowns."
+        assert not lw.tells_headline(draft, headline, other)
+
     @pytest.mark.parametrize("headline, title, kind, told", [
         ("Rover back on top in race to be the coast's best-seller", None, "event", True),
         # Bench, Nov 30: the item was one bank's upgrade, the article another story.
@@ -1706,3 +1770,13 @@ class TestTheRun:
             else at < src.index("drain_stashed_claims()")
         gate = src.rfind("\n        if ", 0, at)
         assert 'getattr(config, "lead_writer", False) and not is_deep_dive' in src[gate:at]
+
+
+class TestTheBenches:
+    @pytest.mark.parametrize("name", ["lead", "item", "essay", "missed-stories"])
+    def test_one_runs_only_when_asked(self, name):
+        """Each spends xAI credit the day's shows need. Started by a push, they
+        ran 52 times on Dec 28, and would have on any branch that merged main in."""
+        import yaml
+        text = (ROOT / ".github" / "workflows" / f"{name}-bench.yml").read_text(encoding="utf-8")
+        assert list(yaml.safe_load(text)[True]) == ["workflow_dispatch"]

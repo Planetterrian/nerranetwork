@@ -96,14 +96,15 @@ class TestTeslaConfig:
     def test_content_farms_excluded(self):
         assert {"tech-insider.org", "shattered.io", "basenor.com"} <= set(self._cfg().exclude_sources)
 
-    def test_deep_dive_distinct_measured_and_claimed(self):
+    def test_deep_dive_distinct_measured_and_never_fired(self):
         # Dec 8 2026: the firing form cleared the re-telling on 1 of 9
-        # regenerations; the essay now keeps the story and the body item
-        # goes (engine/deep_dive_claim.py). The measure still records.
+        # regenerations. Dec 28 2026: the essay is written last, on what no
+        # item tells (engine/essay_writer.py), so no item goes for it either.
+        # The measure still records.
         cfg = self._cfg()
         assert "deep_dive_distinct_measure" in cfg.digest_lints
         assert "deep_dive_distinct" not in cfg.digest_lints
-        assert cfg.deep_dive_claims_item is True
+        assert cfg.essay_writer is True and cfg.deep_dive_claims_item is False
 
     def test_posts_the_clip_on_its_own_account(self):
         pub = self._cfg().publishing

@@ -285,20 +285,21 @@ class TestSmallFixes:
         # + Nov 29 2026 hook_led_sibling and hook_price_move_measure.
         # + Dec 4 2026 broad_story_told (flagship news review).
         # Dec 8 2026: the firing deep_dive_distinct is replaced by
-        # deep_dive_claims_item (engine/deep_dive_claim.py).
+        # deep_dive_claims_item (engine/deep_dive_claim.py), and that on Dec 28
+        # by essay_writer, which writes the essay last.
         assert tesla.digest_lints == [
             "broad_story_told", "hook_led_sibling", "hook_price_move_measure",
             "items_without_source", "hook_supported",
             "item_names_sourced_measure",
             "deep_dive_distinct_measure",
             "deep_dive_fetched_source"]
-        assert tesla.deep_dive_claims_item is True
+        assert tesla.essay_writer is True and tesla.deep_dive_claims_item is False
         assert tesla.x_posts_as_sources == "any" and tesla.region_allowlist == []
 
     def test_run_show_is_wired(self):
         src = (ROOT / "run_show.py").read_text(encoding="utf-8")
-        # Oct 17 2026: the run passes its article list to the context lints.
-        assert src.count("context=_lint_ctx") == 3  # Nov 8 2026: articles + past hooks + briefing
+        # Every run of the lints reads the same context: articles, past hooks, briefing.
+        assert src.count("context=_lint_ctx") == src.count("import run_digest_lints") >= 3
         assert '_lint_ctx: dict = {"articles": articles}' in src
         assert "or _lint_findings) and not is_deep_dive" in src
         assert "apply_x_source_policy(articles, _x_policy)" in src

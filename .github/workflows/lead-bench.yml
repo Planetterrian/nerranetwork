@@ -1,7 +1,7 @@
 # The lead writer on past days of the two flagships (Dec 28 2026) - see
-# scripts/lead_bench.py. Prints to the log only; writes nothing. Runs on a
-# push that changes the writer, its prompt or the bench (so a session branch
-# can read it before a merge) and on demand.
+# scripts/lead_bench.py. Prints to the log only; writes nothing. Runs only when
+# asked, on the branch it is asked for: about $1.90 of xAI credit a run, $0.25
+# for the opening lines alone.
 name: Lead writer bench
 
 on:
@@ -15,17 +15,10 @@ on:
         description: 'Side by side, writer or researcher/writer, each model or model:effort (empty = the shipped pair)'
         required: false
         default: ''
-  push:
-    branches: ['claude/**']
-    paths:
-      - engine/lead_writer.py
-      - engine/hook_fit.py
-      - shows/prompts/_shared/lead_research.txt
-      - shows/prompts/_shared/lead_writer.txt
-      - shows/prompts/_shared/lead_check.txt
-      - scripts/lead_bench.py
-      - tests/fixtures/lead_bench_2026_12.json
-      - .github/workflows/lead-bench.yml
+      openings_only:
+        description: 'Only read past opening lines beside their stories'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,13 +40,25 @@ jobs:
           requirements-file: 'requirements.txt'
           skip-checkout: 'true'
       - name: Write the lead of past days
+        if: ${{ !inputs.openings_only }}
         env:
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
           LEAD_BENCH_DAYS: ${{ inputs.days }}
           LEAD_BENCH_WRITERS: ${{ inputs.writers }}
         run: python scripts/lead_bench.py
       - name: Shorten past opening lines
-        if: ${{ !inputs.days }}
+        if: ${{ !inputs.days && !inputs.openings_only }}
         env:
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
         run: python scripts/lead_bench.py --hooks 30
+      - name: Open past episodes on another story
+        if: ${{ !inputs.days && !inputs.openings_only }}
+        env:
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+        run: python scripts/lead_bench.py --other 24
+      - name: Read past opening lines beside their stories
+        if: ${{ !inputs.days }}
+        env:
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+          LEAD_BENCH_WRITERS: ${{ inputs.writers }}
+        run: python scripts/lead_bench.py --openings 60

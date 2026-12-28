@@ -24,10 +24,11 @@ _DAY = dt.date(2026, 7, 9)
 
 _DEPTH_PILOTS = {
     # Nov 29 2026: tesla and spacex floors became thin-day tripwires
-    # (tests/test_open_names_its_story_2026_11_29.py, natural-length).
-    "tesla": 1000,
+    # (tests/test_open_names_its_story_2026_11_29.py, natural-length), and on
+    # Dec 28 lower ones: their items are written later, from their own pages.
+    "tesla": 700,
     "fascinating_frontiers": 1400,
-    "spacex": 640,
+    "spacex": 500,
     "models_agents": 1300,
 }
 
@@ -46,7 +47,9 @@ class TestDigestExpandPilots:
     def test_pilot_digest_prompt_has_depth_over_breadth(self, slug):
         path = SHOWS / "prompts" / f"{slug}_digest.txt"
         text = path.read_text(encoding="utf-8")
-        assert "DEPTH OVER BREADTH" in text, slug
+        # Dec 28 2026: SpaceX's digest lists the day's stories and the pages
+        # behind them tell them (engine/item_writer.py).
+        assert ("EVERY STORY, EACH ONCE" if slug == "spacex" else "DEPTH OVER BREADTH") in text, slug
         assert "continuity" in text.lower() or "tracked program" in text.lower()
 
     def test_news_digest_expansion_prompt_mentions_deep_dive_lever(self):

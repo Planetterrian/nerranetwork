@@ -142,15 +142,13 @@ class TestItDeclinesRatherThanHalfEdits:
 
 
 class TestWiring:
-    def test_tesla_opts_in_and_drops_the_firing_lint(self):
-        cfg = load_config(ROOT / "shows" / "tesla.yaml")
-        assert cfg.deep_dive_claims_item is True
-        assert "deep_dive_distinct" not in cfg.digest_lints
-        assert "deep_dive_distinct_measure" in cfg.digest_lints
-
-    def test_off_by_default(self):
-        cfg = load_config(ROOT / "shows" / "spacex.yaml")
-        assert cfg.deep_dive_claims_item is False
+    def test_off_where_the_essay_is_written_last(self):
+        """Dec 28 2026: engine/essay_writer.py writes Tesla's essay on what no
+        item tells. This step stands behind it until that has been read
+        (register essay-writer-2026-12-28); the two never run together."""
+        for slug in ("tesla", "spacex"):
+            cfg = load_config(ROOT / "shows" / f"{slug}.yaml")
+            assert cfg.essay_writer and not cfg.deep_dive_claims_item, slug
 
     def test_run_show_calls_it_after_the_retry_and_before_the_hook(self):
         src = (ROOT / "run_show.py").read_text()

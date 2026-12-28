@@ -270,8 +270,12 @@ class TestPromptFixes:
         assert "Imagine you bought [ETF/stock]" not in text
 
     def test_spacex_deep_dive_numbers_have_provenance(self):
+        # Dec 28 2026: the essay is written from pages on its subject
+        # (engine/essay_writer.py) and the script tells that essay, so the
+        # brief no longer allows an estimate of the script's own at all.
         pod = _read("shows/prompts/spacex_podcast.txt")
-        assert "never an estimate stated as a reported fact" in pod
+        assert ("nothing is added from memory: no number, no cause, no design detail, "
+                "no example, no forecast") in pod
         assert "an X post replying to a user is never that source" in _read(
             "shows/prompts/spacex_digest.txt")
 

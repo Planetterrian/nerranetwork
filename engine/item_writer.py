@@ -112,20 +112,31 @@ def item_candidates(item: LeadItem, items: Sequence[LeadItem], articles: Sequenc
     another item cites stays with that item unless the two tell one story, one
     the lead is written from (*leads*, their addresses) stays with the lead,
     and any other goes to the item whose headline it shares most with: two
-    posts on one feature were told twice from one page (Dec 27 2026)."""
+    posts on one feature were told twice from one page (Dec 27 2026). An
+    article that no item's headline claims goes to the item whose own words
+    hold the most of its headline: the digest call had put a deadline from it
+    into an item that credits another page, and the new text, written from
+    that page alone, lost the deadline (Dec 28 2026)."""
     own = {_norm_url(u) for u in item.urls}
     others = {_norm_url(u) for o in items if o.start != item.start
               and not _one_story(item, o, tokens) for u in o.urls} | leads
+    heads = [tokens.tokens(o.headline) for o in items]
+    said = [head | tokens.tokens(o.body) for head, o in zip(heads, items)]
 
     def _nearest(article: dict) -> bool:
         title = tokens.tokens(str(article.get("title") or ""))
-        shared = [len(title & tokens.tokens(o.headline)) for o in items[1:]]
-        best = max(shared, default=0)
-        return best >= MIN_SHARED and items[1 + shared.index(best)].start == item.start
+        for least, words in ((MIN_SHARED, [frozenset()] + heads[1:]), (STRONG_SHARED, said)):
+            shared = [len(title & w) for w in words]
+            best = max(shared)
+            if best >= least:
+                return items[shared.index(best)].start == item.start
+        return False
 
     free = [a for a in articles
             if _url(a) in own or (_url(a) not in others and _nearest(a))]
-    return lead_candidates(item, free, None, tokens)[:MOST_CANDIDATES]
+    found = lead_candidates(item, free, None, tokens)
+    by_words = [a for a in free if not a.get("recurrence_exempt") and not any(a is f for f in found)]
+    return (found + by_words)[:MOST_CANDIDATES]
 
 
 def _worth_it(res: LeadRewrite, item: LeadItem) -> str:

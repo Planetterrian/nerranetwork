@@ -362,6 +362,17 @@ class TestTheRetryKeepsTheLead:
             _LEAD_FIRST, _LEAD_MOVED, story, StoryTokens([]), window, arts) == [
                 "lead_story_moved", "hook_recurrence"]
 
+    def test_a_retry_that_lost_stories_is_refused(self):
+        from run_show import _retry_lead_regressions
+        more = "".join(f"\n{n}. **Story number {n}: Outlet {n}**\n   It has a fact.\n"
+                       f"   Source: [s](https://s.example/{n})\n" for n in range(3, 9))
+        full, shorter, thin = _LEAD_FIRST + more, _LEAD_FIRST + more[:more.index("\n7.")], _LEAD_FIRST
+
+        def lost(retry):
+            return _retry_lead_regressions(full, retry, self._story(), StoryTokens([]), None, [])
+        assert lost(shorter) == [], "six of eight: a retold story may fold into one"
+        assert lost(thin) == ["stories_lost"]
+
     def test_a_retold_hook_that_is_news_today_or_told_once_passes(self):
         from run_show import _retry_lead_regressions
         live = [{"title": "Chip factory opens in Ohio", "story_outlets": LIVE_MIN_OUTLETS}]
@@ -514,9 +525,12 @@ class TestPrompts:
         assert "never supplied from memory or by inference" in d
         assert "an entry there that reports a different event is told as its own story" in d
         assert "passes the selection rules, it is usually the lead" in d
-        # Every other item keeps the pinned count.
-        assert "as many sentences as the source gives distinct facts, at most six" in d
-        assert "Item 1, the lead, follows THE LEAD, TOLD WHOLE instead of the count here." in d
+        assert "Item 1, the lead, follows THE LEAD, TOLD WHOLE" in d
+
+    def test_every_other_item_has_a_count_of_its_own(self):
+        assert "as many sentences as the source gives distinct facts, at most six" in _p("tesla_digest.txt")
+        # SpaceX lists the stories; their pages are read afterwards.
+        assert "Every other item is one or two sentences:" in _p("spacex_digest.txt")
 
     @pytest.mark.parametrize("name", ["spacex_podcast.txt", "tesla_podcast.txt"])
     def test_the_script_tells_the_lead_whole(self, name):
@@ -527,10 +541,50 @@ class TestPrompts:
         # where the digest had the post sharing the film.
         assert "Its facts keep the item's order and the item's links" in p
 
+    @pytest.mark.parametrize("name", ["spacex_podcast.txt", "tesla_podcast.txt"])
+    def test_the_script_says_who_the_opening_line_meant_and_rounds_its_figures(self, name):
+        """The first real Tesla episode of Dec 28: the hook sold "a private
+        buyer", and the story began on a name and that person's club, never
+        saying that this was the buyer. It read 2,975,910 and $32,299.88 out in full."""
+        p = _p(name)
+        assert "the name comes in that sentence, tied to the very word the line used for them" in p
+        # The Dec 28 rehearsals: "Ukraine is the country where Space X...", "the
+        # National Highway Traffic Safety Administration is the agency on the case".
+        assert "whoever or whatever that line left unnamed" not in p
+        assert "no sentence is there only to say who someone or where something is" in p
+        assert "one with more than three digits that matter is rounded" in p
+
+    def test_teslas_last_word_is_about_tesla(self):
+        # Dec 28: "Uber's early-February report is the next read on its rides business".
+        assert "a next step of Tesla's own, or a decision about Tesla" in _p("tesla_podcast.txt")
+
+    @pytest.mark.parametrize("slug", ["spacex", "tesla"])
+    def test_a_link_shortener_is_no_publisher(self, slug):
+        from engine.config import load_config
+        from engine.utils import exclude_sources_for, is_excluded_source
+        never = exclude_sources_for(load_config(ROOT / "shows" / f"{slug}.yaml"))
+        assert is_excluded_source({"source_name": "Howl.Link", "url": "https://t.co/0Z"}, never)
+        assert not is_excluded_source({"source_name": "SpaceX (X)", "url": "https://t.co/0Z"}, never)
+
     def test_spacex_counts_the_lead_then_seven(self):
         d = _p("spacex_digest.txt")
         assert "### Top News (the lead told whole, then up to seven more items)" in d
         assert "8–10 items" not in d
+
+    def test_spacex_gives_every_story_an_article_tells_a_page(self):
+        """The Dec 28 rehearsal numbered three stories and gave eleven one
+        line; only a numbered item has its page read (engine/item_writer.py).
+        Asked for every story as an item at full length, the digest call told
+        six stories and dropped eight: it lists them, and the pages tell them."""
+        d = _p("spacex_digest.txt")
+        assert "is a numbered item, up to eight in Top News and the xAI, Grok, X and Cursor ones" in d
+        assert "a story that you leave out of the list is lost to the listener" in d
+        assert "an item is never lengthened here" in d
+        for asks_for_length in ("over 10 thin ones", "Extract every concrete fact", "may run up to eight sentences"):
+            assert asks_for_length not in d
+        for title in ("## Community Buzz\n", "\n### AI & Compute\n"):
+            block = d.split(title, 1)[1].split("━━", 1)[0]
+            assert "in the Top News format (numbered from 1, the headline in bold on that line" in block
 
     def test_tesla_counts_the_lead_then_nine_and_caps_also_today(self):
         d = _p("tesla_digest.txt")
