@@ -501,6 +501,26 @@
     }
   }
 
+  /**
+   * What to say to an address that is on file and gets no email (Dec 28
+   * 2026), or null. The Worker names it in `standing`: "confirm", it had
+   * unsubscribed and has been sent a link that starts its email again;
+   * "stopped", we cannot send to it. Both read "You're on the list" until
+   * then, and nothing ever came.
+   */
+  function heldUp(data) {
+    var standing = data && data.standing;
+    if (standing === 'confirm') {
+      return { state: 'ok', button: 'Check your email',
+        text: 'One more step: open the link in the email we’ve sent you, and your emails start.' };
+    }
+    if (standing === 'stopped') {
+      return { state: 'error', button: 'Try again',
+        text: 'We can’t send email to that address. Try another one, or write to hello@nerranetwork.com.' };
+    }
+    return null;
+  }
+
   function bind(form) {
     if (form.getAttribute('data-nn-subscribe-bound') === '1') return;
     form.setAttribute('data-nn-subscribe-bound', '1');
@@ -615,6 +635,20 @@
           window.location = redirect;
           return;
         }
+        var held = heldUp(r.data);
+        if (held) {
+          // In another language the form's own labels say it ("check your
+          // mail", "try again"): a new sentence needs a native reader first.
+          var english = pageIsEnglish();
+          var sent = held.state === 'ok';
+          btn.disabled = sent;
+          btn.textContent = english ? held.button : sent ? L.done : L.error;
+          if (english) {
+            statusElOrMake(form);
+            say(form, held.text, held.state);
+          }
+          return;
+        }
         if (soft) {
           btn.textContent = form.getAttribute('data-label-done') || 'Saved ✓';
           say(form, L.softDone, 'ok');
@@ -650,7 +684,8 @@
           offerLatestEmail(form, list, soft);
         }
       }).catch(function () {
-        btn.textContent = L.error;
+        // A Personal band's data-label-error is a whole sentence, said below.
+        btn.textContent = soft ? 'Try again' : L.error;
         btn.disabled = false;
         var errText = form.getAttribute('data-label-status-error');
         if (errText && !soft) say(form, errText, 'error');
@@ -684,6 +719,7 @@
     fireSoftPersonalInterestSubmit;
   window.NNSubscribe.latestEmailDays = latestEmailDays;
   window.NNSubscribe.offerLatestEmail = offerLatestEmail;
+  window.NNSubscribe.heldUp = heldUp;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

@@ -598,6 +598,13 @@
         });
     }
 
+    // Dec 28 2026: this said "occasional updates", and since Nov 1 the gallery
+    // list is sent Nerra Daily, every morning.
+    var GATE_TITLE = 'Your email to download';
+    var GATE_BODY = 'Full-size images come free with Nerra Daily, one email a ' +
+        'morning with the day’s stories. Enter your email once and you can ' +
+        'download any image.';
+
     function ensureGateModal() {
         var m = $('.nn-gate-modal');
         if (m) return m;
@@ -609,11 +616,8 @@
         m.innerHTML = (
             '<div class="nn-gate-card">' +
                 '<button type="button" class="nn-gate-close" aria-label="Close">×</button>' +
-                '<h2 class="nn-gate-title">One-time email to download</h2>' +
-                '<p class="nn-gate-body">Originals are gated behind a ' +
-                    'free email subscription. We&rsquo;ll send you ' +
-                    'occasional Nerra Network updates and you can ' +
-                    'download any image at full resolution from then on.</p>' +
+                '<h2 class="nn-gate-title">' + GATE_TITLE + '</h2>' +
+                '<p class="nn-gate-body">' + GATE_BODY + '</p>' +
                 '<form class="nn-gate-form" data-mode="subscribe">' +
                     '<label><span class="nn-vh">Email</span>' +
                         '<input type="email" required placeholder="you@example.com" ' +
@@ -622,7 +626,7 @@
                     '<button type="submit" class="nn-btn nn-gate-submit">Subscribe &amp; download</button>' +
                 '</form>' +
                 '<p class="nn-gate-fineprint">By subscribing you agree to ' +
-                    'receive emails from Nerra Network. Unsubscribe any time. ' +
+                    'receive Nerra Daily by email. Unsubscribe any time. ' +
                     '<a href="#" class="nn-gate-toggle">Already subscribed? Sign in instead.</a>' +
                 '</p>' +
                 '<p class="nn-gate-error" hidden></p>' +
@@ -671,11 +675,8 @@
             toggle.textContent = 'Don’t have an account? Subscribe instead.';
         } else {
             form.setAttribute('data-mode', 'subscribe');
-            title.textContent = 'One-time email to download';
-            body.innerHTML = 'Originals are gated behind a ' +
-                'free email subscription. We’ll send you ' +
-                'occasional Nerra Network updates and you can ' +
-                'download any image at full resolution from then on.';
+            title.textContent = GATE_TITLE;
+            body.textContent = GATE_BODY;
             submit.textContent = 'Subscribe & download';
             toggle.textContent = 'Already subscribed? Sign in instead.';
         }

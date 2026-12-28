@@ -2282,9 +2282,10 @@ var NN = (function () {
   // (the address's Buttondown tags). A failure leaves a plain sentence.
   function showEmail(e) {
     if (!e) { return; }
-    el('nn-email-form').hidden = false;
-    // "off" since Dec 28 2026: an account made in the app may start with no email.
-    var freq = el('nn-email-' + e.frequency) || el('nn-email-daily');
+    el('nn-email-form').hidden = !!e.stopped;
+    // "off" since Dec 28 2026: an account made in the app may start with no
+    // email. An address that gets none shows Never, whatever it once chose.
+    var freq = el('nn-email-' + (e.subscribed ? e.frequency : 'off')) || el('nn-email-daily');
     if (freq) { freq.checked = true; }
     var on = {};
     (e.shows || []).forEach(function (s) { on[s] = true; });
@@ -2292,7 +2293,8 @@ var NN = (function () {
       i.checked = !!on[i.value];
     });
     el('nn-email-status').textContent = e.subscribed ? ''
-      : 'This address is not subscribed to email right now. Saving here does not resubscribe it; join again from the newsletter form to get Nerra Daily.';
+      : e.stopped ? 'We can’t send email to this address. Write to {{ contact_email }} and we’ll sort it out.'
+      : 'This address gets no Nerra Daily email at the moment. Choose how often, then save, and it starts.';
     el('nn-email-status').hidden = !!e.subscribed;
   }
   function loadEmail() {
@@ -2829,18 +2831,22 @@ var NN = (function () {
       var freq = document.querySelector('input[name="nn-email-freq"]:checked');
       var shows = [].map.call(document.querySelectorAll('input[name="nn-email-show"]:checked'),
         function (i) { return i.value; });
+      var often = freq ? freq.value : 'daily';
       btn.disabled = true; btn.textContent = 'Saving…';
       fetch(API + '/api/account/email', {
         method: 'POST', credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ shows: shows, frequency: freq ? freq.value : 'daily' }),
+        body: JSON.stringify({ shows: shows, frequency: often, subscribe: often !== 'off' }),
       })
         .then(function (r) { return r.json().then(function (d) { if (!r.ok) { throw d; } return d; }); })
         .then(function (d) {
-          showEmail(d.email);
-          el('nn-email-status').textContent = d.email && d.email.frequency === 'off'
-            ? 'Saved. You get no Nerra Daily email. To start it again, choose how often here.'
-            : 'Saved. The next email follows these settings.';
+          var e = d.email;
+          showEmail(e);
+          if (!e || !e.stopped) {
+            el('nn-email-status').textContent = e && (e.frequency === 'off' || !e.subscribed)
+              ? 'Saved. You get no Nerra Daily email. To start it again, choose how often here.'
+              : 'Saved. The next email follows these settings.';
+          }
           el('nn-email-status').hidden = false;
         })
         .catch(function (d) {
