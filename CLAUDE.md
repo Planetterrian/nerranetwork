@@ -1192,7 +1192,7 @@ Register `shorts-storyboard-2026-12-28`, `hook-short-full-motion-2026-12-28`; gu
 ### The long-form body: each story its own pictures (Dec 1 2026)
 
 Register `long-form-story-body-2026-12-01`; guards `tests/test_story_body_2026_12_01.py`.
-**`engine/story_body.py` owns the body's story plan** (`youtube.long_form_story_body`: off|ab|on, ships off): shots by airtime, a story never shows another story's picture, the label is `engine.titles.STORY_LABEL_MAX` via `fit_first_clause`.
+**`engine/story_body.py` owns the body's story plan** (`youtube.long_form_story_body`: off|ab|on): shots by airtime, a story never shows another story's picture, the label is `engine.titles.STORY_LABEL_MAX` via `fit_first_clause`. **Read a change to its writer in Actions "Scene bench" first.**
 
 ### The long-form follows the audio; X gets a clean clip; reach is read (Nov 8, 14 2026)
 

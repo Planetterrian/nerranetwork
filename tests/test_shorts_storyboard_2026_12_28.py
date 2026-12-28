@@ -737,6 +737,12 @@ class TestReadouts:
                  for i in range(22)]
         cell = storyboard_shift(self._reach(before + after))["cells"]["en_hook"]
         assert cell["held_points_by_show"] == 7.0 and cell["verdict"] == "holds_longer"
+        # It went live in the middle of Dec 28's slate: that day's new Shorts
+        # are on neither side.
+        same_day = [_short(str(start - dt.timedelta(days=1)), avp=99, pictures="story")] * 5
+        mixed = storyboard_shift(self._reach(before + after + same_day))["cells"]["en_hook"]
+        assert mixed["shows"]["s"]["before"]["n"] == 22
+        assert mixed["held_points_by_show"] == 7.0
         # Not called on a handful, and the clips arm is another question.
         few = storyboard_shift(self._reach(before + after[:12]))["cells"]["en_hook"]
         assert few["verdict"] is None
