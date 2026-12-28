@@ -9657,7 +9657,8 @@ def _publish_youtube(
             grok_images_generated += result.images_generated
             grok_image_failures.extend(result.failures)
             grok_image_widths.extend(getattr(result, "widths", []) or [])
-            grok_image_lights.extend(getattr(result, "lights", []) or [])
+            if aspect == "16:9":  # the long-form's, the ones that were dark
+                grok_image_lights.extend(getattr(result, "lights", []) or [])
             if not result.scene_set.is_fallback and len(result.scene_set) >= 2:
                 # Grok-generated images are royalty-free under xAI's
                 # terms; we still credit the model in the description
@@ -10337,6 +10338,13 @@ def _publish_youtube(
         except Exception as exc:  # noqa: BLE001 — the drawn pictures stay
             logger.warning("Real photographs skipped: %s", exc)
             _long_photos = None
+
+    # The share of the long-form's cuts that show a frame it has already shown,
+    # about 0.65 until Dec 28 2026 (register picture-for-every-cut-2026-12-28).
+    _cut_pictures = [str(p) for p, _s in (_visual_plan or {}).get("scene_schedule") or []]
+    if len(_cut_pictures) >= 2:
+        result["long_form_repeat_share"] = round(
+            1 - len(set(_cut_pictures)) / len(_cut_pictures), 3)
 
     # ---- Long-form motion opening (Dec 1 2026, engine/long_form_motion.py) ----
     # Proposal 6 of the Nov 29 video review: the first seconds of the EN

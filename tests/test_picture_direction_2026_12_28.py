@@ -10,7 +10,9 @@ draws them, which draws what it is told to leave out.
 """
 from __future__ import annotations
 
+import datetime as dt
 import io
+import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -23,8 +25,8 @@ sys.path.insert(0, str(ROOT))
 from engine import grok_imagine, scene_briefs  # noqa: E402
 from engine.config import load_config  # noqa: E402
 
-DIRECTED = ("ai_chips", "mag7", "models_agents", "modern_investing", "omni_view",
-            "planetterrian", "spacex", "tesla", "unintended_consequences")
+DIRECTED = ("ai_chips", "first_principles", "mag7", "models_agents", "modern_investing",
+            "omni_view", "planetterrian", "spacex", "tesla", "unintended_consequences")
 
 
 def _yt(**over):
@@ -147,3 +149,64 @@ class TestHowLightAPictureIs:
             work_dir=tmp_path, episode_num=1, prompts=["a", "b", "c"],
             fallback_cover=cover, max_workers=1)
         assert [round(v, -1) for v in got.lights] == [40, 120, 200]
+
+
+class TestWhatTheDashboardReads:
+    """Three numbers in docs/experiments.yaml, from each episode's counters."""
+
+    TODAY = dt.date(2027, 1, 12)
+
+    def _episodes(self, root, slug, counters, *, days_ago=1):
+        """One episode of *slug* for each of *counters*."""
+        show = root / "digests" / slug
+        show.mkdir(parents=True, exist_ok=True)
+        first = len(list(show.glob("metrics_ep*.json"))) + 1
+        day = self.TODAY - dt.timedelta(days=days_ago)
+        for n, found in enumerate(counters, start=first):
+            (show / f"{slug}_Ep{n:03d}_{day:%Y%m%d}.md").write_text("# x\n", encoding="utf-8")
+            (show / f"metrics_ep{n:03d}.json").write_text(
+                json.dumps({"counters": found}), encoding="utf-8")
+
+    def _read(self, root):
+        import scripts.generate_dashboard as gd
+
+        return gd._long_form_picture_metrics(root, self.TODAY)
+
+    def test_the_three_of_them(self, tmp_path):
+        self._episodes(tmp_path, "mag7", [{"grok_image_light": v} for v in (60, 95, 100)])
+        self._episodes(tmp_path, "ai_chips", [{"grok_image_light": v} for v in (92, 130)])
+        # A show that was never dark says nothing about whether the dark ones are lighter.
+        self._episodes(tmp_path, "tesla", [{"grok_image_light": 200}] * 9)
+        self._episodes(tmp_path, "spacex", [
+            {"real_photos_long": ["a"], "long_form_story_body": "story_body",
+             "long_form_repeat_share": share} for share in (0.1, 0.0, 0.3)])
+        self._episodes(tmp_path, "fascinating_frontiers", [
+            # Looked, and no story named anything in the library.
+            {"real_photos_long": [], "long_form_story_body": "story_body_on",
+             "long_form_repeat_share": 0.05},
+            {"real_photos_long": ["b"], "long_form_story_body": "story_body",
+             "long_form_repeat_share": 0.2},
+            # The old way, which is not what is being judged.
+            {"real_photos_long": ["b"], "long_form_story_body": "story_body_control",
+             "long_form_repeat_share": 0.7}])
+        assert self._read(tmp_path) == {"picture_light_median_14d": 95,
+                                        "real_photo_long_share_14d": 0.83,
+                                        "long_form_repeat_share_14d": 0.1}
+
+    def test_too_few_or_too_old_is_no_number(self, tmp_path):
+        self._episodes(tmp_path, "mag7", [{"grok_image_light": 95}] * 4)
+        self._episodes(tmp_path, "mag7", [{"grok_image_light": 95}] * 5, days_ago=20)
+        self._episodes(tmp_path, "spacex", [{}] * 6)  # nothing measured is not a zero
+        assert set(self._read(tmp_path).values()) == {None}
+        assert set(self._read(tmp_path / "nothing").values()) == {None}
+
+    def test_each_is_recorded_and_published(self):
+        run_show = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        recorded = (ROOT / "engine" / "pipeline.py").read_text(encoding="utf-8")
+        for key in ("long_form_repeat_share", "real_photos_long", "grok_image_light"):
+            assert f'result["{key}"]' in run_show and f'"{key}"' in recorded
+        # Before anything can move on the schedule: a clip in place of the first
+        # picture is not a repeat, and a photograph is not one either.
+        share = run_show.index('result["long_form_repeat_share"]')
+        assert run_show.index("import weave") < share < run_show.index(
+            "from engine import long_form_motion as _lfm")

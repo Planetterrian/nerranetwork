@@ -485,6 +485,10 @@ def record_youtube_outcomes(
         for key in ("real_photos_long", "real_photos_short"):
             if youtube_urls.get(key) is not None:
                 metrics.record(key, [str(i) for i in youtube_urls[key]])
+        # Dec 28 2026 — the share of the long-form's cuts that repeat a frame.
+        if youtube_urls.get("long_form_repeat_share") is not None:
+            metrics.record("long_form_repeat_share",
+                           float(youtube_urls["long_form_repeat_share"]))
         # Shorts-only scene saving (July 2026): 16:9 scenes are only worth
         # generating when a long-form video is actually produced.
         if "scene_long_form_produced" in youtube_urls:

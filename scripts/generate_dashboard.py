@@ -2393,6 +2393,49 @@ def _episode_counter_shares(root: Path, anchor_d: _dt.date, days: int = 7,
     }
 
 
+#: The shows whose pictures were darkest in December 2026.
+_DARK_SHOWS = ("models_agents", "mag7", "modern_investing", "ai_chips")
+_PHOTO_SHOWS = ("fascinating_frontiers", "spacex")
+
+
+def _long_form_picture_metrics(root: Path, anchor_d: _dt.date, days: int = 14,
+                               min_n: int = 5) -> Dict[str, Any]:
+    """What the long-forms of the last *days* showed (Dec 28 2026), from the
+    per-episode counters: how light the pictures of the four darkest shows are,
+    the share of Fascinating Frontiers and SpaceX long-forms with a real
+    photograph in them, and the share of a story-arm long-form's cuts that
+    repeat a frame. Null under *min_n* episodes, never 0."""
+    cutoff = anchor_d - _dt.timedelta(days=days)
+    lights: List[float] = []
+    photos: List[bool] = []
+    repeats: List[float] = []
+    digests = root / "digests"
+    for show_dir in (sorted(digests.iterdir()) if digests.is_dir() else []):
+        if not show_dir.is_dir():
+            continue
+        for ep, d in _episode_dates_from_digests(show_dir).items():
+            if d < cutoff:
+                continue
+            counters = (_load_json(show_dir / f"metrics_ep{ep:03d}.json") or {}).get(
+                "counters") or {}
+            if show_dir.name in _DARK_SHOWS and counters.get("grok_image_light") is not None:
+                lights.append(float(counters["grok_image_light"]))
+            if show_dir.name in _PHOTO_SHOWS and isinstance(
+                    counters.get("real_photos_long"), list):
+                photos.append(bool(counters["real_photos_long"]))
+            if (counters.get("long_form_story_body") in ("story_body", "story_body_on")
+                    and counters.get("long_form_repeat_share") is not None):
+                repeats.append(float(counters["long_form_repeat_share"]))
+    return {
+        "picture_light_median_14d": (
+            round(sorted(lights)[len(lights) // 2]) if len(lights) >= min_n else None),
+        "real_photo_long_share_14d": (
+            round(sum(photos) / len(photos), 2) if len(photos) >= min_n else None),
+        "long_form_repeat_share_14d": (
+            round(sorted(repeats)[len(repeats) // 2], 2) if len(repeats) >= min_n else None),
+    }
+
+
 def _loudness_in_spec_share(lufs: List[float], min_n: int) -> Optional[float]:
     """Share of readings within ``PUBLISHED_LOUDNESS_LUFS ± LOUDNESS_TOLERANCE_LU``;
     None under ``min_n`` readings."""
@@ -2798,6 +2841,7 @@ def _experiment_live_metrics(root: Path) -> Dict[str, Any]:
     # slates) and how many a same-model retry recovered.
     out.update(_pinned_model_metrics(root, anchor_d))
     out.update(_episode_counter_shares(root, anchor_d))
+    out.update(_long_form_picture_metrics(root, anchor_d))
     out.update(_voices_live_metrics(root))
     out.update(_script_stage_p95_metrics(root, anchor_d))
     out.update(_editorial_score_live_metrics(root))
