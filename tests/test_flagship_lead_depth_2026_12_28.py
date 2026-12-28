@@ -530,6 +530,27 @@ class TestPrompts:
         # where the digest had the post sharing the film.
         assert "Its facts keep the item's order and the item's links" in p
 
+    @pytest.mark.parametrize("name", ["spacex_podcast.txt", "tesla_podcast.txt"])
+    def test_the_script_says_who_the_opening_line_meant_and_rounds_its_figures(self, name):
+        """The first real Tesla episode of Dec 28: the hook sold "a private
+        buyer", and the story began on a name and that person's club, never
+        saying that this was the buyer. It read 2,975,910 and $32,299.88 out in full."""
+        p = _p(name)
+        assert "whoever or whatever that line left unnamed is named there as exactly that" in p
+        assert "one with more than three digits that matter is rounded" in p
+
+    def test_teslas_last_word_is_about_tesla(self):
+        # Dec 28: "Uber's early-February report is the next read on its rides business".
+        assert "a next step of Tesla's own, or a decision about Tesla" in _p("tesla_podcast.txt")
+
+    @pytest.mark.parametrize("slug", ["spacex", "tesla"])
+    def test_a_link_shortener_is_no_publisher(self, slug):
+        from engine.config import load_config
+        from engine.utils import exclude_sources_for, is_excluded_source
+        never = exclude_sources_for(load_config(ROOT / "shows" / f"{slug}.yaml"))
+        assert is_excluded_source({"source_name": "Howl.Link", "url": "https://t.co/0Z"}, never)
+        assert not is_excluded_source({"source_name": "SpaceX (X)", "url": "https://t.co/0Z"}, never)
+
     def test_spacex_counts_the_lead_then_seven(self):
         d = _p("spacex_digest.txt")
         assert "### Top News (the lead told whole, then up to seven more items)" in d

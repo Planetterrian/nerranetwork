@@ -21,7 +21,7 @@ item; the counts only say where to look.
     python scripts/lead_bench.py --exam                        # what the checker catches
     python scripts/lead_bench.py --hooks 30                    # over-long opening lines
 
-``--items`` runs ``engine/item_writer.py`` on ten of those days instead
+``--items`` runs ``engine/item_writer.py`` on eleven days instead
 (``tests/fixtures/item_bench_2026_12.json``): every short item with its
 published text, its sources, the text written from them and what the checks
 removed. ``--exam`` hands the checker sentences whose fault is known, and more
@@ -242,7 +242,7 @@ def items_report(day: dict) -> str:
 
     show, date = day["show"], day["date"]
     spent: Dict[str, float] = {}
-    digest = (ROOT / day["digest"]).read_text(encoding="utf-8")
+    digest = day.get("digest_text") or (ROOT / day["digest"]).read_text(encoding="utf-8")
     story = next((story_of(d) for d in json.loads(FIXTURE.read_text(encoding="utf-8"))["days"]
                   if (d["show"], d["date"]) == (show, date)), None)
     t0 = time.time()

@@ -3,7 +3,7 @@
 
 ``engine/missed_stories.py`` compares a finished digest with the day's list of
 articles and adds the stories it left out. This bench runs that step on the
-twelve days of the essay bench (SpaceX Daily and Tesla Shorts Time, Dec 16 - 27
+thirteen days of the essay bench (SpaceX Daily and Tesla Shorts Time, Dec 16 - 28
 2026) and prints, for each: what the episode told, one line each, the stories
 named with their articles, and what became of them: a numbered item, a sentence
 in Also Today, or left out and why. Read the added stories first: would a
@@ -51,6 +51,7 @@ def headlines_before(show: str, date: str, days: int = 7) -> List[str]:
 
 def report(day: dict, most: int, whole_list: bool) -> str:
     show, date = day["show"], day["date"]
+    config = load_config(ROOT / "shows" / f"{show}.yaml")
     digest = (ROOT / day["digest"]).read_text(encoding="utf-8")
     articles = [dict(a) for a in day["articles"]]
     spent: Dict[str, float] = {}
@@ -61,8 +62,8 @@ def report(day: dict, most: int, whole_list: bool) -> str:
     t0 = time.time()
     try:
         done = ms.complete(
-            digest, show_name=day["show_name"], beat=load_config(ROOT / "shows" / f"{show}.yaml").description,
-            episode_date=dt.date.fromisoformat(date), articles=articles, most=most,
+            digest, show_name=day["show_name"], beat=config.description,
+            episode_date=dt.date.fromisoformat(date), articles=articles, most=most or config.missed_stories,
             tokens=StoryTokens(window_headlines(show, date)), recent=headlines_before(show, date),
             ask=caller(lw.ask_researcher, lw.RESEARCHER, spent), fetch_more=partial(lw.read_more, pages=ms.PAGES))
     except Exception as exc:  # noqa: BLE001 - a bench reports, never raises
@@ -76,7 +77,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--days", default=os.getenv("MISSED_BENCH_DAYS") or "",
                     help="show:date, comma separated (default: every day)")
-    ap.add_argument("--most", type=int, default=3, help="stories one run may add")
+    ap.add_argument("--most", type=int, default=0,
+                    help="stories one run may add (default: the show's own missed_stories)")
     ap.add_argument("--list", action="store_true", help="print every listed article too")
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, stream=sys.stdout)

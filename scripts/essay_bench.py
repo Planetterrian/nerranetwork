@@ -2,8 +2,8 @@
 """Try the essay writer on past days before a change to it ships.
 
 ``engine/essay_writer.py`` writes a flagship's closing analysis from pages
-that explain its subject. This bench runs the step on twelve past days of
-SpaceX Daily and Tesla Shorts Time (Dec 16 - 27 2026,
+that explain its subject. This bench runs the step on thirteen past days of
+SpaceX Daily and Tesla Shorts Time (Dec 16 - 28 2026,
 ``tests/fixtures/essay_bench_2026_12.json``) and prints, for each: the
 published essay, the questions the first call asked and which of them was
 answered, the pages the search found, the new essay sentence by sentence with
@@ -37,8 +37,10 @@ sys.path.insert(0, str(ROOT))
 
 from engine import essay_writer as ew  # noqa: E402
 from engine import lead_writer as lw  # noqa: E402
+from engine.config import load_config  # noqa: E402
 from engine.content_tracker import ContentTracker  # noqa: E402
 from engine.lead_story import StoryTokens  # noqa: E402
+from engine.utils import drop_excluded_titles, exclude_sources_for, exclude_title_patterns_for  # noqa: E402
 from scripts.lead_bench import TRACKERS, _spent, caller, told_lines, window_headlines  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "essay_bench_2026_12.json"
@@ -54,6 +56,7 @@ def recent_essays(show: str, date: str) -> List[str]:
 
 def report(day: dict) -> str:
     show, date = day["show"], day["date"]
+    config = load_config(ROOT / "shows" / f"{show}.yaml")
     asked: List[str] = []
     searched: List[str] = []
     spent: Dict[str, float] = {}
@@ -65,8 +68,11 @@ def report(day: dict) -> str:
 
     def _search(question: str, words: str) -> List[dict]:
         t0 = time.time()
-        pages = ew.search_pages(question, words)
-        searched.append(f"{len(pages)} page(s) in {time.time() - t0:.0f} s for: {words}")
+        found = ew.search_pages(question, words)
+        pages, never = drop_excluded_titles(
+            found, exclude_title_patterns_for(config), sources=exclude_sources_for(config))
+        searched.append(f"{len(pages)} page(s) in {time.time() - t0:.0f} s for: {words}"
+                        + (f" ({never} of a site the show never cites)" if never else ""))
         return pages
 
     t0 = time.time()
