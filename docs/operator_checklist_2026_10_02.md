@@ -224,9 +224,9 @@ free saving.
     audio; ask for the script when you want them.
 18. **SpaceX Ep117 recorded zero claims** on 10-01 — a read of its
     digest against its sources, or let the flag-mode week answer it.
-19. **Buttondown tag audit.** Dispatch `buttondown-tag-subscriber.yml`
-    in `list-all` mode once to settle which subscribers carry which
-    tags; the `/tags` endpoint cannot say.
+19. **Buttondown tag audit.** Done Dec 28 2026: `buttondown-tag-subscriber.yml`
+    in `check` mode counts who is on the list and who carries no tag. The
+    `list-all` mode this item named is gone, because it printed readers.
 20. **Two secrets/variables to confirm:** `PERSONAL_BATCH_DISPATCH_TOKEN`
     (so the Nerra Personal build follows the edition instead of waiting
     for its late cron) and the repo variable `SCHEDULER_STATUS_URL` (so

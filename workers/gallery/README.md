@@ -9,9 +9,9 @@ and is consumed by `assets/js/gallery.js` on the static site.
 
 | Method | Path | Auth | Behaviour |
 |---|---|---|---|
-| POST | `/api/subscribe` | none | Body `{email, list?, source?}`. Subscribes via Buttondown, sets a 90-day HttpOnly Secure SameSite=Lax JWT cookie, returns `200 {ok:true}`. See **Subscribe lists** below. |
+| POST | `/api/subscribe` | none | Body `{email, list?, source?}`. Subscribes via Buttondown, sets a 90-day HttpOnly Secure SameSite=Lax JWT cookie, returns `200 {ok:true}`. An address on file that gets no email adds `standing`: `confirm` (a link is in its inbox) or `stopped` (we cannot mail it). See **Subscribe lists** below. |
 | GET, POST | `/api/login` | none | `?email=...`, or `{"email":"..."}` in the body of a POST (the app, so the address is never part of a URL). If the address is subscribed in Buttondown, sends a magic-link email via Resend (15-min TTL). Always 200 (no enumeration). |
-| GET | `/api/magic` | none | `?token=...`. Verifies the magic-login JWT, issues the 90-day cookie, 302 to `/gallery.html`. |
+| GET | `/api/magic` | none | `?token=...`. Verifies the magic-login JWT, issues the 90-day cookie, 302 to `/account.html` (`next` may add campaign tags and a place on the page). An expired link goes to `/login.html?link=expired`. |
 | GET | `/api/download` | cookie | `?key=<r2_object_key>`. Verifies the cookie + per-email revocation blacklist (Item 3), fetches the R2 object via the bound bucket, streams it back with `Content-Disposition: attachment`. |
 | GET | `/api/health` | none | Liveness ping. `200 {ok:true}`. |
 

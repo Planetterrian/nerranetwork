@@ -52,7 +52,7 @@ LIVE = "https://api.nerranetwork.com"
 
 #: Worker setting -> the environment variable that carries its value here.
 COPIES = {
-    # Restricted; checked first with `stripe_key_ok`.
+    # Restricted; checked first with `stripe_key_problem`.
     "STRIPE_SECRET_KEY": "STRIPE_SECRET_KEY",
     # Fine-grained: Actions read and write on the private batch repo only,
     # which is exactly what the Worker's on-demand builds need.
@@ -135,7 +135,10 @@ def stripe_key_problem(key: str) -> str:
     "may not" and "no such customer" is "may". Nothing is made."""
     probes = (("open the billing page", "POST", "/billing_portal/sessions",
                {"customer": "cus_nerra_permission_probe"}),
-              ("read a membership", "GET", "/subscriptions/sub_nerra_permission_probe", None))
+              ("read a membership", "GET", "/subscriptions/sub_nerra_permission_probe", None),
+              # Deleting an account cancels its plan (workers/gallery/src/app.ts).
+              ("cancel a membership", "POST", "/subscriptions/sub_nerra_permission_probe",
+               {"metadata[probe]": "1"}))
     for what, method, path, form in probes:
         status, _ = stripe(method, path, key, form)
         if status in (401, 403):

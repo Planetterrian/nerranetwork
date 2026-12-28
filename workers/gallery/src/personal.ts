@@ -2229,7 +2229,7 @@ export async function handleEmailSync(request: Request, env: Env): Promise<Respo
 // name, city, email or feed token, so the public repo's show runs can hold
 // the token that reads it. A member with fewer than two chosen shows counts
 // toward the starter lineup, exactly as the feed builder will build them.
-// Accepts PERSONAL_DEMAND_TOKEN (this endpoint only) or the full admin token.
+// Accepts PERSONAL_DEMAND_TOKEN (the counts-only token) or the full admin token.
 
 export function countShowDemand(records: MemberRecord[]): Record<string, number> {
   const demand: Record<string, number> = {};

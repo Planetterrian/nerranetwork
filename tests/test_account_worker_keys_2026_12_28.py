@@ -30,12 +30,12 @@ class World:
     def __init__(self):
         self.settings: dict[str, str] = {"JWT_SECRET": "x"}
         self.pages: list[dict] = []
-        self.refuses: dict[str, int] = {}     # path fragment -> status
+        self.refuses: dict[str, int] = {}     # part of "METHOD url" -> status
         self.writes: list[tuple[str, str]] = []
 
     def call(self, method, url, token, *, form=None, body=None, basic=False):
         for fragment, status in self.refuses.items():
-            if fragment in url and not (method == "GET" and "configurations" in url):
+            if fragment in f"{method} {url}" and not (method == "GET" and "configurations" in url):
                 return status, {}
         path = url.split(".com", 1)[1]
         if "/workers/scripts/" in url:
@@ -104,10 +104,13 @@ def test_a_key_put_there_by_hand_stays_until_a_refresh(world):
     assert world.settings["STRIPE_SECRET_KEY"] == "stripe-value"
 
 
-@pytest.mark.parametrize("status,said", [(403, "may not open the billing page"),
-                                         (503, "did not say whether it may open")])
-def test_a_key_that_cannot_open_the_billing_page_is_not_handed_over(world, capsys, status, said):
-    world.refuses["/billing_portal/sessions"] = status
+@pytest.mark.parametrize("path,status,said", [
+    ("/billing_portal/sessions", 403, "may not open the billing page"),
+    ("/billing_portal/sessions", 503, "did not say whether it may open"),
+    # The app must be able to delete an account, and that cancels its plan.
+    ("POST https://api.stripe.com/v1/subscriptions/", 403, "may not cancel a membership")])
+def test_a_key_that_cannot_serve_members_is_not_handed_over(world, capsys, path, status, said):
+    world.refuses[path] = status
     assert mod.main([]) == 1
     assert "STRIPE_SECRET_KEY" not in world.settings
     assert world.settings["GITHUB_DISPATCH_TOKEN"] == "gh-value"
