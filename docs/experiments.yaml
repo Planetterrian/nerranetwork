@@ -12537,7 +12537,10 @@ experiments:
       episodes, is refused on a lead-story show when it moves the most-carried
       story off item 1 or brings back a retold hook the original's hook did
       not have (run_show._retry_lead_regressions); lead_told_at_first_digest
-      records where the first digest told it.
+      records where the first digest told it. Since lead-writer-2026-12-28
+      item 1 is written again on its own, and lead_item_words and
+      lead_item_outlets_cited read it after that; the item before it is in
+      lead_writer_words_before and lead_writer_facts_before.
       Guards tests/test_flagship_lead_depth_2026_12_28.py. ⚠️ AUDIO.
   - id: render-grade-mask-2026-12-28
     title: "The video grade's vignette drawn as a mask: the same picture in about a quarter less render time"
@@ -12642,7 +12645,12 @@ experiments:
       errors aired, or an episode is lost to it. Else INCONCLUSIVE.
     baseline: >
       Sixteen past lead days (four or more outlets, Nov 28 - Dec 27) on the
-      bench: BENCH_LINE
+      bench, run 52247658939: 15 of the 16 rewritten, from a median of 100
+      words and 4 facts as aired to 248 words and 10 facts, resting on a median
+      of 3 outlets and telling 13 of the 20 facts found; 38 s and $0.054 an
+      episode. An over-long opening line: 26 of the 30 latest had a usable
+      shorter version. As aired, Nov 28 - Dec 27, item 1 cited a median of 2
+      outlets on SpaceX and 1 on Tesla on lead days.
     readout_plan: >
       lead_writer_rewritten, lead_writer_reason, lead_writer_facts_told,
       lead_writer_facts_found, lead_writer_facts_before, lead_writer_facts_after,

@@ -63,10 +63,12 @@ _LIMIT_BEFORE_RE = re.compile(
     re.IGNORECASE)
 #: What keeps a plan a plan and a claim a claim (lower case: May is a month).
 _OPEN_RE = re.compile(
-    r"\b(?:could|may|might|would|should|will|plans?|planned|planning|propos\w+|aims?|aiming|seeks?|"
-    r"seeking|hopes?|expects?|expected|targets?|targeting|reportedly|alleged(?:ly)?|likely|possibl[ey]|"
+    r"\b(?:could|may|might|would|should|plans?|planned|planning|propos\w+|aims?|aiming|seeks?|seeking|"
+    r"hopes?|expects?|expected|targets?|targeting|reportedly|alleged(?:ly)?|likely|possibl[ey]|"
     r"potential(?:ly)?|consider(?:s|ing)|weigh(?:s|ing)|prepar(?:es|ing)|estimates?|forecasts?|wants?|"
-    r"intends?|if|says?|said|claims?|claimed|according|(?:set|due|ready|scheduled|moves?|moving) to)\b")
+    r"intends?|if|says?|said|claims?|claimed|according|(?:moves?|moving) to)\b")
+#: Still to come, and stated as settled: more than a plan, less than done.
+_AHEAD_RE = re.compile(r"\b(?:will|(?:set|due|ready|scheduled) to)\b")
 _NOT_RE = re.compile(
     r"\b(?:not|no|never|nor|cannot|fail(?:s|ed)?|den(?:y|ies|ied)|refus(?:es|ed)|"
     r"reject(?:s|ed)?|block(?:s|ed)?|halt(?:s|ed)?|delay(?:s|ed)?)\b|n['’]t\b", re.IGNORECASE)
@@ -159,9 +161,12 @@ def misfit(line: str, hook: str, story: str) -> str:
     for clause in _CLAUSE_RE.split(hook):
         if len(words & _content(clause)) < SAME_CLAUSE_WORDS:
             continue
-        for kept, what in ((_OPEN_RE, "certain"), (_NOT_RE, "done")):
-            if kept.search(clause) and not kept.search(line):
-                return f"makes {what} what the hook did not"
+        if _OPEN_RE.search(clause) and not _OPEN_RE.search(line):
+            return "makes certain what the hook did not"
+        if _AHEAD_RE.search(clause) and not (_AHEAD_RE.search(line) or _OPEN_RE.search(line)):
+            return "makes done what is still ahead"
+        if _NOT_RE.search(clause) and not _NOT_RE.search(line):
+            return "makes done what the hook did not"
     return ""
 
 

@@ -92,6 +92,16 @@ class TestWhatAShorterLineMaySay:
         wrong = misfit(line, hook, hook)
         assert why in wrong if why else wrong == ""
 
+    def test_a_target_is_not_a_forecast(self):
+        # Bench 14: "will target more ... than the planet produces" came back as "will top".
+        assert "certain" in misfit("Tesla and SpaceX confirmed a $16.8 billion first phase for Terafab that "
+                                   "will top the planet's annual AI compute output.", self.CHIPS, self.CHIPS)
+        assert "certain" in misfit("Tesla will file for a California driverless permit by March.")
+        ahead = "Tesla will open 40 new Supercharger sites in Norway before the end of the summer."
+        assert "ahead" in misfit("Tesla opened 40 new Supercharger sites in Norway this summer.", ahead, ahead)
+        assert misfit("Tesla is set to open 40 new Supercharger sites in Norway by the end of summer.",
+                      ahead, ahead) == ""
+
     def test_winning_approval_is_being_approved(self):
         line = ("Tesla won European approval for hands-free city lane changes after showing 79 percent fewer "
                 "emergency braking events than manual driving.")
