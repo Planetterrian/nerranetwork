@@ -215,15 +215,60 @@ def map_cut(script: str, transcript: dict,
         end = _line_start_after(script, transcript, first, after, start_a)
         if end is None:
             return None
-        prev_b, start_b = end
-        cut_from = (prev_a + start_a) / 2.0
-        cut_to = (prev_b + start_b) / 2.0
+        cut_from, cut_to = _edges_in_the_pauses((prev_a, start_a), end)
         if start_a > MAP_START_MAX_S or not (CUT_MIN_S <= cut_to - cut_from <= CUT_MAX_S):
             return None
         return round(cut_from, 3), round(cut_to, 3)
     except Exception as exc:  # noqa: BLE001 — never block a render
         logger.warning("Short map cut skipped: %s", exc)
         return None
+
+
+#: An edge sits no further than this from the word it follows or precedes. A
+#: gap longer than twice it is not a pause: Whisper wrote no words over some
+#: speech, and the middle of the hole cut the first 3.5 s of a story away
+#: (Omni View Ep264, Dec 12 2026).
+_EDGE_MAX_S = 0.75
+#: How many words an edge may move to stand where a sentence starts.
+_EDGE_SNAP_WORDS = 2
+#: A word that closes a sentence; never "U.S." or an initial.
+_CLOSING_WORD_RE = re.compile(r"[^\W\d_]{3,}[.!?…][\"'”’)]*$")
+
+
+def _edges_in_the_pauses(before: Tuple[float, float],
+                         after: Tuple[float, float]) -> Tuple[float, float]:
+    """``(cut_from, cut_to)`` from the ``(previous word's end, next word's
+    start)`` around each edge: the middle of each pause, so the splice keeps
+    one natural sentence gap."""
+    (prev_a, start_a), (prev_b, start_b) = before, after
+    return (start_a - min((start_a - prev_a) / 2.0, _EDGE_MAX_S),
+            prev_b + min((start_b - prev_b) / 2.0, _EDGE_MAX_S))
+
+
+def _at_a_sentence(words: List[dict], anchor: Tuple[float, float],
+                   line: str) -> Tuple[float, float]:
+    """*anchor*, the start of *line*, moved to the sentence start within two
+    words of it when the word it stands on is not the line's own first word.
+
+    The line matcher counts letters, and a story that opens on a number
+    ("The seventeen-story Ship" heard as "The 17th story ship") put its start
+    one word early: the hook Short of three episodes in a month kept the
+    map's last word, "dive." or "follow.", before its story."""
+    at = next((i for i, w in enumerate(words)
+               if float(w.get("start", 0.0)) >= anchor[1] - 0.001), None)
+    if at is None:
+        return anchor
+    heard = dub_norm(words[at].get("word", ""))
+    written = dub_norm((line.split() or [""])[0])
+    if (str(words[at - 1].get("word", "")).strip().endswith((".", "!", "?"))
+            or SequenceMatcher(None, heard, written, autojunk=False).ratio() >= 0.6):
+        return anchor
+    for step in range(1, _EDGE_SNAP_WORDS + 1):
+        for i in (at + step, at - step):
+            if 0 < i < len(words) and _CLOSING_WORD_RE.search(
+                    str(words[i - 1].get("word", "")).strip()):
+                return float(words[i - 1].get("end", 0.0)), float(words[i].get("start", 0.0))
+    return anchor
 
 
 def _line_start_after(script, transcript, first, after, map_start):
@@ -236,10 +281,10 @@ def _line_start_after(script, transcript, first, after, map_start):
     """
     from engine import story_breaks as sb
 
+    words = [w for seg in transcript.get("segments") or [] for w in seg.get("words") or []]
     anchors, unmatched = sb.boundary_anchors(script, [first, after], transcript)
     if not unmatched and len(anchors) == 2:
-        return anchors[1]
-    words = [w for seg in transcript.get("segments") or [] for w in seg.get("words") or []]
+        return _at_a_sentence(words, anchors[1], sb.script_lines(script)[after])
     need = after - first
     for i, w in enumerate(words):
         if float(w.get("start", 0.0)) < map_start - 0.01:
@@ -388,9 +433,7 @@ def identity_cut(script: str, transcript: dict) -> Optional[Tuple[float, float]]
         end = _line_start_after(script, transcript, ident, after, start_a)
         if end is None:
             return None
-        prev_b, start_b = end
-        cut_from = (prev_a + start_a) / 2.0
-        cut_to = (prev_b + start_b) / 2.0
+        cut_from, cut_to = _edges_in_the_pauses((prev_a, start_a), end)
         if (start_a > MAP_START_MAX_S
                 or not (CUT_MIN_S <= cut_to - cut_from <= IDENTITY_CUT_MAX_S)):
             return None
@@ -454,8 +497,11 @@ def spliced_short_source(final_mp3: Path, transcript_path: Path, work_dir: Path,
         subprocess.run(
             splice_audio_cmd(final_mp3, audio, cut_from + audio_offset, cut_to + audio_offset),
             check=True, timeout=300, capture_output=True)
-        tx.write_text(json.dumps(splice_transcript(transcript, cut_from, cut_to)),
-                      encoding="utf-8")
+        spliced = splice_transcript(transcript, cut_from, cut_to)
+        # The caption builder respells names against the whole script, which
+        # it can only line up with the whole transcript.
+        spliced["spliced"] = {"source": str(transcript_path), "cut": [cut_from, cut_to]}
+        tx.write_text(json.dumps(spliced), encoding="utf-8")
         return audio, tx, round(cut_to - cut_from, 2)
     except Exception as exc:  # noqa: BLE001 — never block a render
         logger.warning("Short map splice skipped (the Short keeps the map): %s", exc)

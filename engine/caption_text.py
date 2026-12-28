@@ -71,6 +71,22 @@ def _initial_flags(script: str) -> List[bool]:
     return flags
 
 
+def _names_elsewhere(tokens: Sequence[str], initial: Sequence[bool]) -> frozenset:
+    """Words of the script that carry a capital in the middle of a sentence
+    and are never written without one: names, wherever they stand.
+
+    A name opening a sentence was never respelled, because its capital could
+    be the sentence's own: "Kutryk has now logged ..." was captioned
+    "Kutrick" three lines after "Joshua Kutryk" had been put right."""
+    capital, small = set(), set()
+    for token, opens in zip(tokens, initial):
+        if token[:1].islower():
+            small.add(_norm(token))
+        elif not opens and token[:1].isupper():
+            capital.add(_norm(token))
+    return frozenset(capital - small)
+
+
 def _is_name(token: str, initial: bool) -> bool:
     if re.search(r"[a-z]\.(com|org|net|ca|io|ai)$", token.lower()):
         return True   # a web address ("nerranetwork.com")
@@ -380,6 +396,8 @@ def correct_words(words: Sequence[str], script: str,
     initial = _initial_flags(script)
     if not words or not stoks:
         return out, swaps
+    names = _names_elsewhere(stoks, initial)
+    initial = [f and _norm(t) not in names for t, f in zip(stoks, initial)]
     wn = [_norm(w) for w in words]
     sn = [_norm(s) for s in stoks]
     sm = difflib.SequenceMatcher(None, wn, sn, autojunk=False)
@@ -463,7 +481,13 @@ def captioned_transcript(transcript_path, script: Optional[str], out_dir=None,
     builders only. The timings are the transcript's own; a swapped run's
     later words are folded into its first word (that word's end moves to the
     run's end). With no script, no swap, or any failure the original path
-    comes back unchanged."""
+    comes back unchanged.
+
+    A copy with the map cut out (``engine.short_furniture``) says what it was
+    cut from. It is respelled whole and cut again: against the script, the
+    missing sentences pulled the alignment out of step around the join, and
+    the first names of the story ("a Neil Menon" for Anil Menon) stayed as
+    Whisper heard them."""
     import json
     import logging
     from pathlib import Path
@@ -473,7 +497,19 @@ def captioned_transcript(transcript_path, script: Optional[str], out_dir=None,
         if not script or transcript_path is None:
             return transcript_path, 0
         src = Path(transcript_path)
+        out = Path(out_dir) if out_dir else src.parent
+        dst = out / f"{src.stem}_captions.json"
         data = json.loads(src.read_text(encoding="utf-8"))
+        cut = data.get("spliced") or {}
+        if cut.get("source") and Path(cut["source"]).exists():
+            from engine.short_furniture import splice_transcript
+            whole, n = captioned_transcript(cut["source"], script, out, lang)
+            if not n:
+                return transcript_path, 0
+            data = splice_transcript(
+                json.loads(Path(whole).read_text(encoding="utf-8")), *cut["cut"])
+            dst.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            return dst, n
         segments = data.get("segments") or []
         flat = []
         for seg in segments:
@@ -504,9 +540,7 @@ def captioned_transcript(transcript_path, script: Optional[str], out_dir=None,
             seg["text"] = join_split_text(" ".join(
                 str(w.get("word", "")).strip() for w in ws
                 if isinstance(w, dict)).strip())
-        out = Path(out_dir) if out_dir else src.parent
         out.mkdir(parents=True, exist_ok=True)
-        dst = out / f"{src.stem}_captions.json"
         dst.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         return dst, len(swaps)
     except Exception as exc:  # noqa: BLE001 — captions fall back to Whisper's words
