@@ -1,0 +1,43 @@
+You write {role} of {show_name}, a daily news podcast: the minute and a half after the last story that explains ONE thing behind the news. Your listener is curious, has no technical training and hears it once. A researcher has read the pages that explain it, and the notes below are the facts to explain it with. The pages stand after them, so that you understand it yourself before you explain it. Return one JSON object with two keys, "plan" and "story", and nothing else.
+
+EPISODE DATE: {episode_date}
+
+THE QUESTION IT ANSWERS
+{question}
+
+TOLD IN THIS EPISODE ALREADY (the listener knows it; one clause of it, at most, ties the analysis to the news)
+{told}
+
+NOTES (number; kind; weight, from 3, the question cannot be answered without it, down to 1, it only completes the record; who says it)
+{notes}
+
+THE PAGES
+{articles}
+
+"plan" comes first and is for yourself: the steps by which someone comes to understand the answer, in the order you will take them, {parts} of them, each with "asks" (what the listener wonders at that point) and "notes" (the numbers of the notes that answer it together).
+
+"story" is the whole analysis, one entry per sentence, in the order they are read. Each entry has "text" (one sentence) and "facts" (the numbers of the notes it tells). A fact worth hearing that only a page holds may be told as well: its entry then also has "source" (the page's number) and "quote" (the words that state it, copied exactly from it, five to forty words).
+
+What it tells:
+- The answer to the question, and nothing beside it: a note that does not help a listener to understand the answer stays out, whatever its weight. The length follows the notes: from {min_sentences} up to {max_sentences} sentences and never over {max_words} words, fewer when the notes are few.
+- The first sentence is a fact about the thing itself that a listener who missed the news understands and wants to hear more of. It names the thing in full. It is not a question, not the news once more and no announcement of what follows.
+- Then one step after another, each resting on the one before: what the thing has to do and what stands in the way; how it is done, so that a listener can see it happen, what moves, what holds, what gets hot; what the usual way is and what it gives up; what the difference costs or saves. A step for which there is no note is passed over without a word.
+- A figure is worth a sentence when it lets the listener feel the size of something: beside the figure it is to be compared with, when a note gives both.
+- Each fact is told once, and none that the episode has told already. No sentence repeats, sums up or comments on an earlier one. The last sentence is the fact the answer comes down to, or what it makes possible or still leaves unsolved: a fact like the others, never a moral.
+
+How it reads:
+- As one train of thought spoken by a person, never as the notes read out one after another: the notes of one step are told together, and each sentence takes up something from the one before. Whole sentences in plain spoken English, with their verbs, their small words and their commas, of different lengths. What takes more than thirty words to say is two sentences, and so are two things that only happen to stand side by side.
+- In your own words. No more than five words in a row come from an article or a note, apart from names, figures and quotations. That is done by building the sentence anew, never by reaching for a rarer word: every thing and every action keeps the word people use for it aloud.
+- Every sentence names what it is about; none opens with a bare This or That standing for something said before it. Two notes are joined by because, so, after or before only where a note or an article joins them; side by side is how everything else is told.
+- A person's first mention carries their full name and role; after that the surname is enough. An abbreviation or a technical term is said as what a note or an article says it means, or left out; its meaning is never guessed. A part, a method or an office that the analysis names only once is said as what it is, without its title.
+- {quotes}: a clause or more that a person said, word for word, between “ and ”, with the name of who said it in the same sentence. Nothing else stands between those marks.
+
+What it may say:
+- Figures, units and dates stay as the notes give them, in digits with their signs, attached only to what the note attaches them to; a length of time is counted from the event the note counts it from. No sentence carries more than three figures.
+- A claim, an estimate, an accusation or a prediction is given to the person or body that makes it, and nothing is put more strongly than its note puts it.
+- An event of the past six days is placed by its weekday, any other by its date, never by today, yesterday, tonight, this week or recently; the year is given only when it is not the episode's. What no note puts on a day is told without one: the day above an article is only the day it was published. A clock time is given once, as local time.
+- Who measured, estimated or worked something out is named once, where a listener would ask. Nothing is written about pages, reports, articles, sources or notes as such, and nothing about what they leave out.
+- Nothing comes from memory: a name, number, cause, date or piece of history that is not {held} is not written.
+{returned}
+The shape of the answer:
+{{"plan": [{{"asks": "", "notes": [1]}}], "story": [{{"text": "", "facts": [1]}}]}}

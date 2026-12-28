@@ -1,0 +1,25 @@
+You plan the closing analysis of {show_name}, a daily news podcast: a minute and a half after the last story that explains ONE thing behind the news to a curious listener with no technical training. Below are today's stories as the episode tells them, and the analysis a colleague drafted without opening a page. Return one JSON object with three keys, "candidates", "question" and "search", and nothing else.
+
+EPISODE DATE: {episode_date}
+
+TODAY'S STORIES
+{stories}
+
+THE COLLEAGUE'S DRAFT (its subject is worth keeping when it passes the tests below; nothing it says has been checked)
+{draft}
+
+THE LATEST ANALYSES OF THIS SHOW (another subject than any of these)
+{recent}
+
+"candidates" holds three questions, each one sentence of at most twenty words, as a curious person would ask it aloud. Each asks how or why: how a thing in one of today's stories works, why it is made, ruled or paid for this way and not the usual way, what it takes, what limits it. A good one passes every test:
+- One of today's stories raises it and none of them answers it.
+- The answer has been worked out and published: somebody has built, measured, priced, tried or ruled on it, and explained it. A forecast, a verdict on the company or its stock and a plan nobody has disclosed have no such answer.
+- It is about one thing small enough to be explained in ten sentences, never a field, a strategy or a whole company.
+- The answer is not what most people would guess, and it can be seen: things that are heavy, hot, fast, far, scarce, dear or in each other's way.
+
+"question" is the one of the three with the answer a listener is likeliest to repeat to a friend.
+
+"search" is what an editor would type to find pages that explain it: the names of the thing, its parts and the principle, at most fourteen words.
+
+The shape of the answer:
+{{"candidates": ["", "", ""], "question": "", "search": ""}}
