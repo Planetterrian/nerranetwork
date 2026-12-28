@@ -2246,6 +2246,7 @@ _RUNDOWN_X = 120
 _RUNDOWN_WRAP_INDENT = 44
 _LONG_SUBSCRIBE_FONTSIZE = 34
 _STORY_LABEL_FONTSIZE = 30
+_STORY_LABEL_LINE_H = 53
 
 
 def _has_overlays(overlays: Optional[dict]) -> bool:
@@ -2327,23 +2328,26 @@ def _long_form_overlays_stage(
 
     # Story labels (Dec 1 2026, engine/story_body.py): the chapter title,
     # small, where its card was, for the whole of its story. The text was
-    # fitted whole by engine.titles before it got here.
+    # fitted whole by engine.titles before it got here; a long one takes a
+    # second row (Dec 28 2026, engine.titles.story_label_rows).
     for s0, e0, ltext in overlays.get("story_labels") or []:
+        from engine.titles import story_label_rows
+
         s0, e0 = float(s0), float(e0)
-        ltext = " ".join(str(ltext or "").split())
-        if not ltext or e0 - s0 < 2.0:
+        if e0 - s0 < 2.0:
             continue
-        out = _next()
-        chain += (
-            f";{label}drawtext=fontfile='{font_path}':"
-            f"text='{_drawtext_escape(ltext)}':"
-            f"fontsize={_STORY_LABEL_FONTSIZE}:fontcolor=white:"
-            f"x=24:y=112:"
-            f"box=1:boxcolor=black@0.5:boxborderw=12:"
-            f"alpha='clip((t-{s0:.2f})/0.4,0,1)*clip(({e0:.2f}-t)/0.4,0,1)':"
-            f"enable='between(t,{s0:.2f},{e0 + 0.05:.2f})'{out}"
-        )
-        label = out
+        for i, row in enumerate(story_label_rows(str(ltext or ""))):
+            out = _next()
+            chain += (
+                f";{label}drawtext=fontfile='{font_path}':"
+                f"text='{_drawtext_escape(row)}':"
+                f"fontsize={_STORY_LABEL_FONTSIZE}:fontcolor=white:"
+                f"x=24:y={112 + i * _STORY_LABEL_LINE_H}:"
+                f"box=1:boxcolor=black@0.5:boxborderw=12:"
+                f"alpha='clip((t-{s0:.2f})/0.4,0,1)*clip(({e0:.2f}-t)/0.4,0,1)':"
+                f"enable='between(t,{s0:.2f},{e0 + 0.05:.2f})'{out}"
+            )
+            label = out
 
     frag, label = _picture_labels_stage(
         label, overlays.get("picture_labels"), sizes=_LONG_LABEL_SIZES,

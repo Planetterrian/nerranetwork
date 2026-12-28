@@ -41,6 +41,7 @@ from engine.chapters import (  # noqa: E402
     parse_chapters,
 )
 from engine.grok_imagine import extract_story_headlines  # noqa: E402
+from engine.titles import HEADLINE_CHAPTER_TITLE_MAX  # noqa: E402
 
 MARKERS = [
     {"pattern": r"This is Test Show", "title": "Introduction", "where": "start"},
@@ -114,10 +115,15 @@ class TestTheLeadHasAChapter:
         # drowned in Bihar while collecting festival" on five desks), and a
         # spoken sentence is a title only when it fits whole. No lead
         # chapter is better than a fragment.
-        assert len(HOOK) > 60
+        long_hook = HOOK + ", the largest of its kind in the southwest"
+        assert len(long_hook) > HEADLINE_CHAPTER_TITLE_MAX
+        ch = parse_chapters(_script(), MARKERS, story_headlines=[long_hook],
+                            min_chapters=2)
+        assert not any(long_hook.startswith(t) for t in _titles(ch))
+        # Dec 28 2026: a hook of up to a chapter title's length is whole.
         ch = parse_chapters(_script(), MARKERS, story_headlines=[HOOK],
                             min_chapters=2)
-        assert not any(HOOK.startswith(t) for t in _titles(ch))
+        assert HOOK in _titles(ch)
 
     def test_a_lead_with_no_headline_and_a_short_hook_takes_it_whole(self):
         short = "Tesla plans sixteen new Superchargers in Somerset"
@@ -142,9 +148,11 @@ class TestTitlesAreNeverFragments:
 
     def test_a_clipped_headline_ends_on_a_clause_boundary(self):
         h = "Tesla applies for sixteen Supercharger stalls on former motorhome site in Somerset"
-        # Oct 14 2026: the budget is 80, so the clause cut lands one clause
-        # later; at the Oct 8 budget of 60 it is the shorter form.
-        assert _clip_title(h) == "Tesla applies for sixteen Supercharger stalls on former motorhome site"
+        # At a budget of 80 the clause cut lands one clause later than at the
+        # Oct 8 budget of 60; at the budget chapters use it ships whole.
+        assert _clip_title(h) == h
+        assert _clip_title(h, 80) == (
+            "Tesla applies for sixteen Supercharger stalls on former motorhome site")
         assert _clip_title(h, 60) == "Tesla applies for sixteen Supercharger stalls"
 
     def test_no_placeholder_and_no_ellipsis_titles_from_the_fallback(self):
@@ -196,11 +204,11 @@ class TestCommittedEpisodesReplay:
 
     def test_tesla_628_lead_is_a_chapter(self):
         titles = self._replay("tesla_shorts_time", "*Ep628_20261008", "tesla.yaml")
-        # Oct 17 2026: the lead's headline ("Tesla applies for sixteen
-        # Supercharger stalls on former motorhome site in Somerset", 82
-        # chars) no longer fits whole, and a headline is never clipped — the
-        # lead keeps its chapter under the digest's own section name.
-        assert titles[1] == "Top 12 News Items"
+        # The lead's headline is 82 characters. Clipped until Oct 17 2026,
+        # then replaced by the section's name ("Top 12 News Items"); whole
+        # since Dec 28 2026.
+        assert titles[1] == ("Tesla applies for sixteen Supercharger stalls on "
+                             "former motorhome site in Somerset")
 
     def test_uc_136_chapters_are_its_segments(self):
         titles = self._replay("unintended_consequences", "*Ep136_20261008",

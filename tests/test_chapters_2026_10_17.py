@@ -119,7 +119,7 @@ def _by_title(chapters, title):
 
 class TestWholeTitles:
     LONG = ("Luxury estate in South Africa has off-grid home fitted with 86 solar "
-            "panels and 5 Tesla Powerwalls")
+            "panels and 5 Tesla Powerwalls, and a second house going up beside it")
     HOOK = ("A South African estate runs entirely off-grid on five Powerwalls paired "
             "with eighty six solar panels")
 
@@ -136,12 +136,13 @@ class TestWholeTitles:
                        char_start=0, char_end=sum(len(ln) for ln in lines))
 
     def test_an_over_budget_lead_headline_is_never_clipped(self):
-        assert len(self.LONG) > HEADLINE_CHAPTER_TITLE_MAX
+        hook = self.HOOK + " on a hill outside Cape Town"
+        assert min(len(self.LONG), len(hook)) > HEADLINE_CHAPTER_TITLE_MAX
         lines = self._lines()
-        found = _lead_story_split(lines, self._head(lines), [self.HOOK, self.LONG],
+        found = _lead_story_split(lines, self._head(lines), [hook, self.LONG],
                                   whole_only=True)
         assert found is None  # no title that fits, no fallback: no lead chapter
-        found = _lead_story_split(lines, self._head(lines), [self.HOOK, self.LONG],
+        found = _lead_story_split(lines, self._head(lines), [hook, self.LONG],
                                   whole_only=True, fallback_title="Top 12 News Items")
         assert found and found[2] == "Top 12 News Items"
 
@@ -317,7 +318,7 @@ class TestOct17Slate:
         chapters, script, digest, *_ = _replay("tesla", "tesla_shorts_time", "*Ep637_20261017")
         titles = [c.title for c in chapters]
         assert "Luxury estate in South Africa has off-grid home fitted" not in titles
-        assert not any(t.startswith("History Says Tesla Stock") for t in titles)
+        assert "History Says Tesla Stock Swings Hard on Earnings. It Has Moved 8%" not in titles
         heads = [_whole_title(h) for h in extract_story_headlines(digest, 12)]
         for t in titles:
             assert len(t) <= HEADLINE_CHAPTER_TITLE_MAX

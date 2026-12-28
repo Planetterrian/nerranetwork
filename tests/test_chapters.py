@@ -1010,7 +1010,7 @@ class TestLongHeadlinesStillTitleChapters:
                "matter. The foreign minister called the Chinese actions at the "
                "Pacific Islands forum bullying, and the criticism landed.")
         title = _best_headline_for_segment(seg, [self.HOOK, self.TAIWAN], set())
-        # Oct 14 2026: the budget is HEADLINE_TITLE_MAX (80) — a 76-char
+        # Oct 14 2026: the budget is HEADLINE_TITLE_MAX — a 76-char
         # headline ships whole; at 60 it had shipped as "…criticizes Chinese
         # actions", one of the clipped titles the Oct 13 review named.
         assert title == self.TAIWAN
@@ -1027,9 +1027,9 @@ class TestLongHeadlinesStillTitleChapters:
 
     def test_clip_title_drops_dangling_function_words(self):
         from engine.chapters import _clip_title
-        # Oct 14 2026: the default budget is 80 (HEADLINE_TITLE_MAX); the 60
-        # case is pinned explicitly.
-        assert _clip_title(self.NIGERIA) == (
+        # The budgets are pinned: at HEADLINE_TITLE_MAX this one is whole.
+        assert _clip_title(self.NIGERIA) == self.NIGERIA
+        assert _clip_title(self.NIGERIA, 80) == (
             "Nigerian forces report killing over 1,000 militants and rescuing hundreds")
         assert _clip_title(self.NIGERIA, 60) == "Nigerian forces report killing over 1,000 militants"
         assert _clip_title("Short headline stays") == "Short headline stays"
