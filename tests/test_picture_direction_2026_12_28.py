@@ -57,6 +57,12 @@ class TestTheDirection:
         style = yt.grok_image_descriptor.lower()
         for word in ("no ", "never", "without", "screen", "server", "dark", "dramatic", "software"):
             assert word not in style, (slug, word)
+        # It is a look, never a list of things: Tesla's named "factories, roads
+        # and charging", and every picture of Dec 28, a family's street and a
+        # mountain road included, had a smoking plant and a row of chargers
+        # behind its car.
+        for thing in ("vehicle", "factor", "road", "charg", "building", "people", "rocket"):
+            assert thing not in style, (slug, thing)
 
     def test_only_the_writers_of_scenes_read_it(self):
         """The drawing prompt takes the plain style line, at every call."""

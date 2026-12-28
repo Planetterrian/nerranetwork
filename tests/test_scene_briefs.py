@@ -386,6 +386,8 @@ class TestNothingToRead:
         "Tidy desk with an open notebook showing crossed-out lines in daylight",
         "Stack of printed papers on a desk with one sheet marked, crisp window light",
         "Accounting software interface on a laptop screen inside an empty office",
+        "A teacher spreading answer cards on a table in a sunny classroom, close view",
+        "A runner holding up a score card beside a red track in strong daylight",
     ])
     def test_a_scene_that_would_have_to_be_read_is_refused(self, scene):
         assert not sb._brief_ok(sb._clean_brief(scene))
@@ -395,6 +397,21 @@ class TestNothingToRead:
             "A childlike drawing of three labeled garments pinned to a kitchen wall.")
         assert clean == "A childlike drawing of three garments pinned to a kitchen wall"
         assert sb._brief_ok(clean)
+
+    @pytest.mark.parametrize("raw, clean", [
+        # What the instructions call it is not part of the picture.
+        ("Poster: a red train crossing a stone viaduct above a green valley at noon",
+         "a red train crossing a stone viaduct above a green valley at noon"),
+        ("Opening poster shot - a white rocket on its pad under a clear morning sky.",
+         "a white rocket on its pad under a clear morning sky"),
+        ("Poster hung on a brick wall beside a bicycle in bright sun, wide view",
+         "Poster hung on a brick wall beside a bicycle in bright sun, wide view"),
+        # Words in brackets are drawn as words.
+        ("Three wooden tokens (yes, choice, score) rolling down a hill in bright sun",
+         "Three wooden tokens rolling down a hill in bright sun"),
+    ])
+    def test_notes_to_the_painter_are_not_painted(self, raw, clean):
+        assert sb._clean_brief(raw) == clean
 
     @pytest.mark.parametrize("scene", [
         "Engineer holding a printed circuit board under a bench lamp in a workshop",
