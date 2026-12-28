@@ -8726,6 +8726,10 @@ def _write_essay(x_thread, config, metrics, *, articles, tokens, content_tracker
         return x_thread, []
     claims_mod.restore_stashed_claims(lw.merge_ledger(
         claims_mod.peek_stashed_claims(), result.old_text, result.new_text, result.entries))
+    from engine.digest_lint import deep_dive_item_containment
+    nearest = deep_dive_item_containment(result.digest)
+    if nearest is not None:  # the lints measured the essay the digest wrote
+        metrics.record("deep_dive_contains_body_item", nearest.share)
     return result.digest, result.pages
 
 

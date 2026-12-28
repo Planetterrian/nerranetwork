@@ -41,6 +41,21 @@ lead_writer: true
 # only lists its stories (up to eight in Top News, four in AI & Compute): asked
 # for lists and lengths at once, the digest call told six stories of fourteen.
 item_writer: 12
+# Dec 28 2026 (same review): before the items are written, a second reader
+# names the day's stories the digest left out (engine/missed_stories.py), at
+# most this many a day as items of their own, which item_writer then tells;
+# one whose page does not open gets a sentence in Also Today. Changes what is
+# spoken: read a change to it on the "Missed stories bench" workflow, then
+# rehearse. 0 turns it off.
+missed_stories: 3
+# Dec 28 2026 (same review): last, the closing essay is written again from
+# pages that explain its subject (engine/essay_writer.py). One call asks what
+# a listener is left wondering, a web search finds pages that explain it, one
+# writer reads them and explains the answer in at most 200 words, under the
+# lead writer's checks; the digest's own essay stays when that fails. Changes
+# what is spoken: read a change to it on the "Essay writer bench" workflow,
+# then rehearse. false turns it off.
+essay_writer: true
 # Dec 28 2026 (same review): the digest's Top News item 1 is the hook's
 # story, told whole. The promoter moves the item that shares the hook's
 # words to the top when the model left it lower (replay: Ep191 item 4,
@@ -80,10 +95,10 @@ digest_lints:
 # page (deep_dive_source_read); it fires only on the sections whose prompt
 # states the rule (engine.digest_lint.DEEP_DIVE_FETCHED_FIRING_SECTIONS).
 - deep_dive_distinct_measure
-# Dec 4 2026 (flagship news review): the firing form, as Tesla took on Nov 11.
-# The essay re-told a body item on 6 of the last 21 digests (Ep162-182,
-# deep_dive_contains_body_item >= 0.5), Ep182's on the hook's own story.
-- deep_dive_distinct
+# Dec 4 2026 (flagship news review) listed the firing form, deep_dive_distinct:
+# the essay had re-told a body item on 6 of 21 digests. Dec 28 2026: out again,
+# because essay_writer writes the essay last, on what no item tells, and a
+# whole digest no longer goes back for it.
 - deep_dive_fetched_source
 # Nov 24 2026 (flagship quality pass): SpaceX Ep172 headed an item "Britain
 # Seeks Answers" from a source that never mentions Britain, and the claims

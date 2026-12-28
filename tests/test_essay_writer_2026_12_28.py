@@ -424,6 +424,24 @@ class TestTheRun:
         assert digest == DIGEST and pages == [] and stash["claims"] == before
         assert metrics["essay_writer_reason"] == reason
 
+    def test_the_share_on_record_is_the_new_essays(self, run):
+        """How much of an item the essay tells again (``digest_lint``) was
+        measured on the essay the digest wrote."""
+        _digest, _pages, metrics = run[0]()
+        assert metrics["deep_dive_contains_body_item"] < 0.5
+
+    @pytest.mark.parametrize("show", ["spacex", "tesla"])
+    def test_a_show_that_opts_in_sends_no_digest_back_for_its_essay(self, show):
+        from engine.config import load_config
+        config = load_config(ROOT / "shows" / f"{show}.yaml")
+        assert config.essay_writer
+        assert not config.deep_dive_claims_item, "an item goes for an essay that is written again"
+        assert "deep_dive_distinct" not in config.digest_lints
+        assert "deep_dive_distinct_measure" in config.digest_lints
+        script = (ROOT / "shows" / "prompts" / f"{show}_podcast.txt").read_text(encoding="utf-8")
+        assert "the way you would explain it to a friend who has just asked" in script
+        assert "nothing is added from memory: no number, no cause" in script
+
     def test_it_runs_last_and_before_the_claims_gate(self):
         code = (ROOT / "run_show.py").read_text(encoding="utf-8")
         at = code.index("x_thread, _essay_pages = _write_essay(")
