@@ -278,6 +278,19 @@ class TestTheOldItemStays:
         assert not res.rewritten and res.digest == digest
         assert res.reason == "it no longer tells its headline"
 
+    def test_a_story_that_lost_a_quarter_of_its_sentences(self):
+        # Bench 16, Nov 28: eight of eighteen went, and the rest spoke of "that crossing" and "Phase 2".
+        taken = [(x, [5]) for x in (
+            "Fleet managers at 1,200 depots can ask for an exemption in writing, Harbor said on Wednesday.",
+            "Two rival makers told the committee they set no such limit, and a third declined to answer.",
+            "The Coast Service said its own engineers had tested the limit on a closed track in October.",
+            "Drivers in the north of the country had complained since the spring that their units went dark.")]
+        res, calls = _rewrite(_answer(story=STORY[:3] + taken[1:3] + STORY[3:]))
+        assert res.rewritten and len(calls) == 3, "two of nine is a story with two sentences missing"
+        res, calls = _rewrite(_answer(story=STORY[:3] + taken[1:] + STORY[3:]))
+        self._kept(res, "it came apart, 3 of its 10 sentences were refused")
+        assert res.new_text and len(calls) == 1 + lw.MAX_DRAFTS
+
     def test_thin_reporting_makes_no_call(self):
         arts = _articles()
         arts[1].pop("full_text")

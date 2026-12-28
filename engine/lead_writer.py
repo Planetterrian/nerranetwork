@@ -1975,6 +1975,12 @@ MIN_OPENING_TOLD = 0.3
 #: Share of the old item's facts the new one must reach. Short of all of
 #: them, because the count takes a fact the old item told twice for two.
 MIN_FACTS_KEPT = 0.8
+#: A draft that loses this share of its sentences to the checks, and at least
+#: this many, is no longer the story that was written: the rest speaks of
+#: "that crossing" and "Phase 2" (Nov 28 on the bench, eight of eighteen; no
+#: other day of three runs lost more than two).
+MAX_REFUSED = 0.25
+MIN_REFUSED = 3
 
 
 def headline_told(headline: str, text: str) -> float:
@@ -2047,6 +2053,9 @@ def _verdict(draft: LeadDraft, item: LeadItem, hook: str) -> str:
     lost = _hook_losses(hook, item.body, f"{item.headline} {text}")
     if len(draft.sentences) < MIN_SENTENCES:
         return f"only {len(draft.sentences)} sentences held up"
+    refused = sum(bool(_why(why)) for s, why in draft.dropped if s in draft.written)
+    if refused >= MIN_REFUSED and refused >= MAX_REFUSED * len(draft.written):
+        return f"it came apart, {refused} of its {len(draft.written)} sentences were refused"
     if new_facts < MIN_FACTS_KEPT * old_facts and _specifics(text) < _specifics(item.body):
         return f"{new_facts} facts against the item's {old_facts}"
     if lost:
