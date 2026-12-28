@@ -173,10 +173,13 @@ class TestTagsReachAnExistingSubscriber:
         assert "PATCH" in src, "no PATCH means create-only tagging"
         # The merge must be a union, not a replace: PATCH overwrites the tag
         # array, so sending only the wanted tags would strip a member's show
-        # subscriptions on their next footer signup.
-        assert "[...existing, ...added]" in src, (
+        # subscriptions on their next footer signup. The one tag it takes off
+        # is named by the caller (Dec 28 2026: "no Nerra Daily", when a signup
+        # asks for Nerra Daily); app_sign_up_2026_12_28.test.ts holds both.
+        assert "[...kept, ...added]" in src, (
             "tags must be merged with what the subscriber already has"
         )
+        assert "const kept = existing.filter((t) => !out.has(t.toLowerCase()));" in src
 
     def test_merge_failure_never_fails_the_signup(self):
         src = (ROOT / "workers" / "gallery" / "src" / "buttondown.ts").read_text()

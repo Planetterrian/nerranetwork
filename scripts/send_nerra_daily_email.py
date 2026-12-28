@@ -139,7 +139,8 @@ def main(argv=None) -> int:
     en_tags = tags_all
     ru_tags = nde.russian_tags(ROOT)
     tag_ids = nl.resolve_tag_ids(
-        [nde.MEMBER_TAG, nde.GALLERY_TAG, nde.WEEKLY_ONLY_TAG, *en_tags, *ru_tags], api_key)
+        [nde.MEMBER_TAG, nde.GALLERY_TAG, nde.WEEKLY_ONLY_TAG, nde.DAILY_OFF_TAG,
+         *en_tags, *ru_tags], api_key)
     tree = nde.audience_filter(tag_ids, en_tags=en_tags, ru_tags=ru_tags, sunday=composed.sunday)
     if tree is None:
         logger.error("No audience tag resolved on Buttondown; refusing to send to the whole list.")

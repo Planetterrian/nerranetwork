@@ -4,8 +4,10 @@
  * The network sends ONE email, Nerra Daily (engine/nerra_daily_email.py).
  * Buttondown renders it per subscriber from their TAGS: a show's newsletter
  * tag means "carry this show", `nerra-daily-weekly` means "Sundays only",
- * `personal-paid` hides the Personal pitch from a paying member. This module
- * is the only place the Worker changes those tags after signup:
+ * `nerra-daily-off` means "an account, and no Nerra Daily" (Dec 28 2026: the
+ * app asks about the email separately from the account), `personal-paid`
+ * hides the Personal pitch from a paying member. This module is the only
+ * place the Worker changes those tags after signup:
  *
  *   - saving a lineup on My Nerra adds the new shows to the email and drops
  *     the ones the member removed from the lineup (a show followed from a
@@ -27,6 +29,11 @@ const BUTTONDOWN_BASE = "https://api.buttondown.email/v1";
 export const MEMBER_TAG = "nerra-member";
 export const PAID_TAG = "personal-paid";
 export const WEEKLY_ONLY_TAG = "nerra-daily-weekly";
+/** An account that gets no Nerra Daily: a sign-up in the app that left the
+ * email off, or "Never" in the email's settings. The address stays on the
+ * list, because the list IS the account; the day's send leaves this tag out
+ * (engine.nerra_daily_email.audience_filter). */
+export const DAILY_OFF_TAG = "nerra-daily-off";
 
 /** slug -> the show's newsletter tag, for every show a reader can follow in
  * the email: public English shows that are sections of Nerra Daily. MUST
@@ -63,6 +70,18 @@ const SHOW_TAG_SET = new Set(
   Object.values(EMAIL_SHOW_TAGS).map((t) => t.toLowerCase()),
 );
 
+/** Does this tag put a show in Nerra Daily? */
+export function isEmailShowTag(tag: string): boolean {
+  return SHOW_TAG_SET.has(tag.toLowerCase());
+}
+
+/** How often Nerra Daily comes: every morning, Sundays only, or never. */
+export type EmailFrequency = "daily" | "weekly" | "off";
+
+export function isEmailFrequency(value: unknown): value is EmailFrequency {
+  return value === "daily" || value === "weekly" || value === "off";
+}
+
 export interface EmailChange {
   /** Shows (slugs) to carry from now on. `undefined` = leave as is. */
   shows?: string[];
@@ -70,8 +89,8 @@ export interface EmailChange {
   addShows?: string[];
   /** Slugs to drop (lineup save: removed from the lineup). */
   dropShows?: string[];
-  /** "daily" | "weekly". `undefined` = leave as is. */
-  frequency?: "daily" | "weekly";
+  /** "daily" | "weekly" | "off". `undefined` = leave as is. */
+  frequency?: EmailFrequency;
   /** Set or clear `personal-paid`. `undefined` = leave as is. */
   paid?: boolean;
 }
@@ -107,8 +126,16 @@ export function nextTags(existing: string[], change: EmailChange): string[] {
     const t = tagFor(slug);
     if (t) add(t);
   }
-  if (change.frequency === "weekly") add(WEEKLY_ONLY_TAG);
-  if (change.frequency === "daily") drop(WEEKLY_ONLY_TAG);
+  if (change.frequency !== undefined) {
+    // One of the two at most: each choice replaces the one before it.
+    for (const [tag, on] of [
+      [WEEKLY_ONLY_TAG, change.frequency === "weekly"],
+      [DAILY_OFF_TAG, change.frequency === "off"],
+    ] as const) {
+      if (on) add(tag);
+      else drop(tag);
+    }
+  }
   if (change.paid === true) add(PAID_TAG);
   if (change.paid === false) drop(PAID_TAG);
   return tags;
@@ -120,11 +147,9 @@ export function emailStateFromTags(tags: string[], subscribed: boolean) {
   const shows = Object.entries(EMAIL_SHOW_TAGS)
     .filter(([, tag]) => have.has(tag.toLowerCase()))
     .map(([slug]) => slug);
-  return {
-    subscribed,
-    frequency: have.has(WEEKLY_ONLY_TAG) ? "weekly" : "daily",
-    shows,
-  };
+  const frequency: EmailFrequency = have.has(DAILY_OFF_TAG) ? "off"
+    : have.has(WEEKLY_ONLY_TAG) ? "weekly" : "daily";
+  return { subscribed, frequency, shows };
 }
 
 interface Subscriber {

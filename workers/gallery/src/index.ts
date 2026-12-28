@@ -7,7 +7,7 @@
  *   GET  /api/subscribe-counts - durable daily subscribe totals (x-counts-key)
  *   POST /api/land        - one beacon per tagged or spoken landing (no PII)
  *   GET  /api/land-counts - landings + new signups by campaign (counts token)
- *   GET  /api/login       - request a magic-link email
+ *   GET|POST /api/login   - request a magic-link email (POST: address in the body)
  *   GET  /api/magic       - consume a magic-link token
  *   POST /api/login-code  - the sign-in email's six-digit code (installed app)
  *   POST /api/logout      - clear the session cookie
@@ -131,6 +131,7 @@ export default {
         case "GET /api/land-counts":
           return await handleLandingCounts(request, env);
         case "GET /api/login":
+        case "POST /api/login":
           return await handleLogin(request, env, DEPS);
         case "GET /api/magic":
           return await handleMagic(request, env, DEPS);

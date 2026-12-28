@@ -82,6 +82,14 @@ export interface Env {
   APPLE_BUNDLE_ID?: string;            // default com.planetterrianventures.nerra
 }
 
+/** What a sign-up does to tags beyond the ones it adds (Dec 28 2026). */
+export interface TagRules {
+  /** Set on a NEW address only: one already on the list keeps its choice. */
+  onCreate?: string[];
+  /** Taken off an address that is already on the list. */
+  drop?: string[];
+}
+
 export interface ButtondownClient {
   subscribe(
     apiKey: string,
@@ -91,6 +99,7 @@ export interface ButtondownClient {
     tag: string | string[],
     // Optional subscriber metadata (Soft Personal first_name, etc.).
     metadata?: Record<string, string>,
+    rules?: TagRules,
   ): Promise<{
     ok: boolean;
     alreadySubscribed: boolean;
