@@ -1563,11 +1563,8 @@ defects they proved in code were fixed the same day. Rules that bind:
   (the translated tracks' finisher), never `normalize_voice` alone: its chain
   ends on `loudnorm=I=-18` plus a 4:1 compressor and lands ~7.6 dB under its
   own target, and only the music mix's final `loudnorm=I=-16` ever recovered a
-  show. UC, Vancouver and Collingwood shipped 208 episodes at -25 LUFS, and
-  their chapter inside Nerra Daily stepped 9.7 LU. **Nerra Daily levels every
-  segment** (`segment_trim_cmd` carries `PUBLISHED_LOUDNESS`). A loudness
-  defect is a number nothing read for six months; the back-catalogue re-master
-  and an `audio_integrated_lufs` metric are the review's open items.
+  show. **Nerra Daily levels every segment** (`segment_trim_cmd` carries
+  `PUBLISHED_LOUDNESS`).
 - **`-ss`/`-t` are INPUT options on a music piece** (`_music_fadeout_cmd`): as
   output options the filter graph saw the source from t=0 and the 30 s bed
   under the opening shipped as 12 s of music and 18 s of digital silence on
@@ -1582,9 +1579,7 @@ defects they proved in code were fixed the same day. Rules that bind:
   matches stemmed salient tokens ("robots" / "Robotic"), accepts one shared
   word when no other scene shares any, and when the episode's prompts are
   known and none depicts the headline returns `None` (the template shows the
-  show's cover) — never `candidates[0]`. The Nov 2 front page led with a coral
-  reef under a protein-engineering headline two lines below the promise that
-  every story is sourced.
+  show's cover) — never `candidates[0]`.
 - **A month abbreviation is a month only when a day or a year follows it**
   (`assets.pronunciation.replace_dates`; "March-a-Lago", "January Ferrigan"
   aired on Nerra Daily). `AIS` is spelled.
@@ -1606,10 +1601,7 @@ defects they proved in code were fixed the same day. Rules that bind:
   then `default`), never the English show page.
 - **The daily audit reads the prose** (`*_reader.txt`), lists the digest's own
   publishers and item titles as real names, defines REPETITIVE as restatement
-  and INCOHERENT as referent-less, and reads 24,000 characters: 12 of 75
-  INCOHERENT criticals in 16 days had named a pronunciation spelling,
-  `shattered.io` or Musk's cluster names, and 17 of a week's 113 scripts were
-  scored on an excerpt.
+  and INCOHERENT as referent-less, and reads 24,000 characters.
 - **A show still on `on_failure: strip` renders every claim "malformed"** on
   `claims.html` (its policy-2 sidecar carries no per-entry status). No show
   pins strip now (Peptides and Longevity moved to flag), and
@@ -1920,6 +1912,11 @@ Register `review-loop-automation-2026-11-24`; guards `tests/test_review_loop_aut
 ### SEO push (Dec 8 2026)
 
 Guards `tests/test_seo_push_2026_12_08.py`. **A template with no JSON-LD gets `engine/page_schema.py`'s** (trail from the canonical URL); one with its own overrides `block page_schema`. **Descriptions: `engine.titles.fit_description`.** Dec 15: `base.html.j2` fits every page's own description; a canonical is always absolute (`tests/test_search_fixes_2026_12_15.py`).
+
+### The lead, told whole (Dec 28 2026)
+
+[review](docs/reviews/flagship_depth_review_2026_12_28.md); guards `tests/test_{flagship_lead_depth,lead_writer,hook_fit,story_notes_follow_articles}_2026_12_28.py`.
+**On SpaceX and Tesla `engine/lead_writer.py` writes item 1 again from every outlet; read a change to it or its prompts on "Lead writer bench" first. A story note belongs to its article, never to a list position.** ⚠️ AUDIO.
 
 ### Pipeline hardening (Nov 24 2026)
 

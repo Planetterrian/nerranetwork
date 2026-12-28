@@ -1,0 +1,53 @@
+# The other stories of the two flagships on past days (Dec 28 2026) - see
+# engine/item_writer.py and scripts/lead_bench.py --items. Prints to the log
+# only; writes nothing. Runs on a push that changes what writes them (so a
+# session branch can read it before a merge) and on demand.
+name: Item writer bench
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'show:date, comma separated (empty = every day)'
+        required: false
+        default: ''
+  push:
+    branches: ['claude/**']
+    paths:
+      - engine/item_writer.py
+      - engine/lead_writer.py
+      - shows/prompts/_shared/lead_research.txt
+      - shows/prompts/_shared/lead_writer.txt
+      - shows/prompts/_shared/lead_check.txt
+      - tests/fixtures/item_bench_2026_12.json
+      - tests/fixtures/check_exam_2026_12.json
+      - .github/workflows/item-bench.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: item-bench-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-python
+        timeout-minutes: 15
+        with:
+          python-version: '3.14'
+          requirements-file: 'requirements.txt'
+          skip-checkout: 'true'
+      - name: Hand the checker its exam
+        env:
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+        run: python scripts/lead_bench.py --exam --checkers grok-4.6:low,grok-4.6:medium
+      - name: Write the short items of past days
+        env:
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+          LEAD_BENCH_DAYS: ${{ inputs.days }}
+        run: python scripts/lead_bench.py --items

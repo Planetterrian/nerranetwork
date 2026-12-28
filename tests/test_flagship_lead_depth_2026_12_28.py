@@ -523,6 +523,9 @@ class TestPrompts:
         p = _p(name)
         assert "THE LEAD, TOLD WHOLE: the lead story" in p
         assert "is the one exception to that count" in p
+        # The Dec 28 rehearsal: "filmed a gold Cybercab after Elon Musk wrote",
+        # where the digest had the post sharing the film.
+        assert "Its facts keep the item's order and the item's links" in p
 
     def test_spacex_counts_the_lead_then_seven(self):
         d = _p("spacex_digest.txt")

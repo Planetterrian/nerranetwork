@@ -471,6 +471,9 @@ def enrich_articles_with_full_text(
 LEAD_MIN_CHARS = 600
 #: Pages tried for the lead story, at most, per outlet it should read.
 LEAD_ATTEMPTS_PER_OUTLET = 3
+#: Characters of a lead page kept as ``lead_text`` for the lead writer
+#: (engine/lead_writer.py). The digest prompt still reads ``full_text``.
+LEAD_KEEP_CHARS = 9000
 
 
 def enrich_lead_story(
@@ -494,7 +497,8 @@ def enrich_lead_story(
     *min_chars* (a paywall, a teaser) is replaced by the next outlet, so the
     lead is read from *outlets* outlets whenever that many pages open. X
     posts are skipped: their whole text is already in the listing. Each read
-    article carries ``lead_full_text`` and the usual ``full_text_source``.
+    article carries ``lead_full_text``, the usual ``full_text_source``, and up
+    to ``LEAD_KEEP_CHARS`` of its text as ``lead_text``.
     Returns how many members carry text. Never raises.
     """
     if not members or outlets <= 0:
@@ -511,11 +515,13 @@ def enrich_lead_story(
             desc = (art.get("description") or "").strip()
             if len(body) >= min_chars:
                 art["full_text"] = clip_text(body, max_chars)
+                art["lead_text"] = clip_text(body, LEAD_KEEP_CHARS)
                 art["full_text_source"] = "feed"
                 art["lead_full_text"] = True
                 got += 1
             elif len(desc) >= _DESCRIPTION_IS_A_BODY_CHARS:
                 art["full_text"] = clip_text(desc, max_chars)
+                art["lead_text"] = clip_text(desc, LEAD_KEEP_CHARS)
                 art["full_text_source"] = "description"
                 art["lead_full_text"] = True
                 got += 1
@@ -525,7 +531,8 @@ def enrich_lead_story(
             continue
         with ThreadPoolExecutor(max_workers=max(1, min(workers, len(batch)))) as pool:
             futures = {
-                pool.submit(fetch_article, a["url"], fetch=fetch, max_chars=max_chars): a
+                pool.submit(fetch_article, a["url"], fetch=fetch,
+                            max_chars=max(max_chars, LEAD_KEEP_CHARS)): a
                 for a in batch
             }
             for fut in as_completed(futures):
@@ -538,7 +545,8 @@ def enrich_lead_story(
                 if published is not None:
                     art["page_published_date"] = published.isoformat()
                 if text and len(text) >= min_chars:
-                    art["full_text"] = text
+                    art["full_text"] = clip_text(text, max_chars)
+                    art["lead_text"] = text
                     art["full_text_source"] = "page"
                     art["lead_full_text"] = True
                     got += 1

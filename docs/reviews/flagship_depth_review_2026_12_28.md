@@ -7,7 +7,30 @@ with all the important and interesting elements."
 Read: SpaceX Daily Ep175-205 and Tesla Shorts Time Ep680-708 (Nov 28 - Dec
 27), their metrics files, and each run's prompt listing (the story catalog's
 `listed_shows` in the nerra-voices Supabase), replayed through the code.
-Register entry: `flagship-lead-depth-2026-12-28` (readout Jan 11).
+Register entries: `flagship-lead-depth-2026-12-28` (readout Jan 11),
+`story-notes-follow-articles-2026-12-28` and `lead-writer-2026-12-28` (Jan 12).
+
+## The month in numbers
+
+The month is Nov 28 - Dec 27; the thirty days before it are in brackets.
+
+| | SpaceX Daily | Tesla Shorts Time |
+|---|---|---|
+| Days published | 30 of 30 | 30 of 30 |
+| Podcast downloads, four weeks to Dec 26 | 5,660 (5,678) | 2,526 (2,123) |
+| ...the latest week | 1,712 | 805 |
+| YouTube, English long-form, median views at three days | 18 (44) | 25 (43) |
+| YouTube, English hook Short, median views at three days | 14 (27) | 15 (34) |
+| Daily audit, mean score of 10 | 6.3 (6.4) | 6.7 (6.2) |
+| ...episodes flagged Repetitive | 20 of 30 (13 of 29) | 16 of 30 (21 of 29) |
+
+The podcast audience held on SpaceX and grew by a fifth on Tesla, and the last
+week was up by about a third on both. YouTube reach halved on both; that is the
+video review's subject (`video_pipeline_review_2026_12_28.md`), not this one's.
+On the audit SpaceX is in the bottom three of the fifteen free daily shows and
+Tesla is tenth. (Downloads: `api/op3_history.json`; views:
+`api/youtube_early_reach.json`, videos published to Dec 24; audit:
+`api/editorial_score_history.json`.)
 
 ## Determination
 
@@ -80,7 +103,7 @@ fired on about half of Tesla's episodes and six of SpaceX's, and padded the
 tail, Ep708 943 → 1,914 words), and the script ceilings (1,700 and 1,900
 spoken words) leave room for a longer lead once the count of items drops.
 
-## What changed (draft PR, rehearsed before merge)
+## What changed (merged Dec 28 as #2066, #2068, #2070)
 
 1. **`engine/lead_story.py`** finds the story the most outlets carry today
    with a looser, seed-centred match: story tokens after the show's own
@@ -132,7 +155,8 @@ spoken words) leave room for a longer lead once the count of items drops.
    story (two or more recent days, under three outlets today) that the
    original's hook did not (`run_show._retry_lead_regressions`,
    `engine.lead_story.lead_kept`). Only when the original's hook is usable: a
-   missing or over-long hook is still the retry's to fix. On the last 30
+   missing hook is still the retry's to fix (an over-long one is said again by
+   itself first, below). On the last 30
    episodes the retry fired on 19 of SpaceX's and 17 of Tesla's, and its
    digest shipped on 15 and 12 of them.
 
@@ -175,13 +199,180 @@ Top World (run 52229979725), 3 of 3 on Tesla (52229977089) and 2 of 3 on
 SpaceX (52229974719). Register entry: `story-notes-follow-articles-2026-12-28`
 (readout Jan 12).
 
+## The lead, written on its own
+
+The rehearsals of the changes above still told the lead thinly. With four
+outlets read and a brief that asks for all of them, item 1 cited one to three,
+told one fact twice and gave the background as "earlier coverage". One model
+call writes eighteen stories, an essay, two lists and a claims ledger, and the
+day's biggest story gets one share of its attention whatever the brief says.
+So the lead is now a step of its own (`engine/lead_writer.py`; `lead_writer:
+true` on SpaceX and Tesla), run after the digest is final and before the script
+is written from it.
+
+**Two calls, item 1 only.** A *researcher* reads every article the run holds on
+the story (up to eight, 8,000 characters each, opening up to six pages the run
+had not read), sets aside a piece that turns out to tell another story, and
+lists each distinct fact: the exact words that state it, a note, its kind, a
+weight. A *writer* tells the story from those notes with the articles beside
+them. A lead that no four outlets carry gets the same treatment from the
+articles the digest cites and those whose headlines name the same thing, when
+they hold 1,500 characters or more.
+
+**Code decides what airs.** A fact counts only when its quoted words are in the
+article it names. A sentence ships only when it rests on such a fact, when its
+figures, names, days and quotations stand in the articles beside what they
+belong to, when it is not an article's own wording (ten words in a row), and
+when it tells something the sentences before it did not. A draft with a fault
+goes back to the writer once, marked sentence by sentence. The new item
+replaces the old one only when it tells no less, still tells its headline,
+still tells what the hook promises and has not lost a quarter of its sentences
+to these checks; otherwise the digest's own item stays. Every
+shipped sentence leaves an entry in the claims ledger. The run log prints the
+item it replaced and every sentence it removed.
+
+**How it was chosen.** Seventeen bench runs on the month's sixteen lead days
+(Actions "Lead writer bench", `scripts/lead_bench.py`; nothing published):
+
+| Tried | What came back |
+|---|---|
+| One call, grok-4.3 | 13 of 16 written, thin |
+| One call, grok-4.6 | twice the facts, and 95 of 156 sentences repeating eight or more words of an article |
+| Two calls, the writer sees only the notes | no copying; clipped sentences that did not join into a story |
+| Two calls, the articles beside the notes, one round of an editor's marks | reads as one story; this ships |
+
+The shipped version wrote 15 of the 16 (run 52252824238; Tesla's Nov 30 item is
+an analyst's upgrade and its articles are about the merger, so the old item
+stays):
+
+| | As published | Written on its own |
+|---|---|---|
+| Distinct facts (median) | 4 | 9 |
+| Words (median) | 100 | 258 |
+| Outlets the sentences rest on (median) | | 3 |
+
+**Quiet days.** Ten more days, on which no four outlets carried item 1, came
+later, after a rehearsal ran two stories together (below). There the step has
+less to work with and more often leaves the item alone: it rewrote four (a
+median of 4 facts to 8.5; Starbase's tax agreement went from three facts to
+nine). The other six kept the digest's item: two held too little reporting once
+an article on another story was set aside, and four drafts failed a check.
+
+**One day, before and after** (Tesla, Dec 8, the merger collapse, sixteen
+outlets in the listing). As aired, 93 words and two facts:
+
+> Both companies disclosed the decision in Form 8-K filings dated December 7,
+> confirming that their respective board-level special committees had been
+> dissolved following the breakdown of negotiations. The filings stated the
+> special committees had been negotiating a potential business combination but
+> were unable to reach agreement on the terms, including valuation. Tesla added
+> that the talks had been terminated, its special committee dissolved and its
+> advisers' engagements ended. The announcement came four days after Tesla's
+> annual meeting, where chair Robyn Denholm had said discussions were
+> progressing but no agreement had been reached.
+
+Written on its own from the same day's articles, 277 words and ten facts
+(bench run 52246891790):
+
+> On Monday, Tesla and SpaceX said in regulatory filings they could not agree
+> on merger terms, including how to value the two companies. Tesla was first to
+> announce the talks had ended, and both firms dissolved the special committees
+> that had studied a deal, ending the effort fewer than two months after Elon
+> Musk said the committees existed. By Friday's close before the announcement,
+> SpaceX was valued at nearly $1.8 trillion and Tesla at about $1.6 trillion.
+> Tesla shares had climbed about 19% over the two weeks ending Friday, which
+> closed the gap with SpaceX's market value. On Monday, Tesla closed down
+> $42.53, or 10.36%, at $368.12, and SpaceX closed down $3.81, or 2.89%, at
+> $128.20. Talks were also complicated by a surge in Tesla stock, expected
+> regulatory scrutiny in markets such as China and Europe, and SpaceX's role as
+> a prominent defense contractor. Elon Musk holds more than 80% of voting
+> control at SpaceX and roughly one-fifth of Tesla's stock. On SpaceX's October
+> 20 earnings call, Musk first confirmed publicly that both businesses had set
+> up special committees of independent directors. Musk supported combining the
+> companies but said a conflict of interest kept him from taking part in the
+> talks. Tesla's chair said as recently as December 3 that discussions were
+> progressing, though an agreement was still out of reach. Commentators had
+> called the idea a multitrillion-dollar combination, potentially the biggest
+> corporate merger ever. Overlap in AI software, chip design and robotics had
+> driven the idea of combining, and the firms still plan to make chips together
+> in a project called Terafab. SpaceX said it would keep pursuing its own
+> strategy and mission on its own.
+
+**Cost.** 45 seconds and six cents an episode at the median, 54 seconds and eight
+cents at most (three small calls), inside one four-minute limit; past it the
+old item ships.
+
+## The opening line that cost a lead
+
+A rehearsal of the lead writer on SpaceX (run 52242566093) opened its first
+digest on the day's most-carried story, the Starshield jamming reports, from
+all four outlets read. Its opening line was 163 characters, 13 over the spoken
+ceiling, and the pipeline sent the whole digest back for that one line. The
+second digest led on the Dec 22 Flight 16 recovery from three rehash articles
+and gave the Starshield story one sentence in Also Today.
+
+An over-long line has sent 120 digests back since Sep 22 (Modern Investing 31,
+Omni View 26, First Principles 15, Models & Agents 13, Planetterrian 9, Tesla 5,
+SpaceX 4). The other half of the gap: a digest sent back for a different reason
+was accepted with a new line of any length. That is how SpaceX Ep185 and Ep199
+and Tesla Ep697 and Ep698, all in this review's month, opened on lines of 159 to
+178 characters.
+
+`engine/hook_fit.py` now says the line again by itself: one small call writes
+three shorter versions, and one is used only when code finds nothing in it that
+the old line and its story do not say (no new figure, name, first or outcome; a
+limit on a number, a plan and a "not" stay what they were; at least half its
+words are the old line's). With no usable version the digest goes back as
+before. On the 30 latest over-long lines of the two shows 27 had a usable
+version. Only on the two lead-story shows, and only when the script has not been
+written yet.
+
+## Rehearsals of the lead writer (Dec 28, nothing published)
+
+- **First version.** Tesla (run 52239943219): item 1 went from 123 words to
+  196 and the script told it in seven full sentences. SpaceX (run 52239933956)
+  kept the old item, under a rule since relaxed.
+- **Second version.** SpaceX (run 52242566093) lost its lead to the opening
+  line, above. Tesla (run 52242568629) had an over-long line too and was sent
+  back; its lead, one investor's change of mind from one X post, went from 161
+  words to 186 and ran ten sentences in the script.
+- **Shipped version, SpaceX** (run 52246184184): one digest, not sent back. The
+  Starshield jamming reports (six outlets, four read) led it and stayed there.
+  Item 1 went from 93 words and four facts to 184 words and eight facts from
+  four outlets: what Kyiv says is jamming the terminals, what Starshield is,
+  the volunteer who raised the alarm, the regiment said to have been cut off,
+  the reported earlier limit on the service's speed, and why Ukraine studies
+  the jamming. The script tells it in seven sentences; the first rehearsal of
+  the day told the same story in three. Spoken-text gate passed, -16.4 LUFS.
+- **Shipped version, Tesla** (run 52246187513): one digest again. Its opening
+  line was 151 characters, one over the ceiling, and came back at 120; before
+  this change that would have been a second digest. No story reached four
+  outlets, so the hook's own story led: the first Cybercab in private hands,
+  from three outlets. Item 1 went from 224 words and nine facts to 285 words
+  and thirteen: what the owner paid, that the car stops if the monthly fee
+  does, that none of the owner's four home chargers fits it, where it may
+  drive, what Tesla can do if it is sold on, and the safety agency's probe.
+  The script tells it in twelve sentences. Spoken-text gate passed, -16.5 LUFS.
+
+Two small fixes came after these two runs and were read on the bench, not in a
+rehearsal: a draft that never says what its headline says is handed back once
+(it wrote a lead the bench run before had kept), and a shortened opening line
+must say what a figure counts, finish its comparison, keep a target a target
+and not point back at something nobody has said yet.
+
 ## Instruments
 
 Per episode, from the next run: `lead_story_outlets`, `lead_story_full_text`
 (outlets read), `lead_item_is_lead`, `lead_told_at`,
 `lead_item_outlets_cited`, `lead_item_words`, `hook_recurrence_live_outlets`,
-`lead_told_at_first_digest` (only when the structural retry fired). The
-register entry reads them with the Also Today count, the expansion retry and
+`lead_told_at_first_digest` (only when the structural retry fired). All of
+them read item 1 as it airs, after the lead has been written on its own. The
+lead writer records `lead_writer_rewritten` with its `lead_writer_reason` when
+the old item stayed, the articles set aside as another story
+(`lead_writer_other_story`), the facts found and told, the facts and words
+before and after, the outlets, the drafts and the sentences removed;
+`digest_hook_shortened` says whether an over-long opening line was said again.
+The register entry reads them with the Also Today count, the expansion retry and
 the daily audit's Repetitive flag. Predictions (scored at the Jan 11
 readout): item 1 is the lead on at least 70% of lead days on both shows;
 item 1 cites a median of three or more outlets; item 1 runs a median of at
@@ -213,7 +404,15 @@ least 160 prose words; no lost episode; Repetitive no higher than Dec 14-27
 ## Open, not built
 
 - The same lead problem very likely exists on the other news shows (Omni View,
-  the cohort). Once the readout is in, the switch is one line per show.
+  the cohort). Once the readouts are in, the switches are two lines per show
+  (`lead_story_outlets`, `lead_writer`); a show whose digest and script are
+  written in one call needs its script written after the digest first.
+- Items 2 and 3 are still written by the digest call. On SpaceX about one more
+  item a day has three or more outlets, so the step could take a second story
+  there; what it costs in length is for the readout to say.
+- The shorter opening line runs on the two flagships only. Modern Investing
+  sends the most digests back for one (31 since Sep 22), and every show still
+  accepts a retry's over-long line unchecked.
 - The network-wide repeat-hook gate still never asks about today's coverage
   on shows that have not opted in.
 - Tesla's expansion retry padded Ep708 by copying an X post's file list; the

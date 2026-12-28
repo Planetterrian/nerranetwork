@@ -1632,6 +1632,19 @@ class ShowConfig:
     # tells the model it may lead). 0 (default) = byte-identical.
     lead_story_outlets: int = 0
     lead_story_chars: int = 4000
+    # Dec 28 2026 (same review, engine/lead_writer.py): the digest's item 1
+    # is written again on its own from the articles on that story (one call
+    # finds the facts, one tells them, one reads each sentence against its
+    # article), checked in code sentence by sentence, and kept only when it
+    # tells no less than the old item, its headline and what the hook
+    # promises. A show whose script is written with its digest
+    # (``llm.combined_generation``) never runs it. False = byte-identical.
+    lead_writer: bool = False
+    # Dec 28 2026 (same review, engine/item_writer.py): then up to this many
+    # of the other numbered items under sixty words are written again the
+    # same way, each from its own article, in about a hundred words.
+    # 0 = byte-identical.
+    item_writer: int = 0
     # Oct 19 2026: how many fetched articles the digest prompt lists after
     # the relevance sort (run_show's MAX_ARTICLES_FOR_LLM — a literal 40
     # since May 2026). The operator asked that sourced news be REPORTED
@@ -2005,6 +2018,8 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         fetch_full_text_chars=int(data.get("fetch_full_text_chars", 2500) or 2500),
         lead_story_outlets=int(data.get("lead_story_outlets", 0) or 0),
         lead_story_chars=int(data.get("lead_story_chars", 4000) or 4000),
+        lead_writer=bool(data.get("lead_writer", False)),
+        item_writer=int(data.get("item_writer", 0) or 0),
         max_prompt_articles=int(data.get("max_prompt_articles", 0) or 0),
         absence_sentence_filter=bool(data.get("absence_sentence_filter", False)),
         host_experience_filter=bool(data.get("host_experience_filter", False)),
