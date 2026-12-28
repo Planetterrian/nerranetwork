@@ -183,7 +183,9 @@ class TestHookItemFirst:
         LATEST six digests and went red the first day SpaceX's hook told its
         second story (Ep131, Grok Bot over the Starshield lead) — a reading of
         the data, not a rule; SpaceX is not opted in, so nothing shipped
-        differently. A guard that reads committed data judges fixed files."""
+        differently. A guard that reads committed data judges fixed files.
+        Dec 28 2026: SpaceX opted in (flagship depth review); the Oct 8-14
+        set still moves nothing, so this replay still holds."""
         import glob
         from engine.hook_item import promote_hook_item
         for show in ("spacex", "models_agents", "omni_view_europe", "mag7"):
@@ -200,7 +202,7 @@ class TestHookItemFirst:
     def test_opt_in_and_wiring(self):
         from engine.config import load_config
         for slug, want in (("tesla", True), ("fascinating_frontiers", True),
-                           ("planetterrian", True), ("spacex", False), ("omni_view_europe", False)):
+                           ("planetterrian", True), ("spacex", True), ("omni_view_europe", False)):
             assert load_config(ROOT / "shows" / f"{slug}.yaml").hook_item_first is want, slug
         src = (ROOT / "run_show.py").read_text()
         assert src.count("_promote_hook_item(") == 3  # def + both dedupe sites
