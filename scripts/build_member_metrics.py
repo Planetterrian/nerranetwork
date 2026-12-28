@@ -18,7 +18,7 @@ not by reviewer vigilance.
 
 **What it can and cannot see.** The admin endpoint lists only records with
 ``status == "active"`` and a feed token — i.e. paying members. Free Nerra
-accounts (every newsletter signup creates one) are NOT in that list.
+accounts are NOT in that list; ``/api/admin/show-demand`` counts them.
 
 **Stripe (Sep 21 2026).** The account is the operator's "Lil Learning"
 Stripe account (confirmed 2026-09-21), which carries the ``Nerra Personal
@@ -47,12 +47,13 @@ package on the runner. Three rules the arithmetic follows:
 * **Nothing identifies anybody.** Stripe hands back customer ids, emails and
   payment methods; none of it is written. The output is integers.
 
-``free_accounts`` is DERIVED, not fetched — Stripe has no concept of a free
-account, and the Worker's admin list returns paid records only. Every
-newsletter signup creates a Nerra account, so the free tier is the committed
-Buttondown subscriber count minus the paid members, and
-``free_accounts_source`` says so on the record. Null still means unmeasured
-and is never written as ``0``.
+``free_accounts`` is the Worker's own count: records with no plan running
+whose owner has opened a sign-in link. Until Dec 28 2026 it was the newsletter
+list minus the paid members, on the belief that a signup makes an account. It
+does not: the file said 8 on a day the Worker held none, and the free Sunday
+edition was planned for people who were not there. Null still means unmeasured
+and is never written as ``0``. ``newsletter_subscribers`` is the reader count,
+from the committed Buttondown file.
 
 Clean no-op without ``PERSONAL_ADMIN_TOKEN``: an existing file is left
 untouched rather than overwritten with nulls, because a host that cannot
@@ -153,7 +154,9 @@ def fetch_show_demand(token: str) -> Optional[Dict[str, Any]]:
     if not isinstance(members, int) or not isinstance(demand, dict):
         log.warning("member metrics: show-demand answer has no counts")
         return None
+    free = payload.get("free_accounts")
     return {"members": members,
+            "free_accounts": free if isinstance(free, int) else None,
             "demand": {str(k): int(v) for k, v in demand.items()
                        if isinstance(v, (int, float))},
             "acquisition": _clean_acquisition(payload.get("acquisition"))}
@@ -196,7 +199,7 @@ def summarise_demand(answer: Dict[str, Any]) -> Dict[str, Any]:
         "shows_chosen": dict(sorted(answer["demand"].items(),
                                     key=lambda kv: (-kv[1], kv[0]))),
         "counts_source": "show-demand",
-        "free_accounts": None,
+        "free_accounts": answer.get("free_accounts"),
         "mrr_usd": None,
         "trialing": None,
         # Dec 1 2026: what brought each paying member (null when unread).
@@ -476,37 +479,15 @@ def fetch_stripe_metrics(key: str) -> Optional[Dict[str, Any]]:
     }
 
 
-def derive_free_accounts(paid_active_total: int) -> Optional[Dict[str, Any]]:
-    """Free accounts, from the committed Buttondown count minus paid members.
-
-    Stripe has no concept of a free account and the Worker's admin list
-    returns paid records only, so this is the one source there is: every
-    newsletter signup creates a Nerra account (``workers/gallery`` mints the
-    JWT on subscribe), and paid members are a subset of those. An account
-    that left the email off is on the list too, so the count is
-    ``account_count`` (Dec 28 2026) and ``subscriber_count`` in an older file.
-
-    Returns None when the Buttondown file is missing or unreadable — null is
-    unmeasured, and a missing file must never render as "no free accounts".
-    """
+def newsletter_subscribers() -> Optional[int]:
+    """Readers of the email, from the committed Buttondown count. None when
+    the file is missing or unreadable: a missing file is not "no readers"."""
     path = REPO_ROOT / "api" / "buttondown_stats.json"
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        readers = json.loads(path.read_text(encoding="utf-8")).get("subscriber_count")
     except (OSError, json.JSONDecodeError):
         return None
-    readers = data.get("subscriber_count")
-    accounts = data.get("account_count", readers)
-    if not isinstance(accounts, int):
-        return None
-    return {
-        "free_accounts": max(0, accounts - max(0, paid_active_total)),
-        "free_accounts_source": (
-            "derived: api/buttondown_stats.json account_count minus "
-            "paid_active_total — every newsletter signup creates a Nerra "
-            "account and paid members are a subset of them"
-        ),
-        "newsletter_subscribers": readers,
-    }
+    return readers if isinstance(readers, int) else None
 
 
 def summarise(specs: list) -> Dict[str, Any]:
@@ -543,8 +524,8 @@ def summarise(specs: list) -> Dict[str, Any]:
         # lineup. A product signal: high here means the picker is not landing.
         "on_default_lineup": on_default_lineup,
         "shows_chosen": dict(shows.most_common()),
-        # Revenue, trial state and the free tier are filled by the caller
-        # from Stripe and the committed Buttondown count. They stay null when
+        # Revenue and trial state are filled by the caller from Stripe, and
+        # the free tier is only in the show-demand answer. They stay null when
         # unreachable — null is unmeasured, and it is never written as 0.
         "free_accounts": None,
         "mrr_usd": None,
@@ -637,10 +618,7 @@ def _write(args, out_path: Path, counts: Dict[str, Any]) -> int:
         log.info("STRIPE_SECRET_KEY unset — revenue stays unmeasured (null)")
         payload["stripe_configured"] = False
 
-    # The free tier, derived from the committed newsletter count.
-    free = derive_free_accounts(payload.get("paid_active_total") or 0)
-    if free:
-        payload.update(free)
+    payload["newsletter_subscribers"] = newsletter_subscribers()
 
     if args.dry_run:
         print(json.dumps(payload, indent=2))

@@ -53,6 +53,7 @@
  * (under the free tier). Documented in docs/gallery_storage.md.
  */
 
+import { SIGN_IN_HOURS } from "./billing";
 import { countSignup, countsKv } from "./landings";
 import { corsHeaders, jsonResponse } from "./cors";
 import { DAILY_OFF_TAG, GALLERY_TAG as SUBSCRIBER_TAG, isEmailShowTag, MEMBER_TAG } from "./email";
@@ -346,6 +347,13 @@ const KEY_SAFE_RE = /^[A-Za-z0-9_./-]+$/;
 // — signing in is an account action now that accounts are the product
 // (the gallery stays one click away from the dashboard's quick actions).
 const REDIRECT_AFTER_MAGIC = "https://nerranetwork.com/account.html";
+/** What a sign-in link may add to that address: an email's own campaign tags
+ *  and a place on the page. Anything else is dropped, so a link can never be
+ *  made to lead off the account page. */
+const AFTER_MAGIC_RE = /^(?:\?utm_[A-Za-z0-9_=&.%-]{1,300})?(?:#[a-z-]{1,30})?$/;
+/** An expired or damaged link: the sign-in page says so and sends a new one
+ *  (Dec 28 2026; it was one line of plain text with no way on). */
+const REDIRECT_EXPIRED_MAGIC = "https://nerranetwork.com/login.html?link=expired";
 
 // Simple KV-based rate limiting (medium item).
 // 5 attempts per 10 minutes per IP on subscribe + login routes.
@@ -463,6 +471,35 @@ export async function welcomeKey(email: string): Promise<string> {
   return `welcome:${await sha256Hex(email.trim().toLowerCase())}`;
 }
 
+const ACCOUNT_LINK_RE = /https:\/\/nerranetwork\.com\/account\.html([^\s"<)]*)/g;
+
+/**
+ * The welcome email's links to My Nerra, signed in (Dec 28 2026).
+ *
+ * The plain links opened a sign-in form on any device but the one the reader
+ * signed up on, and there an account whose address nobody had confirmed,
+ * which gets no Sunday edition (personal.ts weeklyEligible). By Dec 28 six
+ * welcome emails had gone out and no free reader had ever signed in. A link
+ * that reached the inbox proves the address, as in the paid welcome. It keeps
+ * the campaign tags and the place on the page the plain link had.
+ */
+async function signedInLinks(
+  env: Env, host: string, email: string,
+): Promise<{ html: string; text: string }> {
+  const token = await signJwt(
+    { sub: email, scope: "magic-login", ttlSeconds: SIGN_IN_HOURS * 3600 },
+    env.JWT_SECRET,
+  );
+  const link = (after: string) =>
+    `https://${host}/api/magic?token=${encodeURIComponent(token)}`
+    + (after ? `&next=${encodeURIComponent(after)}` : "");
+  return {
+    html: WELCOME_HTML.replace(ACCOUNT_LINK_RE, (_all, after: string) =>
+      link(after.replace(/&amp;/g, "&")).replace(/&/g, "&amp;")),
+    text: WELCOME_TEXT.replace(ACCOUNT_LINK_RE, (_all, after: string) => link(after)),
+  };
+}
+
 /**
  * Send the Nerra Daily welcome email once to a new subscriber (Dec 1 2026).
  *
@@ -475,6 +512,7 @@ export async function welcomeKey(email: string): Promise<string> {
 export async function sendWelcomeEmail(
   env: Env,
   deps: HandlerDeps,
+  host: string,
   email: string,
 ): Promise<WelcomeOutcome> {
   const outcome = await (async (): Promise<WelcomeOutcome> => {
@@ -483,12 +521,12 @@ export async function sendWelcomeEmail(
     if (!kv) return "no_kv";
     const key = await welcomeKey(email);
     if (await kv.get(key)) return "already_sent";
+    const copy = await signedInLinks(env, host, email);
     await kv.put(key, new Date().toISOString());
     const send = await deps.resend.sendEmail(env.RESEND_API_KEY, env.RESEND_FROM_EMAIL, {
       to: email,
       subject: WELCOME_SUBJECT,
-      html: WELCOME_HTML,
-      text: WELCOME_TEXT,
+      ...copy,
       ...(env.WELCOME_REPLY_TO ? { replyTo: env.WELCOME_REPLY_TO.trim() } : {}),
     });
     if (!send.ok) {
@@ -654,7 +692,7 @@ export async function handleSubscribe(
   // unless WELCOME_EMAIL is "on". Never blocks or changes the response.
   // It welcomes a reader to Nerra Daily, so never one who left it off.
   if (result.alreadySubscribed !== true && !rules?.onCreate) {
-    const welcome = sendWelcomeEmail(env, deps, email).catch((e) => {
+    const welcome = sendWelcomeEmail(env, deps, new URL(request.url).host, email).catch((e) => {
       console.warn("subscribe: welcome email failed", (e as Error).message);
       return "error" as WelcomeOutcome;
     });
@@ -1020,13 +1058,10 @@ export async function handleMagic(
     expectedScope: "magic-login",
   });
   if (!verify.ok || !verify.claims) {
-    return new Response(
-      "This sign-in link has expired or is invalid. Request a fresh one from the gallery.",
-      {
-        status: 400,
-        headers: { "Content-Type": "text/plain; charset=utf-8" },
-      },
-    );
+    return new Response(null, {
+      status: 302,
+      headers: { Location: REDIRECT_EXPIRED_MAGIC, "Cache-Control": "no-store" },
+    });
   }
 
   // Item 3: block magic login for revoked emails (prevents fresh long-lived cookie)
@@ -1048,10 +1083,11 @@ export async function handleMagic(
     },
     env.JWT_SECRET,
   );
+  const after = url.searchParams.get("next") ?? "";
   return new Response(null, {
     status: 302,
     headers: {
-      Location: REDIRECT_AFTER_MAGIC,
+      Location: REDIRECT_AFTER_MAGIC + (AFTER_MAGIC_RE.test(after) ? after : ""),
       "Set-Cookie": cookieFor(cookieToken, SUBSCRIBER_TTL_SECONDS),
       "Cache-Control": "no-store",
     },

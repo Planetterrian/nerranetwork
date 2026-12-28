@@ -256,8 +256,9 @@ export async function openPortal(
 /** A sent billing email is remembered this long, so a retried event or the
  *  nightly check never sends it twice. Longer than Stripe keeps retrying. */
 const MAIL_TTL_SECONDS = 90 * 24 * 3600;
-/** The sign-in link in a billing email waits in an inbox this long. */
-const SIGN_IN_HOURS = 72;
+/** A sign-in link in an email we send unasked (these two, and the Nerra
+ *  Daily welcome) waits in an inbox this long. */
+export const SIGN_IN_HOURS = 72;
 
 export type MailOutcome = "sent" | "already_sent" | "retry" | "skipped";
 

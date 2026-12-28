@@ -364,6 +364,20 @@ describe("show demand (Oct 13 2026 gating)", () => {
     expect(body.demand.dp_pod).toBe(1);
   });
 
+  it("counts a free account once its owner has opened a sign-in link", async () => {
+    const env = envWith({ PERSONAL_DEMAND_TOKEN: "demand-token" });
+    seed(env);  // the cancelled member is one now
+    const kv = env.RATE_LIMIT_KV as unknown as FakeKV;
+    const free = { shows: [], tier: "free", status: "none", updated_at: "" };
+    kv.store.set("member:e@example.com", JSON.stringify({ ...free, weekly_off: true }));
+    kv.store.set("member:f@example.com", JSON.stringify({ ...free, created_iat: 1 }));
+    const res = await handleShowDemand(
+      new Request("https://api.example.com/api/admin/show-demand", {
+        headers: { Authorization: "Bearer demand-token" },
+      }), env);
+    expect(await res.json()).toMatchObject({ members: 3, free_accounts: 2 });
+  });
+
   it("is bearer-gated and carries counts only — no names, cities, emails or tokens", async () => {
     const env = envWith({ PERSONAL_DEMAND_TOKEN: "demand-token" });
     seed(env);

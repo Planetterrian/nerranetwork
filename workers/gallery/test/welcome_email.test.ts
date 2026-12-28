@@ -7,6 +7,8 @@ import { handleSubscribe, sendWelcomeEmail, welcomeKey } from "../src/handlers";
 import { WELCOME_HTML, WELCOME_SUBJECT, WELCOME_TEXT } from "../src/welcome-email.generated";
 import type { ButtondownClient, Env, HandlerDeps, ResendClient } from "../src/types";
 
+const HOST = "api.nerranetwork.com";
+
 function makeKv(): KVNamespace & { store: Map<string, string> } {
   const store = new Map<string, string>();
   return {
@@ -70,14 +72,14 @@ describe("sendWelcomeEmail", () => {
     for (const v of [undefined, "", "1", "true", "ON", "yes"]) {
       const deps = makeDeps();
       const env = makeEnv({ WELCOME_EMAIL: v as string | undefined, RATE_LIMIT_KV: makeKv() });
-      expect(await sendWelcomeEmail(env, deps, "a@example.com")).toBe("off");
+      expect(await sendWelcomeEmail(env, deps, HOST, "a@example.com")).toBe("off");
       expect(deps.resend.sendEmail).not.toHaveBeenCalled();
     }
   });
 
   it("sends nothing without the KV binding", async () => {
     const deps = makeDeps();
-    expect(await sendWelcomeEmail(makeEnv({ WELCOME_EMAIL: "on" }), deps, "a@example.com")).toBe("no_kv");
+    expect(await sendWelcomeEmail(makeEnv({ WELCOME_EMAIL: "on" }), deps, HOST, "a@example.com")).toBe("no_kv");
     expect(deps.resend.sendEmail).not.toHaveBeenCalled();
   });
 
@@ -85,11 +87,11 @@ describe("sendWelcomeEmail", () => {
     const kv = makeKv();
     const deps = makeDeps();
     const env = makeEnv({ WELCOME_EMAIL: "on", RATE_LIMIT_KV: kv });
-    expect(await sendWelcomeEmail(env, deps, "a@example.com")).toBe("sent");
-    expect(await sendWelcomeEmail(env, deps, "A@Example.com ")).toBe("already_sent");
+    expect(await sendWelcomeEmail(env, deps, HOST, "a@example.com")).toBe("sent");
+    expect(await sendWelcomeEmail(env, deps, HOST, "A@Example.com ")).toBe("already_sent");
     expect(deps.resend.sendEmail).toHaveBeenCalledOnce();
     const args = (deps.resend.sendEmail as any).mock.calls[0];
-    expect(args[2]).toMatchObject({ to: "a@example.com", subject: WELCOME_SUBJECT, html: WELCOME_HTML, text: WELCOME_TEXT });
+    expect(args[2]).toMatchObject({ to: "a@example.com", subject: WELCOME_SUBJECT });
     expect([...kv.store.keys()].some((k) => k.includes("example.com"))).toBe(false);
     expect(kv.store.has(await welcomeKey("a@example.com"))).toBe(true);
     expect(args[2].replyTo).toBeUndefined();
@@ -98,7 +100,7 @@ describe("sendWelcomeEmail", () => {
   it("sets a reply-to address only when WELCOME_REPLY_TO is set", async () => {
     const deps = makeDeps();
     const env = makeEnv({ WELCOME_EMAIL: "on", RATE_LIMIT_KV: makeKv(), WELCOME_REPLY_TO: "patrick@example.org" });
-    await sendWelcomeEmail(env, deps, "c@example.com");
+    await sendWelcomeEmail(env, deps, HOST, "c@example.com");
     expect((deps.resend.sendEmail as any).mock.calls[0][2].replyTo).toBe("patrick@example.org");
   });
 
@@ -107,8 +109,8 @@ describe("sendWelcomeEmail", () => {
     const deps = makeDeps();
     (deps.resend.sendEmail as any).mockResolvedValueOnce({ ok: false, error: "RESEND_HTTP_500", status: 500 });
     const env = makeEnv({ WELCOME_EMAIL: "on", RATE_LIMIT_KV: kv });
-    expect(await sendWelcomeEmail(env, deps, "b@example.com")).toBe("send_failed");
-    expect(await sendWelcomeEmail(env, deps, "b@example.com")).toBe("already_sent");
+    expect(await sendWelcomeEmail(env, deps, HOST, "b@example.com")).toBe("send_failed");
+    expect(await sendWelcomeEmail(env, deps, HOST, "b@example.com")).toBe("already_sent");
     expect(deps.resend.sendEmail).toHaveBeenCalledOnce();
   });
 });

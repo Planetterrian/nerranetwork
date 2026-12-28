@@ -137,6 +137,20 @@ class TestAccountProblems:
 
 
 class TestFetch:
+    def test_the_free_sunday_edition_is_counted_too(self, monkeypatch, tmp_path, capsys):
+        """Dec 28 2026: it had been made for nobody since the day it shipped."""
+        import requests
+        monkeypatch.setenv("PERSONAL_DEMAND_TOKEN", "tok")
+        monkeypatch.delenv("PERSONAL_BATCH_DISPATCH_TOKEN", raising=False)
+        weekly = {"weekly_accounts": 3, "weekly_built_7d": 2, "weekly_fetched_7d": 1}
+        monkeypatch.setattr(requests, "Session", lambda: FakeSession(
+            {"personal-feed-health": FakeResp(200, {**HEALTHY, **weekly})}))
+        out = tmp_path / "health.json"
+        check.main(["--out", str(out)])
+        assert "Free Sunday edition: 3 account(s), 2 built this week, 1 fetched" in capsys.readouterr().out
+        feeds = json.loads(out.read_text(encoding="utf-8"))["feeds"]
+        assert {k: feeds[k] for k in weekly} == weekly
+
     def test_a_401_is_named_not_counted(self, monkeypatch):
         monkeypatch.setenv("PERSONAL_DEMAND_TOKEN", "tok\n")
         s = FakeSession({"personal-feed-health": FakeResp(401)})

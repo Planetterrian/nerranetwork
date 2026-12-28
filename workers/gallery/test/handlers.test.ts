@@ -865,13 +865,20 @@ describe("GET /api/magic", () => {
     expect(setCookie).toContain("Max-Age=7776000"); // 90 d
   });
 
-  it("400s on missing token", async () => {
+  // Dec 28 2026: a link that no longer works lands on the sign-in page,
+  // which says so and sends a new one. It was a line of plain text.
+  const expectSignInPage = (resp: Response) => {
+    expect(resp.status).toBe(302);
+    expect(resp.headers.get("Location")).toBe("https://nerranetwork.com/login.html?link=expired");
+    expect(resp.headers.get("Set-Cookie")).toBeNull();
+  };
+
+  it("sends a missing token to the sign-in page", async () => {
     const req = makeRequest("GET", "https://api.nerranetwork.com/api/magic");
-    const resp = await handleMagic(req, makeEnv(), makeDeps());
-    expect(resp.status).toBe(400);
+    expectSignInPage(await handleMagic(req, makeEnv(), makeDeps()));
   });
 
-  it("400s on expired token", async () => {
+  it("sends an expired token to the sign-in page", async () => {
     const env = makeEnv();
     const now = Math.floor(Date.now() / 1000);
     const token = await signJwt(
@@ -883,11 +890,10 @@ describe("GET /api/magic", () => {
       "GET",
       `https://api.nerranetwork.com/api/magic?token=${encodeURIComponent(token)}`,
     );
-    const resp = await handleMagic(req, env, makeDeps());
-    expect(resp.status).toBe(400);
+    expectSignInPage(await handleMagic(req, env, makeDeps()));
   });
 
-  it("400s when the token has the wrong scope (cookie token replayed as magic)", async () => {
+  it("never signs in on a token of another scope (cookie token replayed as magic)", async () => {
     const env = makeEnv();
     const cookieToken = await signJwt(
       { sub: "alice@example.com", scope: "gallery-subscriber", ttlSeconds: 600 },
@@ -897,8 +903,7 @@ describe("GET /api/magic", () => {
       "GET",
       `https://api.nerranetwork.com/api/magic?token=${encodeURIComponent(cookieToken)}`,
     );
-    const resp = await handleMagic(req, env, makeDeps());
-    expect(resp.status).toBe(400);
+    expectSignInPage(await handleMagic(req, env, makeDeps()));
   });
 });
 

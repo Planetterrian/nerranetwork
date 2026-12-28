@@ -94,14 +94,12 @@ class TestTheCounts:
         assert row["subscriber_count"] == 8
         assert row["tag_counts"][nde.DAILY_OFF_TAG] == 4
 
-    def test_a_free_account_without_the_email_is_still_a_free_account(self, tmp_path, monkeypatch):
+    def test_the_member_numbers_count_the_readers(self, tmp_path, monkeypatch):
         (tmp_path / "api").mkdir()
         (tmp_path / "api" / "buttondown_stats.json").write_text(
             json.dumps({"subscriber_count": 8, "account_count": 12}), encoding="utf-8")
         monkeypatch.setattr(M, "REPO_ROOT", tmp_path)
-        free = M.derive_free_accounts(2)
-        assert free["free_accounts"] == 10
-        assert free["newsletter_subscribers"] == 8
+        assert M.newsletter_subscribers() == 8
 
 
 class TestOneNameForEachTag:

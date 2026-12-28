@@ -63,7 +63,10 @@ FEED_KEYS = ("today", "members", "built_today", "behind", "never_built",
              "audio_counter_since",
              # Dec 28 2026: see account_problems.
              "settings", "refused", "billing_check",
-             "members_past_due", "members_past_due_long")
+             "members_past_due", "members_past_due_long",
+             # Dec 28 2026: the free Sunday edition: the accounts it is made
+             # for, how many got one this week, whose app fetched it.
+             "weekly_accounts", "weekly_built_7d", "weekly_fetched_7d")
 
 #: A full window of the counter before any member is called silent.
 SILENT_WINDOW_DAYS = 7
@@ -281,6 +284,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"Nerra Personal feeds ({feeds.get('today')}): "
               f"{feeds.get('built_today')}/{feeds.get('members')} built today, "
               f"{feeds.get('behind')} behind, {feeds.get('never_built')} never built")
+        if feeds.get("weekly_accounts") is not None:
+            print(f"Free Sunday edition: {feeds['weekly_accounts']} account(s), "
+                  f"{feeds.get('weekly_built_7d')} built this week, "
+                  f"{feeds.get('weekly_fetched_7d')} fetched by an app")
     if not batch.get("error"):
         print(f"Batch workflow: latest {batch['latest_conclusion']} at "
               f"{batch['latest_run_at']}; {batch['failures_in_a_row']} failure(s) "

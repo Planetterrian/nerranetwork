@@ -420,6 +420,7 @@
                 <ul class="me-road">
                     <li><span>📰</span><span>A front page of your shows, in your order, with one button to play them all</span></li>
                     <li><span>🔎</span><span>The stories on your topics and your city, from every Nerra show</span></li>
+                    <li><span>☀️</span><span>Every Sunday, a short edition of your shows made by Mira, in your podcast app</span></li>
                     <li><span>🎙️</span><span>On Personal: one private edition a day, anchored by Mira, your city's news first</span></li>
                     <li><span>🖼️</span><span>Full-resolution gallery downloads and the newsletter</span></li>
                 </ul>
@@ -544,7 +545,12 @@
                            twenty minutes, from the shows in your lineup below. Free, in your podcast app or
                            right here.</p>
                         <p class="me-fine" id="nn-weekly-status"></p>
+                        <div id="nn-weekly-confirm" hidden>
+                            <div class="me-ed-actions"><button type="button" class="lt-btn me-btn-grad" id="nn-weekly-link" onclick="NN.confirmEmail()">Email me the link</button></div>
+                            <p class="me-fine" id="nn-weekly-sent" role="status"></p>
+                        </div>
                         <div class="me-ed-actions" id="nn-weekly-add" hidden>
+                            <button type="button" class="lt-btn me-btn-grad" id="nn-weekly-play" hidden onclick="NN.playEdition(0)"></button>
                             <a class="lt-btn" id="nn-weekly-apple" href="#">Add to Apple Podcasts</a>
                             <a class="lt-btn" id="nn-weekly-page" href="#">Other podcast apps</a>
                         </div>
@@ -1162,18 +1168,29 @@ var NN = (function () {
         if (d && d.ok) { state.votes = d.story_votes || []; renderFront(); }
       }).catch(function () {});
   }
-  // The free Sunday edition (Dec 15 2026, review proposal B).
+  // The free Sunday edition (Dec 15 2026, review proposal B). It is made only
+  // for an address a sign-in link has reached (Dec 28 2026): a reader signed
+  // in by a form is asked for that step, where the card used to promise them
+  // an edition that never came.
   function renderWeekly(w) {
     var box = el('nn-weekly'); if (!box) { return; }
     box.hidden = !w;
     if (!w) { return; }
-    el('nn-weekly-on').checked = w.on !== false;
-    var on = w.on !== false;
+    var on = w.on !== false, ask = on && w.needs_link === true;
+    el('nn-weekly-on').checked = on;
+    el('nn-weekly-confirm').hidden = !ask;
     el('nn-weekly-add').hidden = !(on && w.feed_url);
     el('nn-weekly-status').textContent = !on ? 'Off. Tick the box to get it again from next Sunday.'
-      : (w.latest ? 'Latest: ' + w.latest + '. The next one arrives Sunday morning.'
-                  : 'Your first one arrives Sunday morning, made from the shows you pick here.');
+      : ask ? 'One step is left: open a link we email you, so we know this address is yours. Your first one then arrives on Sunday morning.'
+      : w.latest ? 'Your latest is from ' + niceDate(w.latest) + '. The next one arrives on Sunday morning.'
+      : w.feed_url ? 'Your first one arrives on Sunday morning. Add it to your podcast app now and it will be waiting there.'
+      : 'Your first one arrives on Sunday morning, made from the shows you pick here.';
     if (on && w.feed_url) {
+      loadEditions(w.feed_url, function (e) {
+        var play = el('nn-weekly-play');
+        play.innerHTML = '<span aria-hidden="true">▶</span> ' + (w.latest ? 'Play it here' : 'Hear a sample');
+        play.title = e.title; play.hidden = false;
+      });
       var bare = w.feed_url.replace(/^https?:\/\//, '');
       el('nn-weekly-apple').href = 'podcast://' + bare;
       var tok = /\/api\/feed\/([0-9a-f]{32})\/feed\.rss$/.exec(w.feed_url);
@@ -1997,7 +2014,7 @@ var NN = (function () {
   }
 
   // ------------------------------------------------------------- the member's own feed
-  function loadEditions(feedUrl) {
+  function loadEditions(feedUrl, then) {
     fetch(feedUrl, { credentials: 'omit' })
       .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.text(); })
       .then(function (xml) {
@@ -2035,6 +2052,7 @@ var NN = (function () {
         }).join('');
         el('nn-editions').hidden = false;
         el('nn-feed-note').hidden = true;   // editions exist: not "just subscribed"
+        if (then) { then(first); }
       })
       .catch(function () {});
   }
@@ -2424,7 +2442,28 @@ var NN = (function () {
     }, 3000);
   }
 
+  // Dec 28 2026: a link to a part of this page (the daily email's "choose
+  // your shows", the join page's "sign in first"). The browser looks for the
+  // part before the account is drawn, so the reader was left at the top or
+  // screens away from it. Keep it in place while the page fills in, until the
+  // reader moves or a few seconds have passed.
+  function holdPart() {
+    var id = window.location.hash.slice(1);
+    if (!/^[a-z-]+$/.test(id) || !window.ResizeObserver) { return; }
+    var filling = new ResizeObserver(function () {
+      var part = el(id);
+      if (part && part.offsetHeight) { part.scrollIntoView({ block: 'start', behavior: 'instant' }); }
+    });
+    function stop() { filling.disconnect(); }
+    filling.observe(document.body);
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (t) {
+      window.addEventListener(t, stop, { once: true, passive: true });
+    });
+    setTimeout(stop, 5000);
+  }
+
   function load() {
+    if (!state.loadedOnce) { holdPart(); }
     el('nn-guest-date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
     // Oct 29 2026: the first load reads the base template's one account
     // request (window.nnAccount); Discard and later reloads ask again.
@@ -2599,6 +2638,27 @@ var NN = (function () {
           var f = el('nn-code-form'); if (f) { f.hidden = false; f.setAttribute('data-email', form.email.value); }
         })
         .catch(function () { btn.textContent = 'Try again'; btn.disabled = false; });
+    },
+    // Dec 28 2026: the sign-in email, asked for from the Sunday card. The
+    // code box moves here from the signed-out card (only one of the two is
+    // ever on screen): in the installed app the link opens in the browser.
+    confirmEmail: function () {
+      var btn = el('nn-weekly-link'), said = el('nn-weekly-sent'), email = el('nn-email').textContent;
+      btn.disabled = true; btn.textContent = 'Sending…'; said.textContent = '';
+      fetch(API + '/api/login?email=' + encodeURIComponent(email))
+        .then(function (r) { if (!r.ok) { throw new Error(r.status); } })
+        .then(function () {
+          btn.textContent = 'Check your inbox';
+          said.textContent = 'Sent to ' + email + '. Open the link on this device, or type the code from the email. Both work for 15 minutes.';
+          var form = el('nn-code-form');
+          form.setAttribute('data-email', email);
+          el('nn-weekly-confirm').appendChild(form);
+          form.hidden = false;
+        })
+        .catch(function () {
+          btn.disabled = false; btn.textContent = 'Try again';
+          said.textContent = 'Couldn’t send it just now. Try again in a moment.';
+        });
     },
     loginCode: function (form) {
       var btn = form.querySelector('button'), st = el('nn-code-status');

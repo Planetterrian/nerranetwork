@@ -88,6 +88,7 @@ def compose_welcome() -> Welcome:
     claims = _link("claims.html")
     disclosure = _link("ai-disclosure.html")
     personal = _link("join.html")
+    edition = _link("account.html")
 
     lines = [
         _P + "Hi There,</p>",
@@ -111,9 +112,10 @@ def compose_welcome() -> Welcome:
         "story links to its source, and every claim is checked against that source in "
         "the open: " + _a(claims, "the claims record") + " shows what was verified and what "
         "was not, and " + _a(disclosure, "the AI disclosure") + " explains the rest.</p>",
-        _P + "If you want your shows as your own private daily episode, introduced by "
-        "Mira, our AI host, " + _a(personal, "Nerra Personal") + " does that. No need to "
-        "decide now.</p>",
+        _P + "There is an episode of your own too. Every Sunday Mira, our AI host, makes a "
+        "short one from the shows you choose. It is free, and you can add it to your podcast "
+        "app from " + _a(edition, "My Nerra") + ". " + _a(personal, "Nerra Personal")
+        + " makes one every morning. No need to decide now.</p>",
         _P + "Reply to this email and tell me what you would like more of. I read every reply.</p>",
         _P + "Sincerely,</p>",
         _P + "Patrick</p>",
@@ -133,7 +135,7 @@ def compose_welcome() -> Welcome:
         hero="custom",
         masthead_html=masthead,
     )
-    links = [choose, sunday, listen, claims, disclosure, personal]
+    links = [choose, sunday, listen, claims, disclosure, personal, edition]
     return Welcome(subject=WELCOME_SUBJECT, preheader=WELCOME_PREHEADER,
                    body=wrapped, links=links)
 

@@ -315,13 +315,16 @@ export function summariseAudioFetches(
   lastFetched: (string | null)[],
   today: string,
 ): { audio_fetched_7d: number; audio_not_fetched_7d: number } {
-  const fetched = lastFetched.filter(
-    (d): d is string => !!d && daysBetween(d, today) < AUDIO_FETCH_WINDOW_DAYS,
-  ).length;
+  const fetched = datesInWindow(lastFetched, today);
   return {
     audio_fetched_7d: fetched,
     audio_not_fetched_7d: lastFetched.length - fetched,
   };
+}
+
+/** How many of these dates are within the last AUDIO_FETCH_WINDOW_DAYS days. */
+export function datesInWindow(dates: (string | null)[], today: string): number {
+  return dates.filter((d) => !!d && daysBetween(d, today) < AUDIO_FETCH_WINDOW_DAYS).length;
 }
 
 /** KV key holding the date the fetch counter first wrote (Dec 15 2026,

@@ -137,30 +137,38 @@ class TestNullNeverBecomesZero:
         assert result["trialing"] is None
         assert result["free_accounts"] is None
 
-    def test_free_accounts_is_none_when_the_source_is_missing(self, tmp_path,
-                                                              monkeypatch):
+    def test_free_accounts_are_the_workers_count_never_the_mailing_list(
+            self, tmp_path, monkeypatch):
+        """Dec 28 2026: the list minus the paid members read 8 free accounts
+        on a day the Worker held none."""
+        (tmp_path / "api").mkdir()
+        (tmp_path / "api" / "buttondown_stats.json").write_text(
+            json.dumps({"subscriber_count": 10, "account_count": 12}), encoding="utf-8")
         monkeypatch.setattr(B, "REPO_ROOT", tmp_path)
-        assert B.derive_free_accounts(1) is None
+        monkeypatch.setenv("PERSONAL_DEMAND_TOKEN", "demand")
+        monkeypatch.setenv("PERSONAL_ADMIN_TOKEN", "")
+        monkeypatch.setenv("STRIPE_SECRET_KEY", "")
+        monkeypatch.setenv("STRIPE_API_KEY", "")
+        answer = {"ok": True, "members": 2, "demand": {}, "free_accounts": 3}
 
-    def test_free_accounts_subtracts_paid_members_and_says_so(self, tmp_path,
-                                                             monkeypatch):
-        api = tmp_path / "api"
-        api.mkdir()
-        (api / "buttondown_stats.json").write_text(
-            json.dumps({"subscriber_count": 5}), encoding="utf-8")
-        monkeypatch.setattr(B, "REPO_ROOT", tmp_path)
-        result = B.derive_free_accounts(2)
-        assert result["free_accounts"] == 3
-        assert result["newsletter_subscribers"] == 5
-        assert "derived" in result["free_accounts_source"]
+        class Resp:
+            status_code = 200
 
-    def test_free_accounts_never_goes_negative(self, tmp_path, monkeypatch):
-        api = tmp_path / "api"
-        api.mkdir()
-        (api / "buttondown_stats.json").write_text(
-            json.dumps({"subscriber_count": 2}), encoding="utf-8")
+            def json(self):
+                return answer
+        monkeypatch.setattr("requests.get", lambda *a, **k: Resp())
+        out = tmp_path / "member_metrics.json"
+        assert B.main(["--out", str(out)]) == 0
+        got = json.loads(out.read_text(encoding="utf-8"))
+        assert (got["free_accounts"], got["newsletter_subscribers"]) == (3, 10)
+        # A Worker deployed before the count: unmeasured, not a guess.
+        del answer["free_accounts"]
+        assert B.main(["--out", str(out)]) == 0
+        assert json.loads(out.read_text(encoding="utf-8"))["free_accounts"] is None
+
+    def test_readers_are_unmeasured_when_the_source_is_missing(self, tmp_path, monkeypatch):
         monkeypatch.setattr(B, "REPO_ROOT", tmp_path)
-        assert B.derive_free_accounts(9)["free_accounts"] == 0
+        assert B.newsletter_subscribers() is None
 
     def test_a_missing_stripe_key_leaves_the_numbers_alone(self, tmp_path,
                                                           monkeypatch,

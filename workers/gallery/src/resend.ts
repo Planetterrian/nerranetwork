@@ -12,13 +12,17 @@
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 
+/** Where a reply goes (Dec 28 2026): the network's one listener-facing
+ *  address (engine.brand.CONTACT_EMAIL). The sending address only sends, and
+ *  the welcome email asks for a reply. */
+export const REPLY_TO = "hello@nerranetwork.com";
 
 export interface SendEmailParams {
   to: string;
   subject: string;
   html: string;
   text?: string;
-  /** Where a reply goes when it should not go to the sending address. */
+  /** Where a reply goes when it should not go to REPLY_TO. */
   replyTo?: string;
 }
 
@@ -51,7 +55,7 @@ export async function sendEmail(
         subject: params.subject,
         html: params.html,
         text: params.text,
-        ...(params.replyTo ? { reply_to: params.replyTo } : {}),
+        reply_to: params.replyTo || REPLY_TO,
       }),
     });
   } catch (e) {

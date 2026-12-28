@@ -124,3 +124,32 @@ describe("audio fetches (Dec 15 2026)", () => {
     expect(JSON.stringify(body)).not.toContain("a".repeat(32));
   });
 });
+
+describe("the free Sunday edition (Dec 28 2026)", () => {
+  const free = (extra: Record<string, unknown> = {}) => JSON.stringify({
+    shows: ["tesla"], tier: "free", status: "none", updated_at: "", ...extra,
+  });
+
+  it("counts who it is made for, who got one this week and whose app fetched it", async () => {
+    const env = seeded();
+    const { store } = (env as unknown as { RATE_LIMIT_KV: FakeKV }).RATE_LIMIT_KV;
+    const { objects } = (env as unknown as { PERSONAL_BUCKET: FakeBucket }).PERSONAL_BUCKET;
+    store.delete("member:d@example.com");
+    const edition = (letter: string, date: string) => objects.set(
+      `personal/${letter.repeat(32)}/episodes.json`, JSON.stringify({ episodes: [{ date }] }));
+    store.set("member:e@example.com", free({ weekly_token: "e".repeat(32) }));
+    edition("e", "2026-11-01");
+    store.set(`heard:${"e".repeat(32)}`, "2026-11-02");
+    store.set("member:f@example.com", free({ weekly_token: "f".repeat(32) }));
+    edition("f", "2026-10-25");                                   // last week's
+    store.set("member:g@example.com", free());                    // no edition yet
+    store.set("member:h@example.com", free({ weekly_off: true }));
+    store.set("member:i@example.com", free({ created_iat: 1 }));  // no sign-in link yet
+
+    const body = await (await handleFeedHealth(req("Bearer demand-token"), env, NOW)).json() as Record<string, unknown>;
+    expect(body).toMatchObject({
+      members: 3, weekly_accounts: 3, weekly_built_7d: 1, weekly_fetched_7d: 1,
+    });
+    expect(JSON.stringify(body)).not.toContain("e".repeat(8));
+  });
+});

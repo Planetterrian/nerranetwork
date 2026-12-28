@@ -23,7 +23,7 @@ export interface Env {
   // src/welcome-email.generated.ts from engine/nerra_welcome_email.py.
   WELCOME_EMAIL?: string;
   // Optional reply-to for the welcome ("Reply to this email ... I read
-  // every reply"); without it replies go to RESEND_FROM_EMAIL.
+  // every reply"); without it replies go to resend.ts REPLY_TO.
   WELCOME_REPLY_TO?: string;
 
   // KV binding for rate limiting, revocation, AND (Aug 2026) member

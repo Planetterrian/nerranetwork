@@ -58,6 +58,7 @@ import {
   AUDIO_FETCH_SINCE_KEY,
   audioFetchKey,
   BUILD_ETA_MINUTES,
+  datesInWindow,
   dispatchAvailable,
   dispatchPersonalBuild,
   noteRebuild,
@@ -869,11 +870,8 @@ export async function handleAccount(request: Request, env: Env): Promise<Respons
       // left — so the page can offer "Build my edition now" after a
       // change instead of "check back tomorrow".
       today: active ? await todayStatus(env, member!.feed_token!) : null,
-      // Dec 15 2026 (proposal B): the free weekly edition — its feed once
-      // the first one is built, and whether the account turned it off.
-      // The feed is offered only once an edition exists: before that the
-      // feed URL answers 404 and a podcast app refuses to add it.
-      weekly: active ? null : await weeklyBlock(env, member),
+      // Dec 15 2026 (proposal B): the free weekly edition.
+      weekly: active ? null : await weeklyBlock(env, member, sess.verified),
     },
     perks: {
       // Set via `wrangler secret put MEMBER_BOOK_CODE` (or a plain var) —
@@ -888,13 +886,33 @@ export async function handleAccount(request: Request, env: Env): Promise<Respons
   });
 }
 
-async function weeklyBlock(env: Env, member: MemberRecord | null) {
+/** The free Sunday edition, as the account page shows it.
+ *
+ *  `needs_link` (Dec 28 2026): signed in by a form, so nothing is made for
+ *  this address yet (weeklyEligible). The page asks for the step that is
+ *  missing; it used to promise an edition that Sunday, and by Dec 28 not one
+ *  free account had been through a sign-in link.
+ *
+ *  `feed_url` is there from the first verified sign-in, opening with the
+ *  sample edition, so the reader can add it to a podcast app while they are
+ *  on the page. It used to appear after the first Sunday, with nothing to
+ *  tell the reader to come back for it. */
+async function weeklyBlock(env: Env, member: MemberRecord | null, verified: boolean) {
   const on = !member?.weekly_off;
-  const tok = on ? member?.weekly_token : undefined;
+  const tok = on && verified ? member?.weekly_token : undefined;
   const latest = tok ? await readLatestEditionDate(env, tok) : null;
+  let ready = latest !== null;
+  if (tok && !ready) {
+    try {
+      ready = await writeWelcomeFeedIfAbsent(env, tok, member?.first_name || "", true);
+    } catch (e) {
+      console.warn("account: no starter feed for the weekly edition:", (e as Error).message);
+    }
+  }
   return {
     on,
-    feed_url: tok && latest ? `https://api.nerranetwork.com/api/feed/${tok}/feed.rss` : null,
+    needs_link: on && !verified,
+    feed_url: tok && ready ? feedUrlFor(tok) : null,
     latest,
   };
 }
@@ -1518,22 +1536,33 @@ function xmlEscape(s: string): string {
  * with the real feed on its first run. Same channel title and private
  * markers as engine.personal_edition.build_personal_feed_xml.
  */
-export function welcomeFeedXml(token: string, firstName: string, now = new Date()): string {
+export function welcomeFeedXml(
+  token: string, firstName: string, weekly = false, now = new Date(),
+): string {
   const who = firstName ? `${firstName}'s` : "Your";
-  const title = xmlEscape(`${who} Nerra Daily`);
+  const title = xmlEscape(`${who} Nerra ${weekly ? "Sunday" : "Daily"}`);
+  const copy = weekly ? {
+    channel: "A short Sunday edition of the Nerra Network: the shows you chose, in your order, anchored by Mira. Private feed: it is yours alone.",
+    item: "Welcome: your first Sunday edition is on its way",
+    notes: "Your own edition arrives here on Sunday morning. Until then, here is five minutes of a sample one.",
+  } : {
+    channel: "Your personal edition of the Nerra Network — the shows you chose, in your order, anchored by Mira. Private feed: don't share this URL; it is your subscription.",
+    item: "Welcome to Nerra Personal: your first edition is on its way",
+    notes: "While your first edition is made, here is five minutes of a sample one. Your own editions replace this episode in this feed.",
+  };
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
 <channel>
 <title>${title}</title>
 <link>https://nerranetwork.com/join.html</link>
-<description>Your personal edition of the Nerra Network — the shows you chose, in your order, anchored by Mira. Private feed: don't share this URL; it is your subscription.</description>
+<description>${copy.channel}</description>
 <language>en</language>
 <itunes:author>Nerra Network</itunes:author>
 <itunes:image href="${NETWORK_COVER_URL}"/>
 <itunes:block>yes</itunes:block>
 <item>
-<title>Welcome to Nerra Personal: your first edition is on its way</title>
-<description>While your first edition is made, here is five minutes of a sample one. Your own editions replace this episode in this feed.</description>
+<title>${copy.item}</title>
+<description>${copy.notes}</description>
 <guid isPermaLink="false">personal-${token.slice(0, 8)}-welcome</guid>
 <pubDate>${now.toUTCString()}</pubDate>
 <enclosure url="${WELCOME_AUDIO_URL}" length="${WELCOME_AUDIO_BYTES}" type="audio/mpeg"/>
@@ -1544,13 +1573,17 @@ export function welcomeFeedXml(token: string, firstName: string, now = new Date(
 `;
 }
 
-export async function writeWelcomeFeedIfAbsent(env: Env, token: string, firstName: string) {
-  if (!env.PERSONAL_BUCKET) return;
+/** True when the feed is there to be read, whoever wrote it. */
+export async function writeWelcomeFeedIfAbsent(
+  env: Env, token: string, firstName: string, weekly = false,
+): Promise<boolean> {
+  if (!env.PERSONAL_BUCKET) return false;
   const key = `personal/${token}/feed.rss`;
-  if (await env.PERSONAL_BUCKET.head(key)) return;
-  await env.PERSONAL_BUCKET.put(key, welcomeFeedXml(token, firstName), {
+  if (await env.PERSONAL_BUCKET.head(key)) return true;
+  await env.PERSONAL_BUCKET.put(key, welcomeFeedXml(token, firstName, weekly), {
     httpMetadata: { contentType: "application/rss+xml; charset=utf-8" },
   });
+  return true;
 }
 
 export async function sendWelcomeEmail(
@@ -1979,8 +2012,9 @@ export async function handlePersonalFeed(
     if (hasSize) headers.set("Content-Length", String(size));
     return new Response(null, { status: 200, headers });
   }
-  if (email && file.endsWith(".mp3") && (!span || span.start === 0)) {
+  if (file.endsWith(".mp3") && (!span || span.start === 0)) {
     // Dec 15 2026: one date per member per day, never an error for the app.
+    // Dec 28 2026: the free Sunday edition too, under its own token.
     try {
       const key = audioFetchKey(token);
       const today = todayIso();
@@ -2270,7 +2304,10 @@ export async function handleShowDemand(
   const demand = countShowDemand(records);
   const members = records.filter((r) => r.status === "active" && r.feed_token).length;
   const acquisition = countAcquisition(records);
-  return jsonResponse(request, 200, { ok: true, members, demand, acquisition });
+  return jsonResponse(request, 200, {
+    ok: true, members, demand, acquisition,
+    free_accounts: records.filter(isFreeAccount).length,
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -2299,6 +2336,8 @@ export async function handleFeedHealth(
   }
   const latest: (string | null)[] = [];
   const fetched: (string | null)[] = [];
+  const weeklyLatest: (string | null)[] = [];
+  const weeklyFetched: (string | null)[] = [];
   let pastDue = 0;
   let pastDueLong = 0;
   const longAgo = new Date(now.getTime() - PAST_DUE_LONG_DAYS * 86400_000).toISOString().slice(0, 10);
@@ -2314,6 +2353,11 @@ export async function handleFeedHealth(
       } catch {
         continue;
       }
+      if (weeklyEligible(rec)) {
+        const tok = rec.weekly_token;
+        weeklyLatest.push(tok ? await readLatestEditionDate(env, tok) : null);
+        weeklyFetched.push(tok ? await env.RATE_LIMIT_KV.get(audioFetchKey(tok)) : null);
+      }
       if (rec.status !== "active" || !rec.feed_token) continue;
       if (rec.past_due_since) pastDue += 1;
       if (rec.past_due_since && rec.past_due_since <= longAgo) pastDueLong += 1;
@@ -2326,6 +2370,12 @@ export async function handleFeedHealth(
     ok: true, ...summariseFeedFreshness(latest, todayIso(now)),
     ...summariseAudioFetches(fetched, todayIso(now)),
     audio_counter_since: await env.RATE_LIMIT_KV.get(AUDIO_FETCH_SINCE_KEY),
+    // Dec 28 2026: the free accounts a Sunday edition is made for, how many
+    // got one this week, and how many of their apps fetched it. The first of
+    // these was 0 from the day the edition shipped, and nothing said so.
+    weekly_accounts: weeklyLatest.length,
+    weekly_built_7d: datesInWindow(weeklyLatest, todayIso(now)),
+    weekly_fetched_7d: datesInWindow(weeklyFetched, todayIso(now)),
     // Dec 28 2026: a payment that keeps failing is served for free.
     members_past_due: pastDue,
     members_past_due_long: pastDueLong,
@@ -2364,8 +2414,14 @@ export function workerSettings(env: Env): Record<string, boolean> {
 // /personal-specs, minus every paid field; no email in the response.
 // ---------------------------------------------------------------------------
 
+/** A free account: no plan running, and an address its owner has opened a
+ *  sign-in link at. A reader of the email who never did is not one. */
+export function isFreeAccount(rec: MemberRecord): boolean {
+  return rec.status !== "active" && rec.created_iat === undefined;
+}
+
 export function weeklyEligible(rec: MemberRecord): boolean {
-  return rec.status !== "active" && !rec.weekly_off && rec.created_iat === undefined;
+  return isFreeAccount(rec) && !rec.weekly_off;
 }
 
 /**
