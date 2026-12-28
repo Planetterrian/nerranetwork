@@ -26,12 +26,13 @@ class TestSounds:
         ("cord or", "corridor"), ("weight", "wait"), ("wrote", "rode"),
         ("Falox era", "Phylloxera"), ("Репит авторми", "Repeat after me"),
         ("Шта, нен, ай", "shtah-NIH"), ("stop", "stopped"),
+        ("and", "in"), ("In", "an"),
     ])
     def test_the_same_to_the_ear(self, heard, written):
         assert alike(heard.split(), written.split())
 
     @pytest.mark.parametrize("heard, written", [
-        ("and", "in"), ("truth", "truce"), ("a", "the"), ("he said", "she knew"),
+        ("and", "the"), ("truth", "truce"), ("a", "the"), ("he said", "she knew"),
     ])
     def test_not_the_same(self, heard, written):
         assert not alike(heard.split(), written.split())
@@ -46,8 +47,13 @@ class TestOrdinaryWords:
                      "down the corridor past") == "down the corridor, past"
 
     def test_a_word_that_sounds_otherwise_stays_as_heard(self):
-        heard = ["born", " and", " Vancouver"]
-        assert ct.correct_words(heard, "born in Vancouver")[0] == heard
+        heard = ["by", " a", " harbour"]
+        assert ct.correct_words(heard, "by the harbour")[0] == heard
+
+    def test_the_little_word_the_machine_cannot_tell_apart(self):
+        """In every sign-off: "I'm Patrick and Vancouver"."""
+        assert shown(["I'm", " Patrick", " and", " Vancouver."],
+                     "I'm Patrick in Vancouver.") == "I'm Patrick in Vancouver."
 
     def test_a_figure_stays_a_figure(self):
         heard = ["about", " 8", ",300", " stations"]

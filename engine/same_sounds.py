@@ -12,8 +12,10 @@ The script is what was read. So where heard words sound like the script's in
 the same place, the viewer gets the script's. Both are reduced to their
 consonants, in one alphabet and voiced and voiceless alike ("corridor" and "cord
 or" are both ``krtr``): vowels, "h" and word breaks are what a listening machine
-and a script disagree on. A single consonant decides nothing, so "and" for "in"
-stays as heard: there the voice itself may differ.
+and a script disagree on. A single consonant decides nothing, so "a" for "the"
+stays as heard: there the voice itself may differ. "And", "in" and "an" are the
+exception: said without stress they are one sound, and all 45 looked at were the
+machine's ("I'm Patrick and Vancouver").
 """
 
 from __future__ import annotations
@@ -27,6 +29,7 @@ from typing import List, Optional, Sequence
 MAX_WORDS = 6
 #: How alike two runs must sound. A lost ending ("stop" / "stopped") is .86.
 ALIKE = 0.8
+_ONE_SOUND = frozenset(("and", "in", "an"))
 #: A lesson is the script read aloud, or it is left as it was heard.
 LESSON_ALIKE = 0.6
 #: Heard words in a row the script has nothing for: something was added to it.
@@ -58,6 +61,9 @@ def alike(heard: Sequence[str], written: Sequence[str]) -> bool:
     """Whether the words *heard* are the *written* ones, by their sound."""
     if max(len(heard), len(written)) > MAX_WORDS:
         return False
+    if len(heard) == len(written) == 1 and {
+            re.sub(r"\W", "", w.lower()) for w in (*heard, *written)} <= _ONE_SOUND:
+        return True
     a, b = sounds(" ".join(heard)), sounds(" ".join(written))
     if min(len(a), len(b)) < 2:
         return False

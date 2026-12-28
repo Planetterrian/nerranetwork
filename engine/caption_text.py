@@ -32,7 +32,7 @@ English half of a Russian lesson is not written in Russian letters.
 
 Everything else keeps Whisper's words, and the timings are never touched: a
 corrected name occupies the first word's slot, a corrected run is laid over the
-slots it was heard in. A run that sounds otherwise ("and"/"in") is never
+slots it was heard in. A run that sounds otherwise ("the"/"a") is never
 swapped, because there the audio itself may differ from the script.
 ``youtube.caption_script_text`` switches it all off.
 """
