@@ -3,7 +3,8 @@
 Thread "Upgrade video quality and efficiency" (Patrick, Dec 28): review the
 last month of video production and posting in depth, and find ways to make
 the videos much better and the work more efficient, using the newest and most
-efficient systems. Follows `video_check_2026_12_22.md`. Built in PR #2071.
+efficient systems. Follows `video_check_2026_12_22.md`. Built in PR #2071
+(the faster render, no price cards) and PR #2076 (the ranked plan).
 
 ## In one paragraph
 
@@ -259,9 +260,94 @@ Jan 14, and `hook-short-full-motion-2026-12-28`, readout Jan 25; guards
   Fascinating Frontiers have beats 2 to 4 animated as well ($0.48 a Short),
   and the other half keep the opening clip.
 - **Row 10.** The X copy is composed over the Short's own picture track.
-- The video rehearsal prints a contact sheet of every file into its log and
-  can rehearse the dub channels (`dubs: ru,fr`), so a change to what a video
-  looks like can be looked at before it ships.
+
+**Row 1: real photographs** (`engine/real_photos.py`, `data/real_photos.json`,
+[`docs/real_photos.md`](../real_photos.md); register `real-photos-2026-12-28`).
+
+- A library looked at by hand, one photograph at a time, and not a live search
+  as the plan had it: a search by mission name returns artist's concepts, logos
+  and astronauts' faces. 436 photographs of 73 missions, craft, telescopes,
+  worlds and launch sites; 381 are in the public domain, 18 CC0 and 37 CC BY,
+  and 349 of them are NASA's. Left out: anything share-alike (ESA's open
+  images) or non-commercial (SpaceX's own photographs since 2019), a company's
+  photograph that NASA's library only passes on, artist's concepts, and anyone
+  who can be recognised.
+- A story gets one only when it is about that subject. Each is captioned and
+  credited on screen and in the description, never opens a video, and never
+  goes to a picture model or the gallery. In a replay of Nov 27 - Dec 27,
+  Fascinating Frontiers would have shown 256 in 31 episodes and SpaceX 171 in
+  31. **Planetterrian would have shown 6 in 30**: its stories are mostly
+  health and biology, so it stays with drawn pictures.
+- NASA's photograph of Booster 24 on its way to pad 39A, taken Dec 17, stands
+  in the rehearsed SpaceX Short about that booster.
+
+**Row 3: a picture for every cut** (`engine/story_body.py`; register
+`picture-for-every-cut-2026-12-28`; in the story arm of the running test, and
+on Unintended Consequences and First Principles every day).
+
+- A story has a picture for every 15 seconds, every 10 in the lead's first
+  minute, and one that has to come back comes back closer. In a replay of 120
+  episodes on twelve shows a long video has 26.8 pictures for 40.4 cuts and
+  spends 0.6% of its time on a frame already seen (about 65% of its cuts
+  before).
+- **Found by rehearsing it: the pictures did not say what was being said.**
+  They were written from the chapter's heading, and a chapter can run over
+  several stories: one on AI Chips lasted eight minutes and showed six
+  pictures of its first subject three and four times each. Now the schedule
+  is planned first, the words spoken over each picture are collected, and one
+  text call writes every picture from its own words, told what the machine or
+  the place looks like, because the picture model draws a made-up craft for a
+  name it does not know.
+- **First Principles had never had its own long pictures.** An episode is one
+  story, and the video job threw a plan away unless two stories had pictures,
+  so its long videos ran on pictures from earlier episodes. Fixed.
+- **The Russian and French long videos follow the English one**
+  (`engine/dub_long.py`; guards `tests/test_dub_long_2026_12_28.py`). They ran
+  the pictures on a timer and began again from the first. The English job now
+  writes down what is on screen when, and a dub shows it at the same share of
+  its own length: over 37 dubs a name is said within 2-3 s (median) of the
+  same share. No cost.
+
+**Row 6: Beginners' long render pauses with its YouTube hold.** Measured first,
+in Cloudflare's request logs for the seven days to Dec 28: Apple's app fetched
+SpaceX's video feed every day (16 to 605 requests), Tesla's on two days,
+Fascinating Frontiers' on one, and Beginners' and Models & Agents' never.
+`engine.video_feed.renders_alone` stops a long render that only the video feed
+would use; the feed stays as it is and the long render comes back with the
+long-forms on Jan 13. Saves 350-700 s a day.
+
+**Row 7: pictures by show** (register `picture-direction-2026-12-28`). Eleven
+shows say what belongs in their pictures: daylight, real places and things, no
+screens full of code, server halls or boardrooms. Some of the faults were in
+the shows' own style lines (Tesla's asked for software on screens, Models &
+Agents' for dramatic lighting). On every video the dark corners are much
+lighter now (`RENDER_LOOK_VERSION` 3): with the brighter pictures they were
+the darkest thing on screen.
+
+**Row 8: the newer picture model on half of Fascinating Frontiers** (register
+`picture-model-ff-2026-12-28`), by a hash of the episode number. The first
+rehearsal was the most beautiful of the set and the least true: a fleet of
+starships, a Space Shuttle over Mars for the word "orbiter". The show now asks
+for real craft, telescope views and sunlit worlds, in both halves.
+
+**Captions, again.** Read over a month of episodes, names the first pass still
+missed (ChatGPT, GLP-1, Qwen3, Omni View, Multi-AZ) are put right too, and a
+word is left alone where the script writes it both ways.
+
+**What it costs**, once everything is on: about $100-120 a month against the
+$115-130 estimated. Short pictures about $30 ($8 for the hooks, $22 for the
+dubs' other Shorts), the long videos' pictures about $45-50, the clips $18-32,
+the newer model about $8. The photographs, the captions, the dubs' long videos
+and row 7 cost nothing; row 6 saves a little.
+
+**Seen and not fixed here.** The label on a long video names the chapter, so
+where a chapter runs on over other stories the label stays with the first of
+them (AI Chips Ep96, MAG 7 Ep95). The pictures now follow the words; the
+chapters are `engine/chapters.py`'s and belong to every podcast app too.
+
+The video rehearsal prints a contact sheet of every file into its log and can
+rehearse the dub channels (`dubs: ru,fr`), so a change to what a video looks
+like can be looked at before it ships.
 
 ## The newest systems, as of Dec 28
 

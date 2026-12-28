@@ -10101,7 +10101,7 @@ experiments:
       schedule and every card are unchanged). Rehearsal
       scripts/rehearse_long_form_motion.py. Guards
       tests/test_long_form_motion_2026_12_01.py.
-      Dec 28 2026: from the Dec 29 slate nine shows' pictures follow a new
+      Dec 28 2026: from the Dec 29 slate eleven shows' pictures follow a new
       direction (picture-direction-2026-12-28), the first scene included, in
       both arms alike.
     # Dec 22 2026: turned on as "ab" in shows/_defaults.yaml (it had shipped
@@ -10147,10 +10147,10 @@ experiments:
       Guards tests/test_story_body_2026_12_01.py.
       Dec 28 2026: Patrick asked for the whole video plan (review row 3, two
       pictures a story). From the Dec 29 slate the story arm draws a picture for
-      every cut (picture-for-every-cut-2026-12-28) and its picture writer reads
-      the story's own text again; Fascinating Frontiers, SpaceX and
+      every cut (picture-for-every-cut-2026-12-28) and writes each from the words
+      spoken while it is up; Fascinating Frontiers, SpaceX and
       Planetterrian show real photographs in both arms (real-photos-2026-12-28),
-      and nine shows have their own picture direction in both arms. The Jan 5
+      and eleven shows have their own picture direction in both arms. The Jan 5
       read is at age 7, so it holds one such day. The map_kept cell has not
       grown since the map test ended on Dec 11, and there the story arm's median
       views read 17.0 against 20.5, so a strict HIT cannot be reached any more.
@@ -12838,10 +12838,19 @@ experiments:
       heading match failed on six shows): 42 of 235 on Fascinating Frontiers
       in a month, 226 now. Ships in the story arm of
       long-form-story-body-2026-12-01 and on UC and FPD; every show when that
-      test is called. Guards tests/test_story_body_2026_12_01.py
-      TestEveryCutItsOwnPicture, TestTheStoryItself.
+      test is called. Before it shipped, a rehearsal showed one eight-minute
+      chapter of AI Chips running over several stories with six pictures of the
+      first: a picture is now written from the words spoken while it is up, and
+      told what the thing looks like (attach_passages, scene_briefs
+      BY_ITS_LOOKS). First Principles had never had its own long pictures (a
+      plan with one story was thrown away): least_stories. The Russian and
+      French long videos show the English one's pictures at the same share of
+      their length (engine/dub_long.py), which this number does not read.
+      Guards tests/test_story_body_2026_12_01.py TestEveryCutItsOwnPicture,
+      TestTheStoryItself, TestThePictureFollowsTheWords,
+      tests/test_dub_long_2026_12_28.py.
   - id: picture-direction-2026-12-28
-    title: "Ten shows say what belongs in their pictures: daylight, places and things, no screens or suits"
+    title: "Eleven shows say what belongs in their pictures: daylight, places and things, no screens or suits"
     area: youtube
     shipped: 2026-12-28
     readout: 2027-01-12
@@ -12877,8 +12886,11 @@ experiments:
       which draws what it is told to leave out. Unintended Consequences'
       rehearsal had the right five pictures, as dark as its style line asked
       for (archival cinematic lighting): that line is gone too. Fascinating
-      Frontiers is unchanged for its model trial, Beginners waits for its
-      long-form. Guards
+      Frontiers has one as well, in both halves of its model trial, since a
+      rehearsal drew a fleet of starships (real craft, telescope views, sunlit
+      worlds). Beginners waits for its long-form. Same day, every video of
+      every show: the dark corners are much lighter (render_look_version 3),
+      which grok_image_light, read from the pictures, does not see. Guards
       tests/test_picture_direction_2026_12_28.py.
   - id: picture-model-ff-2026-12-28
     title: "Half of Fascinating Frontiers is drawn by the newer picture model"
@@ -12914,4 +12926,6 @@ experiments:
       Review plan row 8. youtube.grok_image_model_trial on
       shows/fascinating_frontiers.yaml; about $4 for the two weeks. The model
       draws the long-form, the hook Short and the dubs' own Shorts of the
-      episodes it has. Guards tests/test_picture_direction_2026_12_28.py.
+      episodes it has. Both halves got the show's new style line and picture
+      direction on the same day. Guards
+      tests/test_picture_direction_2026_12_28.py.

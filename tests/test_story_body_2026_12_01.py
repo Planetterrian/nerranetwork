@@ -116,6 +116,12 @@ class TestLabels:
             assert len(t) <= STORY_LABEL_MAX and not t.endswith(ELLIPSIS)
             assert e - s >= 8.0
 
+    def test_a_label_never_outlives_its_story(self):
+        """AI Chips Ep096: one chapter ran for 404 s over several stories."""
+        w = sb.StoryWindow(60.0, 464.0, "Musk Says SpaceX Uses 220,000 Nvidia GPUs", shots=6)
+        (start, end, _text), = sb.story_labels([w])
+        assert round(end - start, 1) == 75.0 and start < 65.0
+
     def test_label_waits_for_the_card(self):
         ws = sb.plan_windows(CHAPTERS, DUR)
         lab = {t: s for s, _e, t in sb.story_labels(ws)}

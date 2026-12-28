@@ -107,6 +107,10 @@ _LABEL_GAP_AFTER_CARD_S = 0.3
 #: Matches engine.video._CHAPTER_CARD_SECONDS (a card owns that window).
 _CARD_SECONDS = 4.0
 _LABEL_MIN_WINDOW_S = 8.0
+#: A chapter runs on over the stories after it when their own chapters were not
+#: found (AI Chips Ep096: 404 s), and its label would name the wrong one. Three
+#: in four of December's stories are told in under 75 s.
+_LABEL_MAX_S = 75.0
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
 _STOP = frozenset({"the", "a", "an", "of", "to", "in", "on", "for", "and", "with",
@@ -813,7 +817,8 @@ def story_labels(windows: Sequence[StoryWindow]) -> List[Tuple[float, float, str
     """``[(start, end, text)]`` for the label that stays with each story.
 
     It starts when the chapter card ends (or 0.3 s in when the title is too
-    long for a card), and ends 0.3 s before the next chapter. The text is
+    long for a card), and ends 0.3 s before the next chapter or after
+    ``_LABEL_MAX_S``, whichever comes first. The text is
     the title whole, or its first clause whole; a title that has neither
     under ``STORY_LABEL_MAX`` gets no label. Generic lead labels and
     structural chapters get none.
@@ -844,7 +849,7 @@ def story_labels(windows: Sequence[StoryWindow]) -> List[Tuple[float, float, str
             continue
         card = w.start >= 5.0 and fits(title, CHAPTER_CARD_MAX)
         start = w.start + (_CARD_SECONDS if card else 0.0) + _LABEL_GAP_AFTER_CARD_S
-        end = w.end - _LABEL_GAP_AFTER_CARD_S
+        end = min(w.end - _LABEL_GAP_AFTER_CARD_S, start + _LABEL_MAX_S)
         if end - start >= _LABEL_MIN_WINDOW_S:
             out.append((round(start, 2), round(end, 2), text))
     return out
