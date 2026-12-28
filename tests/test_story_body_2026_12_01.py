@@ -613,3 +613,44 @@ class TestThePictureFollowsTheWords:
         tight = sb.plan_windows(CHAPTERS, DUR, max_total=sum(w.shots for w in full) - 4)
         lead = next(i for i, w in enumerate(full) if w.shots)
         assert tight[lead].shots == full[lead].shots
+
+
+class TestSceneBench:
+    """scripts/scene_bench.py: the picture editor on past episodes, no render."""
+
+    def test_it_counts_what_the_first_answer_held(self, monkeypatch, capsys, tmp_path):
+        import json
+        import re
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+        import scene_bench
+        chapters = [dict(c, endTime=e) for c, e in zip(
+            CHAPTERS["chapters"],
+            [c["startTime"] for c in CHAPTERS["chapters"][1:]] + [DUR])]
+        (tmp_path / "chapters_ep007.json").write_text(json.dumps({"chapters": chapters}))
+        (tmp_path / "Show_Ep007_20261226.md").write_text("**HOOK:** A plant starts\n")
+        (tmp_path / "Show_Ep007_20261226_transcript.json").write_text(json.dumps(
+            {"segments": [{"words": [{"word": f"word{s} ", "start": s, "end": s + 0.4}
+                                     for s in range(int(DUR))]}]}))
+        monkeypatch.setattr(scene_bench, "_folder", lambda _config: tmp_path)
+        nouns = ("barn crane dish engine field gantry hangar island jetty kiln ladder mast "
+                 "nozzle oven pump quarry radar silo tower valve wharf yard zeppelin anvil "
+                 "bridge canal drill easel furnace glacier").split()
+        asked = []
+
+        def call(prompt, **_kw):
+            wanted = re.search(r"each of the numbers ([\d., ]+): the number",
+                               prompt).group(1).split(", ")
+            asked.append(wanted)
+            if len(asked) == 1:
+                wanted = wanted[:2]
+            return json.dumps({n: " ".join(nouns[(7 * i + j) % len(nouns)] for j in range(7))
+                               for i, n in enumerate(wanted)}), {}
+
+        monkeypatch.setattr("engine.generator._call_grok", call)
+        assert scene_bench.latest("ai_chips", 1) == [7]
+        assert scene_bench.main(["--episodes", "ai_chips:7"]) == 0
+        out = capsys.readouterr().out
+        assert "== ai_chips Ep7" in out and "first answer 2 scenes" in out
+        assert len(asked) == 2 and "1 asked again" in out
+        assert re.search(r"<- .*word\d+", out)          # each beside its own words
