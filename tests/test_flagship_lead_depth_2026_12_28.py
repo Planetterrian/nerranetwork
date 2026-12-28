@@ -295,6 +295,97 @@ class TestTheInstrument:
         assert measure_lead_item("### Top News\n\n1. **A: B**\n   x.\n", None, StoryTokens([])) == {}
 
 
+# --- the structural retry keeps the lead -----------------------------------
+
+_LEAD_FIRST = (
+    "> **Lava closes Reykjavik airport runways.**\n\n### Top News\n\n"
+    "1. **Volcano erupts near Reykjavik, airport runways closed: Outlet A**\n"
+    "   Lava reached the airport perimeter road at 04:10.\n"
+    "   Source: [a](https://a.example/1)\n\n"
+    "2. **Chip factory opens in Ohio: Outlet E**\n   It employs 3,000 people.\n"
+    "   Source: [e](https://e.example/5)\n"
+)
+_LEAD_MOVED = (
+    "> **A chip factory opens in Ohio with 3,000 jobs.**\n\n### Top News\n\n"
+    "1. **Chip factory opens in Ohio: Outlet E**\n   It employs 3,000 people.\n"
+    "   Source: [e](https://e.example/5)\n\n"
+    "2. **Volcano erupts near Reykjavik, airport runways closed: Outlet A**\n"
+    "   Lava reached the airport perimeter road at 04:10.\n"
+    "   Source: [a](https://a.example/1)\n"
+)
+
+
+class _Window:
+    """A recurrence index that has seen the given hook on ``times`` days."""
+
+    def __init__(self, retold: str, times: int):
+        self.retold, self.times = retold, times
+
+    def hook_match(self, hook):
+        return {"times": self.times, "date": "2026-12-23", "headline": hook} \
+            if self.retold in hook else None
+
+
+class TestTheRetryKeepsTheLead:
+    """Dec 28 2026 rehearsal: SpaceX's structural retry, sent back for a
+    missing three-outlet launch story, led on a five-day-old Starship flight
+    and told the six-outlet story of the day at item 5."""
+
+    def _story(self):
+        return TestTheInstrument()._story()[1]
+
+    def test_a_retry_that_moves_the_lead_off_item_one_is_refused(self):
+        from engine.lead_story import lead_kept
+        story = self._story()
+        assert lead_kept(_LEAD_FIRST, _LEAD_FIRST, story, StoryTokens([])) is True
+        assert lead_kept(_LEAD_FIRST, _LEAD_MOVED, story, StoryTokens([])) is False
+
+    def test_nothing_to_keep_keeps_the_retry(self):
+        from engine.lead_story import lead_kept
+        story = self._story()
+        # The original did not lead with it: the retry is no worse.
+        assert lead_kept(_LEAD_MOVED, _LEAD_MOVED, story, StoryTokens([])) is True
+        assert lead_kept(_LEAD_MOVED, _LEAD_FIRST, story, StoryTokens([])) is True
+        assert lead_kept(_LEAD_FIRST, _LEAD_MOVED, None, StoryTokens([])) is True
+
+    def test_the_run_show_check_names_what_the_retry_did(self):
+        from run_show import _retry_lead_regressions
+        story = self._story()
+        arts = [{"title": "Chip factory opens in Ohio", "story_outlets": 1}]
+        assert _retry_lead_regressions(
+            _LEAD_FIRST, _LEAD_FIRST, story, StoryTokens([]), None, arts) == []
+        assert _retry_lead_regressions(
+            _LEAD_FIRST, _LEAD_MOVED, story, StoryTokens([]), None, arts) == ["lead_story_moved"]
+        # A retold hook the original did not lead with, nobody reports today.
+        window = _Window("chip factory", 3)
+        assert _retry_lead_regressions(
+            _LEAD_FIRST, _LEAD_MOVED, story, StoryTokens([]), window, arts) == [
+                "lead_story_moved", "hook_recurrence"]
+
+    def test_a_retold_hook_that_is_news_today_or_told_once_passes(self):
+        from run_show import _retry_lead_regressions
+        live = [{"title": "Chip factory opens in Ohio", "story_outlets": LIVE_MIN_OUTLETS}]
+        assert _retry_lead_regressions(
+            _LEAD_MOVED, _LEAD_MOVED, None, StoryTokens([]), _Window("chip factory", 3), live) == []
+        quiet = [{"title": "Chip factory opens in Ohio", "story_outlets": 1}]
+        assert _retry_lead_regressions(
+            _LEAD_MOVED, _LEAD_MOVED, None, StoryTokens([]), _Window("chip factory", 1), quiet) == []
+        # No index (the original's own hook failed the gate): no hook check.
+        assert _retry_lead_regressions(
+            _LEAD_MOVED, _LEAD_MOVED, None, StoryTokens([]), None, quiet) == []
+
+    def test_wired_into_the_structural_retry(self):
+        src = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        block = src[src.index("_new_lints = new_lint_names(_lint_findings, _after)"):
+                    src.index('"Structural retry introduced lint defect(s) the "')]
+        assert "_retry_lead_regressions(" in block
+        # Only a usable original is kept; a missing or long hook is the retry's.
+        assert "and _hook_now and not _hook_too_long" in block
+        # The hook check runs only when the original's hook passed the gate.
+        assert "_recurrence_index if _hook_recurrence is None else None" in block
+        assert 'metrics.record("lead_told_at_first_digest"' in src
+
+
 # --- reading the lead from several outlets ---------------------------------
 
 def _page(n):

@@ -125,16 +125,45 @@ spoken words) leave room for a longer lead once the count of items drops.
    lists links or file names, or only reacts, is never an item.
 6. **Both scripts:** the lead is the one exception to the six-sentence count,
    told at the depth of its digest item.
+7. **The structural retry keeps the lead** (after the first rehearsals, below).
+   The retry regenerates the whole digest to repair one defect and was kept
+   unless it added a lint defect. On a lead-story show it is now also refused
+   when it moves the most-carried story off item 1, or when its hook retells a
+   story (two or more recent days, under three outlets today) that the
+   original's hook did not (`run_show._retry_lead_regressions`,
+   `engine.lead_story.lead_kept`). Only when the original's hook is usable: a
+   missing or over-long hook is still the retry's to fix. On the last 30
+   episodes the retry fired on 19 of SpaceX's and 17 of Tesla's, and its
+   digest shipped on 15 and 12 of them.
 
 All prompt text describes shapes; there is no example sentence to copy.
+
+## Rehearsals (Dec 28, before the first scheduled run)
+
+- **SpaceX, first run** (Actions run 52220446668): the most-carried story was
+  the Starshield jamming reports from Ukraine (six outlets, four read) and it
+  led, but the 726-word script told it in three sentences. The run printed no
+  digest, so the second run printed one.
+- **SpaceX, second run** (run 52222917964): the structural retry, sent back
+  because the digest left out a three-outlet launch story, led instead on the
+  Flight 16 catch, a story the show had told on six recent days, from three
+  rehash articles; it told the Starshield story at item 5 and still left the
+  launch story out. It was accepted, because acceptance only looked for new
+  lint defects. That is change 7. The run also logs the first digest's lead
+  reading (`lead_told_at_first_digest`), so the next one shows what the retry
+  changed.
+- **Tesla, both runs** (runs 52220497926 and 52223206970): no story reached
+  four outlets, so the hook's story led: a long X post told in eight
+  sentences.
 
 ## Instruments
 
 Per episode, from the next run: `lead_story_outlets`, `lead_story_full_text`
 (outlets read), `lead_item_is_lead`, `lead_told_at`,
-`lead_item_outlets_cited`, `lead_item_words`, `hook_recurrence_live_outlets`.
-The register entry reads them with the Also Today count, the expansion retry
-and the daily audit's Repetitive flag. Predictions (scored at the Jan 11
+`lead_item_outlets_cited`, `lead_item_words`, `hook_recurrence_live_outlets`,
+`lead_told_at_first_digest` (only when the structural retry fired). The
+register entry reads them with the Also Today count, the expansion retry and
+the daily audit's Repetitive flag. Predictions (scored at the Jan 11
 readout): item 1 is the lead on at least 70% of lead days on both shows;
 item 1 cites a median of three or more outlets; item 1 runs a median of at
 least 160 prose words; no lost episode; Repetitive no higher than Dec 14-27

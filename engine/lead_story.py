@@ -405,3 +405,22 @@ def measure_lead_item(digest: str, story: Optional[LeadStory], tokens: StoryToke
         "lead_item_words": len(_prose(first).split()),
     }
 
+
+def lead_kept(original: str, retry: str, story: Optional[LeadStory],
+              tokens: StoryTokens) -> bool:
+    """False when a regeneration moved the day's most-carried story off item 1.
+
+    The structural retry regenerates the whole digest to repair one defect —
+    a missing story, an empty section, a retold hook — and nothing asks it to
+    change the lead. Dec 28 2026 rehearsal: SpaceX's retry, sent back for a
+    three-outlet launch story, led on a five-day-old Starship flight from
+    three rehash articles, told the six-outlet story of the day at item 5,
+    and still left the launch story out. True when there is no lead story,
+    when the original did not tell it at item 1, or when the retry still does.
+    """
+    if story is None:
+        return True
+    if not measure_lead_item(original, story, tokens).get("lead_item_is_lead"):
+        return True
+    return bool(measure_lead_item(retry, story, tokens).get("lead_item_is_lead"))
+
