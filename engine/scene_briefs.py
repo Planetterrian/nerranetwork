@@ -239,6 +239,12 @@ BY_ITS_LOOKS = (
     "a machine, a spacecraft or a device is given with its looks (shape, size, "
     "main parts) beside its name, because the artist may not know the name"
 )
+#: And it cannot write: whatever has a word on it comes out as gibberish.
+NOTHING_TO_READ = (
+    "nothing that would have to be read in any scene (no text, numbers, labels, "
+    "logos, charts, captions, written or printed pages, screens with writing or "
+    "signage)"
+)
 
 
 def house_style(youtube, default: str = "photorealistic news photo") -> str:
@@ -320,8 +326,7 @@ def generate_scene_briefs(
         f"that story — the specific object, place, machine, person-at-work, "
         f"or moment the story is about, with a setting, a time of day or "
         f"lighting, and a camera angle. {_MIN_WORDS}-{_MAX_WORDS} words each. "
-        f"Rules: describe only things that can be photographed; no text, "
-        f"numbers, logos, charts, captions or signage in the scene; "
+        f"Rules: describe only things that can be photographed; {NOTHING_TO_READ}; "
         f"{_NO_REAL_PEOPLE}; {BY_ITS_LOOKS}; never invent facts beyond the story line; keep "
         f"the subject matter faithful to the story's actual topic."
         f"{_style_feedback_line(style_feedback)}\n\n"

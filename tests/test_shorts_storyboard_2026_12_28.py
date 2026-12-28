@@ -242,6 +242,22 @@ class TestScenes:
         assert sb.write_scenes(beats, hook="h") == []
         assert sb.make_board(_words(), 0.0, 32.0, 5, end_card_s=3.0) is None
 
+    def test_an_answer_with_things_to_read_is_asked_for_once_more(self, beats, monkeypatch):
+        """One scene may be missing; two sheets of code in one answer are not
+        a reason to show the day's other stories."""
+        from engine.scene_briefs import NOTHING_TO_READ
+        page = "a printed code page pinned to a cork board beside a window, close view"
+        answers = [SCENES[:3] + [page, page.replace("cork", "white")], SCENES]
+        asked = []
+
+        def _call(prompt, **_kw):
+            asked.append(prompt)
+            return json.dumps(answers[len(asked) - 1]), {}
+        monkeypatch.setattr("engine.generator._call_grok", _call)
+        assert sb.write_scenes(beats, hook="h") == SCENES
+        assert len(asked) == 2 and NOTHING_TO_READ in asked[0]
+        assert asked[1].startswith(asked[0]) and "turned down" in asked[1]
+
     def test_a_failed_call_keeps_the_old_pictures(self, beats, monkeypatch):
         def _boom(*_a, **_k):
             raise RuntimeError("model down")

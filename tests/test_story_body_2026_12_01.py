@@ -6,6 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from engine import story_body as sb
+from engine.scene_briefs import NOTHING_TO_READ
 from engine.titles import ELLIPSIS, STORY_LABEL_MAX
 
 CHAPTERS = {"chapters": [
@@ -205,6 +206,7 @@ class TestBriefsFallback:
         assert len(asked) == 2
         assert "each of the numbers 1.2, 1.3, 2.2:" in asked[1]
         assert f"1.1 {s[0]}" in asked[1] and "its panel" in asked[1]
+        assert NOTHING_TO_READ in asked[0] and "something in it to read" in asked[1]
 
     def test_what_was_written_survives_a_second_call_that_fails(self, monkeypatch):
         import json
@@ -629,9 +631,13 @@ class TestSceneBench:
             [c["startTime"] for c in CHAPTERS["chapters"][1:]] + [DUR])]
         (tmp_path / "chapters_ep007.json").write_text(json.dumps({"chapters": chapters}))
         (tmp_path / "Show_Ep007_20261226.md").write_text("**HOOK:** A plant starts\n")
+        spoken = [f"word{s}" for s in range(int(DUR))]
+        spoken[66] = "Kyiv"
+        (tmp_path / "Show_Ep007_20261226_reader.txt").write_text(" ".join(spoken))
+        spoken[66] = "Keeve"
         (tmp_path / "Show_Ep007_20261226_transcript.json").write_text(json.dumps(
-            {"segments": [{"words": [{"word": f"word{s} ", "start": s, "end": s + 0.4}
-                                     for s in range(int(DUR))]}]}))
+            {"segments": [{"words": [{"word": f" {w}", "start": s, "end": s + 0.4}
+                                     for s, w in enumerate(spoken)]}]}))
         monkeypatch.setattr(scene_bench, "_folder", lambda _config: tmp_path)
         nouns = ("barn crane dish engine field gantry hangar island jetty kiln ladder mast "
                  "nozzle oven pump quarry radar silo tower valve wharf yard zeppelin anvil "
@@ -654,3 +660,4 @@ class TestSceneBench:
         assert "== ai_chips Ep7" in out and "first answer 2 scenes" in out
         assert len(asked) == 2 and "1 asked again" in out
         assert re.search(r"<- .*word\d+", out)          # each beside its own words
+        assert "Kyiv" in out and "Keeve" not in out     # as the video job reads them

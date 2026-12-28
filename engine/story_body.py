@@ -546,7 +546,7 @@ def generate_shot_briefs(
     equals the input. Never raises.
     """
     from engine.picture_people import RULE as _NO_REAL_PEOPLE
-    from engine.scene_briefs import BY_ITS_LOOKS
+    from engine.scene_briefs import BY_ITS_LOOKS, NOTHING_TO_READ
 
     said = [list(p or []) for p in passages or []]
     said += [[]] * (len(stories) - len(said))
@@ -566,8 +566,7 @@ def generate_shot_briefs(
         f"House visual style: {show_descriptor or 'photorealistic editorial photography'}.\n\n"
         + (_told_in_pictures(stories, said, (one_story or "").strip(), language)
            if told else _several_shots(stories))
-        + "Rules: no text, numbers, logos, charts, captions, screens with "
-        "writing or signage in any scene; nobody hurt or dead; "
+        + f"Rules: {NOTHING_TO_READ}; nobody hurt or dead; "
         f"{_NO_REAL_PEOPLE}; {BY_ITS_LOOKS}; never invent facts beyond "
         f"{'the narration' if told else 'the story line'}.\n\n"
     )
@@ -601,8 +600,10 @@ def generate_shot_briefs(
                         _numbers(left))
             written = "\n".join(f"{i + 1}.{k + 1} {shots[i][k]}"
                                 for i, k in everything if shots[i][k])
-            ask(left, f"Already written, not to be repeated:\n{written}\n\n"
-                if written else "")
+            ask(left, (f"Already written, not to be repeated:\n{written}\n\n"
+                       if written else "")
+                + "A picture still asked for here was left out, had something in "
+                "it to read, or was like another one.\n\n")
     except Exception as exc:  # noqa: BLE001 — briefs are best-effort
         logger.warning("story body: writing the scenes stopped (%s)", exc)
     total, written = len(everything), len(everything) - len(missing())
