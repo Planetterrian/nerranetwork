@@ -96,6 +96,9 @@ bucket_name = "nerra-books"
 # Plan switching (Sep 2026):
 #   wrangler secret put STRIPE_SECRET_KEY       # RESTRICTED key: billing portal
 #                                               # sessions write, subscriptions read
+# App Review's sign-in in the iPhone and iPad app (Dec 2026, review_sign_in.ts):
+#   wrangler secret put APP_REVIEW_EMAIL        # appreview-<random letters>@nerranetwork.com
+#   wrangler secret put APP_REVIEW_CODE         # six random digits; off unless both are set
 # Do NOT commit them here.
 
 # Plain (non-secret) vars. The two Stripe price ids let the webhook map a
