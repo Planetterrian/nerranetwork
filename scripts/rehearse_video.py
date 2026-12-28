@@ -12,8 +12,11 @@ Every YouTube write is replaced by a fake that saves the finished file. No feed,
 homepage refresh. What it leaves is a folder of MP4s and thumbnails plus a
 timing and outcome report, which render-video.yml attaches to the run.
 
-Costs what a real render costs in model calls: the scene briefs, the title
-bundle and the Grok Imagine images (about $0.2-0.4 an episode).
+Buys no pictures unless told to. By default it shows the episode's own, read
+back from the gallery (:class:`StoredPictures`), so it costs the text calls
+alone, under ten cents. ``--pictures new`` buys a new set and real clips, as
+the video job does, for a change to the pictures themselves: about $1, more
+with dubs. The report says what was spent.
 
 ``--dubs ru,fr`` rehearses the dub channels' videos after the English one, cut
 from the pictures and clips it just made (:class:`LocalShelf`), as the
@@ -26,6 +29,7 @@ back into pictures.
 
     python scripts/rehearse_video.py spacex --date 2026-10-18 --out rehearsal/
     python scripts/rehearse_video.py spacex --date 2026-12-27 --dubs ru,fr
+    python scripts/rehearse_video.py spacex --date 2026-12-27 --pictures new
     python scripts/rehearse_video.py --sheets-from job.log --out sheets/
 """
 
@@ -41,6 +45,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -255,6 +260,106 @@ class LocalShelf:
         ru_dub._fresh_manifest_path = lang_dub._fresh_manifest_path = self.manifest
 
 
+class StoredPictures:
+    """The published episode's own pictures, handed out where a rehearsal would
+    buy new ones.
+
+    Pictures and clips were nine tenths of what a rehearsal cost, and most
+    rehearsals are about something else: cuts, captions, names, cards, the end
+    of a Short. This answers for xAI at the one call each kind goes through;
+    everything between is the code that runs in production. The n-th upright
+    picture asked for is the episode's n-th upright one, in story order; an
+    episode with fewer than the plan wants shows them again. A clip is a slow
+    push into the picture it would have animated.
+    """
+
+    #: A stand-in clip's frame rate, and how far it has moved in at its end.
+    FPS, PUSH = 24, 0.12
+
+    def __init__(self, show_slug: str, episode_num: int, folder: Path):
+        from engine.ru_dub import gallery_entries_for_episode
+
+        self.folder = Path(folder)
+        self.folder.mkdir(parents=True, exist_ok=True)
+        self.rows = {
+            upright: gallery_entries_for_episode(show_slug, episode_num, intended_use=use)
+            for upright, use in ((False, "segment_card"), (True, "social"))}
+        self.given = {False: 0, True: 0}
+        self.clips: list = []
+        self._lock = threading.Lock()
+
+    def __len__(self) -> int:
+        return sum(len(rows) for rows in self.rows.values())
+
+    def next(self, aspect: str) -> Path:
+        """The next picture of that shape, or of the other when it has none."""
+        from engine import gallery_library
+
+        wide, tall = (int(n) for n in (aspect or "16:9").split(":"))
+        upright = tall > wide
+        with self._lock:
+            rows = self.rows[upright] or self.rows[not upright]
+            row = rows[self.given[upright] % len(rows)]
+            self.given[upright] += 1
+            picture = gallery_library._download_entry(row, self.folder)
+        if picture is None:
+            raise RuntimeError(f"stored picture {row.get('image_id')} could not be read")
+        return picture
+
+    def image(self, _prompt, *, aspect_ratio=None, **_kw) -> bytes:
+        return self.next(aspect_ratio).read_bytes()
+
+    def clip(self, _prompt, *, duration_s, aspect_ratio="16:9", image_url=None, **_kw) -> str:
+        from engine.grok_video import image_data_uri
+
+        uri = image_url or image_data_uri(self.next(aspect_ratio), aspect=aspect_ratio)
+        with self._lock:
+            name = f"clip_{len(self.clips):02d}"
+            self.clips.append(name)
+        still = self.folder / f"{name}.jpg"
+        still.write_bytes(base64.b64decode(uri.split(",", 1)[1]))
+        size, frames = probe(still), int(duration_s * self.FPS)
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-i", str(still), "-vf",
+             f"zoompan=z='1+{self.PUSH}*on/{frames}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2'"
+             f":d={frames}:s={size['width'] // 2 * 2}x{size['height'] // 2 * 2}:fps={self.FPS}",
+             "-frames:v", str(frames), "-pix_fmt", "yuv420p", "-c:v", "libx264",
+             "-preset", "veryfast", str(self.folder / f"{name}.mp4")],
+            check=True, capture_output=True, timeout=120)
+        return name
+
+    def save_clip(self, url, output_path, *_a, **_kw) -> bool:
+        output_path = Path(output_path)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(self.folder / f"{url.rsplit('/', 1)[1]}.mp4", output_path)
+        return True
+
+    def install(self) -> None:
+        from engine import grok_imagine, grok_video
+
+        grok_imagine._request_one_image = self.image
+        grok_video._request_one_video = self.clip
+        grok_video._check_video_status_once = lambda name, **_kw: {
+            "status": "done", "url": f"https://rehearsal.invalid/{name}"}
+        grok_video._download_video = self.save_clip
+        # Nothing is bought, so nothing is priced: the cost ceilings and the
+        # report read these.
+        grok_imagine.MODEL_COST_USD = dict.fromkeys(grok_imagine.MODEL_COST_USD, 0.0)
+        grok_video.video_cost_per_second = lambda *_a, **_kw: 0.0
+        grok_video.IMAGE_INPUT_COST_USD = 0.0
+
+
+def spent(tracker: dict, counters: dict) -> dict:
+    """What the English part of a rehearsal cost at xAI, in dollars."""
+    steps = ((tracker.get("services") or {}).get("grok_api") or {}).values()
+    text = sum(float(s.get("estimated_cost_usd") or 0.0) for s in steps if isinstance(s, dict))
+    pictures = float(counters.get("grok_image_cost_usd") or 0.0)
+    clips = sum(float(counters.get(k) or 0.0)
+                for k in ("hook_short_motion_cost_usd", "long_form_motion_cost_usd"))
+    return {"text": round(text, 3), "pictures": round(pictures, 3), "clips": round(clips, 3),
+            "total": round(text + pictures + clips, 2)}
+
+
 #: A contact sheet's grid and frame width: 18 frames of a Short (one every two
 #: seconds), 36 of a long video.
 SHEET_SHORT = (6, 3, 216)
@@ -377,6 +482,9 @@ def main(argv=None) -> int:
     parser.add_argument("--out", default="rehearsal")
     parser.add_argument("--dubs", default="",
                         help="dub languages to rehearse after the English video (ru,fr)")
+    parser.add_argument("--pictures", choices=("own", "new"), default="own",
+                        help="own: the episode's stored pictures, nothing bought (default); "
+                             "new: buy new pictures and clips, about $1")
     parser.add_argument("--sheets-from", default=None, metavar="LOG",
                         help="write the contact sheets printed in a saved job log to --out")
     args = parser.parse_args(argv)
@@ -416,6 +524,13 @@ def main(argv=None) -> int:
     digests_dir = ROOT / config.episode.output_dir
     handoff = published_handoff(config, digests_dir, day)
     episode_num = handoff["episode_num"]
+    stored = None
+    if args.pictures == "own":
+        stored = StoredPictures(config.slug, episode_num, out_dir / "stored")
+        if not stored:
+            raise SystemExit(f"{config.slug} Ep{episode_num} has no pictures in the gallery;"
+                             " rehearse another episode, or buy new ones with --pictures new")
+        stored.install()
     digest_md = digests_dir / handoff["digest_md"]
     x_thread = digest_md.read_text(encoding="utf-8")
     final_mp3 = digests_dir / handoff["mp3"]
@@ -470,8 +585,10 @@ def main(argv=None) -> int:
             error = error or f"{lang} dub: {dub_outcomes[lang].get('status')}"
 
     c = metrics.counters
+    cost = spent(tracker, c)
     report = {
         "show": config.slug, "episode_num": episode_num, "date": day.isoformat(),
+        "pictures": args.pictures, "spent_usd": cost,
         "mp3_fetch_s": fetch_s, "video_stage_s": stage_s, "error": error,
         "credentials_removed": dropped,
         "s3_writes_refused": blocked_writes,
@@ -485,6 +602,13 @@ def main(argv=None) -> int:
     lines = [f"## {config.name} Ep{episode_num} ({day})", "",
              f"- video stage: {stage_s / 60:.1f} min (MP3 fetch {fetch_s} s)",
              f"- error: {error or 'none'}",
+             "- pictures: " + (
+                 f"the episode's own {len(stored)}, nothing bought; a clip is a slow push"
+                 " into its picture (`pictures: new` for a change to the pictures)"
+                 if stored else "new ones"),
+             f"- spent at xAI: about ${cost['total']:.2f} (text ${cost['text']},"
+             f" pictures ${cost['pictures']}, clips ${cost['clips']}"
+             + ("; the dubs' text not counted)" if dubs else ")"),
              f"- publishing: nothing ({len(refused_uploads)} R2 uploads and"
              f" {len(blocked_writes)} other S3 writes refused,"
              f" {len(fake.uploads)} YouTube uploads kept as files)",
