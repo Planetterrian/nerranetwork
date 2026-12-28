@@ -46,7 +46,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from typing import Any, Callable, Dict, Iterable, Iterator, List, Optional, Sequence, Set, Tuple
 
 from engine.digest_lint import _prose, urls_in
 from engine.lead_story import MIN_SHARED, LeadStory, StoryTokens
@@ -114,6 +114,33 @@ ROOM_WORDS = 60
 #: URLs on the item's Source line.
 MAX_SOURCE_URLS = 5
 
+
+
+@dataclass(frozen=True)
+class Depth:
+    """How far one story is told, and what it takes to tell it."""
+
+    #: What the writer writes, of the show.
+    role: str
+    #: Outlets whose pages are read, and sources handed to the researcher.
+    pages: int
+    sources: int
+    #: Characters of reporting below which there is nothing to add.
+    min_chars: int
+    max_facts: int
+    min_sentences: int
+    max_sentences: int
+    max_words: int
+    #: The parts the writer plans it in, and the quotes it may carry.
+    parts: str
+    quotes: str
+
+
+LEAD = Depth(role="the lead story", pages=LEAD_PAGES, sources=MAX_SOURCES, min_chars=MIN_TOTAL_CHARS,
+             max_facts=MAX_FACTS, min_sentences=MIN_SENTENCES, max_sentences=MAX_SENTENCES,
+             max_words=MAX_WORDS, parts="three to six",
+             quotes="One to three direct quotes when the notes hold them")
+
 KINDS = ("event", "meaning", "detail", "cause", "effect", "background", "reaction", "unknown",
          "next")
 
@@ -140,18 +167,20 @@ class LeadItem:
     headline: str
     body: str
     urls: List[str] = field(default_factory=list)
+    section: str = ""
 
 
-def find_lead_item(digest: str) -> Optional[LeadItem]:
-    """Item 1 of the first numbered list under a section header."""
+def numbered_items(digest: str) -> Iterator[LeadItem]:
+    """The items of every numbered list under a section header, in order."""
     lines = (digest or "").split("\n")
-    in_section = False
+    section = ""
     for i, line in enumerate(lines):
-        if _SECTION_RE.match(line):
-            in_section = True
+        header = _SECTION_RE.match(line)
+        if header:
+            section = header.group(1)
             continue
         m = _ITEM_HEAD_RE.match(line)
-        if not (in_section and m):
+        if not (section and m):
             continue
         end = i + 1
         while end < len(lines):
@@ -170,9 +199,13 @@ def find_lead_item(digest: str) -> Optional[LeadItem]:
         head = line if not inline else f"{m.group(1)}**{m.group(2)}**"
         block = "\n".join(([inline] if inline else []) + lines[i + 1:end])
         prose = " ".join(_prose(block).replace("**", " ").split())
-        return LeadItem(start=i, end=end, head=head, headline=m.group(2).strip(),
-                        body=prose, urls=urls_in("\n".join(lines[i:end])))
-    return None
+        yield LeadItem(start=i, end=end, head=head, headline=m.group(2).strip(),
+                       body=prose, urls=urls_in("\n".join(lines[i:end])), section=section)
+
+
+def find_lead_item(digest: str) -> Optional[LeadItem]:
+    """Item 1 of the first numbered list under a section header."""
+    return next(numbered_items(digest), None)
 
 
 # ---------------------------------------------------------------------------
@@ -279,7 +312,7 @@ def _outlet(name: str, url: str) -> str:
     return speakable_source_name(name, url)
 
 
-def lead_sources(candidates: Sequence[dict]) -> List[LeadSource]:
+def lead_sources(candidates: Sequence[dict], *, most: int = MAX_SOURCES) -> List[LeadSource]:
     """The numbered sources for the prompt: the read pages first, then the
     teasers and posts that add something to their headline, one per outlet
     until every outlet is in, never one text twice (a wire story syndicated
@@ -293,7 +326,7 @@ def lead_sources(candidates: Sequence[dict]) -> List[LeadSource]:
     for second_round in (False, True):
         for i in order:
             art = candidates[i]
-            if any(art is p for p in picked) or len(picked) >= MAX_SOURCES:
+            if any(art is p for p in picked) or len(picked) >= most:
                 continue
             key = outlet_key(art)
             if bool(key and outlets[key]) != second_round:
@@ -381,10 +414,10 @@ def told_before(notes: Iterable[str]) -> List[str]:
 def told_elsewhere(digest: str, item: LeadItem, tokens: Optional[StoryTokens],
                    source_urls: Iterable[str] = ()) -> List[str]:
     """What the rest of the digest tells: each other item's headline and the
-    opening of each prose section. An item that cites one of the lead's own
-    sources and names the same story is left out, so the lead tells its facts
+    opening of each prose section. An item that cites one of the story's own
+    sources and names the same story is left out, so *item* tells its facts
     (the overlap pass then removes the second telling)."""
-    lead_urls = {_norm_url(u) for u in list(source_urls) + list(item.urls)} - {""}
+    own_urls = {_norm_url(u) for u in list(source_urls) + list(item.urls)} - {""}
     head = tokens.tokens(item.headline) if tokens is not None else frozenset()
     lines = (digest or "").split("\n")
     out: List[str] = []
@@ -395,11 +428,14 @@ def told_elsewhere(digest: str, item: LeadItem, tokens: Optional[StoryTokens],
         if section and len(text.split()) >= 40:
             out.append(f"{section}: {text[:700]}")
 
-    i = item.end
+    i = 0
     while i < len(lines):
+        if i == item.start:
+            i = item.end
+            continue
         line = lines[i]
         sec = _SECTION_RE.match(line)
-        m = _ITEM_HEAD_RE.match(line)
+        m = _ITEM_HEAD_RE.match(line) if section else None
         if sec:
             _flush()
             section, prose = sec.group(1).strip("* "), []
@@ -408,7 +444,7 @@ def told_elsewhere(digest: str, item: LeadItem, tokens: Optional[StoryTokens],
             while j < len(lines) and lines[j].strip() and not (
                     _ITEM_HEAD_RE.match(lines[j]) or _SECTION_RE.match(lines[j])):
                 j += 1
-            same = (any(_norm_url(u) in lead_urls for u in urls_in("\n".join(lines[i:j])))
+            same = (any(_norm_url(u) in own_urls for u in urls_in("\n".join(lines[i:j])))
                     and tokens is not None
                     and len(tokens.tokens(m.group(2)) & head) >= MIN_SHARED)
             if not same:
@@ -436,20 +472,20 @@ def _source_blocks(sources: Sequence[LeadSource]) -> str:
 
 
 def research_prompt(*, show_name: str, episode_date: _dt.date, headline: str,
-                    sources: Sequence[LeadSource]) -> str:
+                    sources: Sequence[LeadSource], depth: Depth = LEAD) -> str:
     return RESEARCH_PROMPT_PATH.read_text(encoding="utf-8").format_map({
         "show_name": show_name,
         "episode_date": _date_label(episode_date),
         "headline": headline,
         "sources": _source_blocks(sources),
-        "max_facts": MAX_FACTS,
+        "max_facts": depth.max_facts,
     })
 
 
 def writer_prompt(*, show_name: str, episode_date: _dt.date, headline: str, hook: str,
                   facts: Sequence["LeadFact"], articles: Sequence[LeadSource] = (),
                   before: Sequence[str] = (), elsewhere: Sequence[str] = (),
-                  returned: str = "") -> str:
+                  returned: str = "", depth: Depth = LEAD) -> str:
     """The writer's prompt. *articles* are shown beside the notes when given;
     *returned* is the first draft with the editor's marks."""
     hook_block = ""
@@ -491,9 +527,12 @@ def writer_prompt(*, show_name: str, episode_date: _dt.date, headline: str, hook
         "returned": f"\n{returned}\n" if returned else "",
         "told_before": before_block,
         "told_elsewhere": elsewhere_block,
-        "min_sentences": MIN_SENTENCES,
-        "max_sentences": MAX_SENTENCES,
-        "max_words": MAX_WORDS,
+        "role": depth.role,
+        "parts": depth.parts,
+        "quotes": depth.quotes,
+        "min_sentences": depth.min_sentences,
+        "max_sentences": depth.max_sentences,
+        "max_words": depth.max_words,
     })
 
 
@@ -1742,6 +1781,7 @@ def _one_each(raw: Sequence[dict]) -> List[dict]:
     out: List[dict] = []
     for entry in raw:
         text = " ".join(str(entry.get("text") or "").replace("**", "").replace("US$", "$").split())
+        text = re.sub(r"\$\s+(?=\d)", "$", text)
         parts = [x.strip() for x in _unquoted(
             text, lambda part: part.replace("; ", "\x00")).split("\x00")]
         if ":" in parts[0] or min(len(x.split()) for x in parts) < MIN_CLAUSE_WORDS:
@@ -1755,8 +1795,10 @@ def _one_each(raw: Sequence[dict]) -> List[dict]:
 
 def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequence[LeadSource],
                 *, headline: str, hook: str, episode_date: _dt.date,
-                before: Sequence[str] = ()) -> LeadDraft:
-    """Every sentence of the story held against the facts and the sources."""
+                before: Sequence[str] = (), taken: Sequence[str] = (),
+                depth: Depth = LEAD) -> LeadDraft:
+    """Every sentence of the story held against the facts and the sources.
+    *taken* are the sentences another item of the episode already tells."""
     draft = LeadDraft(facts=list(facts))
     by_n = {f.n: f for f in facts}
     given = " ".join([headline, hook, *before])
@@ -1828,6 +1870,8 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
             reason = "leans on what went"
         elif restates(text, kept, own_fact=bool(own - told), outlets=outlets):
             reason = "said already"
+        elif taken and restates(text, taken, own_fact=True, outlets=outlets):
+            reason = "another item tells it"
         elif copied_run(text, sources) > MAX_COPIED_WORDS:
             reason = f"copied: {copied_run(text, sources)} words"
         else:
@@ -1845,7 +1889,7 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
         draft.written.append(text)
         told |= own
         draft.sentences.append(LeadSentence(text=text, facts=support))
-    trim(draft)
+    trim(draft, depth)
     return draft
 
 
@@ -1900,12 +1944,12 @@ def _weight(sentence: LeadSentence) -> Tuple[bool, int, bool, float]:
             (len(figures(sentence.text)) + len(names)) / len(words))
 
 
-def trim(draft: LeadDraft) -> None:
+def trim(draft: LeadDraft, depth: Depth = LEAD) -> None:
     """Hold the story to its ceiling. The end of a story is what comes next,
     so what weighs least goes, wherever it stands, never simply the tail."""
-    while len(draft.sentences) > MIN_SENTENCES and (
-            len(draft.sentences) > MAX_SENTENCES
-            or sum(len(s.text.split()) for s in draft.sentences) > WORDS_SLACK * MAX_WORDS):
+    while len(draft.sentences) > depth.min_sentences and (
+            len(draft.sentences) > depth.max_sentences
+            or sum(len(s.text.split()) for s in draft.sentences) > WORDS_SLACK * depth.max_words):
         rest = draft.sentences[1:]
         free = [s for s, after in zip(rest, [*rest[1:], None])
                 if after is None or not leans_on(after.text, s.text, [
@@ -1991,7 +2035,7 @@ def _source_urls(item: LeadItem, sentences: Sequence[LeadSentence]) -> List[str]
     return urls[:MAX_SOURCE_URLS]
 
 
-def ledger_entries(sentences: Sequence[LeadSentence]) -> List[dict]:
+def ledger_entries(sentences: Sequence[LeadSentence], name: str = "lead") -> List[dict]:
     """One claims-ledger entry per sentence and source it stands on."""
     out: List[dict] = []
     for i, s in enumerate(sentences, 1):
@@ -2001,7 +2045,7 @@ def ledger_entries(sentences: Sequence[LeadSentence]) -> List[dict]:
                 continue
             seen.add(f.source.url)
             out.append({
-                "id": f"lead{i}" + ("" if len(seen) == 1 else f"-{len(seen)}"),
+                "id": f"{name}{i}" + ("" if len(seen) == 1 else f"-{len(seen)}"),
                 "claim": s.text,
                 "episode_span": s.text,
                 "source_url": f.source.url,
@@ -2040,13 +2084,13 @@ def splice(digest: str, item: LeadItem, sentences: Sequence[LeadSentence]) -> st
 HEADLINE_LOST = "it no longer tells its headline"
 
 
-def _verdict(draft: LeadDraft, item: LeadItem, hook: str) -> str:
+def _verdict(draft: LeadDraft, item: LeadItem, hook: str, depth: Depth = LEAD) -> str:
     """Why the old item is the better one, or ""."""
     text = draft.text
     old_facts, new_facts = _facts_in(item.body), _facts_in(text)
     # The headline is printed above either text, so what it names is told.
     lost = _hook_losses(hook, item.body, f"{item.headline} {text}")
-    if len(draft.sentences) < MIN_SENTENCES:
+    if len(draft.sentences) < depth.min_sentences:
         return f"only {len(draft.sentences)} sentences held up"
     refused = sum(bool(_why(why)) for s, why in draft.dropped if s in draft.written)
     if refused >= MIN_REFUSED and refused >= MAX_REFUSED * len(draft.written):
@@ -2092,7 +2136,7 @@ def _told_weight(draft: LeadDraft) -> int:
     return sum({(f.n, f.quote): f.weight for s in draft.sentences for f in _taken_in(s)}.values())
 
 
-def editors_note(draft: LeadDraft, verdict: str) -> str:
+def editors_note(draft: LeadDraft, verdict: str, depth: Depth = LEAD) -> str:
     """The first draft as an editor hands it back, or "" when nothing in it
     can be put right: every sentence in its place with what is wrong with it,
     so that a second draft mends the first and does not start another."""
@@ -2119,16 +2163,16 @@ def editors_note(draft: LeadDraft, verdict: str) -> str:
     elif verdict == HEADLINE_LOST:
         marked += 1
         lines.append("Missing: what the item's headline says happened, which a listener hears only from you")
-    room = MAX_WORDS - len(draft.text.split())
+    room = depth.max_words - len(draft.text.split())
     untold = [str(f.n) for f in draft.untold if f.weight >= 2 and f.n not in draft.refused_facts]
-    if room >= ROOM_WORDS and len(untold) >= 3 and len(draft.sentences) < MAX_SENTENCES:
+    if room >= ROOM_WORDS and len(untold) >= 3 and len(draft.sentences) < depth.max_sentences:
         marked += 1
         lines.append(f"Missing: there is room for {room} more words, and the notes {', '.join(untold)} are not told")
     if not marked:
         return ""
     return ("Your first draft came back from the editor:\n" + "\n".join(lines) + "\nReturn the whole "
             "story again. What stands may stay as it is. What was refused is put right, or left out "
-            f"where it cannot be. The story still has room for {MAX_WORDS} words and no more: where "
+            f"where it cannot be. The story still has room for {depth.max_words} words and no more: where "
             "there was no room, choose anew what a listener would least want to miss, and never "
             "stretch a sentence to fit more in.")
 
@@ -2146,46 +2190,60 @@ def sections_of_one(digest: str) -> List[str]:
 def rewrite_lead(
     digest: str,
     *,
-    show_name: str,
-    episode_date: _dt.date,
     articles: Sequence[dict],
     story: Optional[LeadStory] = None,
+    tokens: Optional[StoryTokens] = None,
+    **how: Any,
+) -> LeadRewrite:
+    """Item 1 of *digest* written from every listed article on its story.
+    *story* is the day's most-carried story when item 1 tells it, else None;
+    the rest is ``rewrite_item``'s."""
+    item = find_lead_item(digest)
+    if item is None or not item.body:
+        return LeadRewrite(digest=digest, reason="no numbered lead item")
+    return rewrite_item(digest, item, lead_candidates(item, articles, story, tokens),
+                        tokens=tokens, **how)
+
+
+def rewrite_item(
+    digest: str,
+    item: LeadItem,
+    candidates: Sequence[dict],
+    *,
+    show_name: str,
+    episode_date: _dt.date,
     tokens: Optional[StoryTokens] = None,
     notes: Optional[Dict[int, str]] = None,
     research: Callable[[str], str],
     write: Callable[[str], str],
     fetch_more: Optional[Callable[[List[dict]], None]] = None,
     reads_articles: bool = WRITER_READS_ARTICLES,
+    taken: Sequence[str] = (),
+    depth: Depth = LEAD,
 ) -> LeadRewrite:
-    """Item 1 of *digest* written from every listed article on its story.
+    """*item* of *digest* written from *candidates*, the articles that may
+    tell its story, best first.
 
-    *story* is the day's most-carried story when item 1 tells it, else None.
     *notes* maps an article's ``id()`` to its running-story note. *research*
     and *write* take a prompt and return the answer's text; *write* is called
     a second time when the first draft lost something the story needs.
     *fetch_more* may read the pages of candidates that carry no full text yet,
-    in place.
+    in place. *taken* are sentences another item of the episode tells.
     """
     from engine.digest_lint import hook_line
 
-    out = LeadRewrite(digest=digest)
-    item = find_lead_item(digest)
-    if item is None or not item.body:
-        out.reason = "no numbered lead item"
-        return out
-    out.old_text, out.headline = item.body, item.headline
-    candidates = lead_candidates(item, articles, story, tokens)
+    out = LeadRewrite(digest=digest, old_text=item.body, headline=item.headline)
     if fetch_more is not None and candidates:
         fetch_more(candidates)
 
     def _too_little() -> bool:
         total = sum(len(s.text) for s in out.sources)
         out.metrics.update(lead_writer_sources=len(out.sources), lead_writer_source_chars=total)
-        if total < MIN_TOTAL_CHARS:
-            out.reason = f"only {total} characters of reporting on the lead"
-        return total < MIN_TOTAL_CHARS
+        if total < depth.min_chars:
+            out.reason = f"only {total} characters of reporting on the story"
+        return total < depth.min_chars
 
-    out.sources = lead_sources(candidates)
+    out.sources = lead_sources(candidates, most=depth.sources)
     if _too_little():
         return out
     hook = hook_line(digest)
@@ -2193,7 +2251,7 @@ def rewrite_lead(
         hook = ""  # it opens the episode on another story
     found = research(research_prompt(
         show_name=show_name, episode_date=episode_date, headline=item.headline,
-        sources=out.sources))
+        sources=out.sources, depth=depth))
     out.aside = set_aside(found, out.sources)
     out.metrics["lead_writer_other_story"] = len(out.aside)
     out.sources = sources = [s for s in out.sources if s not in out.aside]
@@ -2209,7 +2267,7 @@ def rewrite_lead(
         [f for f in parse_answer(found, "facts") if _int(f.get("source")) not in gone],
         sources, headline=item.headline, episode_date=episode_date)
     out.metrics["lead_writer_facts_found"] = len(facts)
-    if len(facts) < MIN_SENTENCES:
+    if len(facts) < depth.min_sentences:
         out.reason = f"only {len(facts)} facts found"
         return out
     elsewhere = told_elsewhere(digest, item, tokens, [s.url for s in sources])
@@ -2220,7 +2278,7 @@ def rewrite_lead(
             answer = write(writer_prompt(
                 show_name=show_name, episode_date=episode_date, headline=item.headline, hook=hook,
                 facts=facts, articles=sources if reads_articles else (), before=before,
-                elsewhere=elsewhere, returned=returned))
+                elsewhere=elsewhere, returned=returned, depth=depth))
         except Exception as exc:  # noqa: BLE001 - the first draft is on hand
             if not drafts:
                 raise
@@ -2231,11 +2289,11 @@ def rewrite_lead(
         if not raw_story:
             continue
         draft = check_story(raw_story, facts, sources, headline=item.headline, hook=hook,
-                            episode_date=episode_date, before=before)
+                            episode_date=episode_date, before=before, taken=taken, depth=depth)
         draft.unfounded = unfounded
         carry_over(draft, item, hook, sources)
-        drafts.append((draft, _verdict(draft, item, hook)))
-        returned = editors_note(*drafts[-1])
+        drafts.append((draft, _verdict(draft, item, hook, depth)))
+        returned = editors_note(*drafts[-1], depth)
         if not returned:
             break
     if not drafts:

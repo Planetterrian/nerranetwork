@@ -17,9 +17,13 @@ item; the counts only say where to look.
     python scripts/lead_bench.py                              # the shipped writer
     python scripts/lead_bench.py --days spacex:2026-12-24 --writers grok-4.3+notes,grok-4.6:low/grok-4.3
 
+    python scripts/lead_bench.py --items                       # the other stories
     python scripts/lead_bench.py --hooks 30                    # over-long opening lines
 
-``--hooks`` tries ``engine/hook_fit.py`` instead: the latest digests of the two
+``--items`` runs ``engine/item_writer.py`` on ten of those days instead
+(``tests/fixtures/item_bench_2026_12.json``): every short item with its
+published text, its sources, the text written from them and what the checks
+removed. ``--hooks`` tries ``engine/hook_fit.py``: the latest digests of the two
 shows whose opening line is over the spoken ceiling, each with the shorter
 versions the call wrote, what is wrong with each and the one a run would use.
 
@@ -54,6 +58,7 @@ from engine import lead_writer as lw  # noqa: E402
 from engine.lead_story import LeadStory, StoryTokens  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "lead_bench_2026_12.json"
+ITEMS_FIXTURE = ROOT / "tests" / "fixtures" / "item_bench_2026_12.json"
 TRACKERS = {
     "spacex": "digests/spacex/spacex_content_tracker.json",
     "tesla": "digests/tesla_shorts_time/tesla_content_tracker.json",
@@ -199,16 +204,55 @@ def report(day: dict, writers: List[str]) -> str:
             out.append(f"    set aside, another story: [{s.number}] {s.outlet} | {s.title[:90]}")
         if res.draft is None:
             continue
-        for i, s in enumerate(res.draft.sentences, 1):
-            run = lw.copied_run(s.text, res.sources)
-            facts = ", ".join(str(f.n) if f.n else f"“{f.quote}”" for f in s.facts)
-            out.append(f"    {i}. {s.text} [{facts}]" + (f" copies {run}" if run > 6 else ""))
-        for text, reason in res.draft.dropped:
-            out.append(f"    removed ({reason}): {text}")
-            if reason.startswith("quotation"):
-                for quote in lw.quotations(text):
-                    out.append("        printed as: " + (lw.printed_as(quote, res.sources) or "nowhere"))
+        out += told_lines(res)
         out.append("    not told: " + (", ".join(str(f.n) for f in res.draft.untold) or "nothing"))
+    return "\n".join(out)
+
+
+def told_lines(res: lw.LeadRewrite) -> List[str]:
+    """The sentences of a rewrite with the facts under each, then what went."""
+    out: List[str] = []
+    for i, s in enumerate(res.draft.sentences, 1):
+        run = lw.copied_run(s.text, res.sources)
+        facts = ", ".join(str(f.n) if f.n else f"“{f.quote}”" for f in s.facts)
+        out.append(f"    {i}. {s.text} [{facts}]" + (f" copies {run}" if run > 6 else ""))
+    for text, reason in res.draft.dropped:
+        out.append(f"    removed ({reason}): {text}")
+        if reason.startswith("quotation"):
+            for quote in lw.quotations(text):
+                out.append("        printed as: " + (lw.printed_as(quote, res.sources) or "nowhere"))
+    return out
+
+
+def items_report(day: dict) -> str:
+    """The short items of one day, as published and as written again."""
+    from functools import partial
+
+    from engine import item_writer as iw
+
+    show, date = day["show"], day["date"]
+    spent: Dict[str, float] = {}
+    digest = (ROOT / day["digest"]).read_text(encoding="utf-8")
+    t0 = time.time()
+    res = iw.write_items(
+        digest, articles=copy.deepcopy(day["articles"]), most=99,
+        tokens=StoryTokens(window_headlines(show, date)), show_name=day["show_name"],
+        episode_date=dt.date.fromisoformat(date),
+        research=caller(lw.ask_researcher, lw.RESEARCHER, spent),
+        write=caller(lw.ask_writer, lw.WRITER, spent),
+        fetch_more=partial(lw.read_more, pages=iw.ITEM.pages))
+    out = [f"\n=== {show} {date} | {len(res.rewritten)} of {len(res.items)} short items written again | "
+           f"{time.time() - t0:.0f} s | {_spent(spent)}"]
+    for item, r in zip(res.items, res.results):
+        out.append(f"--- {iw.report_line(item, r)}")
+        out.append(f"    published: {item.body}")
+        for s in sorted(r.sources + r.aside, key=lambda s: s.number):
+            aside = " | SET ASIDE, another story" if s in r.aside else ""
+            out.append(f"    [{s.number}] {s.outlet} | {s.published} | {len(s.text)} characters"
+                       f"{' | post' if s.post else ''} | {s.title[:90]}{aside}")
+        if r.draft is not None:
+            out += [f"    ({f.n}) {f.kind} {f.weight} | {f.note}" for f in r.draft.facts]
+            out += told_lines(r)
     return "\n".join(out)
 
 
@@ -257,6 +301,8 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=16, help="days at one time")
     ap.add_argument("--hooks", type=int, default=0,
                     help="shorten this many past over-long hooks instead")
+    ap.add_argument("--items", action="store_true",
+                    help="write the short items of past days again instead")
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, stream=sys.stdout)
     if args.hooks:
@@ -266,13 +312,14 @@ def main() -> int:
         return 0
     writers = [m.strip() for m in args.writers.split(",") if m.strip()]
     wanted = {d.strip() for d in args.days.split(",") if d.strip()}
-    days = [d for d in json.loads(FIXTURE.read_text(encoding="utf-8"))["days"]
+    fixture = ITEMS_FIXTURE if args.items else FIXTURE
+    days = [d for d in json.loads(fixture.read_text(encoding="utf-8"))["days"]
             if not wanted or f"{d['show']}:{d['date']}" in wanted]
     if not days:
         print(f"No bench day matches {sorted(wanted)}")
         return 1
     with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
-        for text in pool.map(lambda d: report(d, writers), days):
+        for text in pool.map(items_report if args.items else lambda d: report(d, writers), days):
             print(text, flush=True)
     return 0
 

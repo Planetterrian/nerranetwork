@@ -1088,7 +1088,7 @@ class TestAnotherStory:
         post = dict(arts[0], source_kind="x_post", full_text=FIRST[:600])
         res, calls = self._run([2, 3], [post, *arts[1:]])
         assert len(calls) == 1 and not res.rewritten
-        assert res.reason == "only 600 characters of reporting on the lead"
+        assert res.reason == "only 600 characters of reporting on the story"
         assert res.digest == DIGEST
 
     @pytest.mark.parametrize("found", ["", "[1]", '{"other_story": 2}', '{"other_story": [{"n": 1}, null]}'])
