@@ -61,6 +61,9 @@ MIN_CROP = {"16:9": 1280, "9:16": 900}
 PER_STORY = 2
 PER_SHORT = 2
 PER_SUBJECT = 3
+#: A passage tells a story when it has this share of its words from the report
+#: of it. In 42 December episodes the first story's had 75%, a later one's 8%.
+STORY_SHARE = 0.3
 #: Where the crops are kept: a prefix of its own in the public bucket.
 R2_PREFIX = "photos"
 STORE = f"https://audio.nerranetwork.com/{R2_PREFIX}"
@@ -573,12 +576,15 @@ def for_short(config, beats, *, episode_num: int, folder: Path, headline: str = 
     """The photographs of a Short: ``{beat: (picture, photograph)}``.
 
     A photograph takes a beat's second framing: on the beat whose words name
-    its subject when there is one, else on the next free beat after the first.
-    *texts* are the beats' words in English when the Short speaks another
-    language, and *taken* the beats a clip tells. *chosen* (``{beat: id}``) are
-    those another cut of the same Short shows: they are shown here too, on
-    their own beats where those are free. Never raises.
+    its subject when there is one, else on the next free beat after the first
+    that still tells the *story*. *texts* are the beats' words in English when
+    the Short speaks another language, and *taken* the beats a clip tells.
+    *chosen* (``{beat: id}``) are those another cut of the same Short shows:
+    they are shown here too, on their own beats where those are free. Never
+    raises.
     """
+    from engine.scene_briefs import _story_tokens
+
     out: Dict[int, Tuple[Path, Photo]] = {}
     if not enabled(config):
         return out
@@ -595,15 +601,24 @@ def for_short(config, beats, *, episode_num: int, folder: Path, headline: str = 
             picks = [(None, photo) for photo in chooser.take(
                 headline, story, limit=PER_SHORT, upright=True)]
         words = [str(t) for t in texts] or [beat.text for beat in beats]
+        about = _story_tokens(f"{headline} {story}")
+
+        def tells_it(i: int) -> bool:
+            # A Short can go on to the day's next story: a night launch of
+            # Artemis I stood under a planet losing its air (Dec 28 2026).
+            said = _story_tokens(words[i]) if i < len(words) else set()
+            return chosen is not None or (
+                not texts and len(said & about) >= STORY_SHARE * len(said))
+
         for wanted, photo in picks:
-            if not free:
-                break
             named = [i for i in free if i < len(words)
                      and set(photo.subjects) & set(subjects_in(words[i], lib))]
-            at = wanted if wanted in free else (named or [i for i in free if i] or free)[0]
-            path = prepare(photo, "9:16", folder)
+            spots = ([wanted] if wanted in free
+                     else named or [i for i in free if i and tells_it(i)])
+            path = prepare(photo, "9:16", folder) if spots else None
             if path is None:
                 continue
+            at = spots[0]
             free.remove(at)
             out[at] = (path, photo)
         logger.info("Real photos: %d in the Short (%s)", len(out),
