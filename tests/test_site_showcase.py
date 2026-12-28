@@ -274,9 +274,14 @@ class TestShortsEndCardSitePanel:
         a = np.asarray(Image.open(plain).convert("RGB"), dtype=float)
         b = np.asarray(Image.open(with_site).convert("RGB"), dtype=float)
         assert a.shape == b.shape == (1920, 1080, 3)
-        # The strip band must actually contain the cover strip.
-        band = slice(int(1920 * 0.785), int(1920 * 0.785) + 260)
+        # The strip stands in the panel's lower half, above the caption
+        # card (y 1455-1590, drawn after the end card) and the phone's own
+        # title row (Dec 28 2026).
+        from engine.publisher import _END_PANEL
+
+        band = slice(_END_PANEL[3] - 84 - 260, _END_PANEL[3] - 84)
         assert float(abs(a[band] - b[band]).mean()) > 1.0
+        assert _END_PANEL[3] + 44 < 1455, "the card rises 44 px into place"
 
     def test_bad_site_image_keeps_legacy_card(self, tmp_path):
         from engine.publisher import generate_shorts_end_card

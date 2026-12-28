@@ -7108,7 +7108,8 @@ def _run_video_stage(
         if _motion_cost:
             record_motion_clip_usage(
                 tracker,
-                1 if youtube_urls.get("hook_short_motion") == "motion_open" else 0,
+                int(youtube_urls.get("hook_short_motion_clips")
+                    or (youtube_urls.get("hook_short_motion") == "motion_open")),
                 _motion_cost,
                 model=str(youtube_urls.get("hook_short_motion_model") or ""),
             )
@@ -7287,20 +7288,25 @@ def _run_video_stage(
             logger.warning("Video podcast step failed (non-fatal): %s", exc)
 
 
-def _render_x_clean_clip(audio, cover_path, work_dir, base_name, short_kwargs):
+def _render_x_clean_clip(audio, cover_path, work_dir, base_name, short_kwargs,
+                         background=None):
     """The hook Short re-rendered for X with no YouTube asks (Nov 8 2026).
 
     Same audio window, scenes, captions, hook and fact cards as the YouTube
     Short; no subscribe pill and no end card, so the clip ends on the
-    episode and asks for nothing X cannot do. Returns the MP4 path, or
-    ``None`` on any failure (the caller posts the YouTube copy as before).
+    episode and asks for nothing X cannot do. *background* (Dec 28 2026) is
+    the picture track the Short was composed over: the X copy is composed
+    over the same file instead of rendering it a second time. Returns the MP4
+    path, or ``None`` on any failure (the caller posts the YouTube copy as
+    before).
     """
     try:
         from engine.video import build_short_video
 
         out = Path(work_dir) / f"{base_name}_x_clip.mp4"
         kwargs = dict(short_kwargs)
-        kwargs.update(subscribe_pill=None, end_card=False, end_card_image_path=None)
+        kwargs.update(subscribe_pill=None, end_card=False, end_card_image_path=None,
+                      background_path=background)
         build_short_video(audio, cover_path, out, **kwargs)
         return out if out.exists() and out.stat().st_size > 0 else None
     except Exception as exc:  # noqa: BLE001 — X falls back to the YouTube copy
@@ -8759,6 +8765,47 @@ def _short_source(yt, short_idx, fill_mode, final_mp3, transcript_path,
     return audio, tx, words
 
 
+def _plan_hook_board(config, *, early_plan, hook, digest_text, headlines,
+                     source, transcript_path, caption_tx, tracker):
+    """``(storyboard, source)`` of the hook Short (Dec 28 2026).
+
+    *source* is ``_short_source`` for Short #1, taking the episode's words
+    and the voice's offset in the mix; what it returns is kept for the Shorts
+    loop, so the clip is cut once. ``(None, None)`` when the show has the
+    storyboard off or Short #1 is not the episode's opening; ``(None,
+    source)`` when the scenes could not be written.
+    """
+    from engine import short_storyboard as boards
+
+    yt = config.youtube
+    opens_on_hook = (
+        early_plan[0][2] == "hook_open" if early_plan
+        else bool(getattr(yt, "shorts_first_is_hook", True))
+        and getattr(yt, "shorts_start_offset", None) is None)
+    if not (boards.enabled(config) and opens_on_hook):
+        return None, None
+    from engine.shorts_selector import end_on_sentence
+    from engine.visual_reuse import load_transcript_words
+
+    offset = float(getattr(config.audio, "voice_intro_delay", 0.0) or 0.0)
+    src = source(load_transcript_words(transcript_path), offset)
+    start = float(early_plan[0][0]) if early_plan else offset
+    duration = end_on_sentence(
+        src[2], start, float(yt.short_duration_seconds or 35.0),
+        audio_offset_s=offset)
+    board = boards.make_board(
+        # Names as the script spells them: the scenes are written from these.
+        load_transcript_words(caption_tx(src[1])) or src[2],
+        start - offset, duration, boards.HOOK_PICTURES,
+        end_card_s=boards.end_card_seconds(config),
+        digest_text=digest_text, hook=hook, headlines=headlines,
+        show_name=config.name,
+        show_descriptor=str(getattr(yt, "grok_image_descriptor", "") or ""),
+        language=("Russian" if getattr(yt, "channel", "en") == "ru" else "English"),
+        tracker=tracker)
+    return board, src
+
+
 def _long_form_source(config, episode_num, final_mp3, transcript_path,
                       chapters_path, work_dir, result):
     """``(audio, transcript, chapters)`` the YouTube stage reads (Nov 24 2026).
@@ -9862,6 +9909,42 @@ def _publish_youtube(
             "fresh 9:16 scene set.", config.slug,
         )
 
+    # ---- The hook Short's storyboard (Dec 28 2026, engine/short_storyboard) ----
+    # Its pictures are written from its own narration, one per beat, instead
+    # of one per story of the day (a spacewalk Short cut to Mars and Webb).
+    # Planned here because the pictures are made next; the Shorts loop below
+    # reads the same source, so the cuts land on the same words. No Short of
+    # this channel today still plans it: the dub hook Shorts reuse the set.
+    _hook_board = None
+    _hook_source: "tuple | None" = None
+    _hook_source_notes: dict = {
+        k: result[k] for k in ("long_form_map_cut_s",) if k in result}
+    if (_portrait_consumers and image_provider in ("grok", "hybrid")
+            and video_provider != "grok" and not recap_pool_used
+            and transcript_path is not None):
+        try:
+            _hook_board, _hook_source = _plan_hook_board(
+                config, early_plan=_early_shorts_plan, hook=hook or "",
+                digest_text=digest_text or "", headlines=_scene_contexts,
+                source=lambda words, offset: _short_source(
+                    yt, 0, "hook_open", final_mp3, transcript_path, words,
+                    work_dir, offset, _hook_source_notes,
+                    episode_source=_episode_source, slug=config.slug,
+                    episode_num=episode_num),
+                transcript_path=transcript_path, caption_tx=_caption_tx,
+                tracker=tracker)
+        except Exception as exc:  # noqa: BLE001 — the Short keeps the old set
+            logger.warning("Hook Short storyboard skipped: %s", exc)
+            _hook_board = None
+        if _hook_board is not None:
+            _fresh_short_scene_count = len(_hook_board.scenes)
+            result["shorts_storyboard_beats"] = len(_hook_board.beats)
+            result.pop("short_scenes_probe_capped", None)  # not capped today
+    _short_brief_kwargs = (
+        dict(briefs_override=_hook_board.briefs(),
+             contexts_override=_hook_board.contexts, max_workers=4)
+        if _hook_board is not None else {})
+
     if video_provider != "grok" and not recap_pool_used:
         if image_provider == "grok":
             if not _long_form_produced:
@@ -9886,13 +9969,13 @@ def _publish_youtube(
             if _portrait_consumers:
                 short_scene_paths = _run_grok_path(
                     aspect="9:16", label_suffix="_short",
-                    count=_fresh_short_scene_count)
+                    count=_fresh_short_scene_count, **_short_brief_kwargs)
         elif image_provider == "hybrid":
             _run_pexels_path(into_long=True, into_short=False)
             if _portrait_consumers:
                 short_scene_paths = _run_grok_path(
                     aspect="9:16", label_suffix="_short",
-                    count=_fresh_short_scene_count)
+                    count=_fresh_short_scene_count, **_short_brief_kwargs)
         else:  # pexels (default)
             _run_pexels_path(into_long=True, into_short=True)
 
@@ -10931,59 +11014,36 @@ def _publish_youtube(
             )
             _end_card_image_path = None
             if _end_card_enabled:
-                # Prefer a clean Grok scene (no burned-in hook text) for the
-                # end-card preview; fall back to the long-form thumbnail.
-                _cover = Path(cover_path) if cover_path else None
-                _end_card_scene = None
-                for _cand in list(fresh_long_scenes or []) + list(
-                    short_scene_paths or []
-                ) + list(long_scene_paths or []):
-                    if not _cand:
-                        continue
-                    _p = Path(_cand)
-                    if _cover is not None and _p.resolve() == _cover.resolve():
-                        continue
-                    if _p.exists():
-                        _end_card_scene = _p
-                        break
-                _end_card_base = (
-                    Path(thumbnail_path)
-                    if thumbnail_path and Path(thumbnail_path).exists()
-                    else None
-                )
-                if _end_card_base or _end_card_scene:
-                    try:
-                        # Site strip (Aug 2026 site showcase): the network
-                        # home page's show-grid band under the CTA.
-                        _site_panel = None
-                        if bool(getattr(
-                            config.youtube, "shorts_end_card_site_panel", True
-                        )):
-                            try:
-                                from engine.promo_card import short_site_panel
-                                _site_panel = short_site_panel(
-                                    config.slug, "en")
-                            except Exception:  # noqa: BLE001 — best-effort
-                                _site_panel = None
-                        _end_card_image_candidate = (
-                            work_dir / f"{base_name}_end_card.png"
-                        )
-                        generate_shorts_end_card(
-                            _end_card_base or _end_card_scene,
-                            _end_card_image_candidate,
-                            show_name=config.name,
-                            main_text=_end_card_main,
-                            sub_text=_end_card_sub,
-                            scene_image_path=_end_card_scene,
-                            site_image_path=_site_panel,
-                        )
-                        if _end_card_image_candidate.exists():
-                            _end_card_image_path = _end_card_image_candidate
-                    except Exception as exc:  # pragma: no cover — best-effort
-                        logger.warning(
-                            "Shorts end-card PNG render failed: %s — "
-                            "falling back to drawtext-only end card", exc,
-                        )
+                try:
+                    # Site strip (Aug 2026 site showcase): the network's
+                    # other shows, under the subscribe button.
+                    _site_panel = None
+                    if bool(getattr(
+                        config.youtube, "shorts_end_card_site_panel", True
+                    )):
+                        try:
+                            from engine.promo_card import short_site_panel
+                            _site_panel = short_site_panel(config.slug, "en")
+                        except Exception:  # noqa: BLE001 — best-effort
+                            _site_panel = None
+                    _end_card_image_candidate = (
+                        work_dir / f"{base_name}_end_card.png"
+                    )
+                    generate_shorts_end_card(
+                        cover_path,
+                        _end_card_image_candidate,
+                        show_name=config.name,
+                        main_text=_end_card_main,
+                        sub_text=_end_card_sub,
+                        site_image_path=_site_panel,
+                    )
+                    if _end_card_image_candidate.exists():
+                        _end_card_image_path = _end_card_image_candidate
+                except Exception as exc:  # pragma: no cover — best-effort
+                    logger.warning(
+                        "Shorts end-card PNG render failed: %s — "
+                        "falling back to drawtext-only end card", exc,
+                    )
             # engine/pipeline.record_youtube_outcomes reads this key; it
             # was never written, so the PNG-vs-drawtext end-card rate was
             # invisible in metrics.
@@ -11084,11 +11144,17 @@ def _publish_youtube(
             for short_idx, (this_offset, this_hook, _fill_mode) in enumerate(shorts_plan):
                 # Oct 30 2026: the hook Short skips the episode's map (engine/
                 # short_furniture.py); every other Short reads the episode.
-                _src_audio, _src_tx, _src_words = _short_source(
-                    _yt, short_idx, _fill_mode, final_mp3, transcript_path,
-                    _transcript_words, work_dir, _caption_offset, result,
-                    episode_source=_episode_source,
-                    slug=getattr(config, "slug", ""), episode_num=episode_num)
+                if (_hook_source is not None and short_idx == 0
+                        and _fill_mode == "hook_open"):
+                    # Cut once already, for the storyboard.
+                    _src_audio, _src_tx, _src_words = _hook_source
+                    result.update(_hook_source_notes)
+                else:
+                    _src_audio, _src_tx, _src_words = _short_source(
+                        _yt, short_idx, _fill_mode, final_mp3, transcript_path,
+                        _transcript_words, work_dir, _caption_offset, result,
+                        episode_source=_episode_source,
+                        slug=getattr(config, "slug", ""), episode_num=episode_num)
                 # Oct 18 2026: each Short ends on its last full sentence
                 # inside the final few seconds (it used to stop mid-word at
                 # 35 s on four Shorts in five).
@@ -11209,30 +11275,43 @@ def _publish_youtube(
                     _short_visuals: dict = {
                         "scene_paths": None, "scene_change_times": None,
                     }
+                    # Dec 28 2026: the hook Short's pictures are its own
+                    # story's, in story order (engine/short_storyboard.py).
+                    # Nothing is blended in and nothing is reordered.
+                    _board_on = (_hook_board is not None and short_idx == 0
+                                 and _fill_mode == "hook_open"
+                                 and len(fresh_short_scenes) >= 2)
                     try:
                         from engine.visual_reuse import short_visual_extras
-                        _short_visuals = short_visual_extras(
-                            config,
-                            show_slug=config.slug,
-                            episode_id=f"ep{episode_num:03d}",
-                            fresh_short_scenes=(
-                                short_scene_paths if recap_pool_used
-                                else fresh_short_scenes
-                            ),
-                            transcript_words=_src_words,
-                            # Words live on the voice-only Whisper
-                            # timeline; the final mix prepends the music
-                            # intro — same offset the captions apply.
-                            window_start_s=this_offset - _caption_offset,
-                            clip_duration_s=duration,
-                            context_text=(this_hook or hook or ""),
-                            # The Short's window text picks which fresh
-                            # story scene leads (Sep 2026).
-                            fresh_scene_context=fresh_scene_prompts,
-                            blend_library=(
-                                False if recap_pool_used else None
-                            ),
-                        )
+                        if _board_on:
+                            _short_visuals = {
+                                "scene_paths": list(fresh_short_scenes),
+                                "scene_change_times": [
+                                    b.end for b in _hook_board.beats[:-1]],
+                            }
+                        else:
+                            _short_visuals = short_visual_extras(
+                                config,
+                                show_slug=config.slug,
+                                episode_id=f"ep{episode_num:03d}",
+                                fresh_short_scenes=(
+                                    short_scene_paths if recap_pool_used
+                                    else fresh_short_scenes
+                                ),
+                                transcript_words=_src_words,
+                                # Words live on the voice-only Whisper
+                                # timeline; the final mix prepends the music
+                                # intro — same offset the captions apply.
+                                window_start_s=this_offset - _caption_offset,
+                                clip_duration_s=duration,
+                                context_text=(this_hook or hook or ""),
+                                # The Short's window text picks which fresh
+                                # story scene leads (Sep 2026).
+                                fresh_scene_context=fresh_scene_prompts,
+                                blend_library=(
+                                    False if recap_pool_used else None
+                                ),
+                            )
                         if short_idx == 0:
                             scene_library_count += int(
                                 _short_visuals.get("library_count") or 0
@@ -11306,6 +11385,10 @@ def _publish_youtube(
                                 (Path(_mp) for _mp in
                                  (_short_visuals.get("scene_paths") or [])
                                  if Path(_mp).exists()), None)
+                            if _board_on:
+                                from engine.short_storyboard import scene_of
+                                _motion_brief = (scene_of(_hook_board, _motion_src)
+                                                 or _motion_brief)
                             _hook_motion = _hook_motion_mod.plan_hook_motion(
                                 config,
                                 work_dir=work_dir,
@@ -11323,8 +11406,51 @@ def _publish_youtube(
                             _hook_motion_clip = _hook_motion.clip_path
                             result.update(_hook_motion.as_metric())
 
+                    # ---- The storyboard's shots (Dec 28 2026) ----
+                    # Every picture in two framings, cut to the words; the
+                    # opening clip plays over its own beat, and on half the
+                    # flagships' episodes the next three beats move as well
+                    # (engine.hook_short_motion.plan_story_motion).
+                    _short_shots: list = []
+                    _short_clips: dict = {}
+                    if _board_on:
+                        _board_pics = list(_short_visuals["scene_paths"])
+                        if _hook_motion_clip is not None:
+                            _short_clips[0] = (_hook_motion_clip,
+                                               float(_hook_motion.seconds or 4))
+                            if _hook_motion_mod.full_motion(config, episode_num):
+                                from engine.short_storyboard import scene_of
+                                _story_motion = _hook_motion_mod.plan_story_motion(
+                                    config, work_dir=work_dir,
+                                    episode_num=episode_num,
+                                    pictures=dict(enumerate(_board_pics)),
+                                    scenes={_i: scene_of(_hook_board, _p)
+                                            for _i, _p in enumerate(_board_pics)},
+                                    hook=(this_hook or hook or ""),
+                                    pipeline_budget_left_s=_pipeline_budget_remaining(),
+                                )
+                                _hook_motion.cost_usd += _story_motion.cost_usd
+                                if _story_motion.clips:
+                                    _short_clips.update(_story_motion.clips)
+                                    _hook_motion.variant = (
+                                        _hook_motion_mod.VARIANT_FULL_MOTION)
+                                    _hook_motion.clips = len(_short_clips)
+                                else:
+                                    _hook_motion.fallback_reason = (
+                                        f"full motion: {_story_motion.reason}")
+                                result.update(_hook_motion.as_metric())
+                        from engine.short_storyboard import shots_for
+                        _short_shots = shots_for(
+                            _board_pics, _src_words,
+                            this_offset - _caption_offset, duration,
+                            end_card_s=_end_card_dur if _end_card_enabled else 0.0,
+                            beats=_hook_board.beats, clips=_short_clips)
+                        result["shorts_storyboard_shots"] = len(_short_shots)
+                        result["shorts_storyboard_pictures"] = len(_board_pics)
+
                     _short_broll: list = []
                     if (not _ab_on
+                            and not _board_on
                             and not _variant.clip_paths
                             and _hook_motion_clip is None
                             and getattr(config.youtube,
@@ -11446,6 +11572,10 @@ def _publish_youtube(
                                 variant=_hook_motion.variant,
                                 clip=_hook_motion_clip,
                                 seconds=float(_hook_motion.seconds or 4),
+                                more_clips={_b: _c for _b, _c
+                                            in _short_clips.items() if _b > 0},
+                                pictures=(len(_short_visuals["scene_paths"])
+                                          if _board_on else 0),
                                 model=_hook_motion.model,
                                 date=today.isoformat(),
                                 upload=not (getattr(args, "test", False)
@@ -11500,6 +11630,7 @@ def _publish_youtube(
                         scene_change_times=_short_visuals.get(
                             "scene_change_times"
                         ),
+                        shots=_short_shots or None,
                         show_name=config.name,
                         subtitles_path=this_srt_path,
                         end_card=_end_card_enabled,
@@ -11680,6 +11811,7 @@ def _publish_youtube(
                             pill=_pill_arm,
                             identity=((result.get("shorts_identity_arm") or "")
                                       if short_idx == 0 else ""),
+                            pictures="story" if _short_shots else "",
                             index_path=digests_dir / "youtube_videos.json",
                         )
                     except Exception as _exc:
@@ -11818,9 +11950,11 @@ def _publish_youtube(
                                              "x_clip_without_youtube_asks", False))
                             and (_short_render_kwargs.get("end_card")
                                  or _short_render_kwargs.get("subscribe_pill"))):
+                        from engine.video import short_background
                         _x_clean = _render_x_clean_clip(
                             _src_audio, cover_path, work_dir, base_name,
-                            _short_render_kwargs)
+                            _short_render_kwargs,
+                            background=short_background(this_short_video_path))
                         result["x_clip_variant"] = (
                             "no_youtube_asks" if _x_clean else "youtube_copy")
                     try:

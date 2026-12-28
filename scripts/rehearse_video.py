@@ -15,13 +15,26 @@ timing and outcome report, which render-video.yml attaches to the run.
 Costs what a real render costs in model calls: the scene briefs, the title
 bundle and the Grok Imagine images (about $0.2-0.4 an episode).
 
+``--dubs ru,fr`` rehearses the dub channels' videos after the English one, cut
+from the pictures and clips it just made (:class:`LocalShelf`), as the
+multilingual sweep would an hour later.
+
+Every kept video also leaves a contact sheet: evenly spaced frames in one
+small JPEG, printed into the job's log as text, because a run's artifact is
+not readable from everywhere its log is. ``--sheets-from`` turns a saved log
+back into pictures.
+
     python scripts/rehearse_video.py spacex --date 2026-10-18 --out rehearsal/
+    python scripts/rehearse_video.py spacex --date 2026-12-27 --dubs ru,fr
+    python scripts/rehearse_video.py --sheets-from job.log --out sheets/
 """
 
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -126,9 +139,11 @@ class FakeYouTube:
     def __init__(self, out_dir: Path):
         self.out = out_dir
         self.uploads: list = []
+        #: Whose videos are being kept: the English channel's, then a dub's.
+        self.channel = "en"
 
     def upload_video(self, video_path, *, title="", thumbnail_path=None,
-                     publish_at=None, **_kw):
+                     publish_at=None, description="", **_kw):
         from engine.youtube import UploadResult
         n = len(self.uploads) + 1
         src = Path(video_path)
@@ -139,7 +154,8 @@ class FakeYouTube:
             tdst = self.out / f"{n:02d}_{Path(thumbnail_path).name}"
             shutil.copy2(thumbnail_path, tdst)
             thumb = tdst.name
-        self.uploads.append({"file": dst.name, "title": title, "thumbnail": thumb,
+        self.uploads.append({"file": dst.name, "channel": self.channel, "title": title,
+                             "thumbnail": thumb, "description": description,
                              "publish_at": publish_at.isoformat() if publish_at else "",
                              **probe(dst)})
         vid = f"REHEARSAL{n:02d}"
@@ -154,6 +170,160 @@ class FakeYouTube:
         module.video_has_comment = lambda *a, **k: False
         module.upload_caption_track = lambda *a, **k: True
         module.upload_caption_track_detailed = lambda *a, **k: (True, "rehearsal")
+
+
+#: The address of a file a rehearsal kept instead of uploading.
+LOCAL_URL = "rehearsal://"
+
+
+class LocalShelf:
+    """The gallery and the shared hook clips, on this machine.
+
+    A dub is cut from what the English video published: its upright pictures,
+    read back from the gallery, and its hook clips, read back from R2. A
+    rehearsal uploads neither, so this keeps both and answers for them at the
+    edges (the upload and the download); everything between is the code that
+    runs in production, the manifest it reads included.
+    """
+
+    def __init__(self, folder: Path):
+        self.folder = Path(folder)
+        self.folder.mkdir(parents=True, exist_ok=True)
+        self.rows: list = []
+
+    def upload_image(self, image_bytes, metadata, *, gallery_config=None):
+        from engine.gallery_uploader import UploadResult
+
+        name = (f"{metadata.episode_id}_{metadata.intended_use}"
+                f"_{len(self.rows):02d}.jpg")
+        (self.folder / name).write_bytes(image_bytes)
+        url = f"{LOCAL_URL}{name}"
+        self.rows.append({
+            "image_id": Path(name).stem, "show_slug": metadata.show_slug,
+            "episode_id": metadata.episode_id, "intended_use": metadata.intended_use,
+            "prompt": metadata.prompt, "original_url": url,
+            "generated_at": dt.datetime.now(dt.timezone.utc).isoformat()})
+        return UploadResult(image_id=Path(name).stem, original_url=url,
+                            thumbnail_url="", sidecar_url="", original_key=name,
+                            thumbnail_key="", sidecar_key="")
+
+    def upload_clip(self, clip, config, episode, beat=0) -> str:
+        name = f"clip_ep{int(episode):03d}_b{int(beat)}.mp4"
+        shutil.copyfile(clip, self.folder / name)
+        return f"{LOCAL_URL}{name}"
+
+    def manifest(self, *_a, **_k) -> Path:
+        """The gallery manifest as its builder writes it: newest first."""
+        path = self.folder / "gallery-manifest.json"
+        path.write_text(json.dumps({"images": self.rows[::-1]}), encoding="utf-8")
+        return path
+
+    def install(self) -> None:
+        from engine import (gallery_library, gallery_uploader, hook_motion_share,
+                            http_download, lang_dub, ru_dub)
+
+        fetch_entry = gallery_library._download_entry
+        fetch_file = http_download.download_to
+
+        def download_entry(entry, cache_dir, failures=None):
+            url = str(entry.get("original_url") or "")
+            if not url.startswith(LOCAL_URL):
+                return fetch_entry(entry, cache_dir, failures)
+            dest = Path(cache_dir) / url[len(LOCAL_URL):]
+            shutil.copyfile(self.folder / dest.name, dest)
+            return dest
+
+        def download_to(url, dest, **kw):
+            if not str(url).startswith(LOCAL_URL):
+                return fetch_file(url, dest, **kw)
+            shutil.copyfile(self.folder / str(url)[len(LOCAL_URL):], dest)
+            return Path(dest).stat().st_size
+
+        gallery_uploader.upload_image = self.upload_image
+        gallery_library._download_entry = download_entry
+        hook_motion_share._upload = self.upload_clip
+        http_download.download_to = download_to
+        ru_dub._fresh_manifest_path = lang_dub._fresh_manifest_path = self.manifest
+
+
+#: A contact sheet's grid and frame width: 18 frames of a Short (one every two
+#: seconds), 36 of a long video.
+SHEET_SHORT = (6, 3, 216)
+SHEET_LONG = (6, 6, 256)
+_SHEET_LINE = 4000
+
+
+def contact_sheet(video: Path, out: Path) -> bool:
+    """Evenly spaced frames of *video* in one JPEG at *out*."""
+    info = probe(video)
+    length = float(info.get("duration_s") or 0.0)
+    if length <= 0:
+        return False
+    upright = int(info.get("height") or 0) > int(info.get("width") or 0)
+    columns, rows, width = SHEET_SHORT if upright else SHEET_LONG
+    # A long video is sampled from its key frames: no need to decode it all.
+    keys_only = [] if upright else ["-skip_frame", "nokey"]
+    try:
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", *keys_only, "-i", str(video), "-an", "-vf",
+             f"fps={columns * rows}/{length:.3f},scale={width}:-2,tile={columns}x{rows}",
+             "-frames:v", "1", "-q:v", "6", str(out)],
+            check=True, capture_output=True, timeout=300)
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"no contact sheet for {video.name}: {exc}")
+        return False
+    return out.exists() and out.stat().st_size > 0
+
+
+def print_sheet(path: Path, stream=None) -> None:
+    """Write a picture into the log as text :func:`read_sheets` can undo."""
+    data = path.read_bytes()
+    text = base64.b64encode(data).decode("ascii")
+    stream = stream or sys.stdout
+    print(f"SHEET {path.name} {len(data)} {hashlib.sha256(data).hexdigest()}", file=stream)
+    for i in range(0, len(text), _SHEET_LINE):
+        print(text[i:i + _SHEET_LINE], file=stream)
+    print("SHEET END", file=stream, flush=True)
+
+
+def read_sheets(log_text: str) -> dict:
+    """``{name: bytes}`` of every sheet printed in a job's log. A sheet whose
+    bytes do not match its own checksum is left out."""
+    sheets: dict = {}
+    name, digest, chunks = "", "", []
+    for raw in log_text.splitlines():
+        # GitHub puts a timestamp in front of every line.
+        line = re.sub(r"^\ufeff?\d{4}-\d\d-\d\dT[\d:.]+Z ", "", raw).strip()
+        start = re.fullmatch(r"SHEET (\S+) (\d+) ([0-9a-f]{64})", line)
+        if start:
+            name, digest, chunks = start[1], start[3], []
+        elif line == "SHEET END" and name:
+            try:
+                data = base64.b64decode("".join(chunks), validate=True)
+            except ValueError:
+                data = b""
+            if hashlib.sha256(data).hexdigest() == digest:
+                sheets[Path(name).name] = data
+            name = ""
+        elif name:
+            chunks.append(line)
+    return sheets
+
+
+def rehearse_dub(config, episode_num: int, lang: str) -> dict:
+    """One dub channel's videos of the episode; its own status record."""
+    started = time.monotonic()
+    try:
+        if lang == "ru":
+            from engine.ru_dub import publish_ru_dub
+            outcome = dict(publish_ru_dub(config, episode_num))
+        else:
+            from engine.lang_dub import publish_lang_dub
+            outcome = dict(publish_lang_dub(config, episode_num, lang))
+    except Exception as exc:  # noqa: BLE001 — the report records it
+        outcome = {"status": f"{type(exc).__name__}: {exc}"}
+    outcome["seconds"] = round(time.monotonic() - started, 1)
+    return outcome
 
 
 def probe(path: Path) -> dict:
@@ -182,15 +352,33 @@ REPORT_KEYS = (
     "grok_image_cost_usd", "grok_image_px_max", "grok_slideshow_degraded",
     "shorts_fill_modes", "shorts_caption_mode", "youtube_title", "thumbnail_punch_text",
     "short_previews_uploaded", "x_long_url", "render_look_version",
+    "shorts_storyboard_beats", "shorts_storyboard_pictures", "shorts_storyboard_shots",
+    "hook_short_motion", "hook_short_motion_clips", "hook_short_motion_cost_usd",
+    "hook_short_motion_reason", "shorts_map_cut_s", "caption_names_respelled",
+    "shorts_end_card_generated", "x_clip_variant",
 )
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("show")
+    parser.add_argument("show", nargs="?")
     parser.add_argument("--date", default=None, help="YYYY-MM-DD (default today, UTC)")
     parser.add_argument("--out", default="rehearsal")
+    parser.add_argument("--dubs", default="",
+                        help="dub languages to rehearse after the English video (ru,fr)")
+    parser.add_argument("--sheets-from", default=None, metavar="LOG",
+                        help="write the contact sheets printed in a saved job log to --out")
     args = parser.parse_args(argv)
+    if args.sheets_from:
+        found = read_sheets(Path(args.sheets_from).read_text(encoding="utf-8"))
+        Path(args.out).mkdir(parents=True, exist_ok=True)
+        for name, data in found.items():
+            (Path(args.out) / name).write_bytes(data)
+        print(f"{len(found)} contact sheets written to {args.out}")
+        return 0 if found else 1
+    if not args.show:
+        parser.error("a show is required")
+    dubs = [code.strip().lower() for code in args.dubs.split(",") if code.strip()]
 
     dropped = scrub_environment()
     blocked_writes = block_s3_writes()
@@ -211,6 +399,7 @@ def main(argv=None) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     fake = FakeYouTube(out_dir)
     fake.install(_youtube)
+    LocalShelf(out_dir / "shelf").install()
 
     config = load_config(ROOT / "shows" / f"{args.show}.yaml")
     digests_dir = ROOT / config.episode.output_dir
@@ -245,10 +434,11 @@ def main(argv=None) -> int:
 
     t0 = time.monotonic()
     error = ""
+    extra_context: dict = {}
     try:
         run_show._run_video_stage(
             args=ns, config=config, metrics=metrics, tracker=tracker,
-            digests_dir=digests_dir, episode_num=episode_num, extra_context={},
+            digests_dir=digests_dir, episode_num=episode_num, extra_context=extra_context,
             final_mp3=final_mp3, hook=hook or None, r2_audio_url=handoff["audio_url"],
             summaries_json=scratch_summaries,
             today=day, today_str=day.strftime("%B %d, %Y"), x_thread=x_thread,
@@ -257,6 +447,16 @@ def main(argv=None) -> int:
     except BaseException as exc:  # noqa: BLE001 — the report records it
         error = f"{type(exc).__name__}: {exc}"
     stage_s = round(time.monotonic() - t0, 1)
+    x_clip = Path(str(extra_context.get("x_clip_path") or ""))
+    if x_clip.is_file():
+        shutil.copy2(x_clip, out_dir / "x_clip.mp4")
+    dub_outcomes: dict = {}
+    for lang in dubs:
+        fake.channel = lang
+        dub_outcomes[lang] = rehearse_dub(config, episode_num, lang)
+        if not str(dub_outcomes[lang].get("status") or "").startswith(
+                ("done", "policy_long_skipped")):
+            error = error or f"{lang} dub: {dub_outcomes[lang].get('status')}"
 
     c = metrics.counters
     report = {
@@ -268,6 +468,7 @@ def main(argv=None) -> int:
         "image_cost_usd": round(float(c.get("grok_image_cost_usd") or 0.0), 3),
         "metrics": {k: c[k] for k in REPORT_KEYS if k in c},
         "videos": fake.uploads,
+        "dubs": dub_outcomes,
     }
     (out_dir / "report.json").write_text(json.dumps(report, indent=2, default=str))
     lines = [f"## {config.name} Ep{episode_num} ({day})", "",
@@ -283,13 +484,26 @@ def main(argv=None) -> int:
              f" {c.get('shorts_count_requested', 0)} (tier {c.get('yt_policy_tier', '—')})",
              f"- scenes: {c.get('grok_images_generated', 0)} fresh images"
              f" (${report['image_cost_usd']}), visual mode {c.get('visual_mode', '—')}",
-             "", "| file | duration | size | frame | title |", "|---|---|---|---|---|"]
+             f"- hook Short: {c.get('hook_short_motion', '—')},"
+             f" {c.get('shorts_storyboard_pictures', 0)} pictures in"
+             f" {c.get('shorts_storyboard_shots', 0)} shots,"
+             f" {c.get('hook_short_motion_clips', 0)} clips"
+             f" (${float(c.get('hook_short_motion_cost_usd') or 0):.2f})"]
+    lines += [f"- {lang} dub: {o.get('status')} in {o['seconds'] / 60:.1f} min"
+              for lang, o in dub_outcomes.items()]
+    lines += ["", "| file | channel | duration | size | frame | title |",
+              "|---|---|---|---|---|---|"]
     for v in fake.uploads:
-        lines.append(f"| {v['file']} | {v.get('duration_s', '—')} s |"
+        lines.append(f"| {v['file']} | {v['channel']} | {v.get('duration_s', '—')} s |"
                      f" {v['bytes'] / 1e6:.1f} MB | {v.get('width')}x{v.get('height')} |"
                      f" {v['title']} |")
     (out_dir / "report.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
+    print("REPORT " + json.dumps(report["metrics"], default=str))
+    for video in sorted(out_dir.glob("*.mp4")):
+        sheet = out_dir / f"{video.stem}_sheet.jpg"
+        if contact_sheet(video, sheet):
+            print_sheet(sheet)
     final_mp3.unlink(missing_ok=True)
     return 1 if error else 0
 

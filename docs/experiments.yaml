@@ -12623,3 +12623,96 @@ experiments:
       follow_clusters); the check for a story told twice reads the same list.
       Guards tests/test_story_notes_follow_articles_2026_12_28.py. ⚠️ AUDIO:
       prompt context on every news show.
+  - id: shorts-storyboard-2026-12-28
+    title: "A Short is told in pictures of its own story, cut to its words"
+    area: youtube
+    shipped: 2026-12-28
+    readout: 2027-01-14
+    status: reading
+    metric: shorts_storyboard_held_points
+    baseline: 0
+    target: >
+      Viewers hold at least 4 points more of a Short (view-weighted average
+      view percentage at day 3, each show against its own 28 days before, the
+      middle channel), with median day-3 views no lower.
+    target_rule: ">= 4"
+    criteria: >
+      HIT when shorts_storyboard_held_points reads 4 or more and
+      views_ratio_by_show is at 1.0 or more on the Russian hook Shorts (the
+      network's largest) and on at least half of the called cells. MISS at 0
+      or under, or when the Russian hook Shorts read holds_shorter: set
+      shorts_storyboard false in shows/_defaults.yaml and keep the picture
+      order fix. Else INCONCLUSIVE, and the dub window Shorts are judged on
+      their own cells (ru_other, fr_other), because their pictures cost most.
+    readout_plan: >
+      api/youtube_growth.json shorts_storyboard
+      (scripts/build_youtube_growth.py storyboard_shift): per channel, hook
+      Shorts and the others apart, each show against itself, from
+      2026-12-29. A before-and-after, not an A/B: every Short changed on one
+      day, because a day of mixed pictures cannot be split fairly between
+      three channels. Shorts of the full-motion arm are left out. Look at two
+      contact sheets a channel beside it (Render Episode Video, rehearse).
+      Day-3 share held before, Nov 28 - Dec 23: EN hook FF 107.0, SpaceX
+      78.9, Tesla 53.5; RU hook FF 74.8, SpaceX 60.4, Tesla 51.3; FR hook FF
+      92.3, SpaceX 55.1, Tesla 71.8; RU others FF 68.4, SpaceX 80.3, Tesla
+      50.0. Christmas and New Year sit in both windows.
+    notes: >
+      Review docs/reviews/video_pipeline_review_2026_12_28.md, finding 3 and
+      plan rows 2, 4, 5 and 10 (Patrick, Dec 28: do all of them). A hook Short
+      is 35 s about one story and was shown with the day's other stories; the
+      gallery lists an episode's pictures newest first, so every Russian and
+      French Short opened on the LAST story's picture, and their second and
+      third Shorts showed the hook's. engine/short_storyboard.py cuts the
+      narration into five beats at sentence and clause ends, one text call
+      writes a scene for each, and every picture is shown whole and closer:
+      about ten hard cuts on the words. engine/dub_shorts.py gives a dub's
+      hook Short the English pictures in order at no cost, and its other
+      Shorts four pictures of their own story. Same day: the end card is a
+      panel over the moving picture and leaves the captions clear; names are
+      respelled before the map is cut out and when they open a sentence; three
+      map edges in a month that kept a stray word are snapped to the sentence;
+      the X copy is composed over the Short's own picture track (about 20 s an
+      episode). Spend: about $8 a month on hook Shorts and $22 on dub window
+      Shorts, recorded in the episode's credit files. The four shows
+      cost-pass-2026-12-01 took to two upright pictures are back at five.
+      Switches youtube.shorts_storyboard, shorts_storyboard_dubs. Guards
+      tests/test_shorts_storyboard_2026_12_28.py.
+  - id: hook-short-full-motion-2026-12-28
+    title: "On half the flagships' episodes the hook Short is told in clips, not only opened with one"
+    area: youtube
+    shipped: 2026-12-28
+    readout: 2027-01-25
+    status: reading
+    metric: hook_full_motion_held_points
+    baseline: 0
+    target: >
+      The hook Shorts told in clips hold at least 5 points more (view-weighted
+      average view percentage at day 7) than the hook Shorts that only open on
+      one, on the middle channel, with median day-3 views no lower.
+    target_rule: ">= 5"
+    criteria: >
+      HIT when hook_full_motion_held_points reads 5 or more and the Russian
+      channel, called on its own, does not read opening_ahead: set
+      hook_short_full_motion "on" on the three flagships. MISS at 0 or under,
+      or opening_ahead on the Russian channel: "off". No difference: "off" (a
+      Short costs $0.48 more). INCONCLUSIVE while under 20 Shorts an arm on
+      two channels.
+    readout_plan: >
+      api/youtube_growth.json hook_full_motion_ab (full_motion_ab): hook
+      Shorts from 2026-12-29 on the shows that shipped both arms, per
+      channel; the arm is a hash of show and episode, the dub hook Shorts
+      ship the English one's. Three flagships give about 1.2 Shorts a day per
+      arm and channel, so 20 an arm takes some 17 days and day 7 a week more.
+    notes: >
+      Review plan row 9. The plan gated this on the opening clip's own read
+      (hook-short-motion-i2v-2026-11-29, due Dec 31), and on Dec 27 that read
+      was split: views at day 3 no better than the holdout's (median 16.5
+      against 26 and 24), but the share held at day 7 far better (64% against
+      46% and 41%). It ships as an A/B for that reason and is judged on what
+      the clips changed. engine/hook_short_motion.py plan_story_motion: beats
+      2 to 4 are image-to-video clips of their own pictures (grok-imagine-
+      video-1.5-lite, 5 s, 720p, one camera move each), at least two or the
+      Short ships the opening clip alone and records it; the price is checked
+      before any request (ceiling $0.60). engine/hook_motion_share.py hands
+      them to the dubs, all or none. Switch youtube.hook_short_full_motion.
+      Guards tests/test_shorts_storyboard_2026_12_28.py.

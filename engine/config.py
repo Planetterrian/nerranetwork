@@ -1175,6 +1175,15 @@ class YouTubeConfig:
     # Nov 29 2026: the dub hook Shorts (RU/FR) open on the EN hook Short's
     # clip of the same episode (engine/hook_motion_share.py); no model cost.
     hook_short_motion_dubs: bool = True
+    # Dec 28 2026 (register hook-short-full-motion-2026-12-28): the hook
+    # Short's next three beats are clips of their own pictures as well
+    # (engine.hook_short_motion.plan_story_motion; needs shorts_storyboard).
+    # "off" | "ab" (half a show's episodes, a hash) | "on". About $0.48 a
+    # Short on 1.5-lite; the ceiling covers these clips, not the opening one.
+    hook_short_full_motion: str = "off"
+    hook_short_full_motion_seconds: int = 5
+    hook_short_full_motion_max_cost_usd: float = 0.60
+    hook_short_full_motion_budget_seconds: float = 180.0
 
     # ---- Visual reuse + chapter-aligned scenes (June 2026) ----
     # These gate engine/visual_reuse.py, the composition layer over
@@ -1339,6 +1348,17 @@ class YouTubeConfig:
     # shorts_identity_arm / identity_cut). Experiment
     # shorts-skip-identity-2026-12-01.
     shorts_skip_identity: str = "off"
+    # Dec 28 2026 — a Short is told in pictures of its own story
+    # (engine/short_storyboard.py): one picture per beat of its narration,
+    # written from that narration, in two framings each. The hook Short on
+    # every channel, and the dub channels' window Shorts. False = the
+    # episode's one-picture-per-story set, as before. Register
+    # shorts-storyboard-2026-12-28.
+    shorts_storyboard: bool = False
+    # The dub channels' part of it (engine/dub_shorts.py): their hook Shorts
+    # reuse the English storyboard at no cost; every other dub Short gets four
+    # pictures of its own story, about $0.08. False = the episode's pictures.
+    shorts_storyboard_dubs: bool = True
     # Nov 24 2026 — the EN long-form opens on the story: the map sentence is
     # spliced out of the YouTube long-form's source (and its captions,
     # chapters and cards move with it) the same way as the hook Short.

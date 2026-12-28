@@ -42,6 +42,11 @@ on:
         required: false
         default: false
         type: boolean
+      dubs:
+        description: 'With a rehearsal: also rehearse these dub channels, e.g. ru,fr (cut from the pictures the English video just made)'
+        required: false
+        default: ''
+        type: string
   schedule:
     - cron: '20,50 * * * *'
 
@@ -88,6 +93,7 @@ jobs:
     env:
       IN_SHOW: ${{ inputs.show }}
       IN_DATE: ${{ inputs.date }}
+      IN_DUBS: ${{ inputs.dubs }}
     steps:
       - name: Checkout main
         uses: actions/checkout@v7
@@ -120,7 +126,7 @@ jobs:
           if [ "${{ inputs.rehearse }}" = "true" ]; then
             # Publishes nothing: the script removes every publishing
             # credential before it imports anything and fakes YouTube.
-            python scripts/rehearse_video.py "${IN_SHOW}" --date "${IN_DATE}" --out rehearsal
+            python scripts/rehearse_video.py "${IN_SHOW}" --date "${IN_DATE}" --dubs "${IN_DUBS}" --out rehearsal
             exit $?
           fi
           FORCE=""

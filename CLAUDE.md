@@ -1203,6 +1203,11 @@ RU reach is a Studio read, not a pipeline fix. A sub-10 s chapter is dropped (th
 [review](docs/reviews/youtube_growth_review_2026_11_24.md); register `long-form-skip-map-2026-11-24`; guards `tests/test_{long_form_skip_map,youtube_growth}_2026_11_24.py`.
 **`youtube.long_form_skip_map` is `off` since Dec 11 (no difference; the `ab` cut ODD episodes)**; EN videos go public on upload (`youtube_release_mode: upload`); a follow-up day ships the title candidate that is not a repeat (`engine.youtube_titles.prefer_fresh_title`); the whole YouTube stage reads ONE spliced timeline. **Evergreen b-roll never opens a long-form.** **`youtube.long_form_hold_until` is a dated operator hold applied AFTER the policy** (`en-long-narrowing-2026-12-15`). Readout `api/youtube_growth.json`.
 
+### A Short is told in pictures of its own story (Dec 28 2026)
+
+Register `shorts-storyboard-2026-12-28`, `hook-short-full-motion-2026-12-28`; guards `tests/test_shorts_storyboard_2026_12_28.py`.
+**`engine/short_storyboard.py` plans a Short's pictures, `engine/dub_shorts.py` a dub's.** **The gallery manifest lists the newest first; story order is `gallery_entries_for_episode`.** **Names are respelled before the map is cut out.** **A video rehearsal prints contact sheets** (`rehearse_video.py --sheets-from LOG`; `dubs: ru,fr`).
+
 ### The long-form body: each story its own pictures (Dec 1 2026)
 
 Register `long-form-story-body-2026-12-01`; guards `tests/test_story_body_2026_12_01.py`.
@@ -1566,16 +1571,10 @@ Measured against NPR (+34 Hz opening a segment; 13 swells in nine minutes on Tes
 
 ### The six-month review (Nov 3 2026)
 
-Operator-directed: *the best, most interesting, most informative, most
-trustworthy, best-sounding shows; the best landing page, website, YouTube
-pipeline and newsletter of any news network; delivered efficiently; Mira's
-Age of AI built further; an alternative to traditional news networks that
-grows in languages and content; beautiful on every surface.* Review
+Review
 [`docs/reviews/network_review_2026_11_03.md`](docs/reviews/network_review_2026_11_03.md);
 register `six-month-review-2026-11-03` and four entries beside it; guards
-`tests/test_six_month_review_2026_11_03.py`. Fourteen readers, one per
-surface, read the committed record against the best in each industry; the
-defects they proved in code were fixed the same day. Rules that bind:
+`tests/test_six_month_review_2026_11_03.py`. Rules that bind:
 
 - **A no-music show masters to the published loudness like every music
   show.** `run_show`'s voice-only path calls `engine.audio.master_voice_track`

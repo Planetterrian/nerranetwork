@@ -467,6 +467,18 @@ def record_youtube_outcomes(
             if youtube_urls.get("hook_short_motion_model"):
                 metrics.record("hook_short_motion_model",
                                str(youtube_urls["hook_short_motion_model"]))
+            # Dec 28 2026: clips in the Short when it has more than the
+            # opening one (variant full_motion).
+            if youtube_urls.get("hook_short_motion_clips"):
+                metrics.record("hook_short_motion_clips",
+                               int(youtube_urls["hook_short_motion_clips"]))
+        # Dec 28 2026 — the hook Short's storyboard (engine/short_storyboard):
+        # beats planned, pictures that arrived, and the shots cut from them.
+        # Beats with no shots = planned, and shipped the old way.
+        for key in ("shorts_storyboard_beats", "shorts_storyboard_pictures",
+                    "shorts_storyboard_shots"):
+            if youtube_urls.get(key) is not None:
+                metrics.record(key, int(youtube_urls[key]))
         # Shorts-only scene saving (July 2026): 16:9 scenes are only worth
         # generating when a long-form video is actually produced.
         if "scene_long_form_produced" in youtube_urls:

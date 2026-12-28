@@ -329,9 +329,11 @@ class TestWiring:
 
     def test_dub_paths_take_the_clip_only_through_the_share(self):
         # Nov 29 2026: the dub hook Short reuses the EN clip, and only via
-        # engine.hook_motion_share (never a model call of its own).
-        for mod in ("ru_dub", "lang_dub"):
+        # engine.hook_motion_share (never a model call of its own). Dec 28
+        # 2026: both publishers ask engine.dub_shorts, which asks the share.
+        for mod in ("ru_dub", "lang_dub", "dub_shorts"):
             src = (ROOT / "engine" / f"{mod}.py").read_text(encoding="utf-8")
-            assert "dub_short_kwargs" in src
+            assert ("dub_short_kwargs" if mod == "dub_shorts" else "short_visuals(") in src
             assert "plan_hook_motion" not in src
+            assert "plan_story_motion" not in src
             assert "generate_short_clips" not in src

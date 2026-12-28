@@ -300,8 +300,12 @@ class TestShareWithTheDubs:
     def test_both_dub_paths_ask_for_it_and_record_the_arm(self):
         for path in ("engine/ru_dub.py", "engine/lang_dub.py"):
             src = (ROOT / path).read_text()
-            assert "dub_short_kwargs(" in src and "**_motion_kwargs" in src
+            # Dec 28 2026: through engine.dub_shorts, one owner of what a dub
+            # Short is shown with (the share's kwargs are part of it).
+            assert "short_visuals(" in src and "**_visuals.render" in src
+            assert "_motion_variant = _visuals.variant" in src
             assert "variant=_motion_variant" in src
+        assert "dub_short_kwargs(" in (ROOT / "engine/dub_shorts.py").read_text()
 
     def test_run_show_publishes_it_and_animates_the_first_scene(self):
         src = (ROOT / "run_show.py").read_text()

@@ -213,7 +213,7 @@ class TestShortsEndOnASentence:
     def test_run_show_ends_every_short_on_a_sentence_and_records_it(self):
         src = (ROOT / "run_show.py").read_text(encoding="utf-8")
         loop = src.index("for short_idx, (this_offset, this_hook, _fill_mode) in enumerate(shorts_plan):")
-        assert "end_on_sentence(" in src[loop:loop + 1200]
+        assert "end_on_sentence(" in src[loop:loop + 1800]
         assert 'result["short_durations"]' in src
         pipe = (ROOT / "engine" / "pipeline.py").read_text(encoding="utf-8")
         assert '"short_durations"' in pipe

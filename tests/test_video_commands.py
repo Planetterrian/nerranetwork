@@ -1363,7 +1363,9 @@ def test_short_form_filter_graph_end_card_image_uses_overlay():
     )
     # Overlay filter sourcing the image label, with the alpha fade-in.
     assert "[3:v]format=rgba,fade=t=in:st=52.00:d=0.45:alpha=1[endcard]" in graph
-    assert "[endcard]overlay=x=0:y=0:enable='between(t,52.00,55.00)'[v]" in graph
+    # Dec 28 2026: it rises its last 44 px into place while it fades in.
+    assert ("[endcard]overlay=x=0:y='44*pow(1-clip((t-52.00)/0.45,0,1),3)':"
+            "enable='between(t,52.00,55.00)'[v]") in graph
     # Drawtext fallback is NOT emitted.
     assert "drawbox" not in graph
     assert "SUBSCRIBE" not in graph

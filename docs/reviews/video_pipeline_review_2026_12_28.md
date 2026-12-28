@@ -153,10 +153,11 @@ gallery reusing a picture whose prompt named somebody. This PR's first
 version added a hint to every prompt instead; it dropped it when it merged
 main, so the rule has one owner.
 
-## The ranked plan (not built)
+## The ranked plan
 
-Ranked by what the audience data says matters, then by cost. Each is one
-small PR with its own register entry.
+Ranked by what the audience data says matters, then by cost. Patrick, Dec 28:
+do all of them. What has shipped, and how it differs from the plan, is under
+"Built from the plan" below.
 
 1. **Real mission pictures for the space shows.** Fascinating Frontiers is
    the network's reach engine in Russian (median 161.5 views per RU Short
@@ -221,6 +222,46 @@ meaningfully cheaper than xAI's 1.5-lite at 720p for a comparable clip, and
 the network's clip, image and brief calls already run on one xAI key with
 pinned models. Not proposed either: another opening-cut experiment (the map
 cut read no difference, Dec 15).
+
+## Built from the plan
+
+**Rows 2, 4, 5, 9 and 10** (registers `shorts-storyboard-2026-12-28`, readout
+Jan 14, and `hook-short-full-motion-2026-12-28`, readout Jan 25; guards
+`tests/test_shorts_storyboard_2026_12_28.py`).
+
+- **Row 2 went further than planned.** Two or three extra pictures would still
+  have been cut at even intervals. `engine/short_storyboard.py` cuts the
+  narration into five beats at sentence and clause ends (never inside a name
+  or a number), one text call writes a scene for each, and every picture is
+  shown whole and closer, which is free at 1584x2816: about ten hard cuts in
+  35 seconds, each on a word. It runs on every show and all three channels.
+- **Found on the way: the dub channels showed the wrong pictures.** The gallery
+  manifest lists the newest picture first and the dub publishers read it as it
+  stood, so every Russian and French long-form, thumbnail and Short opened on
+  the LAST story's picture. And a dub's second and third Shorts tell other
+  stories, for which no upright picture existed, so they showed the hook's in
+  reverse. The hook Shorts now take the English pictures in order, at no cost;
+  the others get four pictures of their own story (`engine/dub_shorts.py`,
+  about $0.08 each, some $22 a month: not in the plan's estimate).
+- **Row 4.** Names are respelled against the script before the map is cut out
+  of the transcript, not after, and a name that opens a sentence counts as a
+  name when the script capitalises it elsewhere: 179 more words put right over
+  December's 242 English episodes, all of them read. Three map edges in a
+  month kept the map's last word ("dive.", "follow.") in front of the story;
+  they are snapped to the sentence.
+- **Row 5.** The end card is a panel, not a full frame: the show's cover, the
+  subscribe button and the network's other shows, above the captions, while
+  the story's last picture keeps moving behind it.
+- **Row 9 shipped as an A/B, because its gate was only half met.** On Dec 27
+  the opening clip's day-3 views were no better than the holdout's (median
+  16.5 against 26 and 24) while the share held at day 7 was far better (64%
+  against 46% and 41%). So half the hook Shorts on Tesla, SpaceX and
+  Fascinating Frontiers have beats 2 to 4 animated as well ($0.48 a Short),
+  and the other half keep the opening clip.
+- **Row 10.** The X copy is composed over the Short's own picture track.
+- The video rehearsal prints a contact sheet of every file into its log and
+  can rehearse the dub channels (`dubs: ru,fr`), so a change to what a video
+  looks like can be looked at before it ships.
 
 ## The newest systems, as of Dec 28
 

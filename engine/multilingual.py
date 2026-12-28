@@ -508,17 +508,24 @@ def _write_ml_usage(output_dir, config, episode_num: int, date_str: str,
     import json
     ds = (date_str or datetime.now(timezone.utc).strftime("%Y-%m-%d"))[:10]
     path = output_dir / f"credit_usage_{ds}_ep{episode_num:03d}_multilingual.json"
+    services: dict = {"multilingual": {
+        "estimated_cost_usd": round(cost, 6),
+        "languages": langs,
+        "tracks": len(langs),
+        "tts_chars": chars,
+    }}
+    try:
+        # The dub Shorts' pictures share this file (engine/dub_shorts.py).
+        images = json.loads(path.read_text(encoding="utf-8"))["services"]["image_api"]
+        services["image_api"] = images
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
     try:
         path.write_text(json.dumps({
             "date": ds,
             "show": getattr(config, "name", None) or getattr(config, "slug", ""),
             "episode_number": episode_num,
-            "services": {"multilingual": {
-                "estimated_cost_usd": round(cost, 6),
-                "languages": langs,
-                "tracks": len(langs),
-                "tts_chars": chars,
-            }},
+            "services": services,
         }, ensure_ascii=False, indent=2), encoding="utf-8")
     except OSError as exc:  # noqa: BLE001 — cost record must never block a run
         logger.warning("Ep%s: could not write multilingual usage: %s", episode_num, exc)

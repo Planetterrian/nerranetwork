@@ -940,8 +940,14 @@ def _ken_burns_chain(src: str, out_label: str, *, frames: int, index: int,
                      kb_seed: int = 0,
                      kb_extended: bool = True,
                      ease: str = "linear",
-                     closing_beat: bool = False) -> str:
+                     closing_beat: bool = False,
+                     exact_frames: bool = False) -> str:
     """The full scale -> crop -> zoompan chain for one still.
+
+    ``exact_frames`` (Dec 28 2026) trims to *frames* frames instead of
+    *trim_seconds* rounded to a hundredth, which let one extra frame through
+    per segment: over a storyboard's ten cuts the pictures drifted a third
+    of a second behind the words they were cut to.
 
     ``kb_extended=True`` (July 31 2026, A1) uses the widened 8-move
     vocabulary offset by ``kb_seed`` (per-episode, derived from the
@@ -995,7 +1001,9 @@ def _ken_burns_chain(src: str, out_label: str, *, frames: int, index: int,
         f"zoompan=z='{z}':x='{x}':y='{y}':d={frames}"
         f":s={width}x{height}:fps={fps}"
     )
-    if trim_seconds is not None:
+    if exact_frames:
+        chain += f",trim=end_frame={max(2, int(frames))},setpts=PTS-STARTPTS"
+    elif trim_seconds is not None:
         chain += f",trim=duration={trim_seconds:.2f},setpts=PTS-STARTPTS"
     # ffmpeg 7.x: after trim/setpts the branch no longer advertises a
     # constant frame rate and the xfade chain refuses it ("The inputs
@@ -1376,6 +1384,125 @@ def _render_hybrid_slideshow(visuals: Sequence[tuple], output: Path, *,
     _run_ffmpeg(cmd, label="hybrid slideshow render")
     os.replace(tmp_output, output)
     return output
+
+
+# ---------------------------------------------------------------------------
+# Storyboard background (Dec 28 2026, engine/short_storyboard.py)
+# ---------------------------------------------------------------------------
+
+def _shot_frames(shots: Sequence, fps: int) -> List[int]:
+    """Whole frames per shot, cut on the running total, so ten shots end on
+    the Short's own last frame however their seconds round."""
+    out: List[int] = []
+    total, prev = 0.0, 0
+    for shot in shots:
+        total += float(shot.seconds)
+        edge = round(total * fps)
+        out.append(max(2, edge - prev))
+        prev = edge
+    return out
+
+
+def _storyboard_filter_graph(shots: Sequence, *, width: int = 1080,
+                             height: int = 1920, fps: int = 30,
+                             kb_seed: int = 0) -> str:
+    """filter_complex of a storyboard: hard cuts, one chain per shot.
+
+    A still shot with ``zoom`` above 1 is cropped around its ``focus`` before
+    the Ken Burns; a clip plays at ``1 / stretch`` speed and holds its last
+    frame if it is a moment short, so every shot has exactly its own length.
+    """
+    chains: List[str] = []
+    counts = _shot_frames(shots, fps)
+    for i, (shot, frames) in enumerate(zip(shots, counts)):
+        if shot.video:
+            stretch = max(1.0, float(shot.stretch or 1.0))
+            chains.append(
+                f"[{i}:v]"
+                f"scale={width}:{height}:force_original_aspect_ratio=increase"
+                f":{_SCALE_FLAGS},"
+                f"crop={width}:{height},setsar=1,"
+                f"setpts={stretch:.4f}*(PTS-STARTPTS),fps={fps},"
+                f"tpad=stop_mode=clone:stop_duration={frames / fps:.2f},"
+                f"trim=end_frame={frames},setpts=PTS-STARTPTS,fps={fps}"
+                f"[s{i}]"
+            )
+            continue
+        src = f"[{i}:v]"
+        zoom = float(shot.zoom or 1.0)
+        if zoom > 1.0:
+            fx, fy = shot.focus
+            src += (f"crop=w=iw/{zoom:.4f}:h=ih/{zoom:.4f}"
+                    f":x=iw*{float(fx):.4f}-ow/2:y=ih*{float(fy):.4f}-oh/2,")
+        chains.append(_ken_burns_chain(
+            src, f"[s{i}]", frames=frames, index=i,
+            width=width, height=height, fps=fps,
+            trim_seconds=frames / fps, kb_seed=kb_seed,
+            # The same punch-in rhythm as the scheduled slideshow (E1).
+            ease="out" if i % 2 == 1 else "linear",
+            exact_frames=True,
+        ))
+    joined = "".join(f"[s{i}]" for i in range(len(shots)))
+    chains.append(f"{joined}concat=n={len(shots)}:v=1:a=0[v]")
+    return ";".join(chains)
+
+
+def _storyboard_cmd(shots: Sequence, output: Path, *, width: int = 1080,
+                    height: int = 1920, fps: int = 30,
+                    kb_seed: int = 0) -> List[str]:
+    """ffmpeg command for a storyboard background."""
+    inputs: List[str] = []
+    for shot in shots:
+        if shot.video:
+            inputs.extend(["-t", f"{float(shot.seconds) + 0.5:.2f}",
+                           "-i", str(shot.path)])
+        else:
+            inputs.extend(["-loop", "1", "-framerate", str(fps),
+                           "-t", f"{float(shot.seconds) + 0.5:.2f}",
+                           "-i", str(shot.path)])
+    return [
+        "ffmpeg", "-y", "-threads", "0", *inputs,
+        "-filter_complex",
+        _storyboard_filter_graph(shots, width=width, height=height, fps=fps,
+                                 kb_seed=kb_seed),
+        "-map", "[v]", "-r", str(fps), *_VIDEO_ENCODE_FAST, "-an", str(output),
+    ]
+
+
+def _render_storyboard(shots: Sequence, output: Path, *, fps: int = 30,
+                       kb_seed: int = 0) -> Path:
+    """Render a storyboard background. Idempotent, never a partial file."""
+    if output.exists():
+        return output
+    tmp_output = output.with_name(output.stem + ".part" + output.suffix)
+    tmp_output.unlink(missing_ok=True)
+    logger.info("Rendering storyboard (%d shots, %d clips) → %s", len(shots),
+                sum(1 for s in shots if s.video), output.name)
+    _run_ffmpeg(_storyboard_cmd(shots, tmp_output, fps=fps, kb_seed=kb_seed),
+                label="storyboard render")
+    os.replace(tmp_output, output)
+    return output
+
+
+#: The full-length backgrounds ``build_short_video`` leaves beside its output.
+_SHORT_BACKGROUND_SUFFIXES = ("_storyboard.mp4", "_short_hybrid.mp4",
+                              "_short_slides_sched.mp4")
+
+
+def short_background(output_path: Path) -> Optional[Path]:
+    """The background a Short was composed over, still on disk, or ``None``.
+
+    Dec 28 2026: the X copy of the hook Short rendered the same pictures a
+    second time (22 s of a 65 s render) only to leave the YouTube asks off the
+    composite. Only a background as long as the Short is offered: the flat
+    slideshow is a loop.
+    """
+    output_path = Path(output_path)
+    for suffix in _SHORT_BACKGROUND_SUFFIXES:
+        path = output_path.with_name(f"{output_path.stem}{suffix}")
+        if path.exists() and path.stat().st_size > 0:
+            return path
+    return None
 
 
 def _build_hybrid_sequence(scene_paths: Sequence[Path],
@@ -2708,13 +2835,12 @@ def _short_form_filter_graph(width: int = 1080, height: int = 1920,
         )
         chain += cards_chain
 
-    # Subtitles used to burn in HERE, with the end card overlaid on top
-    # afterwards — and the PNG card is fully opaque, so the last ~3 s of
-    # every Short played speech with its caption text hidden under the
-    # card (8.6% of a 35 s Short, landing on the clip's final thought).
-    # The caption stage now runs AFTER the end-card overlay: the caption
-    # card paints its own 50%-black box, so it stays legible over the
-    # CTA, and no spoken word loses its text.
+    # Subtitles used to burn in HERE, with an opaque end card overlaid on
+    # top afterwards, so the last ~3 s of every Short played speech with its
+    # caption text hidden under the card (8.6% of a 35 s Short, landing on
+    # the clip's final thought). The caption stage runs AFTER the end-card
+    # overlay, on the picture below the card's panel: no spoken word loses
+    # its text, and nothing on the card is drawn over.
     if subtitles_path and not end_card:
         escaped_sub = _subtitles_path_escape(subtitles_path)
         # Use the dedicated Shorts force-style so font + position
@@ -2734,13 +2860,13 @@ def _short_form_filter_graph(width: int = 1080, height: int = 1920,
         # ``end_card_image_input_label``:
         #
         # * PNG overlay (preferred). The caller renders the card
-        #   PNG via engine.publisher.generate_shorts_end_card —
-        #   that image composites the long-form thumbnail with
-        #   the CTA copy in a richer layout than ffmpeg can paint
-        #   inline. The label points at the ffmpeg input index
-        #   for the PNG (e.g. ``[4:v]``). We overlay it on top of
-        #   the slideshow with an ``enable`` clause for the last
-        #   N seconds.
+        #   PNG via engine.publisher.generate_shorts_end_card: a
+        #   panel with the show's cover, the subscribe button and
+        #   the network's other shows, transparent around it so
+        #   the story's last picture keeps moving behind. The label
+        #   points at the ffmpeg input index for the PNG (e.g.
+        #   ``[4:v]``). We overlay it on top of the slideshow with
+        #   an ``enable`` clause for the last N seconds.
         #
         # * Drawtext fallback (no PNG provided). drawbox + 2
         #   drawtext filters paint the card inline — the
@@ -2774,11 +2900,13 @@ def _short_form_filter_graph(width: int = 1080, height: int = 1920,
             # looped PNG input has running timestamps, so ``st=`` on
             # the card's own timeline lines up with the overlay's
             # enable window.
+            # Dec 28 2026: it also rises its last 44 px into place, easing out.
             chain += (
                 f";{end_card_image_input_label}format=rgba,"
                 f"fade=t=in:st={end_card_start:.2f}:d=0.45:alpha=1[endcard];"
-                f"{post_brand_label}[endcard]overlay="
-                f"x=0:y=0:enable='{enable_clause}'{card_out}"
+                f"{post_brand_label}[endcard]overlay=x=0:"
+                f"y='44*pow(1-clip((t-{end_card_start:.2f})/0.45,0,1),3)':"
+                f"enable='{enable_clause}'{card_out}"
             )
             if subtitles_path:
                 escaped_sub = _subtitles_path_escape(subtitles_path)
@@ -3930,7 +4058,9 @@ def build_short_video(audio_path: Path, cover_path: Path,
                       punch_text: Optional[str] = None,
                       subscribe_pill: Optional[str] = None,
                       min_clips: int = 2,
-                      still_max_hold_s: Optional[float] = None) -> Path:
+                      still_max_hold_s: Optional[float] = None,
+                      shots: Optional[Sequence] = None,
+                      background_path: Optional[Path] = None) -> Path:
     """Render a 1080x1920 vertical YouTube Shorts video.
 
     ``drop_url_pill`` / ``caption_margin_v`` support the multi-platform
@@ -4016,6 +4146,14 @@ def build_short_video(audio_path: Path, cover_path: Path,
         passes ``min_clips=1`` (legacy 2: the A/B's two-clip floor) and
         ``still_max_hold_s`` so the stills after the clip keep cycling
         instead of parking on one image for the rest of the Short.
+    shots:
+        Dec 28 2026 — the Short's background planned shot by shot
+        (``engine.short_storyboard.shot_list``), adding up to *duration*.
+        It wins over every path below; a failed render falls through to
+        them, so the clips and scenes are still worth passing.
+    background_path:
+        A background already rendered for this exact clip
+        (:func:`short_background`): the X copy reuses the Short's own.
     """
     if duration >= 60:
         raise ValueError(
@@ -4065,12 +4203,26 @@ def build_short_video(audio_path: Path, cover_path: Path,
     bg_is_video = False
     bg_full_length = False
 
+    if background_path is not None and Path(background_path).exists():
+        bg_path = Path(background_path)
+        bg_is_video = bg_full_length = True
+    elif shots:
+        try:
+            bg_path = _render_storyboard(
+                shots, work_dir / f"{output_path.stem}_storyboard.mp4",
+                fps=fps, kb_seed=kb_seed)
+            bg_is_video = bg_full_length = True
+        except Exception as exc:  # noqa: BLE001 — never lose the Short
+            logger.warning("Shorts storyboard render failed (%s) — falling "
+                           "back to the scene slideshow", exc)
+            bg_path = cover_bg
+
     # ---- Motion A/B treatment arm: generated video clips + stills ----
     # Runs BEFORE the stills paths so a successful hybrid wins, and
     # falls straight through to them on any failure.
     usable_clips = [Path(p) for p in (clip_paths or [])]
     usable_clips = [p for p in usable_clips if p.exists()]
-    if len(usable_clips) >= max(1, int(min_clips)):
+    if not bg_is_video and len(usable_clips) >= max(1, int(min_clips)):
         try:
             visuals = _build_short_hybrid_sequence(
                 list(scene_paths or []) or [cover_bg],

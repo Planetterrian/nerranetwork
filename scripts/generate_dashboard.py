@@ -2525,6 +2525,17 @@ def _experiment_live_metrics(root: Path) -> Dict[str, Any]:
     out["short_reach_d3_same_show_ratio_en"] = _same_show_shift(
         root, anchor_d, kind="short", field="views_by_age", age=3,
         window_days=7, ratio=True, digits=2)
+    # Dec 28 2026: what the growth report measured on Shorts told in pictures
+    # of their own story, and on the hook Shorts told in clips throughout
+    # (scripts/build_youtube_growth.py). Points of the Short held; null until
+    # a channel has enough of them to call.
+    growth = _load_json(root / "api" / "youtube_growth.json") or {}
+    out["shorts_storyboard_held_points"] = _called_points(
+        (growth.get("shorts_storyboard") or {}).get("cells"),
+        lambda c: c["held_points_by_show"])
+    out["hook_full_motion_held_points"] = _called_points(
+        (growth.get("hook_full_motion_ab") or {}).get("channels"),
+        lambda c: c["arms"]["full_motion"]["held_pct"] - c["arms"]["motion_open"]["held_pct"])
     # RSS-ingested copies the channel carries beside the rendered long-form
     # (fetch_youtube_analytics ``unindexed_recent``): copies published in the
     # last 14 analytics days. Null when the uploads read is absent — never 0.
@@ -2769,7 +2780,7 @@ def _experiment_live_metrics(root: Path) -> Dict[str, Any]:
                     and str(v.get("published") or "")[:10] >= win_lo
                     and v.get("variant") in _HOOK_MOTION_VARIANTS):
                 mo_n += 1
-                if v.get("variant") == "motion_open":
+                if v.get("variant") in ("motion_open", "full_motion"):
                     mo_hit += 1
     out["hook_short_motion_share_14d"] = (
         round(mo_hit / mo_n, 2) if mo_n >= 10 else None)
@@ -3036,7 +3047,8 @@ def build_voices_section(root: Path) -> Dict[str, Any]:
 # Sep 22 2026 — the spoken-open shape arm (shows/prompts hook_shape
 # include); everything else on the EN slate is the control.
 _SPOKEN_OPEN_ARM = frozenset({"tesla", "spacex", "fascinating_frontiers"})
-_HOOK_MOTION_VARIANTS = frozenset({"motion_open", "broll_open", "hook_stills"})
+_HOOK_MOTION_VARIANTS = frozenset({"motion_open", "full_motion",
+                                   "broll_open", "hook_stills"})
 _HOOK_MOTION_CONTROLS = frozenset({"control_stills", "control_broll"})
 
 
@@ -3183,6 +3195,18 @@ def _same_show_shift(root: Path, anchor_d, *, kind: str, field: str, age: int,
     if len(shifts) < min_shows:
         return None
     return round(_med(shifts), digits)
+
+
+def _called_points(cells: Optional[dict], points) -> Optional[float]:
+    """Median of ``points(cell)`` over the cells of a growth-report block that
+    carry a verdict; ``None`` while none does, never 0."""
+    called = sorted(float(points(c)) for c in (cells or {}).values()
+                    if c.get("verdict") is not None)
+    if not called:
+        return None
+    n = len(called)
+    return round(called[n // 2] if n % 2 else
+                 (called[n // 2 - 1] + called[n // 2]) / 2, 1)
 
 
 def _open_holds_5pct(stats: dict, *, slugs=None, exclude: bool = False) -> list:
