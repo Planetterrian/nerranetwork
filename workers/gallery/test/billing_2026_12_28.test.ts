@@ -9,6 +9,8 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ACCOUNT_RETURN_URL, openPortal, portalForms } from "../src/billing";
+import { dispatchPersonalBuild } from "../src/build";
+import { handleLogin, handleSubscribe } from "../src/handlers";
 import { signJwt } from "../src/jwt";
 import {
   buildPaymentFailedEmail,
@@ -389,6 +391,47 @@ describe("the nightly check", () => {
     expect(member(env).status).toBe("active");
   });
 
+  // Somebody can pay twice (a second checkout while a membership runs is not
+  // taken over), and Stripe goes on charging what no record here stands for.
+  const PRICES = { STRIPE_PRICE_PERSONAL: "price_p", STRIPE_PRICE_PNN: "price_n" };
+  const DAY_AGO = NOW / 1000 - 86400;
+  const listed = (...subs: object[]) => ({ data: subs, has_more: false });
+
+  it("counts a subscription Stripe charges that is nobody's membership here", async () => {
+    const env = envWith(PRICES);
+    seed(env);
+    const calls = stripe(subscription(),
+      listed(subscription({ created: DAY_AGO }),
+        subscription({ id: "sub_twice", created: DAY_AGO }),
+        subscription({ id: "sub_just_paid", created: NOW / 1000 - 60 }),
+        subscription({ id: "sub_unpaid", status: "incomplete", created: DAY_AGO })),
+      listed());
+    expect(await (await ask(env, deps())).json()).toMatchObject({ members: 1, billed_unmatched: 1 });
+    expect(calls.map((c) => c.url).slice(1)).toEqual([
+      "https://api.stripe.com/v1/subscriptions?limit=100&price=price_p",
+      "https://api.stripe.com/v1/subscriptions?limit=100&price=price_n"]);
+  });
+
+  it("gives back a membership that was ended here while Stripe still charges it", async () => {
+    const env = envWith(PRICES);
+    seed(env, { status: "cancelled" });
+    kv(env).store.delete(`feedtok:${TOKEN}`);
+    stripe(listed(subscription({ created: DAY_AGO })), listed());
+    expect(await (await ask(env, deps())).json()).toMatchObject({ members: 0, billed_unmatched: 0 });
+    expect(member(env).status).toBe("active");
+    expect(kv(env).store.get(`feedtok:${TOKEN}`)).toBe(EMAIL);
+  });
+
+  it("reads every page of the list, and says nothing when Stripe won't list them", async () => {
+    const env = envWith({ ...PRICES, STRIPE_PRICE_PNN: undefined });
+    const calls = stripe({ data: [subscription({ id: "sub_a", created: DAY_AGO })], has_more: true },
+      listed(subscription({ id: "sub_b", created: DAY_AGO })));
+    expect(await (await ask(env, deps())).json()).toMatchObject({ billed_unmatched: 2 });
+    expect(calls[1].url).toContain("&starting_after=sub_a");
+    stripe(403);
+    expect(await (await ask(env, deps())).json()).toMatchObject({ ok: true, billed_unmatched: null });
+  });
+
   it("skips members the App Store bills, and needs the admin token and the key", async () => {
     const env = envWith();
     seed(env, { billing: "apple" });
@@ -428,6 +471,51 @@ describe("what the Worker is set up for", () => {
     body = await health();
     expect(body.billing_check).toMatchObject({ members: 1, unreadable: 1 });
     expect(member(env).status).toBe("active");
+  });
+});
+
+describe("a service that refuses us", () => {
+  const refused = async (env: Env) => ((await (await handleFeedHealth(
+    new Request("https://api.example.com/x", { headers: { Authorization: "Bearer admin-token" } }),
+    env)).json()) as any).refused;
+  const health = { PERSONAL_BUCKET: { get: async () => null, head: async () => null } };
+
+  it("is named until it works again: the sign-in email and the sign-up form", async () => {
+    const env = envWith({ ...health, BUTTONDOWN_API_KEY: "bd" });
+    seed(env);
+    let status = 403;
+    const answer = async () => ({ ok: status === 200, exists: true, status });
+    const d = { buttondown: { subscribe: answer, isSubscribed: answer },
+      resend: { sendEmail: answer } } as unknown as HandlerDeps;
+    const post = (path: string, body: object) => new Request(`https://api.example.com${path}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const both = async () => {
+      // The answer to a sign-in never says the email failed. That is why
+      // somebody else has to.
+      expect((await handleLogin(post("/api/login", { email: EMAIL }), env, d)).status).toBe(200);
+      await handleSubscribe(post("/api/subscribe", { email: "new@example.com" }), env, d);
+    };
+    await both();
+    expect(await refused(env)).toEqual({
+      sign_in_email: "2026-12-28 HTTP 403", email_list: "2026-12-28 HTTP 403" });
+    // An outage says nothing about the key either way.
+    status = 503;
+    await both();
+    expect(Object.keys(await refused(env))).toHaveLength(2);
+    status = 200;
+    await both();
+    expect(await refused(env)).toEqual({});
+  });
+
+  it("is named when a first edition could not be started", async () => {
+    const env = envWith({ ...health, GITHUB_DISPATCH_TOKEN: "t" });
+    const build = () => dispatchPersonalBuild(env, TOKEN, { date: "2026-12-28", replace: false, reason: "welcome" });
+    vi.stubGlobal("fetch", async () => new Response("{}", { status: 404 }));
+    expect((await build()).ok).toBe(false);
+    expect(await refused(env)).toEqual({ first_edition: "2026-12-28 HTTP 404" });
+    vi.stubGlobal("fetch", async () => new Response(null, { status: 204 }));
+    expect((await build()).ok).toBe(true);
+    expect(await refused(env)).toEqual({});
   });
 });
 

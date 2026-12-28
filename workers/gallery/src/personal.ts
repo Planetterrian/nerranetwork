@@ -42,6 +42,7 @@ import {
   recordFromSubscription,
   sendPaymentFailed,
   sendTrialEnding,
+  subscriptionsFor,
   unpaidInvoiceId,
   type MailOutcome,
   type PortalFlow,
@@ -70,6 +71,7 @@ import { corsHeaders, jsonResponse } from "./cors";
 import { requireJsonBody } from "./handlers";
 import { signJwt, verifyJwt } from "./jwt";
 import { buildWelcomeEmail } from "./magic-email";
+import { readRefusals } from "./refusals";
 import type { Env, HandlerDeps } from "./types";
 
 /** Constant-time compare for Authorization bearer strings. */
@@ -1799,7 +1801,11 @@ async function currentSubscription(env: Env, copy: any): Promise<{ sub: any; liv
 //
 // Every membership Stripe bills, read back from Stripe once a night: what an
 // event missed is put right, and the two billing emails go out if they have
-// not. Counts only in the response: no address, name or id leaves the Worker.
+// not. Then the other way round: every subscription Stripe is charging on our
+// two prices must be somebody's membership here. One that is not was paid for
+// twice, or its payment never reached us, and a person has to look
+// (`billed_unmatched`; null when Stripe would not list them).
+// Counts only in the response: no address, name or id leaves the Worker.
 // Accepts PERSONAL_DEMAND_TOKEN or the full admin token, like show-demand.
 // ---------------------------------------------------------------------------
 
@@ -1807,6 +1813,27 @@ const RECONCILE_MAX = 400;
 /** The last run's counts, for the daily health read: a Stripe key that
  *  stops working shows as "none of them could be read". */
 const RECONCILE_KEY = "billing:last-check";
+/** A checkout this young may still be on its way here. */
+const CHECKOUT_GRACE_SECONDS = 3600;
+
+/** How many subscriptions Stripe is charging that are nobody's membership
+ *  here (`known`: the ones that are). A member ended here by mistake is put
+ *  right first; settleSubscription decides that, as it does everywhere. */
+async function billedUnmatched(env: Env, known: Set<string>, now: Date): Promise<number> {
+  let unmatched = 0;
+  for (const price of [env.STRIPE_PRICE_PERSONAL, env.STRIPE_PRICE_PNN]) {
+    if (!price) continue;
+    for (const sub of await subscriptionsFor(env, price)) {
+      const id = String(sub.id);
+      if (!SERVED_STATUSES.has(sub.status) || known.has(id)
+          || Number(sub.created) > now.getTime() / 1000 - CHECKOUT_GRACE_SECONDS) continue;
+      const email = await env.RATE_LIMIT_KV!.get(`sub:${id}`);
+      const { member } = email ? await settleSubscription(env, email, sub, true) : { member: null };
+      if (member?.status !== "active" || member.sub_id !== id) unmatched += 1;
+    }
+  }
+  return unmatched;
+}
 
 export async function handleReconcileBilling(
   request: Request,
@@ -1822,8 +1849,10 @@ export async function handleReconcileBilling(
     return jsonResponse(request, 401, { ok: false, error: "auth required" });
   }
   const counts = { members: 0, unreadable: 0, changed: 0, ended: 0, trialing: 0,
-    trialing_no_card: 0, past_due: 0, emails_sent: 0, emails_failed: 0, not_checked: 0 };
+    trialing_no_card: 0, past_due: 0, emails_sent: 0, emails_failed: 0, not_checked: 0,
+    billed_unmatched: null as number | null };
   const host = new URL(request.url).host;
+  const known = new Set<string>();
   let cursor: string | undefined;
   do {
     const page = await env.RATE_LIMIT_KV.list({ prefix: "member:", cursor });
@@ -1831,6 +1860,7 @@ export async function handleReconcileBilling(
       const email = key.name.slice("member:".length);
       const rec = await loadMember(env, email);
       if (!rec || rec.status !== "active" || rec.billing === "apple" || !rec.sub_id) continue;
+      known.add(rec.sub_id);
       if (counts.members >= RECONCILE_MAX) {
         counts.not_checked += 1;
         continue;
@@ -1854,6 +1884,11 @@ export async function handleReconcileBilling(
     }
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
+  try {
+    counts.billed_unmatched = await billedUnmatched(env, known, now);
+  } catch (e) {
+    console.warn("reconcile: subscriptions not listed:", (e as Error).message);
+  }
   await env.RATE_LIMIT_KV.put(RECONCILE_KEY, JSON.stringify({ at: now.toISOString(), ...counts }));
   return jsonResponse(request, 200, { ok: true, ...counts });
 }
@@ -2289,6 +2324,7 @@ export async function handleFeedHealth(
     members_past_due_long: pastDueLong,
     billing_check: JSON.parse((await env.RATE_LIMIT_KV.get(RECONCILE_KEY)) || "null"),
     settings: workerSettings(env),
+    refused: await readRefusals(env),
   });
 }
 

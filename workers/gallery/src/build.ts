@@ -24,6 +24,7 @@
  * account page hides the button; the scheduled sweeps still run.
  */
 
+import { noteAnswer } from "./refusals";
 import type { Env } from "./types";
 
 export const BATCH_REPO = "Planetterrian/nerra-personal-batch";
@@ -175,6 +176,7 @@ export async function dispatchPersonalBuild(
     inputs: { date: opts.date, only: token, replace: opts.replace ? "true" : "false" },
   });
   let last = "";
+  let status = 0;
   for (let attempt = 1; attempt <= 2; attempt++) {
     let res: Response;
     try {
@@ -193,7 +195,9 @@ export async function dispatchPersonalBuild(
       last = `network: ${(e as Error).message}`;
       continue;
     }
+    status = res.status;
     if (res.status === 204) {
+      await noteAnswer(env, "first_edition", { ok: true });
       if (env.RATE_LIMIT_KV) {
         const state: BuildState = {
           since: new Date().toISOString(), reason: opts.reason, date: opts.date,
@@ -209,6 +213,9 @@ export async function dispatchPersonalBuild(
     last = `${res.status} ${text.slice(0, 200)}`;
     if (res.status < 500 && res.status !== 429) break;
   }
+  // 404 is how GitHub says a token cannot see the repo; 422, that the
+  // workflow does not take what we sent.
+  await noteAnswer(env, "first_edition", { ok: false, status }, [401, 403, 404, 422]);
   console.error("build: dispatch failed", token.slice(0, 8), last);
   return { ok: false, status: 502, error: "build could not be started" };
 }

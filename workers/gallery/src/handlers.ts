@@ -58,6 +58,7 @@ import { corsHeaders, jsonResponse } from "./cors";
 import { DAILY_OFF_TAG, isEmailShowTag, MEMBER_TAG } from "./email";
 import { signJwt, verifyJwt } from "./jwt";
 import { buildMagicLinkEmail } from "./magic-email";
+import { noteAnswer } from "./refusals";
 import { WELCOME_HTML, WELCOME_SUBJECT, WELCOME_TEXT } from "./welcome-email.generated";
 import type {
   ButtondownClient,
@@ -564,6 +565,7 @@ export async function handleSubscribe(
     rules,
   );
 
+  await noteAnswer(env, "email_list", result);
   if (!result.ok) {
     // Don't leak upstream detail to the client; logged in the Worker tail.
     console.warn("subscribe: buttondown failure", result.error,
@@ -822,6 +824,7 @@ export async function handleLogin(
       env.BUTTONDOWN_API_KEY,
       email,
     );
+    await noteAnswer(env, "email_list", check);
     // Oct 28 2026: a member who paid straight from the join page has a
     // KV member record and may never have been on the Buttondown list —
     // they were told "check your inbox" and nothing came. Either source
@@ -849,6 +852,7 @@ export async function handleLogin(
         env.RESEND_FROM_EMAIL,
         { to: email, subject: mail.subject, html: mail.html, text: mail.text },
       );
+      await noteAnswer(env, "sign_in_email", send);
       if (!send.ok) {
         console.warn("login: resend failure", send.error, send.status);
       }

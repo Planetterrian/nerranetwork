@@ -78,6 +78,21 @@ export async function readSubscription(env: Env, subId: string): Promise<any> {
   }
 }
 
+/** Every subscription on one price that is not over yet. */
+export async function subscriptionsFor(env: Env, price: string): Promise<any[]> {
+  const out: any[] = [];
+  let after = "";
+  do {
+    const page = await stripeGet(env,
+      `/subscriptions?limit=100&price=${encodeURIComponent(price)}${after}`);
+    const rows: any[] = page.data ?? [];
+    out.push(...rows);
+    after = page.has_more && rows.length
+      ? `&starting_after=${encodeURIComponent(rows[rows.length - 1].id)}` : "";
+  } while (after);
+  return out;
+}
+
 export function isoDate(unixSeconds: unknown): string | undefined {
   const n = Number(unixSeconds);
   return n > 0 ? new Date(n * 1000).toISOString().slice(0, 10) : undefined;
