@@ -79,12 +79,12 @@ _PEOPLE_RE = re.compile(
 #: Somebody other than NASA took it, or it may not be reused.
 _THIRD_PARTY_RE = re.compile(
     r"copyright|©|\bgetty\b|\ball rights reserved\b|\bused with permission\b"
-    r"|(?:credit|courtesy)[^.\n]{0,20}(?:SpaceX|Boeing|Blue Origin|Rocket Lab|ULA|"
+    r"|(?:credit|courtesy)[^.\n]{0,20}(?:SpaceX|Boeing|Blue Origin|Rocket Labs?|ULA|"
     r"United Launch Alliance|Lockheed|Northrop|Axiom|Sierra|Firefly|Intuitive|JAXA|"
     r"Roscosmos|CNES|Arianespace)", re.I)
 #: A photograph NASA's library only passes on: whose it is stays the company's.
 _COMPANY_RE = re.compile(
-    r"^\W*(?:SpaceX|Boeing|Blue Origin|Rocket Lab|ULA|United Launch Alliance|Lockheed.*"
+    r"^\W*(?:SpaceX|Boeing|Blue Origin|Rocket Labs?|ULA|United Launch Alliance|Lockheed.*"
     r"|Northrop.*|Axiom.*|Sierra Space|Firefly.*|Intuitive Machines|Astrobotic|ISRO|JAXA"
     r"|Roscosmos|CNES|Arianespace)\W*$", re.I)
 _LICENCES = {

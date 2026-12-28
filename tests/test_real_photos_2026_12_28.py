@@ -498,12 +498,21 @@ class TestTheLabel:
         assert video._label_windows(shown, after=5.0) == [(5.0, 7.0, self.LINES)]
         assert video._label_windows(shown, after=8.0) == []
 
-    def test_both_lines_are_one_box(self):
+    def test_a_line_of_text_is_a_drawtext_of_its_own(self):
+        """A line feed inside one is drawn as an empty box by the runner's
+        ffmpeg: the first rehearsal's captions ended "January 2026" and a box."""
         chain, out = video._picture_labels_stage(
             "[v0]", [(2.0, 9.0, self.LINES), (12.0, 12.4, self.LINES)],
-            sizes=(28,), max_width=1100, y="128")
-        assert chain.count("drawtext=") == 1, "a label too short to read is left out"
-        assert "\n" in chain and "between(t,2.00,9.05)" in chain and out == "[piclab0]"
+            sizes=(28,), max_width=1100, y=128)
+        assert chain.count("drawtext=") == 2, "a label too short to read is left out"
+        assert "\n" not in chain and r"\n" not in chain
+        assert chain.count("between(t,2.00,9.05)") == 2 and out == "[piclab0_1]"
+        assert re.findall(r":y=([^:]+):", chain) == ["128", "173"]
+
+    def test_the_long_videos_label_stands_on_the_bottom_edge(self):
+        chain, _out = video._picture_labels_stage(
+            "[v0]", [(2.0, 9.0, self.LINES)], sizes=(28,), max_width=1100, y=-34)
+        assert re.findall(r":y=([^:]+):", chain) == ["h-107", "h-62"]
 
     def test_a_long_line_is_set_smaller_and_never_cut(self):
         short = video._label_size(("Mars", "Photo: ESA"), (30, 28, 26), 1000)
@@ -526,7 +535,7 @@ class TestTheLabel:
         pick = (odd[:: max(1, len(odd) // 12)] or photos)[:12]
         chain, out = video._picture_labels_stage(
             "[0:v]", [(i, i + 1.0, rp.label(p)) for i, p in enumerate(pick)],
-            sizes=(30, 28, 26), max_width=1000, y="128", x=38)
+            sizes=(30, 28, 26), max_width=1000, y=128, x=38)
         done = subprocess.run(
             ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"color=gray:s=1080x320:r=2:d={len(pick)}",
              "-filter_complex", chain.lstrip(";"), "-map", out, "-y", str(tmp_path / "%02d.png")],

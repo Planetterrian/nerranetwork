@@ -2150,14 +2150,15 @@ def _long_form_fact_cards_stage(
 # photograph never carries its credit.
 _PICTURE_LABEL_MIN_S = 0.8
 _PICTURE_LABEL_FADE_S = 0.3
-#: Long-form: one size, bottom left, under the fact cards.
+#: Long-form: one size, bottom left, under the fact cards. Shorts: the largest
+#: that fits, top left, under the two pills. A negative ``y`` counts up from the
+#: bottom of the frame to the foot of the last line.
 _LONG_LABEL_SIZES = (28,)
 _LONG_LABEL_MAX_W = 1100
-_LONG_LABEL_Y = "h-text_h-34"
-#: Shorts: the largest that fits, top left, under the two pills.
+_LONG_LABEL_Y = -34
 _SHORT_LABEL_SIZES = (30, 28, 26)
 _SHORT_LABEL_MAX_W = 1000
-_SHORT_LABEL_Y = "128"
+_SHORT_LABEL_Y = 128
 
 
 def _label_windows(
@@ -2197,29 +2198,34 @@ def _label_size(lines: Sequence[str], sizes: Sequence[int], max_width: int) -> i
 def _picture_labels_stage(
     post_label: str,
     windows: Optional[Sequence[Tuple[float, float, Sequence[str]]]],
-    *, sizes: Sequence[int], max_width: int, y: str, x: int = 24,
+    *, sizes: Sequence[int], max_width: int, y: int, x: int = 24,
 ) -> Tuple[str, str]:
-    """drawtext chain for the picture labels; ``("", post_label)`` for none."""
+    """drawtext chain for the picture labels; ``("", post_label)`` for none.
+
+    One drawtext a line, as the hook text is drawn: a line feed inside one
+    comes out as an empty box after the last letter on the ffmpeg the videos
+    are made with (Dec 28 2026, the first rehearsal with a photograph)."""
     chain, label = "", post_label
     font_path = _drawtext_escape(_find_font())
     fade = _PICTURE_LABEL_FADE_S
     for i, (start, end, lines) in enumerate(windows or []):
         if end - start < _PICTURE_LABEL_MIN_S:
             continue
-        # One drawtext and one box for all its lines, so the feed between them
-        # is a real one: the escape would write it out as two characters.
-        text = "\n".join(_drawtext_escape(line) for line in lines)
-        out = f"[piclab{i}]"
-        chain += (
-            f";{label}drawtext=fontfile='{font_path}':"
-            f"text='{text}':"
-            f"fontsize={_label_size(lines, sizes, max_width)}:fontcolor=white:"
-            f"line_spacing=8:x={x}:y={y}:"
-            f"box=1:boxcolor=black@0.5:boxborderw=12:"
-            f"alpha='clip((t-{start:.2f})/{fade},0,1)*clip(({end:.2f}-t)/{fade},0,1)':"
-            f"enable='between(t,{start:.2f},{end + 0.05:.2f})'{out}"
-        )
-        label = out
+        size = _label_size(lines, sizes, max_width)
+        pitch = round(size * 1.6)
+        for n, line in enumerate(lines):
+            top = (f"{y + n * pitch}" if y >= 0
+                   else f"h-{size - y + (len(lines) - 1 - n) * pitch}")
+            out = f"[piclab{i}_{n}]"
+            chain += (
+                f";{label}drawtext=fontfile='{font_path}':"
+                f"text='{_drawtext_escape(line)}':"
+                f"fontsize={size}:fontcolor=white:x={x}:y={top}:"
+                f"box=1:boxcolor=black@0.5:boxborderw=8:"
+                f"alpha='clip((t-{start:.2f})/{fade},0,1)*clip(({end:.2f}-t)/{fade},0,1)':"
+                f"enable='between(t,{start:.2f},{end + 0.05:.2f})'{out}"
+            )
+            label = out
     return chain, label
 
 
