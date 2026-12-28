@@ -1,0 +1,37 @@
+# SpaceX Daily
+> **Russian electronic warfare is disrupting Starlink terminals in Ukraine while U.S. restrictions remain unconfirmed.**
+
+### Top News
+
+1. **Russian Electronic Warfare Disrupts Starlink Terminals in Ukraine**
+   Presidential adviser Serhii Beskrestnov said on Sunday that Ukraine has detected extra Russian electronic warfare systems affecting satellite communications terminals. “Reports of additional restrictions on Starshield by the Pentagon, the U.S. government, or SpaceX have not been confirmed,” Beskrestnov said. Starshield is the military version of Starlink satellite communications. Volunteer Serhii Sternenko said terminals dropped their links in motion as their tilt shifted, which hurt Ukrainian troops’ ability to defend. Beskrestnov did not explicitly tie the newly detected Russian electronic warfare systems to those disruptions. He was studying how Russia counters Starlink so Ukraine could later use the same methods against Rassvet. Ukraine first reported Starlink and Starshield restrictions in October. The White House denied imposing them and blamed a technical malfunction. On November 12, President Volodymyr Zelenskyy reported renewed restrictions on the terminals. On December 23, SpaceX said it had found unauthorized use of commercial Mini terminals to operate drones in Ukraine instead of contracted military systems. Ukraine disputed that, saying drone operations were covered by its contracts and it had no prior notice of violations from SpaceX, and asked for consultations. Source: [hromadske.ua](https://hromadske.ua/en/war/276627-russian-electronic-warfare-affecting-starlink-in-ukraine-no-new-us-restrictions-confirmed-presidential-adviser) · [unn.ua](https://unn.ua/en/news/the-us-has-not-imposed-additional-restrictions-on-starshield-in-ukraine-beskrestnov) · [ukranews.com](https://ukranews.com/en/news/1196487-russian-rebs-affecting-satellites-reports-of-starshield-restrictions-not-confirmed-serhii-flash) · [voennoedelo.com](https://voennoedelo.com/en/posts/id24045-kiev-blames-russian-electronic-warfare-for-starlink-issues)
+
+2. **Starbase Commission Approves SpaceX Tax Abatement**
+   The Starbase commission approved a tax deal covering a gas-fired power plant and supercomputing facility on a 2-0 vote December 9. The agreement requires SpaceX to create 100 jobs by December 31, 2030, with employees transferred from other sites counting toward the total. City property taxes on buildings and equipment receive a 100 percent abatement from 2027 through 2036. Yearly city grants tied to the taxes paid begin at $15,000,000 in 2027 and rise to $29,603,798 by 2051. SpaceX must build or fund roads and utilities for the project. The company can terminate the deal at any time for any reason without recapture of abated taxes, and notice of termination before June 1, 2027, releases it from the agreement entirely. School and county property taxes remain unaffected. The commission also declared a non-binding intent to eliminate the city’s property tax in fiscal year 2027. Source: [buttondown.com](https://buttondown.com/TexasAIDocket/archive/starbase-approved-spacexs-tax-deal-what-does-it/)
+
+3. **Amazon Trails Starlink by Factor of 25 in Orbit**
+   Amazon has 451 satellites in orbit compared with Starlink’s more than 11,180. Limited launch availability has slowed deployment even though Amazon completed its 1,000th satellite in September 2026. A United Launch Alliance Vulcan failure in November destroyed 40 Amazon satellites. Four Falcon 9 missions have so far placed 96 Amazon satellites, or roughly 21 percent of the current constellation. Amazon still needs approximately 2,781 more satellites to meet its July 2029 regulatory target of 3,232 satellites. The company originally faced a July 2026 deadline to deploy half its authorized constellation before receiving conditional regulatory relief. Amazon depends on external launch providers, in contrast to SpaceX’s vertical integration of manufacturing and launch. Source: [coinpaper.com](https://coinpaper.com/41457/amazon-has-451-satellites-to-starlink-s-11-180-why-is-it-falling-behind)
+
+### Also Today
+**SLS Short Stack Rolls to Pad 39B for Artemis III Tanking Test:** NASA targets 6 a.m. EST December 28 for first motion of the Artemis III SLS short stack, consisting of the 212-foot core stage and twin solid rocket boosters, on a four-mile journey to Launch Pad 39B aboard crawler-transporter CT-2 at roughly 1 mph. Source: [nasaspaceflight.com](https://www.nasaspaceflight.com/2026/12/sls-short-stack-39b-testing-artemis-iii/)
+
+**Starlink Encounters Incident Affecting Ukrainian Death Regiment:** Reports indicate Starlink service issues impacted the Ukrainian Death Regiment during combat operations on the front line. Source: [news.laodong.vn](https://news.laodong.vn/the-gioi/starlink-gap-su-co-trung-doan-tu-than-ukraina-bi-anh-huong-chien-dau-1823868.ldo)
+
+### Community Buzz
+Elon Musk posted that users should give Grok their hardest jobs and treat the model like a super-smart employee rather than a mere chatbot. Source: [x.com](https://x.com/elonmusk/status/2137416651914317937)
+
+### The Counterpoint
+SpaceX faces growing capital requirements and financing uncertainty for its 2027 expansion plans. Projected fourth-quarter 2026 capital expenditure guidance stands at $37.5 billion, with plans to add 10 GW of computing capacity. Analysts note that delivering these targets depends on continued access to sufficient funding. The company reported $14.6 billion in third-quarter revenue, up 161 percent year-over-year, and $4.4 billion in net profit. Source: [limapagi.id](https://www.limapagi.id/en/spacex-starship-funding-risks)
+
+### AI & Compute
+SpaceX is rewriting core tools in C++ for Grok after determining that Python-based tooling no longer scales for the required workloads. The change aims to improve performance in training and inference pipelines that support both xAI models and SpaceX-adjacent compute needs. Source: [teslanorth.com](https://teslanorth.com/2026/12/27/spacex-grok-software-rebuild-c-plus-plus-musk/)
+
+### Engineering Deep Dive
+Starship’s architecture differs from Falcon 9 in one fundamental respect: both stages are designed for recovery and rapid reuse. The Super Heavy booster returns to the launch site for tower catch, while the Ship upper stage carries a ceramic-tile heat shield and body flaps that enable a controlled belly-flop reentry followed by a flip and landing burn. Falcon 9 recovers only its booster; its upper stage lacks any reentry protection and is expended after every flight.
+
+The design choice removes the mass penalty of a second expendable stage and collapses the cost per flight once both vehicles achieve repeated reuse. Starship’s 33 Raptor engines on the booster and six on the Ship are sized and throttled for the additional landing burns required. The tower’s mechanical arms add a ground-side recovery method that eliminates the need for landing legs on every flight.
+
+These choices trade higher initial development complexity for the potential of near-complete hardware reuse. The same first-principles logic that drove Falcon 9’s partial reuse now drives the decision to protect and recover the entire stack. Early Starship prototypes used 301 stainless steel before switching to 304L and then SpaceX’s own 30X alloy to improve weldability and reduce brittleness under flight loads.
+
+### Market Watch
+SPCX is at $155.15, +0.2% vs the previous close.
