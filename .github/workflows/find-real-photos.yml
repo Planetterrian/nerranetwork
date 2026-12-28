@@ -1,0 +1,61 @@
+name: Find real photos
+
+# The videos' real-photo library (site/data/real_photos.json, engine/
+# real_photos.py) holds only photographs somebody has looked at. This is how
+# they are looked at: candidates for the subjects in data/real_photo_wants.json,
+# or the library itself as the videos crop it, printed into the log as contact
+# sheets (scripts/rehearse_video.py --sheets-from turns the log back into
+# pictures). Read-only: no secret, no commit.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'find = candidates for the wants file, check = the library as the videos crop it'
+        type: choice
+        options: ['find', 'check']
+        default: 'check'
+      only:
+        description: 'Subjects (or photo ids), comma-separated; empty = all'
+        default: ''
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'data/real_photo_wants.json'
+      - 'site/data/real_photos.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: find-real-photos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  look:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: ./.github/actions/setup-python
+        with:
+          python-version: '3.14'
+          requirements-file: 'requirements.txt'
+          extra-packages: "pyyaml requests pillow"
+          skip-checkout: 'true'
+
+      - name: Print the contact sheets
+        env:
+          IN_MODE: ${{ inputs.mode || 'both' }}
+          IN_ONLY: ${{ inputs.only }}
+        run: |
+          if [ "${IN_MODE}" != "check" ] && [ -f data/real_photo_wants.json ]; then
+            python scripts/find_real_photos.py --only "${IN_ONLY}"
+          fi
+          if [ "${IN_MODE}" != "find" ] && [ -f site/data/real_photos.json ]; then
+            python scripts/find_real_photos.py --check --only "${IN_ONLY}"
+          fi
