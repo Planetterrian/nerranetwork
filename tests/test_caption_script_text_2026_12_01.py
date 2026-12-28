@@ -9,6 +9,8 @@ Roddy". Names now take the reader script's spelling; timings never move.
 import json
 from pathlib import Path
 
+import pytest
+
 from engine import caption_text as ct
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -107,3 +109,55 @@ class TestAccentedNames:
         # Whisper's unaccented spelling reads the same: left as it is.
         assert out[0] == " Montreal" and out[2] == " Eric"
         assert not any("Montr al" in w or w.strip() == "ric" for w in out)
+
+
+class TestNamesWithANumberOrAShapeOfTheirOwn:
+    """Dec 28 2026: "Tencent's high 4.1 flash" was Tencent's Hy4.1 Flash, and
+    the network's own Omni View was captioned "OmniView" 40 times in two weeks."""
+
+    @pytest.mark.parametrize("heard, script, want", [
+        (["Tencent's", " high", " 4", ".1", " flash"], "Tencent's Hy4.1 Flash",
+         "Tencent's Hy4.1 flash"),
+        (["the", " Quen", " 3", " team"], "the Qwen3 team", "the Qwen3 team"),
+        (["the", " Climethal", " 111", " trial"], "the CLIMB THAL-111 trial",
+         "the CLIMB THAL-111 trial"),
+        (["and", " Changya", " 7,", " due"], "and Chang'e-7, due", "and Chang'e-7, due"),
+    ])
+    def test_a_name_that_carries_a_number(self, heard, script, want):
+        out, _ = ct.correct_words(heard, script)
+        assert len(out) == len(heard) and "".join(out) == want
+
+    def test_a_number_is_whispers_and_never_changed_by_a_name(self):
+        for heard, script in ((["paid", " $920", " million"], "paid nine hundred twenty million"),
+                              (["the", " Quen", " 2", " team"], "the Qwen3 team"),
+                              (["in", " 5", " billion"], "in 5B")):
+            assert ct.correct_words(heard, script)[0] == heard
+
+    @pytest.mark.parametrize("heard, script, want", [
+        (["With", " chat", " GPT,", " you"], "With ChatGPT, you", "With ChatGPT, you"),
+        (["on", " OmniView."], "on Omni View.", "on Omni View."),
+        (["a", " glp", " -1", " drug"], "a GLP-1 drug", "a GLP-1 drug"),
+        (["a", " GLP1", " drug"], "a GLP-1 drug", "a GLP-1 drug"),
+        (["ask", " chatgpt's", " team"], "ask ChatGPT's team", "ask ChatGPT's team"),
+        (["at", " T", " -S", " -L", " -A,", " up"], "at TSLA, up", "at TSLA, up"),
+    ])
+    def test_a_name_keeps_its_own_shape(self, heard, script, want):
+        out, _ = ct.correct_words(heard, script)
+        assert len(out) == len(heard) and "".join(out) == want
+
+    @pytest.mark.parametrize("heard, script", [
+        (["the", " U", " .S.", " fleet"], "the US fleet"),
+        (["the", " US", " fleet"], "the U.S. fleet"),
+        (["the", " S", " &P", " 500"], "the S&P 500"),
+        (["on", " Al", " -Jazeera", " today"], "on Al Jazeera today"),
+        (["in", " C++", " code"], "in C++ code"),
+        (["says", " Antonio", " Guterres"], "says António Guterres"),
+        (["the", " moon", " landing"], "the Moon landing"),
+        (["NASA's", " rover"], "NASA’s rover"),
+    ])
+    def test_what_only_looks_different_stays(self, heard, script):
+        assert ct.correct_words(heard, script)[0] == heard
+
+    def test_a_dub_is_left_to_its_own_rules(self):
+        heard = ["avec", " chat", " GPT", " et", " Quen", " 3"]
+        assert ct.correct_words(heard, "avec ChatGPT et Qwen3", "fr")[0] == heard

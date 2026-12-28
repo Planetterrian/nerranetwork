@@ -108,8 +108,9 @@ class TestVignetteMask:
         # Measured on ffmpeg 6.1: mean 0.33, max 2 (8-bit levels).
         assert diff.mean() <= 1.0
         assert diff.max() <= 4
-        # The corners are darker than the centre in both.
-        assert new[0, 0] < new[h // 2, w // 2]
+        # Over a flat grey the corners are darker than the centre.
+        if source.startswith("color="):
+            assert new[0, 0] < new[h // 2, w // 2]
 
 
 # ---------------------------------------------------------------------------

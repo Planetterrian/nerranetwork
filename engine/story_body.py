@@ -331,6 +331,15 @@ _SHOT_FRAMINGS = (
 )
 
 
+#: The same scene from another place: what a camera crew does with a story
+#: that has one good location.
+_OTHER_VIEWS = (
+    "the same place seen from farther back",
+    "a close-up of one detail in it",
+    "the same subject seen from the other side",
+)
+
+
 def _fallback_shots(story: str, n: int) -> List[str]:
     from engine.scene_briefs import deterministic_briefs
 
@@ -364,9 +373,11 @@ def generate_shot_briefs(
     """``(briefs per story, model_written)``: ``n`` distinct shots of each story.
 
     One Grok text call for the whole episode. Each story's shots differ in
-    subject and distance but stay on that story. A story the model misses
-    (or a failed call) gets the deterministic brief at different framings,
-    so the shape of the output always equals the input. Never raises.
+    subject and distance but stay on that story. A story written one shot
+    short gets one of its own scenes from another place; a story the model
+    misses (or a failed call) gets the deterministic brief at different
+    framings, so the shape of the output always equals the input. Never
+    raises.
     """
     from engine.picture_people import RULE as _NO_REAL_PEOPLE
     from engine.picture_people import anonymise
@@ -416,10 +427,11 @@ def generate_shot_briefs(
                      if _brief_ok(t)]
             shots = dedupe_briefs(shots)[:n]
             written += len(shots)
-            k = 0
-            while len(shots) < n:
-                shots.append(fallback[i][k % len(fallback[i])])
-                k += 1
+            # The bare headline drew a man in a suit with a tablet (Models &
+            # Agents Ep276), whatever the show's own style line asks for.
+            views = [f"{shot.rstrip(' .')}, {view}"
+                     for view in _OTHER_VIEWS for shot in shots] or fallback[i]
+            shots += [views[k % len(views)] for k in range(n - len(shots))]
             out.append(shots)
         if written < max(1, total // 2):
             raise ValueError(f"only {written} of {total} shots usable")

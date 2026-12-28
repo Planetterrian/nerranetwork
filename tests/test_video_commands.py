@@ -2237,14 +2237,14 @@ class TestNetworkGrade:
         from engine.video import _GRADE_CHAIN, _grade
         grade = _GRADE_CHAIN
         assert "eq=contrast=1.05:saturation=1.08:gamma=0.98" in grade
-        assert "vignette=angle=PI/5" in grade
+        assert "vignette=angle=PI/9" in grade
         assert "gradfun=3.5:8" in grade
         # Deliberately NO noise grain — it fights the 4 Mbps maxrate
         # ceiling (see _VIDEO_ENCODE).
         assert "noise" not in grade
         drawn = _grade("[0:v]null", tag="t", width=1920, height=1080, fps=30)
         assert "noise" not in drawn
-        assert "cos(PI/5*" in drawn
+        assert "cos(PI/9*" in drawn
 
     def test_long_form_video_bg_branch_is_graded(self):
         graph = _long_form_filter_graph(bg_is_video=True)
@@ -2289,9 +2289,9 @@ class TestNetworkGrade:
 
 
 class TestRenderLookVersion:
-    def test_constant_is_two(self):
+    def test_constant_is_three(self):
         from engine.video import RENDER_LOOK_VERSION
-        assert RENDER_LOOK_VERSION == 2
+        assert RENDER_LOOK_VERSION == 3
 
     def test_run_show_records_it_next_to_visual_mode(self):
         import pathlib

@@ -133,6 +133,22 @@ class TestBriefsFallback:
         assert [len(b) for b in briefs] == [3, 2]
         assert len(set(briefs[0])) == 3
 
+    def test_a_story_one_shot_short_is_seen_from_another_place(self, monkeypatch):
+        """Models & Agents Ep276 (Dec 28 2026 rehearsal): the model wrote 31 of
+        33 shots, the bare headline filled the other two, and both drew a man
+        in a suit with a tablet on a show whose style line asks for neither."""
+        import json
+        door = "a glass office lobby at noon with a camera above the door, wide view"
+        monkeypatch.setattr("engine.generator._call_grok", lambda *a, **k: (json.dumps(
+            [[door], ["a wooden bench of hand tools under a window, low angle",
+                      "a chisel lifting a curl from a plank, close up"]]), {}))
+        briefs, model = sb.generate_shot_briefs(
+            [("Transmit Security buys RainGuard", 3), ("Mistral 5 Nano gains 11 points", 2)])
+        assert model and [len(b) for b in briefs] == [3, 2]
+        assert briefs[0][0] == door and len(set(briefs[0])) == 3
+        assert all(b.startswith(door + ", ") for b in briefs[0][1:])
+        assert not any("RainGuard" in b for b in briefs[0])
+
     def test_plan_in_the_arm_flattens_in_story_order(self):
         out = sb.plan(_cfg("on"), episode_num=71, chapters=CHAPTERS,
                       audio_duration_s=DUR, headlines=[])

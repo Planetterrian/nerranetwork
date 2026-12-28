@@ -47,8 +47,9 @@ logger = logging.getLogger(__name__)
 # shipped look changes materially (grade chain, KB vocabulary, caption
 # treatment, hook titles) so analytics can segment retention by visual
 # era. Recorded as the ``render_look_version`` metric alongside
-# ``visual_mode`` in run_show.
-RENDER_LOOK_VERSION = 2
+# ``visual_mode`` in run_show. 3 (Dec 28 2026): the open vignette, with the
+# pictures' own directions and real photographs.
+RENDER_LOOK_VERSION = 3
 
 
 # The long-form slideshow render takes about TWICE the episode's audio length
@@ -700,8 +701,11 @@ _ZOOM_MAX = 1.09
 #
 #   * ``eq``       — gentle contrast/saturation lift + tiny gamma dip;
 #     Grok stills ship flat.
-#   * ``vignette`` — soft default vignette (angle=PI/5): depth + an
-#     eye-to-center pull that unifies mismatched scenes.
+#   * ``vignette`` — a light one (angle=PI/9): depth + an eye-to-center
+#     pull that unifies mismatched scenes. It was PI/5 until Dec 28 2026,
+#     which left the corners 43% of the picture's own light, the sides of a
+#     long-form (and the top and bottom of a Short) 53%, and the whole
+#     frame 78%. PI/9 leaves them 78%, 83% and 92%.
 #   * ``gradfun``  — de-bands the gradient skies that slow Ken Burns
 #     zooms make shimmer.
 #
@@ -712,7 +716,7 @@ _ZOOM_MAX = 1.09
 # so the two-stage path cannot double-grade.
 _GRADE_CHAIN = (
     "eq=contrast=1.05:saturation=1.08:gamma=0.98,"
-    "vignette=angle=PI/5,"
+    "vignette=angle=PI/9,"
     "gradfun=3.5:8"
 )
 
@@ -732,7 +736,7 @@ _GRADE_CHAIN = (
 # ``tests/test_video_pipeline_review_2026_12_28.py``.
 _GRADE_EQ = "eq=contrast=1.05:saturation=1.08:gamma=0.98"
 _GRADE_DEBAND = "gradfun=3.5:8"
-_VIGNETTE_ANGLE = "PI/5"
+_VIGNETTE_ANGLE = "PI/9"
 
 
 def _vignette_mask_source(width: int, height: int, fps: int) -> str:
@@ -740,7 +744,7 @@ def _vignette_mask_source(width: int, height: int, fps: int) -> str:
 
     Black (``Y = 0``, neutral chroma) whose alpha is ``1 - f``: laid over
     a frame it returns ``Y * f`` and ``128 + (C - 128) * f``, which is
-    what ``vignette=angle=PI/5`` computes, pixel for pixel, apart from its
+    what ``vignette=angle=PI/9`` computes, pixel for pixel, apart from its
     dither. ``geq`` runs on the first frame only; ``loop`` then repeats it
     for as long as the frame under it lasts.
     """
