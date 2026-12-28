@@ -482,6 +482,11 @@ the dubs' long videos and row 7 cost nothing; row 6 saves a little. A day's
 total is `image_api` and `motion_api` in the credit files, one file a run and
 one a dub job.
 
+Building them took 33 video rehearsals and 14 scene benches on Dec 28, about
+$26 of xAI credit in no credit file. A push started a bench on any session
+branch that merged main in; it now asks whether the branch itself changes the
+picture step.
+
 **Seen and not fixed here.** The label on a long video names the chapter, so
 where a chapter runs on over other stories the label stays with the first of
 them (AI Chips Ep96, MAG 7 Ep95). The pictures now follow the words; the
