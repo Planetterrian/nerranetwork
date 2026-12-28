@@ -281,8 +281,11 @@ class TestWiring:
         assert f"real_photos=_long.photo_credits({lang})" in call
         assert 'pictures="story" if _long else ""' in call
 
-    def test_a_rehearsal_finds_its_own_pictures(self, tmp_path, monkeypatch, english, track):
-        """The stand-in gallery names a picture as the real one does."""
+    def test_a_rehearsal_finds_its_own_pictures_and_the_borrowed_ones(
+            self, tmp_path, monkeypatch, english, gallery, track):
+        """The stand-in gallery names a picture as the real one does. Dec 28
+        2026: it knew only the pictures of its own run, and a French video held
+        one frame for the last fifth, where the English one had borrowed three."""
         import rehearse_video as rv
         from engine import gallery_uploader, hook_motion_share, http_download, lang_dub, ru_dub
 
@@ -291,9 +294,10 @@ class TestWiring:
                           (hook_motion_share, "_upload"), (http_download, "download_to"),
                           (ru_dub, "_fresh_manifest_path"), (lang_dub, "_fresh_manifest_path")):
             monkeypatch.setattr(mod, name, getattr(mod, name))
+        monkeypatch.setattr(gallery_library, "DEFAULT_MANIFEST", gallery.manifest)
         shelf = rv.LocalShelf(tmp_path / "shelf")
         shelf.install()
-        for picture in english:
+        for picture in english[1:]:   # the first belongs to episode 3
             gallery_uploader.upload_image(
                 picture.read_bytes(), gallery_uploader.ImageMetadata(
                     image_id="", show_slug="show", show_name="Show", episode_id="ep007",
@@ -306,3 +310,7 @@ class TestWiring:
                              project_root=tmp_path)
         shown = list(dict.fromkeys(whole_picture(p).read_bytes() for p, _s in made.schedule))
         assert shown == [p.read_bytes() for p in english]
+        # The pictures the episode was published with are not this run's.
+        listed = json.loads(shelf.manifest().read_text())["images"]
+        own = [r["original_url"] for r in listed if r.get("episode_id") == "ep007"]
+        assert len(own) == 3 and all(url.startswith(rv.LOCAL_URL) for url in own)
