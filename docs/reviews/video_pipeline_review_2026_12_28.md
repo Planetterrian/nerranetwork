@@ -461,14 +461,26 @@ Dec 28) and every push loop goes through it (guard
 
 **What it costs, measured on the first day.** Dec 28's pictures, clips and
 scene writing came to $7.64, against $4.20 a day from Dec 1 to 27: about $100 a
-month more, with two of the eight long videos in the control arm and three
-shows still on the morning's old code. Once everything is on it is about $130 a
-month, the top of the $115-130 estimated: the long videos' pictures about $65
-(they were put at $45-50: a story-led long video takes 22 to 36 pictures, 29 on
-average), the Shorts' about $35, the clips about $20, the newer model about
-$10. The photographs, the captions, the dubs' long videos and row 7 cost
-nothing; row 6 saves a little. The daily total is the credit files' `image_api`
-and `motion_api`, one file a run and one a dub job.
+month more, with two of the eight long videos in the control arm and two shows
+still on the morning's old code. With everything on for every episode it is
+about $135 a month, just over the $115-130 estimated:
+
+| | a month |
+| --- | --- |
+| Long videos' pictures | $80 |
+| Shorts' pictures, the dubs' among them | $27 |
+| Clips throughout, on half of three shows' hook Shorts | $14 |
+| The newer model, on half of Fascinating Frontiers | $11 |
+| Scene writing | $3 |
+
+The long videos are the difference: the plan was two pictures a story ($45-50),
+and what was built is a picture for every cut, 21 to 36 a video and 29 on
+average, where the story arm had 19. If the Jan 5 readout holds on the flagships
+and not on the software and news shows (up to 36 pictures, medians under 20
+views), 24 pictures there save about $20 a month. The photographs, the captions,
+the dubs' long videos and row 7 cost nothing; row 6 saves a little. A day's
+total is `image_api` and `motion_api` in the credit files, one file a run and
+one a dub job.
 
 **Seen and not fixed here.** The label on a long video names the chapter, so
 where a chapter runs on over other stories the label stays with the first of
