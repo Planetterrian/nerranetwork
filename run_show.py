@@ -8506,11 +8506,12 @@ def _shorten_hook(x_thread, hook, metrics, *, tracker=None):
     return (new, line) if done else (x_thread, hook)
 
 
-def _story_askers(metrics, tracker, seconds, step):
+def _story_askers(metrics, tracker, seconds, step, writer=None):
     """The researcher's, the writer's and the checker's calls of one step
-    (engine/lead_writer.py), by the names ``rewrite_item`` takes them. Together
-    they end within *seconds*, and each is on the episode's bill as
-    ``<step>_research`` / ``_writer`` / ``_check``. Several items may ask at once."""
+    (engine/lead_writer.py), by the names ``rewrite_item`` takes them; *writer*
+    stands in for the lead's own. Together they end within *seconds*, and each
+    is on the episode's bill as ``<step>_research`` / ``_writer`` / ``_check``.
+    Several items may ask at once."""
     import threading
 
     from engine import lead_writer as lw
@@ -8530,7 +8531,7 @@ def _story_askers(metrics, tracker, seconds, step):
         return _call
 
     return {"research": _asker(lw.ask_researcher, f"{step}_research"),
-            "write": _asker(lw.ask_writer, f"{step}_writer"),
+            "write": _asker(writer or lw.ask_writer, f"{step}_writer"),
             "check": _asker(lw.ask_checker, f"{step}_check")}
 
 
@@ -8684,8 +8685,6 @@ def _write_essay(x_thread, config, metrics, *, articles, tokens, content_tracker
     if not x_thread or tokens is None:
         return x_thread, []
     try:
-        from functools import partial
-
         from engine import claims as claims_mod
         from engine import essay_writer as ew
         from engine import lead_writer as lw
@@ -8701,8 +8700,8 @@ def _write_essay(x_thread, config, metrics, *, articles, tokens, content_tracker
                 max_items=ew.RECENT, before=episode_date.isoformat()),
             search=lambda question, words: _call_with_deadline(
                 lambda: ew.search_pages(question, words), ew.SEARCH_DEADLINE_S),
-            fetch_more=partial(lw.read_more, pages=ew.ESSAY.pages),
-            **_story_askers(metrics, tracker, ew.ESSAY_DEADLINE_S, "essay"))
+            read=ew.read_pages,
+            **_story_askers(metrics, tracker, ew.ESSAY_DEADLINE_S, "essay", ew.ask_writer))
     except Exception as exc:  # noqa: BLE001 — the essay the digest wrote still ships
         logger.warning("Essay writer failed (non-fatal): %s", exc)
         metrics.record("essay_writer_reason", f"error: {type(exc).__name__}")

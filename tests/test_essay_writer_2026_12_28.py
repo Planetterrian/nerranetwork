@@ -163,7 +163,7 @@ def _run(digest=DIGEST, told=TOLD, questions=(QUESTION,), found=None, answers=(A
     return ew.rewrite_essay(
         digest, show_name="Orbit Daily", episode_date=DAY, articles=_listed(), tokens=StoryTokens(),
         research=_research, write=_write, check=check or (lambda _p: '{"wrong": []}'),
-        search=found or (lambda _q, _w: _found()), fetch_more=_read, recent=recent)
+        search=found or (lambda _q, _w: _found()), read=lambda pages, _q, _w: _read(pages), recent=recent)
 
 
 class TestTheEssay:
@@ -218,6 +218,36 @@ class TestThePages:
         assert not res.rewritten and res.digest == DIGEST and "characters that explain it" in res.reason
 
 
+class TestALongPage:
+    """A page that explains things holds its answer far below its first lines."""
+
+    FILLER = "\n".join(f"Paragraph {n} is about tides, boats and the weather over the bay. " * 6 for n in range(40))
+    LONG = f"{PAGE[:300]}\n{FILLER}\n{PAGE[300:]}\n{FILLER}"
+
+    def test_the_part_about_the_question_is_what_the_researcher_reads(self):
+        kept = ew.passage(self.LONG, QUESTION)
+        assert len(self.LONG) > 25_000 and len(kept) <= lw.SOURCE_CHARS
+        assert kept.startswith("A ship-to-shore crane is a steel frame on rails")
+        assert "The counterweight on the largest cranes weighs 300 tons" in kept
+        assert "1.5 times the forces tipping it" in kept
+
+    def test_a_short_page_and_one_on_something_else_are_read_from_the_top(self):
+        assert ew.passage(PAGE, QUESTION) == PAGE
+        other = "\n".join(f"Line {n} says nothing on the matter at all." for n in range(400))
+        assert ew.passage(other, QUESTION).startswith("Line 0 says") and len(ew.passage(other, QUESTION)) <= lw.SOURCE_CHARS
+
+    def test_the_pages_are_opened_to_their_end(self):
+        html = "<html><body><article>" + "".join(
+            f"<p>{line}</p>" for line in self.LONG.split("\n")) + "</article></body></html>"
+        pages = [{"title": "How cranes stand", "source_name": "Harbor Engineering", "url": "https://harbor.example/c"},
+                 {"title": "A wall", "source_name": "Closed", "url": "https://closed.example/a"}]
+        ew.read_pages(pages, QUESTION, "harbor crane counterweight",
+                      fetch=lambda url: (200, html) if "harbor" in url else (403, ""))
+        assert "The counterweight on the largest cranes weighs 300 tons" in pages[0]["lead_text"]
+        assert "lead_text" not in pages[1]
+        assert lw.lead_sources(pages)[0].text == pages[0]["lead_text"], "the claims gate has the same copy"
+
+
 class TestTheQuestions:
     OTHER = "Why do ports paint their cranes in such bright colors?"
 
@@ -270,6 +300,14 @@ class TestTheRewrite:
         assert len(res.entries) == len(TOLD)
         assert {e["source_url"] for e in res.entries} == {"https://harbor.example/cranes"}
 
+    def test_a_fact_two_pages_give_is_one_note(self):
+        prompts: list = []
+        again = ("the forces holding the crane down must be 1.5 times the forces tipping it",
+                 "What holds the crane down has to be 1.5 times the forces that tip it.", "")
+        res = _run(told=[*TOLD, again], prompts=prompts)
+        assert res.rewritten and res.metrics["essay_writer_facts_found"] == len(TOLD)
+        assert again[1] not in prompts[-1]
+
     def test_too_few_facts_leave_the_old_essay(self):
         res = _run(told=TOLD[:5])
         assert not res.rewritten and res.digest == DIGEST and res.reason == "only 5 facts that explain it"
@@ -315,7 +353,7 @@ class TestTheRun:
         asked: list = []
 
         def _call(prompt, **kw):
-            asked.append((kw["model"], prompt))
+            asked.append((kw["reasoning_effort"], prompt))
             if prompt.startswith("You plan the closing analysis"):
                 text = json.dumps({"questions": [{"question": QUESTION, "search": "harbor crane counterweight"}]})
             elif prompt.startswith("You are the researcher"):
@@ -331,7 +369,7 @@ class TestTheRun:
         monkeypatch.setattr(generator, "peek_combined_script", lambda: None)
         monkeypatch.setattr(run_show, "_pipeline_budget_remaining", lambda: 3600.0)
         monkeypatch.setattr(ew, "search_pages", lambda q, w: _found())
-        monkeypatch.setattr(lw, "read_more", lambda found, **_k: _read(found))
+        monkeypatch.setattr(ew, "read_pages", lambda pages, _q, _w: _read(pages))
         monkeypatch.setattr(claims, "peek_stashed_claims", lambda: stash["claims"])
         monkeypatch.setattr(claims, "restore_stashed_claims", lambda c: stash.update(claims=c))
 
@@ -357,6 +395,7 @@ class TestTheRun:
         assert {c["id"] for c in stash["claims"]} >= {"lead"} and "old" not in {c["id"] for c in stash["claims"]}
         assert len(stash["claims"]) == 1 + len(TOLD)
         assert len(asked) == 4 and metrics["essay_research_model"] == lw.RESEARCHER[0]
+        assert [effort for effort, _p in asked] == [lw.RESEARCHER[1], lw.RESEARCHER[1], ew.WRITER[1], lw.CHECKER[1]]
         assert "- Harbor piers rest" in asked[0][1], "what the show explained lately"
         assert "- Cranes convert electrical" not in asked[0][1], "today's draft is no essay of the past"
         from engine.claims import build_local_texts, normalize_source_url

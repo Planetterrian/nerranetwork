@@ -26,12 +26,15 @@ from __future__ import annotations
 
 import datetime as _dt
 import logging
+import math
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from functools import partial
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 from engine import lead_writer as lw
+from engine.article_text import clip_text, enrich_lead_story
 from engine.digest_lint import DEEP_DIVE_DISTINCT_SECTIONS, sections, urls_in
 from engine.lead_story import STRONG_SHARED, StoryTokens
 
@@ -46,6 +49,14 @@ PROMPT_PATH = lw._PROMPTS / "essay_writer.txt"
 ESSAY = lw.Depth(role="the closing analysis", pages=6, sources=6, min_chars=2000, max_facts=20,
                  min_sentences=6, max_sentences=14, max_words=240, parts="three or four",
                  quotes="At most one direct quote, when it explains better than you can")
+#: The writer's model and effort. An explanation takes more thought than a news
+#: item: at the lead writer's effort one essay in three said a thing twice.
+WRITER: lw.Who = ("grok-4.6", "medium")
+#: Characters read of one page. A page that explains things holds its answer
+#: far below what a news article holds; the researcher gets the part of it that
+#: is about the question (``lead_writer.SOURCE_CHARS``), after its first lines.
+PAGE_CHARS = 60_000
+PAGE_BEGINS = 800
 #: Facts that help to answer the question; with fewer there is no explanation.
 MIN_FACTS = 6
 #: Questions looked up until one is answered.
@@ -182,6 +193,53 @@ def search_pages(question: str, words: str) -> List[dict]:
     return out[:SEARCH_RESULTS]
 
 
+def ask_writer(prompt: str, who: Optional[lw.Who] = None) -> Tuple[str, dict]:
+    return lw._ask(prompt, WRITER, who, lw.WRITER_TEMPERATURE)
+
+
+def passage(text: str, about: str, limit: int = lw.SOURCE_CHARS) -> str:
+    """The part of a long page that is about *about*: its first lines, and the
+    paragraphs in a row that hold most of the question's words, a word the more
+    the rarer it is on the page."""
+    if len(text) <= limit:
+        return text
+    limit -= len(" […]")
+    begins = clip_text(text, PAGE_BEGINS)
+    room = limit - len(begins) - 2
+    wanted = lw._content(about)
+    parts = [p for p in text.split("\n") if p.strip()]
+    held = [lw._content(p) & wanted for p in parts]
+    on = Counter(word for words in held for word in words)
+    worth = [sum(math.log((len(parts) + 1) / on[word]) for word in words) for words in held]
+    spans: List[Tuple[float, int, int]] = []
+    end = size = 0
+    for start, part in enumerate(parts):
+        while end < len(parts) and (end == start or size + len(parts[end]) < room):
+            size += len(parts[end]) + 1
+            end += 1
+        spans.append((round(sum(worth[start:end]), 6), start, end))
+        size -= len(part) + 1
+    best = max(total for total, _s, _e in spans)
+    if not best:
+        return clip_text(text, limit)
+    nearest = [(start, end) for total, start, end in spans if total == best]
+    start, end = nearest[len(nearest) // 2]
+    if not start:
+        return clip_text(text, limit)
+    return f"{begins}\n\n" + clip_text("\n".join(parts[start:end]), room)
+
+
+def read_pages(pages: Sequence[dict], question: str, words: str, *,
+               fetch: Optional[Callable[[str], Tuple[int, str]]] = None) -> None:
+    """Open the pages in place, the first ``ESSAY.pages`` that open, and keep
+    of each what is about the question."""
+    enrich_lead_story([p for p in pages if not lw._read_whole(p)], outlets=ESSAY.pages,
+                      max_chars=PAGE_CHARS, fetch=fetch)
+    for page in pages:
+        if page.get("lead_text"):
+            page["lead_text"] = passage(page["lead_text"], f"{question} {words}")
+
+
 def candidates(question: str, words: str, articles: Sequence[dict], found: Sequence[dict],
                tokens: StoryTokens) -> List[dict]:
     """The pages the search found, then the listed articles whose headline
@@ -244,9 +302,13 @@ def _answered(out: EssayRewrite, question: str, pages: List[dict], *, research: 
     if out.aside and _too_little():
         return [], [], _too_little()
     gone = {s.number for s in out.aside}
-    facts, unfounded = lw.check_facts(
+    listed, unfounded = lw.check_facts(
         [f for f in lw.parse_answer(found, "facts") if lw._int(f.get("source")) not in gone],
         out.sources, headline=question, episode_date=episode_date)
+    facts: List[lw.LeadFact] = []
+    for fact in listed:  # two pages explain one thing, and the writer tells both
+        if not lw.restates(fact.note, [f.note for f in facts]):
+            facts.append(fact)
     out.answer = " ".join(str(lw._read_object(found).get("answer") or "").split())
     if len(facts) < MIN_FACTS:
         return facts, unfounded, f"only {len(facts)} facts that explain it"
@@ -264,14 +326,14 @@ def rewrite_essay(
     write: Callable[[str], str],
     check: Callable[[str], str],
     search: Callable[[str, str], List[dict]],
-    fetch_more: Callable[[List[dict]], None],
+    read: Callable[[List[dict], str, str], None] = read_pages,
     recent: Sequence[str] = (),
 ) -> EssayRewrite:
     """The closing analysis of *digest* written from pages that explain its
     subject. *research*, *write* and *check* take a prompt and return the
     answer's text; *search* takes the question and the words to look up and
-    returns articles, which *fetch_more* reads in place; *recent* are the
-    show's latest essays."""
+    returns articles, which *read* opens in place; *recent* are the show's
+    latest essays."""
     out = EssayRewrite(digest=digest)
     essay = find_essay(digest)
     if essay is None:
@@ -290,7 +352,7 @@ def rewrite_essay(
             logger.warning("Essay writer: the search for %r failed: %s", words, exc)
             found = []
         pages = candidates(question, words, articles, found, tokens)
-        fetch_more(pages)
+        read(pages, question, words)
         out.pages += pages
         facts, unfounded, out.reason = _answered(
             out, question, pages, research=research, told=told, show_name=show_name, episode_date=episode_date)

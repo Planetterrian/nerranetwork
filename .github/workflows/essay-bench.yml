@@ -11,6 +11,10 @@ on:
         description: 'show:date, comma separated (empty = every day)'
         required: false
         default: ''
+      writers:
+        description: 'model:effort, comma separated (empty = the one that ships)'
+        required: false
+        default: ''
   push:
     branches: ['claude/**']
     paths:
@@ -46,4 +50,5 @@ jobs:
         env:
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
           ESSAY_BENCH_DAYS: ${{ inputs.days }}
+          ESSAY_BENCH_WRITERS: ${{ inputs.writers || 'grok-4.6:low,grok-4.6:medium' }}
         run: python scripts/essay_bench.py
