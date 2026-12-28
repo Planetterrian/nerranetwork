@@ -44,7 +44,7 @@ import os
 import re
 import unicodedata
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 import yaml
 from tenacity import retry, stop_after_attempt, wait_exponential
@@ -856,6 +856,7 @@ def headline_from_excerpt(
     max_chars: int = 70,
     model: str = _TRANSLATION_MODEL,
     written: str = "",
+    strangers: Sequence[str] = (),
 ) -> str:
     """Turn a mid-sentence transcript excerpt into a complete headline.
 
@@ -890,6 +891,12 @@ def headline_from_excerpt(
         "and acronyms out for the voice; write numbers in digits and "
         f"acronyms and brands in their usual letters):\n\n\"{written}\"\n\n"
     ) if written else ""
+    if strangers:
+        source_note += (
+            f"An earlier headline said {', '.join(strangers)}, which the "
+            "written script never says: the machine misheard it. Name people, "
+            "places and products only as the written script does, or leave "
+            "them out.\n\n")
     prompt = (
         f"This is an excerpt from a {name} podcast transcript; it may begin "
         f"mid-sentence:\n\n\"{excerpt[:400]}\"\n\n{source_note}"

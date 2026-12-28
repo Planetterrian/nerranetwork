@@ -177,6 +177,44 @@ class TestTitles:
         assert unknown_names("Встреча Касым-Жомарта Токаева с Джаредом Айзекманом", SCRIPT) == []
         assert unknown_names("Встреча Косымжома", "") == []
 
+    @pytest.mark.parametrize("headline, script, want", [
+        # Dec 28 2026, its first day: the first two were refused, and two of
+        # three Russian Shorts went out under another story's title.
+        ("Учёные построили модель звёздной пыли на Луне",
+         "Удары метеоритов вмешивают звёздную пыль в лунный грунт.", []),
+        ("Заменителями соли пользовались в США лишь 2,5% взрослых",
+         "Взрослые в Соединённых Штатах пользовались заменителями соли редко.", []),
+        ("Экипаж вернулся с МКС после 200 суток",
+         "Экипаж вернулся с Международной космической станции через двести суток.", []),
+        ("Завод получит до 10 ГВт к 2028 году",
+         "Завод получит до десяти гигаватт к две тысячи двадцать восьмому году.", []),
+        ("Учёные сказали ПБС о спутниках",
+         "Учёные рассказали телеканалу о полумиллионе спутников.", ["ПБС"]),
+        ("Компания купила Кюрсор за 60 млрд", "Компания купила Cursor за шестьдесят миллиардов.",
+         ["Кюрсор"]),
+    ])
+    def test_a_name_in_other_letters_or_another_case_is_no_stranger(self, headline, script, want):
+        assert unknown_names(headline, script, script) == want
+
+    def test_by_sound_a_latin_name_is_known(self):
+        script = "Телескоп Hubble получил новые спектры."
+        assert unknown_names("Телескоп Хаббл получил спектры", script) == ["Хаббл"]
+        assert unknown_names("Телескоп Хаббл получил спектры", script, by_sound=True) == []
+        assert unknown_names("Телескоп Гершель получил спектры", script, by_sound=True) == ["Гершель"]
+
+    def test_a_refused_title_is_asked_for_once_more(self, monkeypatch):
+        prompts = []
+        answers = ["Президент Косымжом Артакайев встретился с главой NASA",
+                   "Президент Токаев обсудил с Айзекманом совместные запуски"]
+
+        def _gen(prompt, *a):
+            prompts.append(prompt)
+            return answers[len(prompts) - 1]
+        monkeypatch.setattr(tr, "_generate", _gen)
+        out = ru_dub._window_short_headline(HEARD, "Президент", "ru", 70, script=SCRIPT)
+        assert out == answers[1] and len(prompts) == 2
+        assert "Косымжом, Артакайев" in prompts[1] and "Косымжом" not in prompts[0].split("written")[1]
+
     def test_the_model_is_shown_the_written_sentences(self, monkeypatch):
         seen = {}
 

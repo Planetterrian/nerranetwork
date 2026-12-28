@@ -627,20 +627,51 @@ def _ru_number_fix(ws: Sequence[str], ss: Sequence[str],
     return joined.replace(groups[0], text, 1)
 
 
-def unknown_names(headline: str, script: Optional[str]) -> List[str]:
+#: Signs of measure are nobody's name; the script writes them out for the voice.
+_RU_MEASURES = frozenset("МВт ГВт ТВт МДж ГДж МГц ГГц ТГц МПа ГПа МБ ГБ ТБ ПБ".split())
+
+
+def _short_for(letters: str, passage: str) -> bool:
+    """Whether *letters* (МКС, США) stand for words of *passage*: the script
+    writes them out for the voice, the headline is asked for the usual letters."""
+    words = re.findall(r"[а-яё]+", passage.lower())
+    if letters.lower() in "".join(w[0] for w in words):
+        return True
+    return letters == "США" and any(
+        a.startswith("соедин") and b.startswith("штат") for a, b in zip(words, words[1:]))
+
+
+def unknown_names(headline: str, script: Optional[str], passage: str = "", *,
+                  by_sound: bool = False) -> List[str]:
     """Capitalised Cyrillic words of *headline* (past its first word) whose
     stem the written script never uses: names only the machine heard.
-    Russian declines names, so four letters are compared."""
+    Russian declines names, so four letters are compared, and three of a short
+    one («на Луне» beside «лунный грунт»). *passage* is the part of the script
+    the headline is about: letters that stand for its words are no stranger.
+    With *by_sound* neither is a name the script has in Latin letters
+    («Хаббл» for Hubble).
+
+    Dec 28 2026: on its first day this refused «на Луне» and «в США», and two
+    of three Russian Shorts went out under another story's title.
+    """
     if not script:
         return []
     known = script.lower().replace("ё", "е")
+    latin = [t for t in script_tokens(script) if _LATIN.search(t)] if by_sound else []
     out = []
     for t in script_tokens(headline)[1:]:
         for part in t.split("-"):
-            if len(part) >= 3 and part[0].isupper() and _CYRILLIC.search(part) \
-                    and part.lower().replace("ё", "е")[:4] not in known:
-                out.append(t)
-                break
+            if len(part) < 3 or not part[0].isupper() or not _CYRILLIC.search(part) \
+                    or part in _RU_MEASURES:
+                continue
+            low = part.lower().replace("ё", "е")
+            stem = low if part.isupper() else low[:max(3, min(4, len(low) - 1))]
+            if stem in known or (part.isupper() and _short_for(part, passage or "")):
+                continue
+            if any(alike([part], [name]) for name in latin):
+                continue
+            out.append(t)
+            break
     return out
 
 

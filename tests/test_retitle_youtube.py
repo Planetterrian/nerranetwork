@@ -193,3 +193,41 @@ class TestWorkflowWiring:
 
         data = yaml.safe_load(self.WF.read_text(encoding="utf-8"))
         assert data["concurrency"]["cancel-in-progress"] is False
+
+
+class TestTitlesByHand:
+    """Dec 28 2026: two Russian Shorts went out under another story's title and
+    nothing but Studio could put one title right."""
+
+    @staticmethod
+    def _index(monkeypatch):
+        from scripts import retitle_youtube_videos as tool
+
+        rows = [{"video_id": "ru-short", "kind": "short", "title": "Чужой заголовок"},
+                {"video_id": "-ru_long", "kind": "long", "title": "Старый"}]
+        monkeypatch.setattr(tool, "_iter_records",
+                            lambda show, channel="en": rows if channel == "ru" else [])
+        return tool
+
+    def test_only_the_named_videos_of_that_channel(self, monkeypatch):
+        tool = self._index(monkeypatch)
+        got = tool.by_hand("ru-short=Пыль на Луне: 5 = 5\n\n -ru_long = Новый \nother=Нет\n", "ru")
+        assert [(p["video_id"], p["new_title"]) for p in got] == [
+            ("ru-short", "Пыль на Луне: 5 = 5 #Shorts"), ("-ru_long", "Новый"), ("other", None)]
+        assert tool.by_hand("ru-short=Пыль на Луне", "en")[0]["new_title"] is None
+
+    def test_a_title_too_long_is_refused_and_never_cut(self, monkeypatch):
+        tool = self._index(monkeypatch)
+        got = tool.by_hand("-ru_long=" + "я" * 101, "ru")
+        assert got[0]["new_title"] is None and "101" in got[0]["reason"]
+
+    def test_the_run_changes_nothing_else(self, monkeypatch, capsys):
+        tool = self._index(monkeypatch)
+        monkeypatch.setattr(tool, "plan", lambda *a: 1 / 0)
+        assert tool.main(["--channel", "ru", "--titles", "ru-short=Пыль на Луне"]) == 0
+        out = capsys.readouterr().out
+        assert "Пыль на Луне #Shorts" in out and "Dry run" in out
+
+    def test_the_workflow_hands_them_over_quoted(self):
+        text = (REPO_ROOT / ".github/workflows/retitle-youtube-videos.yml").read_text()
+        assert '--titles "${TITLES_INPUT}"' in text
