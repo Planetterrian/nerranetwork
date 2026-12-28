@@ -9,10 +9,11 @@ one to three outlets, told one fact twice and gave the background as "earlier
 coverage". The articles were read and the listener did not hear them.
 
 This step writes ONE item, the way a newsroom does it: a researcher reads and a
-writer writes. The first call reads the lead's sources and nothing else and
-returns every distinct fact with the words that state it, a note in its own
-words and a weight. The second call tells the story from those notes, with the
-articles beside them to understand it by.
+writer writes. The first call reads the lead's sources and nothing else, sets
+aside a piece that tells another story, and returns every distinct fact with
+the words that state it, a note in its own words and a weight. The second call
+tells the story from those notes, with the articles beside them to understand
+it by.
 Code checks both answers before a word replaces the item:
 
 * a fact counts only when its quoted words are in the source it names, and a
@@ -549,21 +550,35 @@ def ask_writer(prompt: str, who: Optional[Who] = None) -> Tuple[str, dict]:
 # The answers
 # ---------------------------------------------------------------------------
 
-def parse_answer(text: str, key: str) -> List[dict]:
-    """The entries under *key* in the model's JSON; ``[]`` when unreadable."""
+def _read_object(text: str) -> dict:
+    """The JSON object in the model's answer; ``{}`` when unreadable."""
     raw = (text or "").strip()
     start, stop = raw.find("{"), raw.rfind("}")
     if start < 0 or stop <= start:
-        return []
+        return {}
     raw = raw[start:stop + 1]
     for candidate in (raw, re.sub(r",(\s*[}\]])", r"\1", raw)):
         try:
             data = json.loads(candidate, strict=False)
         except ValueError:
             continue
-        entries = data.get(key) if isinstance(data, dict) else None
-        return [e for e in entries or [] if isinstance(e, dict)]
-    return []
+        return data if isinstance(data, dict) else {}
+    return {}
+
+
+def parse_answer(text: str, key: str) -> List[dict]:
+    """The entries under *key* in the model's answer."""
+    entries = _read_object(text).get(key)
+    return [e for e in entries if isinstance(e, dict)] if isinstance(entries, list) else []
+
+
+def set_aside(answer: str, sources: Sequence[LeadSource]) -> List[LeadSource]:
+    """The sources the researcher read and found to tell another story than
+    the headline's. They were gathered by the words of their titles, and the
+    parked Cybercabs of Dec 28 brought last week's first delivery with them."""
+    named = _read_object(answer).get("other_story")
+    numbers = {_int(n) for n in named} if isinstance(named, list) else set()
+    return [s for s in sources if s.number in numbers]
 
 
 # --- figures ----------------------------------------------------------------
@@ -1922,6 +1937,8 @@ class LeadRewrite:
     entries: List[dict] = field(default_factory=list)
     draft: Optional[LeadDraft] = None
     sources: List[LeadSource] = field(default_factory=list)
+    #: What the researcher read and found to tell another story.
+    aside: List[LeadSource] = field(default_factory=list)
     metrics: Dict[str, Any] = field(default_factory=dict)
 
 
@@ -2156,21 +2173,36 @@ def rewrite_lead(
     candidates = lead_candidates(item, articles, story, tokens)
     if fetch_more is not None and candidates:
         fetch_more(candidates)
-    sources = lead_sources(candidates)
-    out.sources = sources
-    total = sum(len(s.text) for s in sources)
-    out.metrics = {"lead_writer_sources": len(sources), "lead_writer_source_chars": total}
-    if total < MIN_TOTAL_CHARS:
-        out.reason = f"only {total} characters of reporting on the lead"
+
+    def _too_little() -> bool:
+        total = sum(len(s.text) for s in out.sources)
+        out.metrics.update(lead_writer_sources=len(out.sources), lead_writer_source_chars=total)
+        if total < MIN_TOTAL_CHARS:
+            out.reason = f"only {total} characters of reporting on the lead"
+        return total < MIN_TOTAL_CHARS
+
+    out.sources = lead_sources(candidates)
+    if _too_little():
         return out
     hook = hook_line(digest)
     if tokens is not None and len(tokens.tokens(hook) & tokens.tokens(item.headline)) < MIN_SHARED:
         hook = ""  # it opens the episode on another story
-    before = told_before([(notes or {}).get(id(a), "") for a in candidates])
+    found = research(research_prompt(
+        show_name=show_name, episode_date=episode_date, headline=item.headline,
+        sources=out.sources))
+    out.aside = set_aside(found, out.sources)
+    out.metrics["lead_writer_other_story"] = len(out.aside)
+    out.sources = sources = [s for s in out.sources if s not in out.aside]
+    if out.aside and _too_little():
+        return out
+    # The writer reads the articles too, so what was set aside is gone from
+    # its prompt with everything that was known by it.
+    gone = {s.number for s in out.aside}
+    gone_urls = {_norm_url(s.url) for s in out.aside}
+    before = told_before([(notes or {}).get(id(a), "") for a in candidates
+                          if _norm_url(str(a.get("url") or "")) not in gone_urls])
     facts, unfounded = check_facts(
-        parse_answer(research(research_prompt(
-            show_name=show_name, episode_date=episode_date, headline=item.headline,
-            sources=sources)), "facts"),
+        [f for f in parse_answer(found, "facts") if _int(f.get("source")) not in gone],
         sources, headline=item.headline, episode_date=episode_date)
     out.metrics["lead_writer_facts_found"] = len(facts)
     if len(facts) < MIN_SENTENCES:

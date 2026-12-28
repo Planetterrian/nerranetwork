@@ -3,14 +3,16 @@
 
 ``engine/lead_writer.py`` writes a flagship's lead story from every article
 the run holds on it: a researcher's facts first, then the story from the
-facts. This bench runs that step on sixteen days whose lead was carried by
-four or more outlets (SpaceX Daily and Tesla Shorts Time, Nov 28 - Dec 27
-2026, ``tests/fixtures/lead_bench_2026_12.json``) and prints, for each day:
-the item the show published, the pages read, the facts found, and per writer
-the new item sentence by sentence with the facts each stands on and the
-longest run of a source's own phrasing in it, what the checks removed and
-why, and the facts not told. Read the sentences against those facts and
-against the published item; the counts only say where to look.
+facts. This bench runs that step on past days of SpaceX Daily and Tesla
+Shorts Time (Nov 28 - Dec 28 2026, ``tests/fixtures/lead_bench_2026_12.json``):
+sixteen whose lead was carried by four or more outlets, and ten quiet ones,
+whose articles were matched to the item by title, so that some of them tell
+another story. It prints, for each day: the item the show published, the pages
+read, the facts found, and per writer the pieces set aside, the new item
+sentence by sentence with the facts each stands on and the longest run of a
+source's own phrasing in it, what the checks removed and why, and the facts
+not told. Read the sentences against those facts and against the published
+item; the counts only say where to look.
 
     python scripts/lead_bench.py                              # the shipped writer
     python scripts/lead_bench.py --days spacex:2026-12-24 --writers grok-4.3+notes,grok-4.6:low/grok-4.3
@@ -43,7 +45,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Callable, Dict, List, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -71,7 +73,10 @@ def window_headlines(show: str, date: str) -> List[str]:
     return [h for e in before[-WINDOW_EPISODES:] for h in e.get("headlines", [])]
 
 
-def story_of(day: dict) -> LeadStory:
+def story_of(day: dict) -> Optional[LeadStory]:
+    """The day's most-carried story; None on a quiet day."""
+    if not day["outlets"]:
+        return None
     arts = day["articles"]
     return LeadStory(seed=0, members=list(range(len(arts))), outlets=int(day["outlets"]),
                      member_articles=arts)
@@ -126,11 +131,12 @@ def report(day: dict, writers: List[str]) -> str:
     out: List[str] = []
     show, date = day["show"], day["date"]
     day = copy.deepcopy(day)
-    digest = (ROOT / day["digest"]).read_text(encoding="utf-8")
+    digest = day.get("digest_text") or (ROOT / day["digest"]).read_text(encoding="utf-8")
     item = lw.find_lead_item(digest)
     lw.read_more(day["articles"])
     tokens = StoryTokens(window_headlines(show, date))
-    out.append(f"\n=== {show} {date} | {day['outlets']} outlets in the listing | "
+    listed = f"{day['outlets']} outlets in the listing" if day["outlets"] else "a quiet day"
+    out.append(f"\n=== {show} {date} | {listed} | "
                f"{len(day['articles'])} articles on the story")
     out.append(f"--- published: {item.headline}")
     out.append(f"    ({len(item.body.split())} words, {lw._facts_in(item.body)} facts, "
@@ -164,7 +170,8 @@ def report(day: dict, writers: List[str]) -> str:
         results = list(pool.map(_write, writers))
     drafted = {pair_of(w)[0]: r for w, (_, r) in reversed(list(zip(writers, results)))
                if not isinstance(r, Exception) and r.draft}
-    for s in next(iter(drafted.values())).sources if drafted else ():
+    read = next((r for _, r in results if not isinstance(r, Exception)), None)
+    for s in sorted(read.sources + read.aside, key=lambda s: s.number) if read else ():
         out.append(f"    [{s.number}] {s.outlet} | {s.published} | {len(s.text)} characters"
                    f"{' | post' if s.post else ''} | {s.title[:90]}")
     for researcher in researchers:
@@ -188,6 +195,8 @@ def report(day: dict, writers: List[str]) -> str:
             f"{m.get('lead_writer_words_after', 0)} words, facts {m.get('lead_writer_facts_before', 0)}"
             f" -> {m.get('lead_writer_facts_after', 0)}, {m.get('lead_writer_outlets', 0)} outlets, "
             f"told {m.get('lead_writer_facts_told', 0)} of {m.get('lead_writer_facts_found', 0)} found")
+        for s in res.aside:
+            out.append(f"    set aside, another story: [{s.number}] {s.outlet} | {s.title[:90]}")
         if res.draft is None:
             continue
         for i, s in enumerate(res.draft.sentences, 1):

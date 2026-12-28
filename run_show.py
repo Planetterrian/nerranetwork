@@ -8538,6 +8538,8 @@ def _write_lead_item(x_thread, config, metrics, *, articles, story, tokens, note
         m.get("lead_writer_words_after", 0), m.get("lead_writer_outlets", 0),
         m.get("lead_writer_facts_told", 0), m.get("lead_writer_facts_found", 0),
         m.get("lead_writer_dropped", 0))
+    for s in result.aside:
+        logger.info("  set aside, another story: %s | %s", s.outlet, s.title[:120])
     for text, why in (result.draft.dropped if result.draft else []):
         logger.info("  removed (%s): %s", why, text[:240])
     # Read the two texts against each other: the counts only say where to look.

@@ -1000,6 +1000,66 @@ class TestTheSources:
         assert "Paragraph 100 " in next(iter(build_local_texts([art]).values()))
 
 
+class TestAnotherStory:
+    """The articles are gathered by the words of their titles. On Dec 28 a
+    lead on 200 parked Cybercabs brought the page on the first private
+    delivery with it, and the item told the two as one."""
+
+    CRANE = ("A 410-ton crane at Pier 4 in Norland passed its load test on Monday, the port said. "
+             "Rover crews had waited since the spring for it, and Harbor paid $6 million of its cost. "
+             "The port expects the first ship to be unloaded with it in March. ") * 3
+
+    def _with_the_crane(self):
+        arts = _articles()
+        arts[2].update(title="Norland rover crane passes its load test", full_text=self.CRANE,
+                       full_text_source="page")
+        return arts
+
+    def _answers(self, aside):
+        research, story = _answer(wrap="%s")
+        found = json.loads(research)
+        found["facts"].append({"n": 8, "kind": "detail", "source": 3, "weight": 3,
+                               "quote": "Harbor paid $6 million of its cost"})
+        told = json.loads(story)
+        told["story"].insert(3, {"text": "Harbor paid $6 million of the crane's cost.", "facts": [8]})
+        return json.dumps({"other_story": aside, **found}), json.dumps(told)
+
+    def _run(self, aside, arts=None, **kw):
+        from engine.lead_story import LeadStory
+        arts = arts or self._with_the_crane()
+        return _rewrite(self._answers(aside), arts=arts, story=LeadStory(
+            seed=0, members=[0, 1, 2], outlets=4, member_articles=arts), **kw)
+
+    @pytest.mark.parametrize("aside", [[3], ["3"]])
+    def test_its_piece_leaves_the_notes_the_articles_and_the_story(self, aside):
+        match = {"date": "2026-12-22", "headline": "Crane test nears", "times": 1}
+        arts = self._with_the_crane()
+        note = live_annotation_for(match, 6, "The Pier 4 crane was to be tested on Monday.")
+        res, calls = self._run(aside, arts, notes={id(arts[2]): note}, reads_articles=True)
+        assert "[3] Norland rover crane passes its load test" in calls[0]
+        assert res.rewritten and [s.number for s in res.aside] == [3]
+        assert "$6 million" not in calls[1] and "The Pier 4 crane was to be tested" not in calls[1]
+        assert "$6 million" not in res.new_text and "two.example/crane" not in res.digest.split("\n2. ")[0]
+        assert res.metrics["lead_writer_other_story"] == 1 and res.metrics["lead_writer_sources"] == 2
+
+    def test_a_piece_that_belongs_stays(self):
+        res, calls = self._run([])
+        assert "$6 million" in calls[1] and "$6 million" in res.new_text
+        assert res.aside == [] and res.metrics["lead_writer_other_story"] == 0
+
+    def test_an_item_left_with_one_short_post_stays(self):
+        arts = self._with_the_crane()
+        post = dict(arts[0], source_kind="x_post", full_text=FIRST[:600])
+        res, calls = self._run([2, 3], [post, *arts[1:]])
+        assert len(calls) == 1 and not res.rewritten
+        assert res.reason == "only 600 characters of reporting on the lead"
+        assert res.digest == DIGEST
+
+    @pytest.mark.parametrize("found", ["", "[1]", '{"other_story": 2}', '{"other_story": [{"n": 1}, null]}'])
+    def test_an_answer_of_another_shape_sets_nothing_aside(self, found):
+        assert lw.set_aside(found, _sources()) == []
+
+
 class TestASecondDraft:
     """The writer hears once what was wrong; the better draft is used."""
 
@@ -1134,7 +1194,8 @@ class TestThePrompts:
                                       sources=_sources())
         write = lw.writer_prompt(show_name="Orbit Daily", episode_date=DAY, headline="H", hook="",
                                  facts=_facts())
-        shapes = ('{"facts": [{"n": 1, "kind": "", "source": 1, "quote": "", "note": "", "weight": 3}]}',
+        shapes = ('{"other_story": [], "facts": [{"n": 1, "kind": "", "source": 1, "quote": "", '
+                  '"note": "", "weight": 3}]}',
                   '{"plan": [{"asks": "", "notes": [1]}], "story": [{"text": "", "facts": [1]}]}')
         for prompt, shape in zip((research, write), shapes):
             assert shape in prompt and "{" not in prompt.replace(shape, "")

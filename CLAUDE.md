@@ -1620,10 +1620,7 @@ defects they proved in code were fixed the same day. Rules that bind:
   then `default`), never the English show page.
 - **The daily audit reads the prose** (`*_reader.txt`), lists the digest's own
   publishers and item titles as real names, defines REPETITIVE as restatement
-  and INCOHERENT as referent-less, and reads 24,000 characters: 12 of 75
-  INCOHERENT criticals in 16 days had named a pronunciation spelling,
-  `shattered.io` or Musk's cluster names, and 17 of a week's 113 scripts were
-  scored on an excerpt.
+  and INCOHERENT as referent-less, and reads 24,000 characters.
 - **A show still on `on_failure: strip` renders every claim "malformed"** on
   `claims.html` (its policy-2 sidecar carries no per-entry status). No show
   pins strip now (Peptides and Longevity moved to flag), and
