@@ -128,9 +128,18 @@ class TestWhatIsAdded:
         done = _complete(COURT, digest=bare)
         assert done.digest == bare and [s.left for s in done.left] == ["no page of it opens"]
 
-    def test_the_most_a_run_may_add(self):
+    def test_the_most_a_run_may_add(self, monkeypatch):
+        monkeypatch.setattr(ms, "FEWEST_STORIES", 4)
         done = _complete(MISSED, COURT, most=1)
         assert len(done.items) == 1 and [s.left for s in done.left] == ["enough stories"]
+
+    def test_a_thin_digest_takes_as_many_as_it_lacks(self):
+        # SpaceX Ep206, Dec 28: three stories told of 38 articles.
+        asked = []
+        done = _complete(MISSED, COURT, most=1, asked=asked)
+        assert len(done.items) == 1 and len(done.short) == 1
+        assert f"holds up to {ms.FEWEST_STORIES - 3} stories" in asked[0]
+        assert not _complete(MISSED, most=0).items, "0 is off"
 
     def test_nothing_missing_changes_nothing(self):
         assert _complete().digest == DIGEST

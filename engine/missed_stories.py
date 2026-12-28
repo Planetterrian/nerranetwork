@@ -18,8 +18,10 @@ sentence long, and the next step writes it from that page like every other item
 Also Today.
 
 Opt-in per show (``missed_stories: <the most stories a run may add>``); 0 is
-byte-identical. Like the steps after it, it needs a script that is written
-after the digest. ⚠️ AUDIO: the script tells what the digest carries.
+byte-identical. A digest that numbers fewer than :data:`FEWEST_STORIES` takes
+as many more as it lacks: SpaceX Ep206 told three of the day's 38 articles.
+Like the steps after it, it needs a script that is written after the digest.
+⚠️ AUDIO: the script tells what the digest carries.
 """
 from __future__ import annotations
 
@@ -44,6 +46,8 @@ MOST_RECENT = 220
 PAGES = 2
 #: Seconds the whole step may take.
 MISSED_DEADLINE_S = 90.0
+#: Numbered stories a news episode should have when the day gives them.
+FEWEST_STORIES = 8
 #: Also Today is a list to the ear beyond this many (``also_today.txt``).
 MOST_SHORT = 5
 
@@ -199,14 +203,15 @@ def complete(
     most: int,
     recent: Sequence[str] = (),
 ) -> Completed:
-    """*digest* with the stories it left out, at most *most* of them. *ask*
-    takes the prompt and returns the answer's text; *fetch_more* reads the
-    pages of a story's articles in place."""
+    """*digest* with the stories it left out, at most *most* of them, or as
+    many as a thin one lacks. *ask* takes the prompt and returns the answer's
+    text; *fetch_more* reads the pages of a story's articles in place."""
     out = Completed(digest=digest)
     listed = [a for a in articles if not lw._is_post(a) and a.get("url")]
     names = news_sections(digest)
     if not (listed and names and most > 0):
         return out
+    most = max(most, FEWEST_STORIES - sum(1 for _ in lw.numbered_items(digest)))
     stories = named(
         ask(prompt(show_name=show_name, beat=beat, episode_date=episode_date, told=told_lines(digest),
                    recent=recent, articles=listed, names=names, most=most)),

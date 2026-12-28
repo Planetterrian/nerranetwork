@@ -12687,6 +12687,159 @@ experiments:
       window with lead-writer-2026-12-28 and flagship-lead-depth-2026-12-28,
       so a move in the Repetitive flag belongs to all three together. Guards
       tests/test_item_writer_2026_12_28.py. ⚠️ AUDIO.
+  - id: spacex-lists-its-day-2026-12-28
+    title: "SpaceX's digest lists the day's stories, and the pages behind them tell them"
+    area: shows
+    shipped: 2026-12-28
+    readout: 2027-01-12
+    status: reading
+    metric: null
+    criteria: >
+      Read over the 14 days from the first slate on this change. HIT when the
+      median SpaceX digest numbers at least 9 stories and tells at least 5 of
+      them in 60 words or more, AND the median script stays at or under 1,500
+      spoken words with none over 1,700, AND the audit's Repetitive flag is no
+      more frequent than on Dec 14-27 (10 of 14), AND no episode is lost.
+      MISS when the median digest still tells 3 stories or fewer in 60 words
+      or more, or an episode is lost to it. Else INCONCLUSIVE.
+    baseline: >
+      As aired, Nov 28 - Dec 27 (30 SpaceX digests): a median of 8 numbered
+      items, 2 of them in 60 words or more. The rehearsal on the brief (run
+      52271919993, Dec 28's news): 6 stories told in 110 to 201 words, where
+      the merged version gave 3 that room on the same news.
+    readout_plan: >
+      The numbered items of digests/spacex/SpaceX_Daily_Ep*.md and the words
+      of each (engine.lead_writer.numbered_items), item_writer_tried and
+      item_writer_rewritten, and podcast_script_word_count from
+      digests/spacex/metrics_ep*.json; the Repetitive flag from
+      api/editorial_score_history.json. Listen to one episode for whether its
+      middle drags.
+    notes: >
+      Review docs/reviews/flagship_depth_review_2026_12_28.md, "What the
+      digest leaves out". Asked for lists and lengths in one answer, the
+      digest call told a few stories well and gave the rest a bold line. It
+      now names every story with an article behind it (up to eight in Top
+      News, the AI ones in AI & Compute), one or two sentences each, and
+      engine/item_writer.py writes up to twelve of them from their pages
+      (item_writer 12, was 8). It shares its window with
+      item-writer-2026-12-28 and missed-stories-2026-12-28, so a move in the
+      Repetitive flag belongs to all of them together. ⚠️ AUDIO.
+  - id: missed-stories-2026-12-28
+    title: "SpaceX and Tesla: a second reader names the day's stories the digest left out"
+    area: shows
+    shipped: 2026-12-28
+    readout: 2027-01-12
+    status: reading
+    metric: null
+    criteria: >
+      Read over the 14 days from the first slate on this change. HIT when, on
+      both shows, the step added an item or an Also Today sentence on at least
+      half of the days (missed_stories_added plus missed_stories_short), AND
+      a reading of every added story finds at least two in three worth their
+      place, AND none of them tells again what another item of the episode
+      tells, AND no factual error the daily audit quotes stands in one, AND no
+      episode is lost to the step. MISS when half of the added stories were
+      not worth telling, or two of them repeated an item, or two such errors
+      aired. Else INCONCLUSIVE.
+    baseline: >
+      Twelve past days on the bench (Dec 16 - 27, run 52276661749): 13 stories
+      added as items and 8 as a sentence, on ten of the twelve days, about
+      three in five plainly worth telling (Germany's Assisted Driving rollout,
+      a highway patrol officer killed, $250 billion of Nvidia chips); $0.02
+      and 11 to 27 s a day. Read by hand, the published digests of those days
+      had left out a story with an article behind it on nearly every one.
+    readout_plan: >
+      missed_stories_named, missed_stories_added and missed_stories_short from
+      digests/spacex/metrics_ep*.json and
+      digests/tesla_shorts_time/metrics_ep*.json; the run log prints each
+      story it took and each it left ("Missed stories:"); quoted errors and
+      the Repetitive flag from api/editorial_score_history.json.
+    notes: >
+      Review docs/reviews/flagship_depth_review_2026_12_28.md, "What the
+      digest leaves out". engine/missed_stories.py (missed_stories 3 on
+      spacex, 2 on tesla) runs after the digest is final and before the lead's
+      step: one call reads the listed articles beside the digest and names
+      what it does not tell; code checks each name and figure of the sentence
+      against its article and that no item and no recent headline tells it; a
+      story whose page opens becomes an item, which engine/item_writer.py then
+      tells. Bench: Actions "Missed stories bench". Guards
+      tests/test_missed_stories_2026_12_28.py. ⚠️ AUDIO.
+  - id: essay-writer-2026-12-28
+    title: "SpaceX and Tesla: the closing essay is explained from pages on its subject"
+    area: shows
+    shipped: 2026-12-28
+    readout: 2027-01-12
+    status: reading
+    metric: null
+    criteria: >
+      Read over the 14 days from the first slate on this change. HIT when, on
+      both shows, the essay was written again on at least 11 of 14 days
+      (essay_writer_rewritten), no two essays of the window explain one
+      thing, the median deep_dive_contains_body_item is at most 0.3, the audit
+      quotes an essay in at most 2 of a show's Repetitive flags, AND no
+      factual error it quotes stands in an essay. MISS when the old essay
+      stayed on half of the days, or a subject came twice, or two such errors
+      aired. Else INCONCLUSIVE. A MISS turns essay_writer off and
+      deep_dive_claims_item back on for Tesla; a HIT retires
+      engine/deep_dive_claim.py, which no show uses while this one is on.
+    baseline: >
+      The 60 essays of Nov 28 - Dec 27: one was built on an article the run
+      had read, six name a source, about 15 of the month's 37 Repetitive
+      flags quote one, and SpaceX explained the tower catch on five days
+      (Nov 28, Nov 30, Dec 16, 24 and 27) because neither show had kept its
+      essays' subjects on record. Medians of 145 words (SpaceX) and 217
+      (Tesla). The bench, twelve past days (run 52278477010): all twelve
+      written, 100 to 209 words from 1 to 5 outlets, a median of 91 s and
+      $0.065.
+    readout_plan: >
+      essay_writer_rewritten, essay_writer_reason, essay_writer_questions,
+      essay_writer_sources, essay_writer_words_before,
+      essay_writer_words_after, essay_writer_facts_before,
+      essay_writer_facts_after, essay_writer_outlets, essay_writer_misread and
+      deep_dive_contains_body_item from digests/spacex/metrics_ep*.json and
+      digests/tesla_shorts_time/metrics_ep*.json; quoted sentences from
+      api/editorial_score_history.json; the run log prints the question, the
+      pages and what was refused. Listen to one essay per show: can you say
+      afterwards how the thing works?
+    notes: >
+      Review docs/reviews/flagship_depth_review_2026_12_28.md, "The closing
+      essay". engine/essay_writer.py runs last, when it is known what the
+      episode tells: three questions a listener is left with, a web search for
+      pages that explain the first (then the second, then the third), one
+      writer who reads them and explains the answer or says they do not hold
+      it, the lead's checker and code checks. Three versions with a
+      researcher's notes in between were true and unlistenable, and the
+      writer's calls at medium effort all timed out: do not go back to either.
+      engine/content_tracker.py now knows an untitled essay by its first
+      sentence. Bench: Actions "Essay writer bench". Guards
+      tests/test_essay_writer_2026_12_28.py. ⚠️ AUDIO.
+  - id: map-names-its-segments-2026-12-28
+    title: "The map names a segment only when its name is said aloud later"
+    area: shows
+    shipped: 2026-12-28
+    readout: 2027-01-12
+    status: reading
+    metric: null
+    criteria: >
+      Read over the 14 days from the first slate on this change, on the news
+      shows whose script opens with a map. HIT when at most one in ten
+      segment names a map speaks is never spoken again in its script. MISS
+      when more than four in ten are not. Else INCONCLUSIVE.
+    baseline: >
+      Dec 14 - 27, all news shows: the maps named 90 segments, and 64 of those
+      names were never said again ("then the Counterpoint", "a First
+      Principles essay"), because the scripts are told not to announce a
+      segment.
+    readout_plan: >
+      The map is the sentence after the identity line of
+      digests/*/*_Ep*_tts.txt. Take the segment names of the show's own
+      digest headings that it speaks and look for each in the rest of the
+      script.
+    notes: >
+      Review docs/reviews/flagship_depth_review_2026_12_28.md. engine/intros.py
+      (_NEWS_MAP), every news show. SpaceX's brief also says that the
+      Counterpoint's name is never spoken: its first rehearsal still listed
+      it. Guards tests/test_intros.py. ⚠️ AUDIO.
   - id: render-grade-mask-2026-12-28
     title: "The video grade's vignette drawn as a mask: the same picture in about a quarter less render time"
     area: efficiency

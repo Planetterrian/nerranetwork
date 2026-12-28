@@ -473,8 +473,12 @@ llm:
   # floor is a thin-day tripwire at about the 25th percentile of the last 14
   # first drafts (850-1,953 words, median 1,128), so it fires on about 3 of 14 days instead of
   # 12 of 14. The skip floor is unchanged. ⚠️ AUDIO: most days ship shorter.
+  # Dec 28 2026: OFF, as on SpaceX. It fired on 7 of 16 days, and an item it
+  # lengthens is out of the item writer's reach, which writes the short ones
+  # from their own pages; the stories a thin digest lacks come from the second
+  # reader (missed_stories).
   min_digest_words: 1000
-  digest_expand_below_target: true
+  digest_expand_below_target: false
   # Oct 14 2026: one pass left the digest 4-23% under its floor on the
   # first slate (Ep634 1,231 / 1,600; Ep222 1,159 / 1,400); a second pass
   # runs only while it is still under 90% of the floor.

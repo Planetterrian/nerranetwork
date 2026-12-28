@@ -341,6 +341,7 @@ class TestTheRun:
     class _Config:
         name = "Orbit Daily"
         slug = "orbit"
+        exclude_sources = ["farm.example"]
 
     @pytest.fixture
     def run(self, monkeypatch, tmp_path):
@@ -367,7 +368,9 @@ class TestTheRun:
         monkeypatch.setattr(generator, "_call_grok", _call)
         monkeypatch.setattr(generator, "peek_combined_script", lambda: None)
         monkeypatch.setattr(run_show, "_pipeline_budget_remaining", lambda: 3600.0)
-        monkeypatch.setattr(ew, "search_pages", lambda q, w: _found())
+        monkeypatch.setattr(ew, "search_pages", lambda q, w: [
+            {"title": "How cranes stand", "source_name": "A farm", "url": "https://www.farm.example/cranes", "page": PAGE},
+            *_found()])
         monkeypatch.setattr(ew, "read_pages", lambda pages, _q, _w: _read(pages))
         monkeypatch.setattr(claims, "peek_stashed_claims", lambda: stash["claims"])
         monkeypatch.setattr(claims, "restore_stashed_claims", lambda c: stash.update(claims=c))
@@ -399,6 +402,7 @@ class TestTheRun:
         from engine.claims import build_local_texts, normalize_source_url
         copy = build_local_texts(pages)[normalize_source_url("https://harbor.example/cranes")]
         assert TOLD[-1][0] in copy, "the claims gate reads the page the run read"
+        assert "farm.example" not in digest + json.dumps(pages), "a site the show never cites"
 
     @pytest.mark.parametrize("failing, reason", [
         ("the search", "only 0 characters that explain it"), ("the calls", "error: RuntimeError"),

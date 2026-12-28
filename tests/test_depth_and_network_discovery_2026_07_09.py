@@ -39,7 +39,11 @@ class TestDigestExpandPilots:
             (SHOWS / f"{slug}.yaml").read_text(encoding="utf-8")
         ) or {}
         llm = data.get("llm") or {}
-        assert llm.get("digest_expand_below_target") is True, slug
+        # Dec 28 2026: where the items are written from their own pages
+        # (engine/item_writer.py), lengthening them in the digest call takes
+        # them out of its reach, and a second reader adds the missing stories.
+        written_later = bool(data.get("item_writer") and data.get("missed_stories"))
+        assert llm.get("digest_expand_below_target") is not written_later, slug
         assert llm.get("min_digest_words") == floor, slug
 
     @pytest.mark.parametrize("slug", list(_DEPTH_PILOTS))

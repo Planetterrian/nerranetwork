@@ -275,7 +275,9 @@ class TestTheOldItemStays:
     def test_a_story_that_left_its_headline(self):
         # Bench, Nov 30: the item was one bank's upgrade; its articles told the merger.
         digest = DIGEST.replace("1. **Harbor caps rover speeds in Norland**",
-                                "1. **Brokerage upgrades Harbor shares, lifts price target on depot sales**")
+                                "1. **Brokerage upgrades Harbor shares, lifts price target on depot sales**").replace(
+            "Harbor said it limits rovers in Norland to 80 miles per hour. The letter",
+            "Ostby Securities raised its price target for the shares from 40 to 55 crowns. The letter")
         res, _ = _rewrite(digest=digest)
         assert not res.rewritten and res.digest == digest
         assert res.reason == "it no longer tells its headline"
@@ -683,6 +685,13 @@ class TestTheYear:
         assert lw.drop_year(text, DAY) == out
 
 
+class TestHouseCapitals:
+    def test_a_spoken_abbreviation_is_not_a_name(self):
+        # Item bench 5, Dec 21: a British outlet's "Nasa" went on through the notes.
+        assert lw.house_capitals("Nasa and Esa told Nato that Nasa’s crew, Nasal spray aside, is well.") == (
+            "NASA and ESA told NATO that NASA’s crew, Nasal spray aside, is well.")
+
+
 class TestANameInTheWrongPlace:
     """Bench 3, Dec 21: a launch abandoned in Texas was told at Florida's Pad 39A,
     which the articles name for something else."""
@@ -749,6 +758,17 @@ class TestALengthOfTime:
                           self.SPACE)[0] == ""
         assert lw.uncount("The booster can come down on the droneship as early as six minutes after liftoff.",
                           self.SPACE)[0] == "The booster can come down on the droneship."
+
+    def test_a_range_goes_whole_and_takes_its_preposition_along(self):
+        # Essay bench 4, Dec 20: "glows for 5 to 12 minutes before it fades" came back as "for 5 to."
+        sky = [lw.LeadSource(1, "Sky", "A spiral", "https://sky.example/a",
+                             "The cloud can hang there from 5 to 12 minutes after the burn ends.", DAY)]
+        assert lw.uncount("The bright spiral hangs in the evening sky for 5 to 12 minutes before it fades.", sky) == (
+            "The bright spiral hangs in the evening sky.", "5 to 12 minutes before it fades")
+        assert lw.uncount("The bright spiral hangs in the evening sky for about 5-12 minutes before sunrise.", sky)[
+            0] == "The bright spiral hangs in the evening sky."
+        assert lw.uncount("The booster landed on the droneship in the Pacific Ocean within six minutes after liftoff.",
+                          self.SPACE)[0] == "The booster landed on the droneship in the Pacific Ocean."
 
     def test_ahead_is_before_what_the_sentence_is_about(self):
         # Bench, Dec 26: "Warmup can start as far as, stays on 20 minutes past that time".
@@ -1341,6 +1361,20 @@ class TestASecondDraft:
         # Dec 19: what the headline counts is part of its news, the year is not.
         told = "On Monday five men opened fire on the car. It took 13 shots, and the daughter was unhurt."
         assert lw.headline_told("Car stops 13 bullets in 2026, daughter unhurt", told) == 4 / 6
+
+    def test_a_headline_in_other_words_than_its_own_item(self):
+        # Rehearsal, Dec 28: "FSD Railroad Crossing Behavior to Improve" over an item on railway
+        # crossings; benches 16 to 20: "10,000 annual launches", told as launches per year.
+        headline = "Harbor units' annual outage behavior to improve"
+        old = "Harbor said the units go dark too readily at tunnels and that a repair is on its way. It gave no date."
+        draft = lw.LeadDraft(sentences=[lw.LeadSentence(
+            "On Sunday a Harbor engineer wrote that its rovers go dark far too readily near tunnels, and that a "
+            "repair is under test.", [])])
+        assert lw.headline_told(headline, draft.text) < lw.MIN_HEADLINE_TOLD
+        assert not lw.tells_headline(draft, headline)
+        assert lw.tells_headline(draft, headline, old)
+        other = "Ostby Securities raised its price target for Harbor from 40 to 55 crowns."
+        assert not lw.tells_headline(draft, headline, other)
 
     @pytest.mark.parametrize("headline, title, kind, told", [
         ("Rover back on top in race to be the coast's best-seller", None, "event", True),

@@ -8688,18 +8688,26 @@ def _write_essay(x_thread, config, metrics, *, articles, tokens, content_tracker
         from engine import claims as claims_mod
         from engine import essay_writer as ew
         from engine import lead_writer as lw
+        from engine.utils import (
+            drop_excluded_titles, exclude_sources_for, exclude_title_patterns_for)
 
         no = _why_not_rewritten(ew.ESSAY_DEADLINE_S)
         if no:
             logger.warning("Essay writer: the essay stays (%s)", no)
             metrics.record("essay_writer_reason", no)
             return x_thread, []
+
+        def _search(question, words):
+            found = _call_with_deadline(lambda: ew.search_pages(question, words), ew.SEARCH_DEADLINE_S)
+            kept, _n = drop_excluded_titles(
+                found, exclude_title_patterns_for(config), sources=exclude_sources_for(config))
+            return kept
+
         result = ew.rewrite_essay(
             x_thread, show_name=config.name, episode_date=episode_date, articles=articles,
             tokens=tokens, recent=content_tracker.get_recent_deep_dive_topics(
                 max_items=ew.RECENT, before=episode_date.isoformat()),
-            search=lambda question, words: _call_with_deadline(
-                lambda: ew.search_pages(question, words), ew.SEARCH_DEADLINE_S),
+            search=_search,
             read=ew.read_pages, **_story_askers(metrics, tracker, ew.ESSAY_DEADLINE_S, "essay"))
     except Exception as exc:  # noqa: BLE001 — the essay the digest wrote still ships
         logger.warning("Essay writer failed (non-fatal): %s", exc)
