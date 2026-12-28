@@ -69,7 +69,7 @@ class TestTheShowsOwnLine:
          "Это Tesla Shorts Time, выпуск 708. Европа меняет"),
         ("Эта Тесла short-stime выпуска 704. Продажи",
          "Это «Тесла Шортс Тайм», выпуск семьсот четвёртый.\n\nПродажи", "ru",
-         "Это Tesla Shorts Time выпуск 704. Продажи"),
+         "Это Tesla Shorts Time, выпуск 704. Продажи"),
         ("Это SpaceX Daily, выпуск 200 второй. Старт",
          "Это «Спейс-Экс Дейли», выпуск двести второй.\n\nСтарт", "ru",
          "Это SpaceX Daily, выпуск 202. Старт"),
@@ -78,7 +78,7 @@ class TestTheShowsOwnLine:
          "Это Planetterrian Daily, выпуск 287. Новый"),
         ("Ici Space XDaily, épisode 188. Une fusée",
          "Ici Space X Daily, épisode cent quatre-vingt-dix-huit.\n\nDes fusées", "fr",
-         "Ici SpaceX Daily, épisode 198. Une fusée"),
+         "Ici SpaceX Daily, épisode 198. Des fusées"),
         ("Ici Tesla Shortstime, épisode 684. Des",
          "Ici Tesla Shorts Time, épisode six cent quatre-vingt-quatre.\n\nDes", "fr",
          "Ici Tesla Shorts Time, épisode 684. Des"),
@@ -136,6 +136,7 @@ class TestRussianNumbers:
         ("сто девять тысяч девятьсот девяносто", 109990),
         ("тысяча", 1000), ("семнадцать", 17), ("сорока девяти", 49),
         ("пять двадцать", None), ("тысяча тысяча", None), ("девятнадцать два", None),
+        ("две тысячи двадцать восьмом", 2028), ("четырьмястами", 400), ("пять десятых", None),
     ])
     def test_value(self, words, value):
         assert russian_number_value(words.split()) == value
@@ -145,14 +146,71 @@ class TestRussianNumbers:
          "уже за 29 990 долларов"),
         ("всего 18 миллионов лет", "всего семнадцать миллионов лет", "всего 17 миллионов лет"),
         ("на протяжении 40-9 лет", "на протяжении сорока девяти лет", "на протяжении 49 лет"),
-        # Ordinals, decimals and joined words are not read, so nothing changes.
+        ("более 700 тысячамен уже", "более семисот тысяч имён уже", "более 700 тысяч имён уже"),
+        # Dec 28 2026: one Russian episode in three gave a year of the news wrong.
+        ("запуск в 2008 году", "запуск в две тысячи двадцать восьмом году", "запуск в 2028 году"),
+        ("с 2007-го строят", "с две тысячи двадцать седьмого строят", "с 2027-го строят"),
+        ("всего 60-50 тонн", "всего шестистах пятидесяти тонн", "всего 650 тонн"),
+        ("ещё 24-1272 звёздам", "ещё двадцати четырём тысячам двумстам семидесяти двум звёздам",
+         "ещё 24 272 звёздам"),
+        ("около 70 млрд долларов", "около семь десятых миллиарда долларов", "около 0,7 млрд долларов"),
+        ("в двух целых 50-х процента", "в двух целых пяти десятых процента",
+         "в двух целых пяти десятых процента"),
+        ("скорость 8,847 км", "скорость восемь тысяч восемьсот сорок семь км", "скорость 8847 км"),
+        ("выросла на 49%, до", "выросла на ноль целых сорок девять сотых процента, до",
+         "выросла на 0,49%, до"),
+        ("на площадке 39A. Апирации с", "на площадке тридцать девять А. Операции с",
+         "на площадке 39A. Операции с"),
+        # Right as it was heard, or two numbers side by side.
+        ("группа 31-2 летит", "группа тридцать один-два летит", "группа 31-2 летит"),
+        ("версия 2.26.42.3 и новее", "версия две тысячи двадцать шесть точка сорок два точка три и новее",
+         "версия 2.26.42.3 и новее"),
+        ("в 23,47 по", "в двадцать три часа сорок семь по", "в 23,47 по"),
+        ("в 10-44 утра", "в десять сорок четыре утра", "в 10-44 утра"),
+        ("на 70-90% выше", "на семьдесят девяносто процентов выше", "на 70-90% выше"),
+        ("по 144.76, выше", "по сто сорок четыре доллара семьдесят шесть центов, выше", "по 144.76, выше"),
         ("декабря 1970 года", "декабря тысяча девятьсот семидесятого года", "декабря 1970 года"),
         ("в 2036 году", "в две тысячи тридцать шестом году", "в 2036 году"),
         ("смещение 3,74 внутри", "смещение три целых семьдесят четыре сотых внутри", "смещение 3,74 внутри"),
-        ("более 700 тысячамен уже", "более семисот тысяч имён уже", "более 700 тысячамен уже"),
     ])
     def test_on_screen(self, heard, script, want):
         assert _fix(heard, script, "ru") == want
+
+
+class TestADubIsItsScriptReadAloud:
+    """Dec 28 2026: in 200 dubs of December some ten Russian and sixteen French
+    words an episode were still not the ones the voice had read."""
+
+    @pytest.mark.parametrize("heard,script,lang,want", [
+        ("нейроны. Уживотных получивших", "нейроны. У животных, получивших", "ru",
+         "нейроны. У животных получивших"),
+        ("измерения. Острономы нашли", "измерения. Астрономы нашли", "ru", "измерения. Астрономы нашли"),
+        ("это люди, они машины решают", "это люди, а не машины, решают", "ru",
+         "это люди, а не машины решают"),
+        ("после инсульта у Мышей лучше", "после инсульта у мышей лучше", "ru",
+         "после инсульта у мышей лучше"),
+        ("расширить доступ Киберкабу и", "расширить доступ к Киберкабу и", "ru",
+         "расширить доступ к Киберкабу и"),
+        ("les net charge par ciel ici", "les nettes charges partielles ici", "fr",
+         "les nettes charges partielles ici"),
+        ("dans la vie de la vie. Ensuite", "dans des tunnels de lave vides. Ensuite", "fr",
+         "dans des tunnels de lave vides. Ensuite"),
+        ("Ces les changements restent", "Ces changements restent", "fr", "Ces changements restent"),
+        ("les protéines en des nucléoles", "les protéines en forme. Des nucléoles", "fr",
+         "les protéines en forme des nucléoles"),
+        # What is written shorter than it is said, or in Latin letters, stays.
+        ("le Dr. Martin et", "le docteur Martin et", "fr", "le Dr. Martin et"),
+        ("Iris II, la", "Iris deux, la", "fr", "Iris II, la"),
+        ("сообщил Universe Today вчера", "сообщил Юниверс тудей вчера", "ru",
+         "сообщил Universe Today вчера"),
+        ("на 5 км выше", "на пять километров выше", "ru", "на 5 км выше"),
+    ])
+    def test_what_is_shown(self, heard, script, lang, want):
+        assert _fix(heard, script, lang) == want
+
+    def test_a_passage_the_script_does_not_have_stays(self):
+        heard = "и последнее слово этот голос создан искусственным интеллектом для вас сегодня же и всё"
+        assert _fix(heard, "и последнее слово и всё", "ru") == heard
 
 
 class TestFrenchNumbersThatGoOn:

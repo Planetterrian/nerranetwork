@@ -162,9 +162,10 @@ class TestNamesWithANumberOrAShapeOfTheirOwn:
     def test_what_only_looks_different_stays(self, heard, script):
         assert ct.correct_words(heard, script)[0] == heard
 
-    def test_a_dub_is_left_to_its_own_rules(self):
+    def test_a_figure_in_a_dub_is_left_to_its_own_rules(self):
         heard = ["avec", " chat", " GPT", " et", " Quen", " 3"]
-        assert ct.correct_words(heard, "avec ChatGPT et Qwen3", "fr")[0] == heard
+        assert ct.correct_words(heard, "avec ChatGPT et Qwen3", "fr")[0] == [
+            "avec", " ChatGPT", "", " et", " Quen", " 3"]
 
     def test_a_dub_gets_its_capitals_back_on_names_alone(self):
         """A word the script writes both ways keeps the way it was heard, and

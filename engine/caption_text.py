@@ -45,6 +45,7 @@ import unicodedata
 from typing import List, Optional, Sequence, Tuple
 
 from engine.same_sounds import alike, is_lesson, lay_over
+from engine.spoken_numbers import is_whole_part, russian_number, russian_number_value
 
 MAX_RUN = 4
 # Letters are any script's letters: an ASCII-only class split "Montréal" into
@@ -93,7 +94,7 @@ def _signs_and_gaps(script: str) -> Tuple[List[str], List[bool]]:
     and whether nothing but a space parts it from the one before."""
     signed, apart, end = [], [], 0
     for m in _TOKEN.finditer(script or ""):
-        sign = re.match(r"[\"'”’)]*([.,;:!?…]?)", script[m.end():m.end() + 6])
+        sign = re.match(r"[\"'”’)»]*([.,;:!?…]?)", script[m.end():m.end() + 6])
         signed.append(m.group() + sign.group(1))
         apart.append(script[end:m.start()].isspace())
         end = m.end()
@@ -160,13 +161,13 @@ def _same_number_in_a_name(ws: Sequence[str], ss: Sequence[str]) -> bool:
 
 
 def _takes_script(ws: Sequence[str], ss: Sequence[str],
-                  initial: Sequence[bool], dub: bool = False) -> bool:
+                  initial: Sequence[bool]) -> bool:
     if not ws or not ss or len(ws) > MAX_RUN or len(ss) > MAX_RUN:
         return False
     if len(_norm("".join(ss))) < 2:
         return False   # one letter is never worth a swap ("-wide" / "Y")
     if (any(re.search(r"\d", t) for t in list(ws) + list(ss))
-            and (dub or not _same_number_in_a_name(ws, ss))):
+            and not _same_number_in_a_name(ws, ss)):
         return False
     if _letter_run(ss):
         return False
@@ -188,6 +189,8 @@ _SMALL_WORDS = frozenset(
     "were what when where which who why will with yes you your".split())
 #: "U.S.", "J.D.", "U.S.-led": Whisper and the scripts write these both ways.
 _DOTTED = re.compile(r"(?:[^\W\d_]\.)+[^\W\d_]?(?:[-'][\w'-]+)?")
+#: "gp3a", "io2", "B1088": a maker's code is a name with no capital needed.
+_CODE = re.compile(r"[^\W\d_]+-?\d[\w.-]*")
 
 
 def _plain(text: str) -> str:
@@ -211,7 +214,8 @@ def _lost_shape(ws: Sequence[str], ss: Sequence[str],
         return False
     if _norm("".join(ws)) != _norm("".join(ss)) or _letter_run(ss):
         return False
-    if not any(_is_name(t, f) for t, f in zip(ss, initial)):
+    code = any(map(_CODE.fullmatch, ss))
+    if not code and not any(_is_name(t, f) for t, f in zip(ss, initial)):
         return False
     from engine.captions import join_split_text
     heard = _plain(join_split_text(" ".join(ws)).strip(_TRAIL + _LEAD))
@@ -220,7 +224,9 @@ def _lost_shape(ws: Sequence[str], ss: Sequence[str],
         return False
     if _DOTTED.fullmatch(heard) or _DOTTED.fullmatch(shown):
         return False
-    return (heard.lower() != shown.lower() or bool(_INNER_CAPITAL.search(shown))
+    if code and shown.islower() and heard[:2].istitle() and heard[1:2].isalpha():
+        return False   # "Gemini 4 Pro" reads better than the script's gemini-4-pro
+    return (code or heard.lower() != shown.lower() or bool(_INNER_CAPITAL.search(shown))
             or _lost_capital(heard, shown))
 
 
@@ -240,18 +246,14 @@ def _own_sign(before: str, heard: str, written: str, apart: bool) -> bool:
             and not re.search(r"[.!?:…]\W*$", before))
 
 
-def _sounds_like(ws: Sequence[str], ss: Sequence[str], dub: bool = False) -> bool:
+def _sounds_like(ws: Sequence[str], ss: Sequence[str]) -> bool:
     """The script's words, heard as others that sound the same. A figure stays
-    Whisper's, a hyphen is no reason to swap, and a dub's script is trusted for
-    plain words only: it writes a name or a number for the voice."""
+    Whisper's, and a hyphen is no reason to swap."""
     from engine.captions import join_split_text
 
     heard, shown = join_split_text(" ".join(ws)).strip(_TRAIL + _LEAD), " ".join(ss)
     if (re.search(r"\d", heard + shown) or _letter_run(ss) or not alike(ws, ss)
             or _DOTTED.fullmatch(heard) or _DOTTED.fullmatch(shown)):
-        return False
-    if dub and not all(re.fullmatch(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", t)
-                       and t == t.lower() for t in ss):
         return False
     a, b = _norm(heard), _norm(shown)
     if a == b:
@@ -460,14 +462,15 @@ def _letters_joined(words: List[str], swaps: List[Tuple[str, str]]) -> None:
 _SPOKEN_ADDRESS = re.compile(
     r"(?<![\w-])([\w-]+) (?:точка|point) (ком|орг|com|org|net|ca|io|ai|fr)(?![\w-])",
     re.IGNORECASE)
-_RU_HOSTS = {"физ": "Phys", "икс": "x", "спейс": "Space", "спэйс": "Space",
+_RU_HOSTS = {"физ": "Phys", "икс": "X", "спейс": "Space", "спэйс": "Space",
              "тесланорт": "TeslaNorth"}
 _OWN_HOST = re.compile(r"н[еэ]рр[аэ]н[еэ]тв[оеё]рк", re.IGNORECASE)
 #: "Это «Тесла Шортс Тайм», выпуск семьсот восьмой."
 _EPISODE_LINE = re.compile(
     r"^((?:Это|Ici|C['’]est) .{3,60}?(?:выпуск|эпизод|épisode)(?: номер| numéro)? )"
     r"([^.,!?\n]+)", re.MULTILINE)
-_RU_ORDINALS: Optional[dict] = None
+#: "l'E S A", "J W S T": letters set apart for the voice.
+_SPACED_LETTERS = re.compile(r"(?<![\w'’-])((?:[cdjlmnst]|qu)['’])?([A-Z](?: [A-Z])+)(?![\w'’-])")
 
 
 def _address_read(m: "re.Match") -> str:
@@ -482,14 +485,8 @@ def _address_read(m: "re.Match") -> str:
 
 
 def _episode_read(m: "re.Match") -> str:
-    global _RU_ORDINALS
-    said = m.group(2).strip()
-    value = french_number_value(said.split()) or russian_number_value(said.split())
-    if value is None:
-        if _RU_ORDINALS is None:
-            from engine.translate import russian_ordinal
-            _RU_ORDINALS = {russian_ordinal(n): n for n in range(1, 3000)}
-        value = _RU_ORDINALS.get(said.lower())
+    said = m.group(2).split()
+    value = french_number_value(said) or russian_number_value(said)
     return m.group(1) + str(value) if value else m.group(0)
 
 
@@ -507,6 +504,8 @@ def as_read(script: str) -> str:
         script = re.sub(re.escape(sounded), name, script, flags=re.IGNORECASE)
     script = _EPISODE_LINE.sub(_episode_read, script)
     script = _SPOKEN_ADDRESS.sub(_address_read, script)
+    script = _SPACED_LETTERS.sub(
+        lambda m: (m.group(1) or "") + m.group(2).replace(" ", ""), script)
     return re.sub(r"(?<=Phys\.org )сп[еэ]йс\b", "Space", script, flags=re.IGNORECASE)
 
 
@@ -545,86 +544,128 @@ def _on_screen(ws: Sequence[str], ss: Sequence[str],
     return rep
 
 
-# Russian numbers. Whisper writes «29 1990 долларов» for «двадцать девять
-# тысяч девятьсот девяносто», and a Short was titled «…стоит 1990 долларов»
-# (Tesla, Dec 19 2026). The script's words are read back as digits. A year
-# («две тысячи тридцать шестой») ends in an ordinal, which is not read.
-_RU_UNITS = {
-    1: "один одна одно одного одной одну одному одним", 2: "два две двух двум двумя",
-    3: "три трёх трех трём трем", 4: "четыре четырёх четырех четырём четырем",
-    5: "пять пяти", 6: "шесть шести", 7: "семь семи", 8: "восемь восьми",
-    9: "девять девяти", 10: "десять десяти", 11: "одиннадцать одиннадцати",
-    12: "двенадцать двенадцати", 13: "тринадцать тринадцати",
-    14: "четырнадцать четырнадцати", 15: "пятнадцать пятнадцати",
-    16: "шестнадцать шестнадцати", 17: "семнадцать семнадцати",
-    18: "восемнадцать восемнадцати", 19: "девятнадцать девятнадцати",
-    20: "двадцать двадцати", 30: "тридцать тридцати", 40: "сорок сорока",
-    50: "пятьдесят пятидесяти", 60: "шестьдесят шестидесяти",
-    70: "семьдесят семидесяти", 80: "восемьдесят восьмидесяти",
-    90: "девяносто девяноста", 100: "сто ста", 200: "двести двухсот",
-    300: "триста трёхсот трехсот", 400: "четыреста четырёхсот четырехсот",
-    500: "пятьсот пятисот", 600: "шестьсот шестисот", 700: "семьсот семисот",
-    800: "восемьсот восьмисот", 900: "девятьсот девятисот",
-}
-_RU_NUMBER = {w: n for n, ws in _RU_UNITS.items() for w in ws.split()}
-_RU_THOUSAND = {"тысяча", "тысячи", "тысяч", "тысячу"}
-#: A script word that means the number goes on in a form not read here: an
-#: ordinal, a fraction, a half.
-_RU_NUMBERISH = re.compile(
-    r"^(?:перв|втор|трет|четв[её]рт|пят|шест|седьм|восьм|девят|десят|сот|тысяч|"
-    r"одинн|двен|трин|четырн|семн|семид|двадц|тридц|сорок|девян|цел|с половиной|"
-    r"и$|на$)", re.IGNORECASE)
-_RU_SPLIT_TENS = re.compile(r"(?<![\d-])([2-9])0-([1-9])(?![\d-])")
+#: A dub's captions and its script part for a few words at a time; a longer run
+#: is a passage told differently.
+MAX_DUB_RUN = 8
+#: Written shorter than it is said, and rightly: "II" for «deux», "Dr." for
+#: «docteur», "Б." for «бэ», "A&M" for «A et M».
+#: А, В, И, К, О, С, У and Я are words ("С нимки" is «Снимки»), not initials.
+_SHORT_FORM = re.compile(r"[IVX]{2,}|[A-ZБГДЕЁЖЗЙЛМНПРТФХЦЧШЩЭЮ]|Dr|Pr|Mme|St|\S*&\S*")
+_SHORT_UNIT = re.compile(r"млн|млрд|тыс|км|кг|см|мм")
+_ADDRESS = re.compile(r".*\w\.(?:com|org|net|ca|io|ai|ia|fr|ком|орг)", re.IGNORECASE)
+_WORD = re.compile(r"[^\W\d_]+(?:[.'’-][^\W\d_]+)*")
 
 
-def russian_number_value(tokens: Sequence[str]) -> Optional[int]:
-    """0..999,999 from Russian number words (nominative or genitive)."""
-    def _group(ts: Sequence[str]) -> Optional[int]:
-        total, floor = 0, 1000
-        for t in ts:
-            n = _RU_NUMBER.get(t)
-            if n is None:
-                return None
-            size = 100 if n >= 100 else 10 if n >= 20 else 1
-            if size >= floor or (n in range(10, 20) and floor <= 10):
-                return None
-            total, floor = total + n, size
-        return total
-    low = [t.lower() for t in tokens]
-    if not low:
+def _dub_words(ws: Sequence[str], ss: Sequence[str],
+               shown: Sequence[str]) -> Optional[List[str]]:
+    """What the slots *ws* show for the words *ss* of a dub's script (*shown*,
+    with the signs between them), or None where they stay as heard.
+
+    A dub is its script read aloud by a machine, and Whisper's small model is
+    weak in Russian and French: «Уживотных» for «У животных», «они» for «а не»,
+    "net charge par ciel" for "nettes charges partielles". Until Dec 28 2026
+    only names and words that sound alike took the script's spelling, and in 56
+    Russian and 28 French dubs of that month some ten and sixteen words an
+    episode were still not what the voice had said."""
+    heard = [w.strip(_TRAIL + _LEAD + "«»–—") for w in ws]
+    if len(ws) > MAX_DUB_RUN or len(ss) > MAX_DUB_RUN \
+            or any(re.search(r"\d", w) or _SHORT_FORM.fullmatch(w) for w in heard) \
+            or not all(_WORD.fullmatch(t) for t in ss) or _letter_run(ss) \
+            or (any(map(_ADDRESS.fullmatch, heard)) and not any(map(_ADDRESS.fullmatch, ss))):
         return None
-    cuts = [i for i, t in enumerate(low) if t in _RU_THOUSAND]
-    if len(cuts) > 1:
+    a, b = len(_norm("".join(ws))), len(_norm("".join(ss)))
+    if (len(ss) > 2 if not a else a > 3 * b + 1 or b > 3 * a + 3) \
+            or (len(ws) == 1 and _SHORT_UNIT.fullmatch(heard[0])):
+        return None   # a word beside a sentence, or a unit
+    text = _on_screen(ws, ss, shown)
+    if text is None or _plain(text) == _plain(" ".join(heard)):
         return None
-    if not cuts:
-        return _group(low)
-    head, tail = low[:cuts[0]], low[cuts[0] + 1:]
-    thousands = _group(head) if head else 1
-    rest = _group(tail) if tail else 0
-    return None if thousands is None or rest is None else thousands * 1000 + rest
+    said = text.split()
+    if _CYRILLIC.search(text) and sum(map(bool, map(_LATIN.search, heard))) \
+            > sum(map(bool, map(_LATIN.search, said))):
+        return None   # "Universe Today" is never rewritten «Юниверс тудей»
+    said[-1] = said[-1].rstrip(".") + ws[-1][len(ws[-1].rstrip(_TRAIL)):]
+    return _spread(ws, said)
 
 
-def _ru_number_fix(ws: Sequence[str], ss: Sequence[str],
-                   after: str = "") -> Optional[str]:
-    """*ws* with its one figure set to the value the script spells, or None."""
-    joined = " ".join(ws)
-    groups = re.findall(r"\d[\d\u202f\u00a0 ]*\d|\d", joined)
-    if len(groups) != 1 or re.search(r"\d[.,:%-]\d|\d-[а-яё]|тысяч", joined):
+def _ru_figure(ws: Sequence[str], ss: Sequence[str], shown: Sequence[str],
+               before: str) -> Optional[Tuple[List[str], int, int]]:
+    """``(texts, heard words, script words)`` for the figure *ws* and the number
+    *ss* both open on: as heard when it is right, else the script's. None when
+    the two cannot be paired. *before* is the script's word in front."""
+    figure, b, ordinal = russian_number(ss)
+    another = russian_number(ss[b:])[0] is not None   # 10:44, 70-90 %
+    a = 1
+    while a < len(ws) and ws[a][:1].isdigit() and not another:
+        a += 1
+    if a < len(ws) and ws[a].lower().startswith("тысяч"):   # «700 тысяч»
+        cut = next((k for k, t in enumerate(ss[:b]) if t.lower().startswith("тысяч")), 0)
+        if cut:
+            figure, b, ordinal = russian_number(ss[:cut])
+    heard = " ".join(ws[:a])
+    m = re.search(r"\d(?:.*\d)?", heard)
+    said, tail = m.group(), heard[m.end():]
+    if b < len(ss) and (tail[:1] == "%" and ss[b].lower().startswith("процент")
+                        or tail[:1].isalpha() and re.fullmatch(r"[A-ZА-ЯЁ]", ss[b])):
+        b += 1   # "36%", "39A": the next word is in the figure
+    if re.sub(r"\D", "", said) == re.sub(r"\D", "", figure):
+        # "8,847 км" for «восемь тысяч восемьсот сорок семь» reads as eight.
+        if not (figure.isdigit() and re.fullmatch(r"\d{1,3}(?:[.,]\d{3})+", said)):
+            return list(ws[:a]), a, b
+    elif another or re.match(re.escape(figure) + r"\s*[.,:/–-]", said):
+        return None   # "23,47" is a time, "144.76" dollars and cents
+    if b < len(ss) and russian_number([ss[b].split("-")[0]])[0]:
+        return None   # «тридцать один-два», the launch group 31-2
+    left = ws[a:]
+    if any(re.search(r"\d", w) for w in left) or len(left) > len(ss) - b + 3:
         return None
-    k = 0
-    while k < len(ss) and (ss[k].lower() in _RU_NUMBER or ss[k].lower() in _RU_THOUSAND):
-        k += 1
-    if k == 0 or len(ss) - k > 1:
-        return None
-    following = ss[k] if k < len(ss) else after
-    if following and _RU_NUMBERISH.search(following):
-        return None
-    value = russian_number_value(ss[:k])
-    heard = int(re.sub(r"\D", "", groups[0]))
-    if value is None or value == heard:
-        return None
-    text = f"{value:,}".replace(",", " ") if value >= 10000 else str(value)
-    return joined.replace(groups[0], text, 1)
+    glued = re.match(r"-?([^\W\d_])", tail)
+    if (glued and _LATIN.match(glued.group(1))) or (
+            not left and not glued and len(ss) - b > 1):
+        return None   # "39A", or more was said than is shown
+    if (glued and not ordinal) or (left and b == len(ss)):
+        # «50-х» for «пяти десятых», «70-метриллиона»: only words are clear.
+        if len(ss) > MAX_DUB_RUN:
+            return None
+        end = ws[-1][len(ws[-1].rstrip(_TRAIL)):]
+        return _spread(ws, [*shown[:-1], ss[-1] + end]), len(ws), len(ss)
+    if is_whole_part(before):
+        text = " ".join(ss[:b])   # «двух целых» stands before it, in words
+        tail = tail.lstrip("%")
+    elif figure.isdigit() and int(figure) >= 10000:
+        text = f"{int(figure):,}".replace(",", " ")
+    else:
+        text = figure
+    return [heard[:m.start()] + text + tail] + [""] * (a - 1), a, b
+
+
+def _said_as_number(token: str, lang: str) -> bool:
+    """«девять», "deux": a word a viewer may be shown as a figure."""
+    if lang == "ru":
+        return russian_number([token])[0] is not None
+    return token.lower() in _FR_NUMBER_WORDS - {"un", "une", "et"}
+
+
+def _dub_run(ws: Sequence[str], ss: Sequence[str], shown: Sequence[str],
+             lang: str, before: str = "") -> List[str]:
+    """What the slots *ws* show for the run *ss* of a dub's script, a figure
+    and the words around it each by their own rule. A slot nothing is known
+    better for keeps what was heard."""
+    ws = list(ws)
+    if not ws or not ss:
+        return ws
+    p = next((k for k, w in enumerate(ws) if w[:1].isdigit()), None)
+    if lang != "ru" or p is None:
+        return _dub_words(ws, ss, shown) or ws
+    q = next((k for k in range(len(ss)) if russian_number(ss[k:])[0]), None)
+    if q is None or bool(p) != bool(q) or _digits(ss[:q]):
+        return ws
+    figure = _ru_figure(ws[p:], ss[q:], shown[q:], ss[q - 1] if q else before)
+    if figure is None:
+        return ws
+    texts, a, b = figure
+    return (_dub_run(ws[:p], ss[:q], shown[:q], lang) + texts
+            + _dub_run(ws[p + a:], ss[q + b:], shown[q + b:], lang))
 
 
 #: Signs of measure are nobody's name; the script writes them out for the voice.
@@ -721,14 +762,109 @@ def _whole_words(words: Sequence[str]) -> Tuple[List[str], List[int]]:
     return whole, first
 
 
+def _swapped(out: List[str], words: Sequence[str], at: int, texts: Sequence[str]) -> None:
+    """Put *texts* in the slots from *at* on. A slot that reads as it was heard
+    keeps its own spacing."""
+    for k, text in enumerate(texts, start=at):
+        if text != words[k].strip():
+            lead = " " if k > at or words[k].startswith(" ") else ""
+            out[k] = lead + text if text else ""
+
+
+def _correct_dub(words: Sequence[str], script: str,
+                 lang: str) -> Tuple[List[str], List[Tuple[str, str]]]:
+    """:func:`correct_words` for a dub, whose script is what the voice was
+    given to read: every short run they do not share is the script's, written
+    as a viewer reads it, never as the voice sounds it."""
+    out = list(words)
+    swaps: List[Tuple[str, str]] = []
+    script = as_read(script).replace("’", "'")   # one kind of apostrophe, Whisper's
+    stoks = script_tokens(script)
+    if not words or not stoks:
+        return out, swaps
+    opens = _initial_flags(script)
+    names = _names_elsewhere(stoks, opens)
+    signed, apart = _signs_and_gaps(script)
+    own = _own_words(script)
+    wn = [_norm(w) for w in words]
+    sn = [_norm(s) for s in stoks]
+    dropped: List[Tuple[int, str]] = []
+    sm = difflib.SequenceMatcher(None, wn, sn, autojunk=False)
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        ws = [w.strip() for w in words[i1:i2]]
+        ss = stoks[j1:j2]
+        if op == "equal":
+            for i, j in zip(range(i1, i2), range(j1, j2)):
+                core = words[i].strip().strip(_TRAIL + _LEAD)
+                # The script may spell a word for the voice, so of the same
+                # word only the capital is its: "у Мышей", "starship".
+                if (wn[i] in names and _lost_capital(core, stoks[j])
+                        or _own_sign(words[i - 1] if i else ".", core, stoks[j], apart[j])):
+                    out[i] = words[i].replace(core, stoks[j], 1)
+                    swaps.append((core, stoks[j]))
+            continue
+        if op == "delete":   # "Ces les changements", "и" for a breath
+            if i1 and len(ws) == 1 and wn[i1].isalpha() and len(wn[i1]) <= 3:
+                out[i1] = ""
+                swaps.append((ws[0], ""))
+            continue
+        shown = signed[j1:j2 - 1] + ss[-1:]
+        if op == "insert":   # «пригодится следующему» for «к следующему»
+            if 0 < i1 < len(words) and len(ss) <= 2 \
+                    and not any(_said_as_number(t, lang) for t in ss):
+                text = " ".join(_dub_words(["–"], ss, signed[j1:j2]) or [])
+                if text:
+                    dropped.append((i1, text))
+            continue
+        if ss[0].isdigit() and _digits(ws[:1]):
+            # The episode number, whatever follows it: "700-8.", "200 второй."
+            n = 2 if len(ws) > 1 and _said_as_number(ws[1].strip(_TRAIL), lang) else 1
+            heard = " ".join(ws[:n])
+            _swapped(out, words, i1,
+                     [ss[0] + heard[len(heard.rstrip(_TRAIL)):]] + [""] * (n - 1))
+            swaps.append((heard, ss[0]))
+            i1, j1, ws, ss, shown = i1 + n, j1 + 1, ws[n:], ss[1:], shown[1:]
+            if not ws or not ss:
+                continue
+        texts = None
+        if own.issuperset(range(j1, j2)) and len(ws) <= MAX_RUN:
+            # The show's own name, whatever was heard.
+            shown[-1] = shown[-1].rstrip(".") + ws[-1][len(ws[-1].rstrip(_TRAIL)):]
+            texts = _spread(ws, shown)
+        elif lang == "fr":
+            # A sentence after the number is no part of it: "épisode deux cent
+            # quatre-vingt-quinze. Une équipe" stayed "215" (Dec 28 2026).
+            ends = j2 < len(stoks) and opens[j2]
+            fixed = _number_fix(ws, ss, () if ends else stoks[j2:j2 + 2])
+            if fixed is not None:
+                texts = [fixed] + [""] * (len(ws) - 1)
+        elif any(re.search(r"\d", words[k]) for k in (i1 - 1, i2) if 0 <= k < len(words)):
+            continue   # part of a figure: the rest of it stands beside this run
+        if texts is None:
+            texts = _dub_run(ws, ss, shown, lang, stoks[j1 - 1] if j1 else "")
+        if texts != ws:
+            _swapped(out, words, i1, texts)
+            swaps.append((" ".join(ws), " ".join(filter(None, texts))))
+    for i, text in dropped:
+        # A word that ends on a sign belongs to what was said before it.
+        if i and (i >= len(out) or text[-1:] in _TRAIL) and out[i - 1]:
+            out[i - 1] = out[i - 1].rstrip() + " " + text
+        elif i < len(out) and out[i]:
+            out[i] = (" " if out[i].startswith(" ") else "") + text + " " + out[i].lstrip()
+        else:
+            continue
+        swaps.append(("", text))
+    _letters_joined(out, swaps)
+    return out, swaps
+
+
 def correct_words(words: Sequence[str], script: str,
                   lang: Optional[str] = None) -> Tuple[List[str], List[Tuple[str, str]]]:
     """``(words, swaps)``: Whisper's words (each with its own leading space),
     with the script's wherever the module's rules take them. Same length as
     *words*, so timings are kept: a run's words stand in the slots it was heard
-    in and a slot it does not need becomes ``""``. With ``lang`` (a dub) a
-    misheard number takes the script's value too, and a name is written as a
-    viewer reads it, never as the voice sounds it."""
+    in and a slot it does not need becomes ``""``. *lang* is a dub's language
+    (:func:`_correct_dub`)."""
     whole, first = _whole_words(words)
     if len(whole) < len(words):
         fixed, swaps = correct_words(whole, script, lang)
@@ -736,14 +872,14 @@ def correct_words(words: Sequence[str], script: str,
         for i, text in zip(first, fixed):
             out[i] = text
         return out, swaps
+    if lang:
+        return _correct_dub(words, script, lang)
     out = list(words)
-    if lang == "ru":   # «40-9 лет»: Whisper's split of «сорок девять»
-        out = [_RU_SPLIT_TENS.sub(r"\1\2", w) for w in out]
     swaps: List[Tuple[str, str]] = []
-    script = letters_written(as_read(script) if lang else script)
+    script = letters_written(script)
     if not words or not script_tokens(script):
         return out, swaps
-    if not lang and is_lesson(script):
+    if is_lesson(script):
         laid = lay_over(words, script)
         if laid is not None:
             for i, text in enumerate(laid):
@@ -755,7 +891,6 @@ def correct_words(words: Sequence[str], script: str,
     names = _names_elsewhere(stoks, opens)
     initial = [f and _norm(t) not in names for t, f in zip(stoks, opens)]
     signed, apart = _signs_and_gaps(script)
-    own = _own_words(script) if lang else frozenset()
     wn = [_norm(w) for w in words]
     sn = [_norm(s) for s in stoks]
     sm = difflib.SequenceMatcher(None, wn, sn, autojunk=False)
@@ -764,10 +899,7 @@ def correct_words(words: Sequence[str], script: str,
             for i, j in zip(range(i1, i2), range(j1, j2)):
                 heard = words[i].strip()
                 core = heard.strip(_TRAIL + _LEAD)
-                # A dub's script may spell a word for the voice, so there only
-                # a capital comes back, and only on a word always written so.
-                if (wn[i] in names and _lost_capital(core, stoks[j]) if lang
-                        else _lost_shape([heard], [stoks[j]], [initial[j]])
+                if (_lost_shape([heard], [stoks[j]], [initial[j]])
                         or _own_sign(words[i - 1] if i else ".", core, stoks[j], apart[j])):
                     out[i] = words[i].replace(core, stoks[j], 1)
                     swaps.append((core, stoks[j]))
@@ -776,66 +908,19 @@ def correct_words(words: Sequence[str], script: str,
             continue
         ws = [w.strip() for w in words[i1:i2]]
         ss = stoks[j1:j2]
-        if lang and ss[0].isdigit() and _digits(ws[:1]):
-            # The episode number, whatever follows it: "700-8.", "200 второй."
-            n = 2 if len(ws) > 1 and _RU_NUMBERISH.search(ws[1]) else 1
-            heard = " ".join(ws[:n])
-            out[i1] = (words[i1][:len(words[i1]) - len(words[i1].lstrip())] + ss[0]
-                       + heard[len(heard.rstrip(_TRAIL)):])
-            out[i1 + 1:i1 + n] = [""] * (n - 1)
-            swaps.append((heard, ss[0]))
-            i1, j1, ws, ss = i1 + n, j1 + 1, ws[n:], ss[1:]
-            if not ws or not ss:
-                continue
-        if lang == "fr":
-            # A sentence after the number is no part of it: "épisode deux cent
-            # quatre-vingt-quinze. Une équipe" stayed "215" (Dec 28 2026).
-            ends = j2 < len(stoks) and opens[j2]
-            fixed = _number_fix(ws, ss, () if ends else stoks[j2:j2 + 2])
-            if fixed is not None:
-                lead = " " if str(words[i1]).startswith(" ") else ""
-                out[i1] = lead + fixed
-                for k in range(i1 + 1, i2):
-                    out[k] = ""
-                swaps.append((" ".join(ws), fixed))
-                continue
-        if lang == "ru":
-            near = [words[k] for k in (i1 - 1, i2) if 0 <= k < len(words)]
-            fixed = None if any(re.search(r"\d", w) for w in near) else _ru_number_fix(
-                ws, ss, stoks[j2] if j2 < len(stoks) else "")
-            if fixed is not None:
-                lead = " " if str(words[i1]).startswith(" ") else ""
-                out[i1] = lead + fixed
-                for k in range(i1 + 1, i2):
-                    out[k] = ""
-                swaps.append((" ".join(ws), fixed))
-                continue
-        if not lang:
-            a, b = _same_number(ws, ss)
-            c, d = _same_number(ws[a:][::-1], ss[b:][::-1])
-            i1, i2, j1, j2 = i1 + a, i2 - c, j1 + b, j2 - d
-            ws, ss = ws[a:len(ws) - c], ss[b:len(ss) - d]
-            if not ws or not ss:
-                continue
-        shown = signed[j1:j2 - 1] + ss[-1:]
-        if own.issuperset(range(j1, j2)) and len(ws) <= MAX_RUN:
-            pass   # the show's own name, whatever was heard
-        elif (_takes_script(ws, ss, initial[j1:j2], dub=bool(lang))
-                or (not lang and _lost_shape(ws, ss, initial[j1:j2]))):
-            if lang:
-                text = _on_screen(ws, ss, shown)
-                if text is None or _norm(text) == _norm("".join(ws)):
-                    continue
-                shown = text.split()
-        elif not _sounds_like(ws, ss, dub=bool(lang)):
+        a, b = _same_number(ws, ss)
+        c, d = _same_number(ws[a:][::-1], ss[b:][::-1])
+        i1, i2, j1, j2 = i1 + a, i2 - c, j1 + b, j2 - d
+        ws, ss = ws[a:len(ws) - c], ss[b:len(ss) - d]
+        if not ws or not ss:
             continue
+        if not (_takes_script(ws, ss, initial[j1:j2])
+                or _lost_shape(ws, ss, initial[j1:j2]) or _sounds_like(ws, ss)):
+            continue
+        shown = signed[j1:j2 - 1] + ss[-1:]
         shown[-1] = shown[-1].rstrip(".") + ws[-1][len(ws[-1].rstrip(_TRAIL)):]
-        lead = " " if str(words[i1]).startswith(" ") else ""
-        out[i1:i2] = [(" " if n else lead) + text if text else ""
-                      for n, text in enumerate(_spread(ws, shown))]
+        _swapped(out, words, i1, _spread(ws, shown))
         swaps.append((" ".join(ws), " ".join(shown)))
-    if lang:
-        _letters_joined(out, swaps)
     return out, swaps
 
 

@@ -73,11 +73,11 @@ class TestOrdinaryWords:
         assert shown(["in", " Venetia,", " Zapparizia,", " and"],
                      "in Vinnytsia, Zaporizhzhia and") == "in Vinnytsia, Zaporizhzhia, and"
 
-    def test_a_dub_takes_plain_words_only(self):
+    def test_a_dub_reads_as_its_script_is_written(self):
         assert shown(["les", " pores", " du", " fer"], "les barres du fer", "fr") == \
             "les barres du fer"
-        heard = ["la", " tesse", " elle", " monte"]   # a ticker, written for the voice
-        assert ct.correct_words(heard, "la T S L monte", "fr")[0] == heard
+        # A ticker, its letters set apart for the voice.
+        assert shown(["la", " tesse", " elle", " monte"], "la T S L monte", "fr") == "la TSL monte"
 
 
 class TestNumbersBesideNames:
