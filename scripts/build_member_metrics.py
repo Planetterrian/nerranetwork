@@ -35,6 +35,11 @@ package on the runner. Three rules the arithmetic follows:
 * **MRR is normalised, never guessed.** A yearly price contributes a twelfth
   of itself, a weekly one 52/12ths. Percentage and fixed discounts are
   applied because a discounted subscription is not worth its list price.
+* **A failing payment is not revenue, and it is not hidden.** A member whose
+  renewal did not go through is still served while Stripe tries the card, so
+  they are in ``paid_active_total`` and in ``past_due_subscriptions``, never
+  in ``active_subscriptions`` or ``mrr_usd`` (Dec 28 2026: the two counts had
+  drifted apart for a day and nothing said why).
 * **Currency is never converted.** Only USD subscriptions are summed. A
   subscription in another currency is counted in
   ``mrr_excluded_subscriptions`` and its currency named, so the figure is
@@ -337,6 +342,15 @@ def _iter_subscriptions(key: str, status: str):
             return
 
 
+def _discounts(sub: dict) -> list:
+    """The discounts on a subscription, as objects. ``discounts`` holds bare
+    ids unless expanded, so a promotion code counted as full price; the
+    version pinned in ``_stripe_get`` also returns ``discount``, in full."""
+    full = [d for d in (sub.get("discounts") or []) if isinstance(d, dict)]
+    single = sub.get("discount")
+    return full or ([single] if isinstance(single, dict) else [])
+
+
 def _discount_multiplier(sub: dict) -> float:
     """What fraction of list price this subscription actually bills.
 
@@ -345,9 +359,7 @@ def _discount_multiplier(sub: dict) -> float:
     full.
     """
     multiplier = 1.0
-    for discount in (sub.get("discounts") or []):
-        if not isinstance(discount, dict):
-            continue
+    for discount in _discounts(sub):
         coupon = discount.get("coupon") or {}
         percent = coupon.get("percent_off")
         if isinstance(percent, (int, float)) and 0 < percent <= 100:
@@ -358,9 +370,7 @@ def _discount_multiplier(sub: dict) -> float:
 def _fixed_discount_cents(sub: dict) -> int:
     """Fixed-amount coupon value in cents, USD only."""
     total = 0
-    for discount in (sub.get("discounts") or []):
-        if not isinstance(discount, dict):
-            continue
+    for discount in _discounts(sub):
         coupon = discount.get("coupon") or {}
         amount = coupon.get("amount_off")
         if (isinstance(amount, int)
@@ -412,6 +422,7 @@ def fetch_stripe_metrics(key: str) -> Optional[Dict[str, Any]]:
     try:
         active = list(_iter_subscriptions(key, "active"))
         trialing = list(_iter_subscriptions(key, "trialing"))
+        past_due = list(_iter_subscriptions(key, "past_due"))
     except RuntimeError as exc:
         log.warning("%s — leaving revenue figures untouched", exc)
         return None
@@ -448,6 +459,8 @@ def fetch_stripe_metrics(key: str) -> Optional[Dict[str, Any]]:
         "mrr_usd": round(mrr_cents / 100.0, 2),
         "trialing": len([s for s in trialing if _is_nerra_subscription(s)]),
         "active_subscriptions": len(nerra_active),
+        # Served, not paying: the last renewal did not go through.
+        "past_due_subscriptions": len([s for s in past_due if _is_nerra_subscription(s)]),
         # Declared, not hidden: subscriptions on the shared account that
         # belong to another product line. A non-zero value here is normal
         # and means the account is doing more than Nerra.

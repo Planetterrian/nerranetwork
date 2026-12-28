@@ -321,13 +321,16 @@ jobs:
           else:
               print("RSS freshness: all feeds OK")
 
-      - name: Nerra Personal private feeds have today's edition
+      - name: Nerra Personal has today's edition; billing and sign-in work
         # Nov 6 2026: every batch run failed on a 401 from Nov 2 to Nov 6
         # (a rotated PERSONAL_ADMIN_TOKEN reached the Worker but not the
         # batch repo) and no member's feed moved for five days while every
         # check here read only the public feeds. Counts only — the Worker
         # never sends a name, city, email or feed token. Pages (fails the
         # job) like a stale public feed; unverifiable is a warning.
+        # Dec 28 2026: also pages when the account Worker cannot open the
+        # billing page, send a sign-in link or take a sign-up, or when Stripe
+        # charges somebody who has no membership here.
         if: always()
         env:
           PERSONAL_DEMAND_TOKEN: ${{ secrets.PERSONAL_DEMAND_TOKEN }}

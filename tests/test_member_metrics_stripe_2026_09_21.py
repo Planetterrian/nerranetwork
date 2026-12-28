@@ -86,6 +86,13 @@ class TestMrrArithmetic:
             _sub(discounts=[{"coupon": {"amount_off": 200,
                                         "currency": "usd"}}])) == 299
 
+    def test_a_promotion_code_counts_as_stripe_really_returns_it(self):
+        """``discounts`` comes back as ids; the whole one is ``discount``."""
+        sub = _sub(discounts=["di_1"])
+        assert B._subscription_mrr_cents(sub) == 499
+        sub["discount"] = {"coupon": {"percent_off": 100}}
+        assert B._subscription_mrr_cents(sub) == 0
+
     def test_a_discount_can_never_make_revenue_negative(self):
         assert B._subscription_mrr_cents(
             _sub(discounts=[{"coupon": {"amount_off": 99900,
@@ -310,6 +317,21 @@ class TestSharedAccountIsFilteredToNerra:
         monkeypatch.setenv("NERRA_STRIPE_PRODUCT_IDS", "prod_NEW")
         assert B._is_nerra_subscription(self._sub("prod_NEW"))
         assert not B._is_nerra_subscription(self._sub("prod_V7zECn362K80w6"))
+
+    def test_a_failing_payment_is_counted_and_is_not_revenue(self, monkeypatch):
+        ours, theirs = self._sub("prod_V7zECn362K80w6"), self._sub("prod_UyToncIo7uZcpw")
+        answer = {"active": [ours], "trialing": [], "past_due": [ours, theirs]}
+        monkeypatch.setattr(B, "_iter_subscriptions", lambda key, status: iter(answer[status]))
+        out = B.fetch_stripe_metrics("k")
+        assert (out["active_subscriptions"], out["past_due_subscriptions"]) == (1, 1)
+        assert out["mrr_usd"] == 4.99
+
+    def test_mission_control_shows_it(self):
+        """A key no surface reads is not a metric."""
+        page = (ROOT / "management.html").read_text(encoding="utf-8")
+        board = (ROOT / "scripts" / "generate_dashboard.py").read_text(encoding="utf-8")
+        assert "mem.past_due_subscriptions" in page
+        assert '"past_due_subscriptions": data.get(' in board
 
     def test_exclusions_are_declared_on_the_record(self):
         """A filtered-out subscription is counted and named, never silently

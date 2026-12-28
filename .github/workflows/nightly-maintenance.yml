@@ -273,6 +273,14 @@ jobs:
         # first; the dashboard and search index both read the populated lake.
         run: python scripts/backfill_content_lake.py
 
+      # Dec 28 2026: every membership read back from Stripe, so a missed
+      # event is put right and the two billing emails go out. Before the
+      # member counts below, which read what it leaves. Counts only.
+      - name: Check every membership against Stripe
+        env:
+          PERSONAL_DEMAND_TOKEN: ${{ secrets.PERSONAL_DEMAND_TOKEN }}
+        run: python scripts/reconcile_billing.py || echo "::warning::billing check failed (non-fatal)"
+
       # ORDER MATTERS: the funnel joins the four analytics files fetched
       # above (youtube_stats, op3_stats, ga4_stats, buttondown_stats), and
       # the dashboard reads api/funnel.json — so this sits after the
@@ -301,7 +309,7 @@ jobs:
       # tag existed, a webhook that missed Buttondown). Counts only.
       - name: Reconcile the Nerra Daily email's member tags
         env:
-          PERSONAL_ADMIN_TOKEN: ${{ secrets.PERSONAL_ADMIN_TOKEN }}
+          PERSONAL_DEMAND_TOKEN: ${{ secrets.PERSONAL_DEMAND_TOKEN }}
         run: python scripts/sync_email_tags.py || echo "::warning::email tag sync failed (non-fatal)"
 
       # Dec 8 2026: GA4 never sees a first visit that did not accept

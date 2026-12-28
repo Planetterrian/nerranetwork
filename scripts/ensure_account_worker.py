@@ -13,9 +13,10 @@ value this repository already holds.
 "Deploy Workers" runs this after each deploy of the gallery Worker:
 
 1. Any setting in ``COPIES`` the Worker does not have is copied from the
-   repository secret named there. One it has is never overwritten, so a
-   narrower key put on the Worker by hand stays. To change a key: delete it
-   from the Worker in Cloudflare, then run "Deploy Workers".
+   repository secret named there. One it has is left alone, so a narrower key
+   put on the Worker by hand stays. After changing a repository secret, run
+   "Deploy Workers" with "refresh_keys" on (``--refresh``): it hands them over
+   again.
 2. Nerra's own billing page is kept in Stripe (``portal_form``) and its id is
    given to the Worker. The account's default page is shared with another
    business: it offers that business's plans too, and it ends a free trial
@@ -32,6 +33,7 @@ Exit 1 when Cloudflare refuses, or when the Worker still has no billing page.
 
 from __future__ import annotations
 
+import argparse
 import base64
 import hashlib
 import json
@@ -127,13 +129,20 @@ def put_setting(account: str, token: str, name: str, value: str) -> bool:
     return ok
 
 
-def stripe_key_ok(key: str) -> bool:
-    """May this key open the billing page and read a membership? Each probe
-    names an object that cannot exist: Stripe checks permission first, so
-    403 is "may not" and "no such customer" is "may". Nothing is made."""
-    probes = (("POST", "/billing_portal/sessions", {"customer": "cus_nerra_permission_probe"}),
-              ("GET", "/subscriptions/sub_nerra_permission_probe", None))
-    return all(stripe(m, p, key, f)[0] in (400, 404) for m, p, f in probes)
+def stripe_key_problem(key: str) -> str:
+    """Why this key cannot serve members, or "" when it can. Each probe names
+    an object that cannot exist: Stripe checks permission first, so 403 is
+    "may not" and "no such customer" is "may". Nothing is made."""
+    probes = (("open the billing page", "POST", "/billing_portal/sessions",
+               {"customer": "cus_nerra_permission_probe"}),
+              ("read a membership", "GET", "/subscriptions/sub_nerra_permission_probe", None))
+    for what, method, path, form in probes:
+        status, _ = stripe(method, path, key, form)
+        if status in (401, 403):
+            return f"Stripe says it may not {what} (HTTP {status})"
+        if status not in (400, 404):
+            return f"Stripe did not say whether it may {what} (HTTP {status})"
+    return ""
 
 
 # ---------------------------------------------------------------------------
@@ -177,14 +186,13 @@ def portal_form(plans: list[tuple[str, str]]) -> dict[str, str]:
         # The address the membership is known by stays the one they sign in
         # with, so an email change is not offered here.
         "features[customer_update][enabled]": "true",
-        "features[customer_update][allowed_updates][0]": "address",
-        "features[customer_update][allowed_updates][1]": "tax_id",
+        "features[customer_update][allowed_updates][0]": "name",
+        "features[customer_update][allowed_updates][1]": "address",
         "features[subscription_cancel][enabled]": "true",
         "features[subscription_cancel][mode]": "at_period_end",
         "features[subscription_cancel][cancellation_reason][enabled]": "true",
         "features[subscription_update][enabled]": "true",
         "features[subscription_update][default_allowed_updates][0]": "price",
-        "features[subscription_update][default_allowed_updates][1]": "promotion_code",
         # As the shared page does it: the difference is settled at once.
         "features[subscription_update][proration_behavior]": "always_invoice",
         # Unlike the shared page: a switch does not end the free trial.
@@ -236,8 +244,9 @@ def ensure_portal(key: str) -> tuple[str, bool]:
 # ---------------------------------------------------------------------------
 
 def live_settings(token: str, tries: int = 6, wait: float = 5.0) -> dict | None:
-    """What the live Worker says it is set up for (yes or no for each), once
-    it says it can open the billing page or the tries run out."""
+    """What the live Worker says it is set up for (yes or no for each). A new
+    setting takes a few seconds to arrive, so it is asked again while
+    anything is still a no."""
     seen = None
     for i in range(tries):
         if i:
@@ -245,12 +254,16 @@ def live_settings(token: str, tries: int = 6, wait: float = 5.0) -> dict | None:
         status, body = call("GET", f"{LIVE}/api/admin/personal-feed-health", token)
         if status == 200 and isinstance(body.get("settings"), dict):
             seen = {str(k): bool(v) for k, v in body["settings"].items()}
-            if seen.get("billing_page"):
+            if all(seen.values()):
                 break
     return seen
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--refresh", action="store_true",
+                    help="hand the keys over again, also those the Worker already has")
+    refresh = ap.parse_args(argv).refresh
     env = {k: os.environ.get(k, "").strip() for k in (
         "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "PERSONAL_DEMAND_TOKEN",
         *COPIES.values())}
@@ -264,21 +277,19 @@ def main() -> int:
     failed = False
     for name, source in COPIES.items():
         value = env[source]
-        if name in have:
+        if name in have and not refresh:
             print(f"  {name}: already there")
         elif not value:
-            print(f"::warning::{name} is missing on {WORKER} and this repository "
-                  f"has no {source} to give it")
-        elif name == "STRIPE_SECRET_KEY" and not stripe_key_ok(value):
-            print(f"::warning::{name}: this repository's key may not open the billing "
-                  "page; it needs Customer portal write and Subscriptions read")
+            print(f"::warning::{name}: this repository has no {source} to give {WORKER}")
+        elif name == "STRIPE_SECRET_KEY" and (problem := stripe_key_problem(value)):
+            print(f"::warning::{name} not given to {WORKER}: {problem}")
         elif put_setting(account, token, name, value):
             have.add(name)
         else:
             failed = True
     if env["STRIPE_SECRET_KEY"]:
         page, new = ensure_portal(env["STRIPE_SECRET_KEY"])
-        if page and (new or PORTAL_SETTING not in have):
+        if page and (new or refresh or PORTAL_SETTING not in have):
             failed = not put_setting(account, token, PORTAL_SETTING, page) or failed
     if env["PERSONAL_DEMAND_TOKEN"]:
         live = live_settings(env["PERSONAL_DEMAND_TOKEN"])

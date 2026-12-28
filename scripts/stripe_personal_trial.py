@@ -43,8 +43,8 @@ somebody had left. The log of this public repository gets a status, a reason
 and a count; never an id, a name, an address or a time.
 
 And what this key may do that the account Worker needs (``WORKER_PROBES``):
-the Worker has never had a Stripe key, so its billing page answered 503 to
-every member, and scripts/ensure_worker_secrets.py gives it this one. Each
+the Worker had never had a Stripe key, so its billing page answered 503 to
+every member, and scripts/ensure_account_worker.py gives it this one. Each
 probe names an object that cannot exist, so nothing can be made or changed.
 
 Dry run by default: it reads the links and prints what it would change.

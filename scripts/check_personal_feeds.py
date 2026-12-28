@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Are the members' private Nerra Personal feeds getting today's edition?
+"""Are the members' private Nerra Personal feeds getting today's edition,
+and do billing, sign-in and sign-up still work?
 
 Nov 6 2026: every run of the private batch repo's "Nerra Personal daily
 feeds" workflow from Nov 2 to Nov 6 failed in its first second with a 401
@@ -19,12 +20,17 @@ member's feed has no edition for today:
    Needs PERSONAL_BATCH_DISPATCH_TOKEN (Actions: Read on the batch repo);
    optional.
 
+Dec 28 2026: the same answer now says what the account Worker is set up for,
+which service last refused it, and what the nightly billing check found
+(``account_problems``). "Manage plan & billing" had never worked on My Nerra,
+because the Worker lacked its Stripe key, and nothing said so.
+
 Writes ``api/personal_feed_health.json``: counts and timestamps only — no
 name, city, email or feed token ever reaches it (the file is public). A
 source that could not be read is ``null``, never 0.
 
 Exit codes: 0 healthy / unverifiable (with a ::warning::), 1 a member's
-feed is behind (::error::).
+feed is behind, or billing, sign-in or sign-up is broken (::error::).
 """
 
 from __future__ import annotations
@@ -35,7 +41,7 @@ import json
 import os
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -54,7 +60,10 @@ FEED_KEYS = ("today", "members", "built_today", "behind", "never_built",
              # None until the Worker with the counter is deployed.
              "audio_fetched_7d", "audio_not_fetched_7d",
              # Dec 15 2026 (proposal H): the day the counter started.
-             "audio_counter_since")
+             "audio_counter_since",
+             # Dec 28 2026: see account_problems.
+             "settings", "refused", "billing_check",
+             "members_past_due", "members_past_due_long")
 
 #: A full window of the counter before any member is called silent.
 SILENT_WINDOW_DAYS = 7
@@ -81,6 +90,62 @@ def silent_warning(feeds: Dict[str, Any], today: dt.date) -> Optional[str]:
             f"{SILENT_WINDOW_DAYS} days. A personal note is the response: "
             "GET /api/admin/personal-silent on the gallery Worker (Bearer "
             "PERSONAL_ADMIN_TOKEN) lists who.")
+
+
+#: What a listener loses when the account Worker lacks one of its settings,
+#: or the service behind it refuses the key.
+WITHOUT = {
+    "billing_page": "no member can open the billing page from My Nerra (STRIPE_SECRET_KEY)",
+    "stripe_webhook": "payments and cancellations never reach the site (STRIPE_WEBHOOK_SECRET)",
+    "plan_prices": "the two plans cannot be told apart (STRIPE_PRICE_PERSONAL, STRIPE_PRICE_PNN)",
+    "sign_in_email": "nobody can be sent a sign-in link (RESEND_API_KEY, RESEND_FROM_EMAIL)",
+    "email_list": "nobody can sign up for the email (BUTTONDOWN_API_KEY)",
+    "first_edition": "a new member waits for the next scheduled build (GITHUB_DISPATCH_TOKEN)",
+}
+#: Worth a line, not a page: the edition still comes, only later.
+ONLY_A_WARNING = {"first_edition"}
+#: The billing check runs every night; past this it has stopped running.
+BILLING_CHECK_MAX_DAYS = 2
+
+
+def account_problems(feeds: Dict[str, Any], now: dt.datetime) -> Tuple[List[str], List[str]]:
+    """(what is broken, what is worth a line) about billing, sign-in and
+    sign-up. Anything the Worker does not report is not a finding."""
+    broken: List[str] = []
+    notes: List[str] = []
+    settings, refused = feeds.get("settings") or {}, feeds.get("refused") or {}
+    for name, effect in WITHOUT.items():
+        if settings.get(name) is False:
+            why = "the account Worker has no such setting"
+        elif name in refused:
+            why = f"the key was refused ({refused[name]})"
+        else:
+            continue
+        (notes if name in ONLY_A_WARNING else broken).append(f"{effect}: {why}")
+
+    billing = feeds.get("billing_check")
+    if billing:
+        members, unmatched = billing.get("members"), billing.get("billed_unmatched")
+        if members and billing.get("unreadable") == members:
+            broken.append("Stripe would not say how any membership stands: is the "
+                          "Worker's STRIPE_SECRET_KEY still good?")
+        if unmatched:
+            broken.append(f"Stripe is charging for {unmatched} subscription(s) that are "
+                          "nobody's membership here. Somebody paid twice, or a payment "
+                          "never reached the site; look at the two plans' subscriptions "
+                          "in Stripe")
+        elif unmatched is None:
+            notes.append("Stripe would not list the two plans' subscriptions")
+        if billing.get("emails_failed"):
+            notes.append(f"{billing['emails_failed']} billing email(s) could not be sent; "
+                         "the next nightly check tries again")
+        checked = str(billing.get("at") or "")[:10]
+        if checked < (now - dt.timedelta(days=BILLING_CHECK_MAX_DAYS)).date().isoformat():
+            notes.append(f"the nightly billing check last ran on {checked or 'no known day'}")
+    if feeds.get("members_past_due_long"):
+        notes.append(f"{feeds['members_past_due_long']} member(s) have been served for "
+                     "three weeks on a payment that keeps failing")
+    return broken, notes
 
 
 def _token(*names: str) -> str:
@@ -194,6 +259,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     feeds = fetch_feed_health(session)
     batch = fetch_batch_runs(session)
     problem = verdict(feeds, now.astimezone(EASTERN))
+    broken, notes = account_problems(feeds, now)
 
     record = {
         "generated_at": now.isoformat(timespec="seconds"),
@@ -227,13 +293,18 @@ def main(argv: Optional[List[str]] = None) -> int:
     if silent:
         print(f"::warning::NERRA PERSONAL SILENT FEED: {silent}")
 
+    for note in notes:
+        print(f"::warning::NERRA ACCOUNTS: {note}")
+    for sentence in broken:
+        print(f"::error::NERRA ACCOUNTS: {sentence}")
+
     if not problem:
         # A failing batch with fresh feeds (e.g. one member's on-demand
         # rebuild failed) is worth a line, not a page.
         if not batch.get("error") and batch.get("failures_in_a_row"):
             print(f"::warning::the Nerra Personal batch workflow's last "
                   f"{batch['failures_in_a_row']} run(s) failed: {batch['latest_run_url']}")
-        return 0
+        return 1 if broken else 0
 
     why = ""
     if not batch.get("error") and batch.get("failures_in_a_row"):

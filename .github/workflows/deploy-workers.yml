@@ -12,7 +12,9 @@
 # on the account) and CLOUDFLARE_ACCOUNT_ID. Until both are set every job
 # says so and deploys nothing; the manual `wrangler deploy` still works.
 # The Workers' own secrets (wrangler secret put ...) live in Cloudflare and
-# a deploy never touches them.
+# `wrangler deploy` never touches them. The gallery Worker's deploy then adds
+# the ones it lacks and this repository holds
+# (scripts/ensure_account_worker.py, Dec 28 2026).
 name: Deploy Workers
 
 on:
@@ -29,6 +31,10 @@ on:
         type: choice
         options: [gallery, voices, scheduler, all]
         default: all
+      refresh_keys:
+        description: "gallery: hand it this repository's Stripe key and build token again (after changing one)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -115,6 +121,20 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
+
+      # The billing page on My Nerra never worked while this Worker lacked a
+      # key this repository had. The log is public: names only, no values.
+      - name: Give the account Worker the keys it lacks
+        if: steps.creds.outputs.ok == 'true' && matrix.worker == 'gallery'
+        working-directory: .
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          PERSONAL_BATCH_DISPATCH_TOKEN: ${{ secrets.PERSONAL_BATCH_DISPATCH_TOKEN }}
+          PERSONAL_DEMAND_TOKEN: ${{ secrets.PERSONAL_DEMAND_TOKEN }}
+          REFRESH: ${{ inputs.refresh_keys && '--refresh' || '' }}
+        run: python3 scripts/ensure_account_worker.py $REFRESH
 
       # Landmine #24: read the live slot table back and diff it with the
       # committed one (the nightly check does the same once
