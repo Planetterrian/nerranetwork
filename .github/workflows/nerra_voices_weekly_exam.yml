@@ -78,8 +78,11 @@ jobs:
           python pipelines/voices/table_read.py run --fixture roddy,vincent,thor,glenn --arms proposed --rooms 1 \
             --minutes 45 --line-writer hand --base origin/main --parallel 12 --out "outputs/table_reads/$GITHUB_RUN_ID" > /dev/null
           python pipelines/voices/room_reader.py table --label "$GITHUB_RUN_ID" --save | sed '/costs most/d'
+      # Also when the practice hours could not be run: the win is on record by
+      # now, so a pull request not opened here would never be opened. Its text
+      # says that the hours were not read.
       - name: Open the draft pull request
-        if: ${{ steps.exam.outputs.passed == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        if: ${{ !cancelled() && steps.exam.outputs.passed == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
         env:
           GH_TOKEN: ${{ secrets.REVIEW_PR_TOKEN || github.token }}
           BRANCH: voices-exam/${{ steps.exam.outputs.candidate }}

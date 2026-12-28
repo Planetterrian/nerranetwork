@@ -218,6 +218,63 @@ class TestAWeek:
         assert len(week["calls"]) > before
 
 
+class TestAWeekWithoutAnswers:
+    """Dec 28 2026: the account refused every call for a day. An exam caught
+    halfway would have been kept as an idea that "did not win (0 of 0
+    comparisons)", and an idea on record is never tried again."""
+
+    def nothing_kept(self, week, capsys, args=("run", "--apply")):
+        assert ex.main(list(args)) == 1
+        assert week["kept"] == [] and week["brief"].read_text(encoding="utf-8") == BRIEF
+        assert "passed=true" not in week["out"].read_text()
+        assert "Nothing is kept" in capsys.readouterr().out
+
+    def test_a_study_nobody_answered_is_not_a_study(self, week, monkeypatch, capsys):
+        monkeypatch.setattr(bench, "write_lines", lambda ms, arm, *a, **k: [
+            m["arms"].__setitem__(arm, {"line": "", "failed": True}) for m in ms])
+        self.nothing_kept(week, capsys)
+        assert week["calls"] == []            # and the examiner is not asked about it
+
+    def test_readers_who_stop_answering_during_the_exam_end_it(self, week, monkeypatch, capsys):
+        read = bench.judge_pairs
+        monkeypatch.setattr(bench, "judge_pairs", lambda ms, arm, *a, who="", against="", **k: (
+            [m["arms"][arm].__setitem__(f"{who}@{against}", None) for m in ms] if against and who == "listener"
+            else read(ms, arm, *a, who=who, against=against, **k)))
+        self.nothing_kept(week, capsys)
+
+    def test_an_examiner_who_says_nothing_is_not_a_week_without_ideas(self, week, monkeypatch, capsys):
+        monkeypatch.setattr(bench, "chat", lambda *a, **k: ("", 1.0))
+        self.nothing_kept(week, capsys)
+
+    def test_a_few_lost_calls_and_every_refused_line_are_an_exam(self):
+        def moment(n):
+            writer = {"line": "", "failed": True} if n < 4 else {"line": ""} if n < 30 else {"line": "What then?"}
+            got = {"line": "Who paid?", "judge@writer": {"verdict": "line"}, "listener@writer": {"verdict": "same"}}
+            return {"arms": {"writer": writer, ex.CANDIDATE: got}}
+        ms = [moment(n) for n in range(40)]
+        ex.check_answered(ms, ex.CANDIDATE, "writer")
+        for m in ms[30:33]:
+            m["arms"][ex.CANDIDATE]["judge@writer"] = m["arms"][ex.CANDIDATE]["listener@writer"] = None
+        with pytest.raises(ex.Unanswered, match="6 of 20 verdicts"):
+            ex.check_answered(ms, ex.CANDIDATE, "writer")
+
+    def test_the_bench_says_which_lines_were_never_answered(self, monkeypatch):
+        monkeypatch.setattr(bench, "writer_brief", lambda room, template="": "brief")
+        monkeypatch.setattr(bench, "node", lambda jobs: [{"line": j["text"]} if j["op"] == "line" else [] for j in jobs])
+        said = iter(["What then?", "", None])
+
+        def chat(*a, **k):
+            text = next(said)
+            if text is None:
+                raise RuntimeError("HTTP 403")
+            return text, 1.0
+        monkeypatch.setattr(bench, "chat", chat)
+        ms = [{"run": "r", "room": {}, "said": [], "asked": [], "answer": "a", "state": {}, "arms": {}} for _ in range(3)]
+        bench.write_lines(ms, "writer", "k", bench.Meter(), "m", "none", "", 0.6, 1)
+        assert [m["arms"]["writer"]["line"] for m in ms] == ["What then?", "", ""]
+        assert [m["arms"]["writer"].get("failed", False) for m in ms] == [False, False, True]
+
+
 class TestThePullRequest:
     EXAM = {"idea": "shorter words", "edits": edit(), "words": 1400, "cost_usd": 2.5,
             "standing": {"moments": 80, "won": 100, "decided": 160, "judge": [52, 80], "listener": [48, 80]}}
@@ -245,6 +302,11 @@ class TestThePullRequest:
         assert wf[True]["schedule"] and "workflow_dispatch" in wf[True]
         assert "writer_exam.py run --apply" in text and "steps.exam.outputs.passed == 'true'" in text
         assert "table_read.py run" in text and "room_reader.py table" in text and "writer_exam.py pr-body" in text
+        # a win is on record before the practice hours run, so hours that fail
+        # may not cost it its pull request
+        step = next(s for s in wf["jobs"]["exam"]["steps"] if "draft pull request" in s.get("name", ""))
+        assert "!cancelled()" in step["if"] and "steps.exam.outputs.passed == 'true'" in step["if"]
+        assert "not read" in ex.hours_table({}, {})
         # nothing is ever pushed to main or merged by it
         assert "draft=true" in text and "refs/heads/main" not in text and "merge" not in re.sub(r"(?m)^\s*#.*$", "", text).lower()
 

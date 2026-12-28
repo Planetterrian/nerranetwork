@@ -18,6 +18,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 V = ROOT / "pipelines" / "voices"
 sys.path.insert(0, str(V))
@@ -162,6 +164,28 @@ class TestThePassProposesAndTheWeekAdopts:
         assert len(chosen) == W.MAX_ADOPT_PER_WEEK
         assert chosen[0]["lesson"] == "Do the thing 0."      # the ban was not accepted
         assert chosen[1]["lesson"] == "Do it better 1."
+
+    @pytest.mark.parametrize("answer", [
+        "", "I would pick the first two.", '{"lessons": []}', '[{"id": "of nobody", "lesson": "Do it."}]'])
+    def test_an_answer_that_names_no_proposal_decides_nothing(self, monkeypatch, answer):
+        """Dec 28 2026: it used to put the first six in her prompt, unread."""
+        W = _fresh("adopt_lessons_weekly")
+        cands = [{"id": str(i), "lesson": f"Do the thing {i}."} for i in range(9)]
+        monkeypatch.setattr(W, "llm", lambda *a, **k: answer)
+        with pytest.raises((W.NoDecision, ValueError)):
+            W.choose(cands, [])
+
+    def test_a_refused_call_decides_nothing_and_none_of_them_is_a_choice(self, monkeypatch):
+        W = _fresh("adopt_lessons_weekly")
+        cands = [{"id": str(i), "lesson": f"Do the thing {i}."} for i in range(9)]
+
+        def refused(*a, **k):
+            raise RuntimeError("Error code: 403")
+        monkeypatch.setattr(W, "llm", refused)
+        with pytest.raises(RuntimeError, match="403"):
+            W.choose(cands, [])
+        monkeypatch.setattr(W, "llm", lambda *a, **k: "[]")
+        assert W.choose(cands, []) == []
 
     def test_a_lesson_is_retired_by_its_metric_going_green_three_rooms(self):
         W = _fresh("adopt_lessons_weekly")
