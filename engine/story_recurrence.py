@@ -40,7 +40,7 @@ from __future__ import annotations
 import logging
 import math
 import re
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -554,6 +554,25 @@ def annotate_articles(articles: List[dict],
                     latest = ""
             notes[i] = annotation_for(m, said, latest=latest)
     return notes
+
+
+def follow_notes(notes: Dict[int, str], noted: Sequence[dict],
+                 listed: Sequence[dict]) -> Dict[int, str]:
+    """*notes* re-keyed from the list they were written on to the list the
+    prompt prints.
+
+    Dec 28 2026 (flagship depth review): the notes are written before the
+    date probe and the stale gate, which re-sort the list and drop articles
+    from it, and the listing read them back by position. The probe had dated
+    20-30 of the 60 articles on nearly every episode since the first of
+    October, so a note ("covered on Tuesday, include it only if something is
+    new, do not make it the hook again") stood under whichever article had
+    moved into its place. *noted* is the list as it was when the notes were
+    written; both lists hold the same article dicts. A dropped article takes
+    its note with it.
+    """
+    by_id = {id(noted[i]): note for i, note in notes.items() if 0 <= i < len(noted)}
+    return {i: by_id[id(a)] for i, a in enumerate(listed) if id(a) in by_id}
 
 
 def told_share(notes: Dict[int, str]) -> Tuple[int, int]:
