@@ -487,10 +487,30 @@ $26 of xAI credit in no credit file. A push started a bench on any session
 branch that merged main in; it now asks whether the branch itself changes the
 picture step.
 
-**Seen and not fixed here.** The label on a long video names the chapter, so
-where a chapter runs on over other stories the label stays with the first of
-them (AI Chips Ep96, MAG 7 Ep95). The pictures now follow the words; the
-chapters are `engine/chapters.py`'s and belong to every podcast app too.
+**The name on screen was often another story's.** The label on a long video
+names the chapter, and a story with no chapter of its own plays under the name
+of the story before it, in podcast apps and in YouTube's chapter list too. On
+the last 14 episodes of every show (391) that was 16% of the words the stories
+got: a third on AI Chips, half on Peptides and Longevity, a quarter on Tesla and
+MAG 7. It is 4% now, most of that a lead under its own spoken opening line, and
+3,285 chapters became 3,721. Some 150 of the new ones, and every one that went,
+were read beside the words spoken there. What is left is a paragraph that runs
+several one-line stories together: its chapter names one of them.
+
+- *A headline over 80 characters titled nothing* (one story in five since Nov
+  20). The limit is 120, whole or not at all; a longer label takes two rows.
+  Cutting a long headline at its first clause was tried and dropped: it left
+  stubs, and some meant something else.
+- *A section's marker that is never spoken.* MAG 7's "Top News" was taken to
+  cover the stories under it, so one told straight after a one-paragraph story
+  got no chapter (218 words on Microsoft under Apple's name, Ep92).
+- *A map that names a Falcon 9 or a GLP-1 drug was not seen as a map*, so a
+  chapter could start on it (SpaceX Ep201).
+- *Three one-sentence stories in a row* each gave way to the next and all three
+  ran under the story before them (Tesla Ep702).
+
+A one-sentence story in front of a longer one still has no chapter: YouTube
+wants ten seconds. Guard `tests/test_every_story_has_a_chapter_2026_12_28.py`.
 
 The video rehearsal prints a contact sheet of every file into its log and can
 rehearse the dub channels (`dubs: ru,fr`), so a change to what a video looks

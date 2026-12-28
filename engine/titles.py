@@ -106,13 +106,20 @@ EMAIL_ALSO_LINE_MAX = 110
 #: clip loses nothing.
 BOOK_CHAPTER_TITLE_MAX = 72
 
-#: A digest headline used as a podcast chapter title on a show whose chapters
-#: are otherwise its fixed section set (``chapters.known_sections_only``;
-#: SpaceX, Oct 12 2026). A FIT gate, never a clip: a headline longer than
-#: this gets no chapter, because the Aug 27 2026 truncated headline chapters
-#: ("SpaceX is hiring for natural gas trading to support energy…") are why
-#: that show had turned headline chapters off.
-HEADLINE_CHAPTER_TITLE_MAX = 80
+#: A digest headline used as a podcast chapter title. A FIT gate, never a
+#: clip: a headline longer than this gets no chapter, because the Aug 27 2026
+#: truncated headline chapters ("SpaceX is hiring for natural gas trading to
+#: support energy…") read as broken sentences.
+#: Dec 28 2026: 120, was 80. No chapter means the story plays under the name of
+#: the story before it, in every podcast app, on YouTube and on screen, and
+#: 1,189 of the 5,740 stories told since Nov 20 had a headline over 80
+#: characters (one in three on AI Chips and Models & Agents). 53 are over 120.
+#: No app has a limit here; a long title wraps, or the app shortens it.
+HEADLINE_CHAPTER_TITLE_MAX = 120
+#: The spoken hook up to this length reads as a headline and titles the lead's
+#: chapter like one. A longer one is a sentence: the lead takes its own
+#: headline, or the episode's app title, first.
+HOOK_CHAPTER_TITLE_MAX = 80
 
 # On-screen chapter title card on long-form video (Sep 2026,
 # ``engine.video._long_form_chapter_cards_stage``). A card is a FIT
@@ -124,8 +131,12 @@ CHAPTER_CARD_MAX = 48
 #: Long-form story label (Dec 1 2026, ``engine.story_body``): the chapter
 #: title that stays on screen, small, for the whole of its story. A fit
 #: gate like the chapter card: a longer title gives its first clause whole
-#: (``fit_first_clause``) or no label, never a cut sentence.
-STORY_LABEL_MAX = 64
+#: (``fit_first_clause``) or no label, never a cut sentence. Dec 28 2026: any
+#: chapter title fits, whole, on a second row past ``STORY_LABEL_ROW_MAX``
+#: characters (:func:`story_label_rows`). One row of 64 had been the limit,
+#: and a story whose title has no short clause showed no name at all.
+STORY_LABEL_MAX = HEADLINE_CHAPTER_TITLE_MAX
+STORY_LABEL_ROW_MAX = 64
 
 #: One line of the label on a real photograph in a video: what it shows, or
 #: whose it is (``engine.real_photos.label``). Set small, on one row of a
@@ -466,20 +477,30 @@ def fits(text: str, limit: int) -> bool:
     return len((text or "").strip()) <= limit
 
 
-def rundown_rows(text: str) -> list[str]:
-    """The one or two rows a "Coming up" item is drawn on.
+def _balanced_rows(text: str, row_max: int) -> list[str]:
+    """*text* on one row when it fits *row_max*, else on two.
 
     Every word is kept, in order. The break is the word gap that leaves the
     two rows closest in length, so a second row is never one stray word.
     """
     text = " ".join((text or "").split())
-    if fits(text, RUNDOWN_ITEM_MAX):
+    if fits(text, row_max):
         return [text] if text else []
     gaps = [m.start() for m in re.finditer(" ", text)]
     if not gaps:
         return [text]
     at = min(gaps, key=lambda g: abs(len(text) - 1 - 2 * g))
     return [text[:at], text[at + 1:]]
+
+
+def rundown_rows(text: str) -> list[str]:
+    """The one or two rows a "Coming up" item is drawn on."""
+    return _balanced_rows(text, RUNDOWN_ITEM_MAX)
+
+
+def story_label_rows(text: str) -> list[str]:
+    """The one or two rows a long-form's story label is drawn on."""
+    return _balanced_rows(text, STORY_LABEL_ROW_MAX)
 
 
 def web_page_title(lead: str, show_name: str, *, limit: int = WEB_TITLE_LEAD_MAX) -> str:

@@ -29,7 +29,8 @@ class TestChapterTitles:
     def test_one_budget_for_headline_titles(self):
         from engine.chapters import HEADLINE_TITLE_MAX, _best_headline_for_segment, _clip_title
         from engine.titles import HEADLINE_CHAPTER_TITLE_MAX
-        assert HEADLINE_TITLE_MAX == HEADLINE_CHAPTER_TITLE_MAX == 80
+        # Dec 28 2026: 120, was 80 (tests/test_every_story_has_a_chapter_2026_12_28.py).
+        assert HEADLINE_TITLE_MAX == HEADLINE_CHAPTER_TITLE_MAX == 120
         h = "Nigeria's forces say they killed over 1,000 militants in a three-day operation"
         assert len(h) == 78
         assert _clip_title(h) == h
@@ -54,12 +55,12 @@ class TestChapterTitles:
         assert lead_section_name("") == ""
 
     def test_a_long_hook_under_a_bare_heading_gets_the_lead_chapter(self):
-        """Asia Pacific Ep021's shape: a 94-char hook, the lead written under
+        """Asia Pacific Ep021's shape: a long hook, the lead written under
         ``### Lead`` with no headline of its own. Before: no lead chapter."""
-        from engine.chapters import Chapter, _lead_story_split
+        from engine.chapters import HEADLINE_TITLE_MAX, Chapter, _lead_story_split
         hook = ("Sixteen people drowned in Bihar while collecting festival offerings "
-                "from a swollen river on Tuesday")
-        assert len(hook) > 80
+                "from a swollen river on Tuesday, the third such accident this season")
+        assert len(hook) > HEADLINE_TITLE_MAX
         intro = "This is the desk. " * 4
         lead = ("Sixteen people drowned in Bihar on Tuesday while collecting festival "
                 "offerings from a river swollen by three days of rain, police said.")
@@ -79,7 +80,7 @@ class TestChapterTitles:
         from engine.chapters import parse_chapters
         from engine.config import SectionMarker
         hook = ("Sixteen people drowned in Bihar while collecting festival offerings "
-                "from a swollen river on Tuesday morning")
+                "from a swollen river on Tuesday morning, the third accident this season")
         digest = f"# Desk\n> **{hook}**\n\n### Lead\n{hook}\n\n### Across the Region\n1. **Port** — x\n"
         script = ("Welcome to the desk, this is Mira. " * 3 + "\n\n" +
                   "Sixteen people drowned in Bihar on Tuesday while collecting festival "

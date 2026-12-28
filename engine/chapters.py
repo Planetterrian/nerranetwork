@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional
 
-from engine.titles import HEADLINE_CHAPTER_TITLE_MAX
+from engine.titles import HEADLINE_CHAPTER_TITLE_MAX, HOOK_CHAPTER_TITLE_MAX
 
 # Oct 20 2026: the identity line and THE MAP after it (engine.intros
 # build_cold_open_spec) — the same shape engine.story_breaks reads, kept
@@ -66,14 +66,28 @@ def _looks_like_map(line: str) -> bool:
     return bool(_MAP_CUE_RE.search(text)) and text.count(",") >= 1
 
 
+def _is_opening_map(line: str) -> bool:
+    """The line right after the identity line, read as the map.
+
+    Dec 28 2026: there a map may name a rocket, a drug or a model with a
+    number in it ("a Falcon 9 from Vandenberg", "GLP-1 drugs"), which the
+    digit rule above refuses: 24 of 347 maps, and SpaceX Ep201 put its
+    Crew-13 chapter on the map while the story itself, two minutes later,
+    played under the Starship title. The test there is the one the hook
+    Short cuts the map by.
+    """
+    from engine.short_furniture import is_map_line
+    return _looks_like_map(line) or is_map_line(line, opening=True)
+
+
 
 logger = logging.getLogger(__name__)
 
 #: One budget for every headline-derived chapter title (Oct 14 2026). The
 #: Oct 8 clip ran at 60 and shipped "...halts the number" fragments on the
-#: Oct 13 slate while most desk lead headlines run 60-80; a headline that
-#: fits ``engine.titles.HEADLINE_CHAPTER_TITLE_MAX`` ships whole now and a
-#: longer one is clipped at a clause boundary inside it.
+#: Oct 13 slate; a headline that fits
+#: ``engine.titles.HEADLINE_CHAPTER_TITLE_MAX`` ships whole, and a longer one
+#: titles no chapter.
 HEADLINE_TITLE_MAX = HEADLINE_CHAPTER_TITLE_MAX
 
 
@@ -242,6 +256,14 @@ def _whole_title(raw: str) -> str:
     return _SEO_TAIL_RE.sub("", title).strip()
 
 
+def _hook_title(hook: str) -> str:
+    """The spoken hook as a title: whole, without its sentence's full stop
+    (an abbreviation keeps its own: "… made in the U.S.")."""
+    title = _whole_title(hook)
+    last = title.rsplit(" ", 1)[-1]
+    return title[:-1] if last.endswith(".") and last.count(".") == 1 else title
+
+
 _SEO_TAIL_RE = re.compile(r"\s*(?:\((?:NASDAQ|NYSE|TSX)?:?\s*[A-Z]{1,5}(?:\.[A-Z]{1,3})?\)|\[(?:19|20)\d\d\])$")
 
 
@@ -396,7 +418,8 @@ def _is_hook_candidate(h: str, idx: int, max_chars: int) -> bool:
     wherever it sits.
     """
     n = len(h)
-    return n > max_chars * _HOOK_LENGTH_FACTOR or (idx == 0 and n > max_chars)
+    budget = min(max_chars, HOOK_CHAPTER_TITLE_MAX)
+    return n > budget * _HOOK_LENGTH_FACTOR or (idx == 0 and n > budget)
 
 # Function words a shortened headline must not end on — "…criticizes
 # Chinese actions at" reads as a cut; "…criticizes Chinese actions" reads
@@ -578,15 +601,15 @@ def _lead_story_split(
     hook's story gets no lead chapter — never a guess. Returns
     ``(word_idx, char_offset, title)`` or None.
 
-    Oct 14 2026: the budget is ``HEADLINE_TITLE_MAX`` (80) on every show —
-    at 60 the lead chapter on the Oct 13 slate read "...halts the number"
-    on 9 of 20 episodes and was missing on the rest, because a hook over
-    60 characters (every one of them) and a headline over 60 (most desk
-    leads) left nothing to title it with. When the hook is longer than the
-    budget and no headline matches it, *fallback_title* — the digest's own
-    name for its lead section ("Lead", "Top Story") — titles the chapter,
-    so a listener can jump to the lead on a desk whose lead is written
-    under a bare heading, as every desk's is.
+    Oct 14 2026: the budget is ``HEADLINE_TITLE_MAX`` on every show — at 60
+    the lead chapter on the Oct 13 slate read "...halts the number" on 9 of
+    20 episodes and was missing on the rest, because a hook over 60
+    characters (every one of them) and a headline over 60 (most desk leads)
+    left nothing to title it with. When the hook is longer than the budget
+    and no headline matches it, *fallback_title* — the digest's own name for
+    its lead section ("Lead", "Top Story") — titles the chapter, so a
+    listener can jump to the lead on a desk whose lead is written under a
+    bare heading, as every desk's is.
 
     Oct 17 2026: (1) with ``whole_only`` a headline that does not fit the
     budget is never clipped — the lead then takes *fallback_title* or gets
@@ -634,9 +657,14 @@ def _lead_story_split(
             # A word-clipped hook ("Sixteen people drowned in Bihar while
             # collecting festival") shipped as the lead chapter on five
             # desks; no title means no lead chapter, never a fragment.
-            if len(_whole_title(hook)) <= max_chars:
-                title = _clip_title(hook, max_chars)
-            elif fallback_title:
+            # Dec 28 2026: a hook that fits whole still beats a bare label
+            # ("Lead", "Top Story"), never the app title or a named section.
+            from engine.publish_guards import lead_title_is_generic
+            if fallback_title and not lead_title_is_generic(fallback_title):
+                title = fallback_title
+            elif len(_hook_title(hook)) <= max_chars:
+                title = _hook_title(hook)
+            else:
                 title = fallback_title
     elif candidates:
         title, lead_tokens = candidates[0]
@@ -659,6 +687,12 @@ def _lead_story_split(
         if _MAP_IDENTITY_RE.match(text[_c:_c + 120].strip()):
             _skip.update({j, j + 1})
             break
+    # Dec 28 2026: the opening chapter usually starts ON the identity line,
+    # which is then not in *body*: the map is the first paragraph after it.
+    if (not _skip and body and _MAP_IDENTITY_RE.match(
+            text[head.char_start:head.char_start + 120].strip())
+            and _is_opening_map(_line_at(text, body[0][1]))):
+        _skip.add(0)
     _floor = max(_skip) + 1 if _skip else 0
     for i, (w, c, tokens) in enumerate(body[:LEAD_SEARCH_PARAGRAPHS]):
         if i in _skip:
@@ -1036,7 +1070,7 @@ def _title_candidates(story_headlines: List[str], digest_text: str) -> List[str]
 def _story_break_insertions(
     ctx, digest_text: str, section_markers: list, story_headlines: List[str],
     lo_word: int, hi_word: int, max_chars: int = HEADLINE_TITLE_MAX,
-    known_sections_only: bool = False,
+    known_sections_only: bool = False, placed_titles: Optional[set] = None,
 ) -> list:
     """Chapters where the episode's stories begin, titled by the story.
 
@@ -1083,7 +1117,8 @@ def _story_break_insertions(
     # long before its own segment); a story only ever mentioned in single
     # lines takes its first beat.
     kept = ctx[4]
-    starts = set(boundaries) | set(_short_item_starts(ctx, section_markers))
+    starts = set(boundaries) | set(_short_item_starts(
+        ctx, section_markers, placed_titles, set(item_titles)))
     usable = [k for k in sorted(starts) if k < len(positions)
               and lo_word < positions[k][0] < hi_word and assigned[k][0] >= 0]
     best: dict = {}
@@ -1131,7 +1166,9 @@ def _story_break_insertions(
     return [(w, c, t) for w, c, t, _s in _in_section_order(out, units)]
 
 
-def _short_item_starts(ctx, section_markers: list) -> List[int]:
+def _short_item_starts(ctx, section_markers: list,
+                       placed_titles: Optional[set] = None,
+                       titled_units: Optional[set] = None) -> List[int]:
     """Lines that open a one- or two-sentence story the beat detector folds
     into its neighbours.
 
@@ -1141,6 +1178,15 @@ def _short_item_starts(ctx, section_markers: list) -> List[int]:
     with the first of them. A chapter is navigation, not a pause: each short
     item opens its own, unless a marker already names the block they sit in
     (the desks' "Also Today") — then the block's chapter is the navigation.
+
+    Dec 28 2026: only when that chapter is in the episode (*placed_titles*),
+    for a story with a headline of its own (*titled_units*). MAG 7's "Top
+    News" marker names its first section and is never spoken, so a story told
+    straight after a one-paragraph story got no chapter there: 218 words on a
+    Microsoft discount ran under an Apple iOS fix (Ep092). And a line that
+    opens like a continuation ("This is a second multi-year engagement",
+    "The Group of Twenty…") still starts a story when the map is sure of it
+    and the next line stays on that story.
     """
     from engine import story_breaks as sb
     units, assigned, _b, _p, kept = ctx
@@ -1155,15 +1201,18 @@ def _short_item_starts(ctx, section_markers: list) -> List[int]:
             continue
         nxt = confident[n + 1][1] if n + 1 < len(confident) else None
         unit = units[u]
+        block = _section_marker_title(unit.section, section_markers)
         if (nxt == prev
-                or _section_marker_title(unit.section, section_markers)
-                or sb.opens_as_continuation(kept[k])):
+                or (block and (placed_titles is None or block in placed_titles
+                               or u not in (titled_units or ())))):
             continue
         # A short item, or a one-line telling the map is sure of (Top World
         # Ep024's one-liners carry 15-46 points of evidence; a stray market
         # line on Modern Investing scores 4.5).
         strong = (assigned[k][1] >= SHORT_STORY_MIN_SCORE
                   and len(sb._tokens(kept[k]) & unit.tokens) >= 4)
+        if sb.opens_as_continuation(kept[k]) and not (strong and nxt == u):
+            continue
         if sb._is_short_item(unit) or strong:
             out.append(k)
     return out
@@ -1282,6 +1331,31 @@ _TAIL_TITLES = ("closing", "sign-off", "tomorrow teaser", "teaser",
                 "завершение", "прощание")
 
 
+def _brief_run_heads(brief: set, starts: List[int], total_words: int) -> set:
+    """The starts in *brief* that open a chapter although their own story is
+    too short for one.
+
+    Dec 28 2026: one short story in front of a longer one yields to it, but
+    three one-sentence stories in a row all yielded, so eighty words of other
+    news played under the title of the story before them (Tesla Ep702). In a
+    run of brief stories the first keeps its chapter until twenty-five words
+    are told, then the next one opens another; a last one too short to stand
+    stays with the story before it.
+    """
+    heads: set = set()
+    head = None
+    for w, nxt in zip(starts, list(starts[1:]) + [total_words]):
+        if w not in brief:
+            head = None
+            continue
+        if head is None:
+            head = w
+        if nxt - head >= STORY_CHAPTER_MIN_GAP_WORDS:
+            heads.add(head)
+            head = None
+    return heads
+
+
 def _apply_story_chapters(
     chapters: List["Chapter"], ctx, digest_text: str, section_markers: list,
     story_headlines: List[str], total_words: int, total_chars: int,
@@ -1302,7 +1376,8 @@ def _apply_story_chapters(
     inserts = _story_break_insertions(
         ctx, digest_text, section_markers, story_headlines,
         chapters[0].word_start, body_end,
-        known_sections_only=known_sections_only)
+        known_sections_only=known_sections_only,
+        placed_titles={c.title for c in chapters})
     if not inserts:
         return chapters, False
     bounds = [[c.word_start, c.char_start, c.title] for c in chapters]
@@ -1322,9 +1397,10 @@ def _apply_story_chapters(
         nxt = next((x for x in _starts if x > w), total_words)
         return nxt - w
 
-    inserts = [(w, c, t) for w, c, t in inserts
-               if t in _bound_titles
-               or _own_span(w) >= STORY_CHAPTER_MIN_GAP_WORDS]
+    _brief = {w for w, _c, t in inserts if t not in _bound_titles
+              and _own_span(w) < STORY_CHAPTER_MIN_GAP_WORDS}
+    _yields = _brief - _brief_run_heads(_brief, _starts, total_words)
+    inserts = [(w, c, t) for w, c, t in inserts if w not in _yields]
     if not inserts:
         return chapters, False
     all_starts = sorted({b[0] for b in bounds} | {w for w, _c, _t in inserts})
@@ -2014,7 +2090,7 @@ def parse_chapters(
     # MAB 7.3 s, Top World 12.2 s) while the lead began seconds later.
     _map_line = max(map_lines) if len(map_lines) > 1 else None
     if (_map_line is not None and len(chapters) > 1
-            and _looks_like_map(lines[_map_line])):
+            and _is_opening_map(lines[_map_line])):
         starts = []
         pos = 0
         for ln in lines:

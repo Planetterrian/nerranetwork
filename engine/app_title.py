@@ -102,8 +102,8 @@ def lead_chapter_needs_title(config: Any, hook: str, digest: str) -> bool:
         return False
     from engine.chapters import lead_section_name
     from engine.publish_guards import lead_title_is_generic
-    from engine.titles import HEADLINE_CHAPTER_TITLE_MAX
-    if (len(hook.strip()) <= HEADLINE_CHAPTER_TITLE_MAX
+    from engine.titles import HOOK_CHAPTER_TITLE_MAX
+    if (len(hook.strip()) <= HOOK_CHAPTER_TITLE_MAX
             or not lead_title_is_generic(lead_section_name(digest))):
         return False
     return not _lead_section_has_headline(digest)

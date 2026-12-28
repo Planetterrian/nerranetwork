@@ -17,6 +17,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from engine.chapters import Chapter, _lead_story_split, parse_chapters  # noqa: F401
+from engine.titles import HEADLINE_CHAPTER_TITLE_MAX
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -106,9 +107,17 @@ class TestTheAppTitleNamesTheLeadChapter:
         before = [c.title for c in parse_chapters(_script(), _markers(), **kw)]
         after = [c.title for c in parse_chapters(
             _script(), _markers(), lead_title="Chinese Giants Order Two Million Intel GPUs", **kw)]
-        assert "Top Story" in before
         assert "Top Story" not in after
         assert "Chinese Giants Order Two Million Intel GPUs" in after
+        # Dec 28 2026: without an app title a hook that fits a chapter whole
+        # names the lead; one that does not still leaves the label.
+        assert "Top Story" not in before and HOOK.rstrip(".") in before
+        long_hook = HOOK.rstrip(".") + " for the chips they can no longer buy"
+        assert len(long_hook) > HEADLINE_CHAPTER_TITLE_MAX
+        bare = [c.title for c in parse_chapters(
+            _script(), _markers(), show_name="AI Chips", story_headlines=[long_hook],
+            digest_text=DIGEST.replace(HOOK, long_hook))]
+        assert "Top Story" in bare
 
     def test_a_named_section_keeps_its_name(self):
         named = DIGEST.replace("### Top Story", "### Strategy Spotlight")
@@ -120,9 +129,9 @@ class TestTheAppTitleNamesTheLeadChapter:
 
     def test_an_over_budget_app_title_is_never_used(self):
         kw = dict(show_name="AI Chips", story_headlines=[HOOK], digest_text=DIGEST)
-        long_title = "Chinese " * 15
+        long_title = "Chinese " * 20
         after = [c.title for c in parse_chapters(_script(), _markers(), lead_title=long_title, **kw)]
-        assert all(len(t) <= 80 for t in after)
+        assert all(len(t) <= HEADLINE_CHAPTER_TITLE_MAX for t in after)
 
     def test_run_show_passes_the_title_to_the_chapters(self):
         src = (ROOT / "run_show.py").read_text(encoding="utf-8")

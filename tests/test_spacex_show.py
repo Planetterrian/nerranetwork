@@ -1085,7 +1085,7 @@ class TestKnownSectionsOnlyChapters:
     def test_a_headline_too_long_to_fit_whole_gets_no_chapter(self):
         from engine.titles import HEADLINE_CHAPTER_TITLE_MAX
         long_h = ("SpaceX is hiring for natural gas trading to support energy "
-                  "needs at the Starbase launch site in South Texas this year")
+                  "needs at the Starbase launch site in South Texas this year and next")
         assert len(long_h) > HEADLINE_CHAPTER_TITLE_MAX
         body = " ".join(
             f"filler sentence number {i} about natural gas trading and pads."
