@@ -17,6 +17,7 @@ Review: docs/reviews/video_pipeline_review_2026_12_28.md.
 from __future__ import annotations
 
 import ast
+import json
 import shutil
 import subprocess
 import sys
@@ -155,9 +156,20 @@ class TestQuoteCards:
         figs = [c.figure for c in fc.extract_fact_cards(words, open_skip_s=0)]
         assert figs == ["$2.2 billion"]
 
-    def test_a_real_close_line_leaves_the_frame(self):
-        t = ROOT / "digests/tesla_shorts_time/Tesla_Shorts_Time_Pod_Ep600_20260909_transcript.json"
-        if not t.exists():
-            pytest.skip("transcript not in this checkout")
-        cards = fc.fact_cards_for_episode(t) or []
-        assert "$368.16" not in [f for _, f, _ in cards]
+    def test_a_real_close_line_leaves_the_frame(self, tmp_path, monkeypatch):
+        """Tesla Ep600's close as Whisper wrote it, at the time it was said."""
+        said = [("That's", 323.96), ("your", 324.28), ("Tesla", 324.36), ("news", 324.72),
+                ("for", 324.94), ("today.", 325.16), ("TSLA", 325.46), ("closed", 326.92),
+                ("at", 327.4), ("$368", 327.6), (".16,", 328.84), ("up", 330.62),
+                ("$14", 330.72), (".8", 331.34), ("or", 332.16), ("4%.", 332.66),
+                ("If", 333.72), ("you", 334.22), ("found", 334.32), ("this", 334.54)]
+        ends = [start for _word, start in said[1:]] + [335.0]
+        transcript = tmp_path / "ep600_transcript.json"
+        transcript.write_text(json.dumps({"segments": [{
+            "start": said[0][1], "end": ends[-1], "text": " ".join(w for w, _s in said),
+            "words": [{"word": w, "start": a, "end": b} for (w, a), b in zip(said, ends)],
+        }]}), encoding="utf-8")
+        assert fc.fact_cards_for_episode(transcript) == []
+        # The same words are a card once quotes may be shown: the switch did it.
+        monkeypatch.setattr("engine.share_prices.PRICES_LICENSED", True)
+        assert "$368.16" in [f for _, f, _ in fc.fact_cards_for_episode(transcript)]
