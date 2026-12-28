@@ -64,8 +64,8 @@ RUNDOWN_MAX_ROWS = 8
 #: row's words may still be one that fits two rows (Dec 27 2026).
 RUNDOWN_ITEM_MAX_WORDS = 11
 RUNDOWN_ITEM_TWO_ROW_WORDS = 17
-#: A line with no sequencing word counts as the map only when it splits into
-#: this many items (:func:`card_map_range`).
+#: A line the shared map test refuses counts as the map only when it splits
+#: into this many items (:func:`lists_the_stories`).
 RUNDOWN_UNCUED_MIN_ITEMS = 3
 #: The card stays this long after the map's last word (into the pause
 #: before the first story), then fades.
@@ -278,46 +278,55 @@ def _map_text(script_text: str, rng: Tuple[int, int]) -> str:
     return " ".join(ln.strip() for ln in lines[first:after]).strip()
 
 
-def card_map_range(script: str) -> Optional[Tuple[int, int]]:
-    """``(first, after)`` lines of the map the card lists, or ``None``.
+def lists_the_stories(lines: Sequence[str], at: int) -> bool:
+    """Whether the script line in the map's place, ``lines[at]``, is a map that
+    :func:`engine.short_furniture.is_map_line` refuses: it asks for a sequencing
+    word and never takes a "says" or a "reported".
 
-    :func:`engine.short_furniture.map_line_range` first. That one also cuts
-    the map out of the hook Short, so it asks for a sequencing word and
-    refuses any "says" or "reported", and it misses maps that have none of
-    the first ("Vandenberg flies a classified payload, a Starlink satellite
-    is falling, and the engineering angle on Falcon 9 recovery.") or one of
-    the second ("..., a reported federal stake, and a factory plan, then the
-    case against orbit"). For the card alone (Dec 27 2026) one sentence in
-    the map's place that splits into :data:`RUNDOWN_UNCUED_MIN_ITEMS` or more
-    whole items, the last of them opening on "and" or "then", is the map too;
-    one that attributes a fact or opens as a continuation also needs a
-    sequencing word or a section name. Nothing here changes what is cut from
-    a Short.
+    One sentence of :data:`RUNDOWN_UNCUED_MIN_ITEMS` or more whole items, the
+    last of them opening on "and" or "then", is a map when it has a sequencing
+    word or a section's name after all, or when the script goes on to tell two
+    of the items, each in a line of its own, and the line after it is at least
+    as much about the hook ("Hubble is tracing hydrogen flowing from a planet
+    toward its star, the Artemis III stack is rolling toward the pad, and rings
+    around other worlds can outshine their planets").
+
+    Dec 27 2026: for the card. Dec 28: for the hook Short too, which had read
+    the day's other stories before its own in a tenth of December's news
+    episodes. No line of the 466 openings without a map is taken for one.
     """
     from engine import short_furniture as sf
     from engine import story_breaks as sb
-    from engine.chapters import _MAP_CUE_RE
+    from engine.chapters import _MAP_CUE_RE, _anchor_tokens
+    from engine.digest_lint import _stem
 
-    rng = sf.map_line_range(script or "")
-    if rng is not None:
-        return rng
-    first = sf.map_position(script or "")
-    if first is None:
-        return None
-    line = sb.script_lines(script)[first]
+    line = lines[at]
     if len(line.split()) > sf.MAP_MAX_WORDS or line.count(",") < 2:
-        return None
+        return False
     sentences = sf._SENTENCE_SPLIT_RE.split(line)
     if not _LIST_END_RE.search(sentences[0]) or not all(
             sf._MAP_SENTENCE_OPENER_RE.match(s) for s in sentences[1:]):
-        return None
-    if (sf._ATTRIBUTION_RE.search(line) or sb.opens_as_continuation(line)) \
-            and not any(cue.search(line) for cue in
-                        (_MAP_CUE_RE, sf._POSITION_MAP_CUE_RE, sf._SECTION_MAP_RE)):
-        return None
-    if len(rundown_items(line) or ()) < RUNDOWN_UNCUED_MIN_ITEMS:
-        return None
-    return first, first + 1
+        return False
+    items = rundown_items(line) or ()
+    if len(items) < RUNDOWN_UNCUED_MIN_ITEMS:
+        return False
+    if any(cue.search(line) for cue in
+           (_MAP_CUE_RE, sf._POSITION_MAP_CUE_RE, sf._SECTION_MAP_RE)):
+        return True
+    if sf._ATTRIBUTION_RE.search(line) or sb.opens_as_continuation(line):
+        return False
+
+    def about(text: str) -> set:
+        return {_stem(w) for w in _anchor_tokens(text)}
+
+    later = [about(x) for x in lines[at + 1:]]
+    places = set()
+    for item, _ in items:
+        shared, place = max((len(about(item) & told), -i) for i, told in enumerate(later))
+        if shared >= 2:
+            places.add(place)
+    hook = about(lines[0])
+    return len(places) >= 2 and len(hook & about(line)) <= len(hook & later[0])
 
 
 def rundown_card(tts_script: str, reader_script: str, transcript: dict, *,
@@ -332,19 +341,12 @@ def rundown_card(tts_script: str, reader_script: str, transcript: dict, *,
     try:
         from engine import short_furniture as sf
 
-        rng = card_map_range(tts_script)
-        if rng is None or card_map_range(reader_script) != rng:
+        rng = sf.map_line_range(tts_script)
+        if rng is None or sf.map_line_range(reader_script) != rng:
             return None
-        cut = items = None
-        spoken = ""
-        # The map's own line alone when the range ran on into the first story
-        # (Planetterrian Ep281, Omni View Ep243).
-        for lines in dict.fromkeys((rng, (rng[0], rng[0] + 1))):
-            spoken = _map_text(reader_script, lines)
-            items = rundown_items(spoken)
-            cut = sf.map_cut(tts_script, transcript, lines) if items else None
-            if cut:
-                break
+        spoken = _map_text(reader_script, rng)
+        items = rundown_items(spoken)
+        cut = sf.map_cut(tts_script, transcript, rng) if items else None
         if not (items and cut):
             return None
         cut_from, cut_to = (float(cut[0]) + audio_offset,
@@ -395,12 +397,14 @@ def rundown_absent_reason(transcript_path) -> str:
 
     ``no_map``: no map was found in the opening. By design on First
     Principles and Unintended Consequences, which speak none since Nov 13; on
-    a news show, a map worth reading for a miss in :func:`card_map_range`.
+    a news show, a map worth reading for a miss in :func:`lists_the_stories`.
     ``map_not_listable``: there is a map and it does not split into whole
     items. ``map_not_timed``: it does, and the spoken words could not be
     found in the transcript. ``no_script``: a file the card needs is missing.
     A zero alone had read as one fault with four different causes.
     """
+    from engine.short_furniture import map_line_range
+
     try:
         tp = Path(transcript_path)
         stem = tp.name[: -len("_transcript.json")]
@@ -409,13 +413,11 @@ def rundown_absent_reason(transcript_path) -> str:
         if not (tp.name.endswith("_transcript.json") and tp.exists()
                 and tts.exists() and reader.exists()):
             return "no_script"
-        rng = card_map_range(tts.read_text(encoding="utf-8"))
+        rng = map_line_range(tts.read_text(encoding="utf-8"))
         if rng is None:
             return "no_map"
         text = reader.read_text(encoding="utf-8")
-        if card_map_range(text) != rng or not any(
-                rundown_items(_map_text(text, lines))
-                for lines in (rng, (rng[0], rng[0] + 1))):
+        if map_line_range(text) != rng or not rundown_items(_map_text(text, rng)):
             return "map_not_listable"
         return "map_not_timed"
     except Exception as exc:  # noqa: BLE001

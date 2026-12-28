@@ -54,15 +54,20 @@ _TEXTY = re.compile(
     r"typography|infographic|chart with numbers|watermark|lettering|"
     r"hand-?writ(?:ten|ing)|inscri(?:bed|ptions?)|labell?ed|equations?|"
     r"sparklines?|(?:bar|line|pie|stock|price|number|candlestick) (?:chart|graph)s?|"
-    r"checklists?|spreadsheets?|receipts?|name ?(?:plate|tag)s?|flash ?cards?|"
+    r"checklists?|spreadsheets?|receipts?|name ?(?:plate|tag)s?|"
+    r"(?:flash|answer|prompt|cue|index|score|quiz|question|report) ?cards?|"
     r"log-?in (?:card|page|screen)s?|code (?:page|sheet)s?|print-?outs?|diagrams?|"
-    r"dashboard mock-?ups?|code[\w ]{0,20} terminal)\b", re.I)
+    r"dashboard mock-?ups?|code[\w ]{0,20} terminal|calendar pages?|crossed[- ]out|"
+    r"printed (?:pages?|papers?|sheets?|documents?|reports?|text)|sign areas?|signage|"
+    r"(?:software|app|web|user) interfaces?)\b", re.I)
+_IN_BRACKETS = re.compile(r"\s*\([^()]*\)")
 _LABELED_THING = re.compile(r"\blabell?ed (?=[a-z])(?!(?:with|as|by|in|for|and)\b)")
 
 
 def _clean_brief(raw: str) -> str:
     t = re.sub(r"\s+", " ", str(raw or "")).strip().strip('"“”').strip()
     t = t.rstrip(".;,")
+    t = _IN_BRACKETS.sub("", t)        # "three tokens (yes, no, score)": the tokens
     return _LABELED_THING.sub("", t)   # "three labeled garments": the garments
 
 

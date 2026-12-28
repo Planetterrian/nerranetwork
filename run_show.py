@@ -7151,6 +7151,13 @@ def _run_video_stage(
                 _motion_cost,
                 model=str(youtube_urls.get("hook_short_motion_model") or ""),
             )
+        # Dec 28 2026: the long-form's opening clip (engine/long_form_motion.py)
+        # was priced and logged since Dec 1 and stood in no cost file.
+        _open_cost = float(youtube_urls.get("long_form_motion_cost_usd", 0.0) or 0.0)
+        if _open_cost:
+            record_motion_clip_usage(
+                tracker, int(youtube_urls.get("long_form_motion") == "long_motion_open"),
+                _open_cost, model=str(youtube_urls.get("long_form_motion_model") or ""))
         # The July 28 cost pass shipped record_render_seconds with no
         # caller, so `render.video_seconds` was always 0.0 and the "video
         # render: N min" line could never print. The video stage is the

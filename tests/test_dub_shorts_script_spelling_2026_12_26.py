@@ -11,7 +11,7 @@ import pytest
 from engine import ru_dub
 from engine import translate as tr
 from engine.caption_text import (
-    correct_words, letters_from_sounds, russian_number_value, unknown_names,
+    as_read, correct_words, letters_from_sounds, russian_number_value, unknown_names,
     written_passage)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -56,6 +56,77 @@ class TestWhatAViewerReads:
         assert letters_from_sounds("X-A-I") == "xAI"
         for word in ("Спейс-Экс", "Марс-один", "Касым-Жомарт", "Falcon-9", "Тесла"):
             assert letters_from_sounds(word) is None
+
+
+class TestTheShowsOwnLine:
+    """Dec 28 2026: "Это Тесла Short-Stime, выпуск 700-8" stood under the first
+    seconds of the Russian Tesla Shorts. In December's 203 dub tracks that say
+    it, the line with the show's name and the number was wrong in 87."""
+
+    @pytest.mark.parametrize("heard,script,lang,want", [
+        ("Это Тесла Short-Stime, выпуск 700-8. Европа меняет",
+         "Это «Тесла Шортс Тайм», выпуск семьсот восьмой.\n\nЕвропа меняет", "ru",
+         "Это Tesla Shorts Time, выпуск 708. Европа меняет"),
+        ("Эта Тесла short-stime выпуска 704. Продажи",
+         "Это «Тесла Шортс Тайм», выпуск семьсот четвёртый.\n\nПродажи", "ru",
+         "Это Tesla Shorts Time выпуск 704. Продажи"),
+        ("Это SpaceX Daily, выпуск 200 второй. Старт",
+         "Это «Спейс-Экс Дейли», выпуск двести второй.\n\nСтарт", "ru",
+         "Это SpaceX Daily, выпуск 202. Старт"),
+        ("Это Планеттерриан дейли, выпуск 280-7. Новый",
+         "Это «Планеттерриан Дейли», выпуск двести восемьдесят седьмой.\n\nНовый", "ru",
+         "Это Planetterrian Daily, выпуск 287. Новый"),
+        ("Ici Space XDaily, épisode 188. Une fusée",
+         "Ici Space X Daily, épisode cent quatre-vingt-dix-huit.\n\nDes fusées", "fr",
+         "Ici SpaceX Daily, épisode 198. Une fusée"),
+        ("Ici Tesla Shortstime, épisode 684. Des",
+         "Ici Tesla Shorts Time, épisode six cent quatre-vingt-quatre.\n\nDes", "fr",
+         "Ici Tesla Shorts Time, épisode 684. Des"),
+    ])
+    def test_it_reads_as_it_is_written(self, heard, script, lang, want):
+        assert _fix(heard, script, lang) == want
+
+    def test_a_translated_name_stays_translated(self):
+        line = "Это «Захватывающие рубежи», выпуск двести девяносто седьмой."
+        assert as_read(line) == "Это «Захватывающие рубежи», выпуск 297."
+
+    def test_every_sounded_name_is_one_the_dub_is_given(self):
+        given = {n.strip("«»") for names in tr.DUB_SHOW_NAMES.values() for n in names.values()}
+        assert set(tr.DUB_SHOW_NAMES_ON_SCREEN) - given == {"Планеттерриан Дейли"}
+        assert {n for n in given if n.startswith(("Тесла", "Спейс", "Space X"))} \
+            <= set(tr.DUB_SHOW_NAMES_ON_SCREEN)
+
+
+class TestAddressesAndLetters:
+    @pytest.mark.parametrize("heard,script,lang,want", [
+        ("сообщает ФИС.org, что", "сообщает физ точка орг, что", "ru", "сообщает Phys.org, что"),
+        ("на нерранетворк точка ком. Пока", "на нерранетворк точка ком.\nПока", "ru",
+         "на nerranetwork.com. Пока"),
+        # Whisper's own form of an address is the right one.
+        ("сообщает на X.com, что", "сообщает на икс точка ком, что", "ru", "сообщает на X.com, что"),
+        ("selon MLQ point IA, le", "selon M-L-Q point AI, le", "fr", "selon MLQ.ai, le"),
+        # The sign between two words of one run stays.
+        ("selon FIS.org. C'est qu'à étudiés", "selon Phys point org. Ces cas étudiés", "fr",
+         "selon Phys.org. Ces cas étudiés"),
+        ("les règles de l'UNU pour", "les règles de l'O-N-U pour", "fr", "les règles de l'ONU pour"),
+        ("les règles de l'O-N-U pour", "les règles de l'O-N-U pour", "fr", "les règles de l'ONU pour"),
+        ("версия эф-эс-ди вышла", "версия Эф-Эс-Ди вышла", "ru", "версия FSD вышла"),
+    ])
+    def test_on_screen(self, heard, script, lang, want):
+        assert _fix(heard, script, lang) == want
+
+    def test_letters_in_four_slots_become_one_word(self):
+        words = [" le", " T", "-S", "-L", "-A,", " monte"]
+        out, _ = correct_words(words, "le T-S-L-A, monte", "fr")
+        assert out == [" le", " TSLA,", "", "", "", " monte"]
+
+    def test_a_number_before_the_ending_is_no_host(self):
+        said = "selon planet quatre cinq huit neuf point org, comme"
+        assert as_read(said) == said
+
+    def test_two_letters_and_other_words_are_left(self):
+        for text in ("la lune I-O brille", "ай-ай, больно", "le week-end de l'Agri-Tesla"):
+            assert _fix(text, text, "fr") == text
 
 
 class TestRussianNumbers:

@@ -465,6 +465,16 @@ def _numbers(places: Sequence[Tuple[int, int]]) -> str:
     return ", ".join(f"{i + 1}.{k + 1}" for i, k in places)
 
 
+#: Dec 28 2026: with a picture for every passage, two pictures in three of a
+#: Models & Agents video were things lying on a desk, a table or a windowsill.
+SOMETHING_HAPPENS = (
+    "Show something happening, or somewhere to look into: people at work or out "
+    "in the world, a machine running, a vehicle, a building, a landscape. Things "
+    "laid out on a desk, a table or a shelf are the last resort, one picture in "
+    "ten at the most."
+)
+
+
 def _told_in_pictures(stories: Sequence[Tuple[str, int]],
                       passages: Sequence[Sequence[str]], one_story: str,
                       language: str) -> str:
@@ -487,7 +497,7 @@ def _told_in_pictures(stories: Sequence[Tuple[str, int]],
         "above it or is about something the house style does not name, and the "
         "time and the place are the narration's own. Where a "
         "passage says only a rule, a figure or an opinion, show the thing it is "
-        "about. Where it greets the listener, names the show, its host or the "
+        f"about. {SOMETHING_HAPPENS} Where it greets the listener, names the show, its host or the "
         "date, or lists what is still to come, leave those words out and stay "
         "with the story. The very first "
         "picture is the video's poster: the story's most striking subject, large "
@@ -512,6 +522,7 @@ def _several_shots(stories: Sequence[Tuple[str, int]]) -> str:
         "or object, the people at work, a telling detail) and the distance "
         "(wide, medium, close), and give each a setting, a light and a camera "
         "angle. Each picture is one literal, photographable scene of 6-32 words. "
+        f"{SOMETHING_HAPPENS} "
     )
 
 

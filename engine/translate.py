@@ -336,6 +336,15 @@ DUB_SHOW_NAMES: Dict[str, Dict[str, str]] = {
     },
 }
 
+#: The show names a dub's voice is given sounded out, as a caption writes them
+#: (``engine.caption_text.as_read``).
+DUB_SHOW_NAMES_ON_SCREEN: Dict[str, str] = {
+    "Тесла Шортс Тайм": "Tesla Shorts Time",
+    "Спейс-Экс Дейли": "SpaceX Daily",
+    "Планеттерриан Дейли": "Planetterrian Daily",
+    "Space X Daily": "SpaceX Daily",
+}
+
 _EN_UNITS = {
     "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
     "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,

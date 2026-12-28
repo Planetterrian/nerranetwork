@@ -124,7 +124,7 @@ class Storyboard:
     def briefs(self) -> List[str]:
         """The scenes as they lead the image prompts
         (``engine.grok_imagine.build_image_prompts``)."""
-        return [f"{s.rstrip('. ')}, {COMPOSITION_HINT}" for s in self.scenes]
+        return [f"{s.rstrip('. ')}, {ONE_SCENE_HINT}, {COMPOSITION_HINT}" for s in self.scenes]
 
 
 @dataclass
@@ -205,12 +205,22 @@ def _window_words(words, start_s: float, duration_s: float) -> List[Tuple[str, f
     return out
 
 
+#: The network leaves a full second between two stories
+#: (``audio.story_break_seconds``) and under 0.8 s between two sentences.
+STORY_PAUSE_S = 0.9
+#: What a cut in that pause is worth against the evenness of the beats.
+_STORY_PAUSE_COST = -1.5
+
+
 def _boundaries(tokens: Sequence[Tuple[str, float, float]]) -> List[_Boundary]:
     out: List[_Boundary] = []
     for i in range(1, len(tokens)):
         prev, cur = tokens[i - 1], tokens[i]
         t = max(prev[2], cur[1] - _CUT_LEAD_S) if cur[1] >= prev[2] else cur[1]
-        out.append(_Boundary(t=t, cost=_boundary_cost(prev[0], cur[0]), index=i))
+        cost = _boundary_cost(prev[0], cur[0])
+        if cost == 0.0 and cur[1] - prev[2] >= STORY_PAUSE_S:
+            cost = _STORY_PAUSE_COST          # the voice goes on to another story here
+        out.append(_Boundary(t=t, cost=cost, index=i))
     return out
 
 
@@ -398,8 +408,12 @@ def _plain(text: str) -> str:
 
 
 #: Said to the image model with every storyboard scene: the captions stand on
-#: the lowest quarter of the frame.
+#: the lowest quarter of the frame. The dubs know a storyboard's pictures by
+#: these words (``engine.dub_shorts.is_story_set``).
 COMPOSITION_HINT = "subject in the upper two thirds of the frame"
+#: Two pictures of a Tesla rehearsal came back as two photographs, one above
+#: the other (Dec 28 2026).
+ONE_SCENE_HINT = "one single scene filling the frame"
 
 
 def write_scenes(
@@ -452,7 +466,9 @@ def write_scenes(
         f"Write {n} pictures, in English, one per passage and in the same "
         "order. Each shows what its passage says as one literal, "
         "photographable scene of 6-32 words with a setting, a light and a "
-        "camera angle, and every one belongs to this story and no other. "
+        "camera angle, and every one belongs to this story. Only where the "
+        "narration itself has gone on to the day's next story does its "
+        "picture show that one instead. "
         "Where a passage also names the show, its host, the episode or the "
         "date, leave those words out and stay with the story. "
         "The first picture decides whether somebody scrolling stops: the "

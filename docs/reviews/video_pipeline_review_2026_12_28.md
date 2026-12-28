@@ -376,6 +376,29 @@ both had been there all year.
   writers are told that nothing in a picture is there to be read, and a scene
   that still asks for it (labels, handwriting, a price chart, a code page) is
   turned down and asked for again: 26 of 2,216 on past benches.
+- *The next story.* About one hook Short in twenty outlasts its story by a few
+  seconds, and those seconds were told over the first story's last picture:
+  Planetterrian spoke of an ultrasound study over sleeping mice. The picture
+  now changes in the pause between two stories (32 of the 37 in December that
+  have one; 17 before) and shows the story being told.
+- *The day's other stories first.* A hook Short leaves out the one line that
+  lists the day's other stories, and it missed the line when it had no "then"
+  or "after that": Fascinating Frontiers opened its Short by reading out
+  Hubble, Artemis III and rings before its own rocket. The "Coming up" card had
+  a better eye for that line since Dec 27, so both use one test now, and a list
+  without such a word counts when the script goes on to tell two of its stories:
+  362 of December's episodes are cut where 328 were, and none of the 466
+  openings without a list. Five of 868 cuts had also run on into the story
+  itself (Beginners lost the first two lines of its lead that morning); the cut
+  is that one line now.
+- *The show's own name.* The Russian Tesla Shorts opened on the caption "Это
+  Тесла Short-Stime, выпуск 700-8". The line with a dub's show name and number
+  was wrong on 87 of December's 203 tracks and is on about 5 now; addresses
+  ("нерранетворк точка ком", "ФИС.org") and spelled letters ("l'O-N-U") read as
+  written.
+- *A cost nobody counted.* The long video's opening clip, $0.19 each and about
+  $27 a month, was in the job's log and in no cost file since Dec 1. It is in
+  the episode's cost and on the dashboard now.
 
 **Found while watching the first videos post: a merge during the slate cost
 every running job up to 8 minutes.** Jobs clone one commit. `git pull --rebase`

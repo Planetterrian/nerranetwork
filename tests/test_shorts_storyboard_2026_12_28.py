@@ -103,6 +103,22 @@ class TestBeats:
         assert NARRATION.startswith(said)
         assert beats[0].text.startswith("Engineers at the launch site")
 
+    def test_the_picture_changes_where_the_voice_goes_on_to_the_next_story(self):
+        """Planetterrian Ep287's Short told of an ultrasound study over the
+        mice of the story before."""
+        first = "One two three four five six seven eight. " * 9
+        words = _words(first, per_word=0.3, pause=0.25)
+        even = [b.start for b in sb.plan_beats(words, 0.0, 28.0, 3)]
+        for i, w in enumerate(words):               # a full second before word 56
+            if i >= 56:
+                w["start"], w["end"] = w["start"] + 0.75, w["end"] + 0.75
+        beats = sb.plan_beats(words, 0.0, 28.0, 3)
+        assert words[56]["start"] - words[55]["end"] == pytest.approx(1.0)
+        assert min(abs(b.start - words[56]["start"]) for b in beats) < 0.2
+        assert min(abs(t - words[56]["start"] + 0.75) for t in even) > 1.0
+        # A breath in the middle of a sentence is no change of story.
+        assert sb._boundaries([("nine", 0.0, 0.4), ("lives", 2.0, 2.4)])[0].cost > 0
+
     def test_a_number_is_read_in_one_piece(self):
         # Whisper hands "25,846" over as "25" and ",846".
         words = _words("The count of ships reached 25 ,846 by noon. " * 6)
@@ -236,6 +252,7 @@ class TestScenes:
         assert spots == sorted(spots)
         assert RULE in prompt and "Falcon 9 flies again" in prompt
         assert "The valve was fixed." in prompt
+        assert "gone on to the day's next story" in prompt
 
     def test_the_prompt_shows_no_specimen_scene(self, beats, monkeypatch):
         seen = self._answer(monkeypatch, SCENES)
@@ -277,7 +294,8 @@ class TestScenes:
 
     def test_every_brief_keeps_the_subject_off_the_captions(self):
         board = sb.Storyboard(beats=[], scenes=["a rocket at dawn."])
-        assert board.briefs() == [f"a rocket at dawn, {sb.COMPOSITION_HINT}"]
+        assert board.briefs() == [
+            f"a rocket at dawn, one single scene filling the frame, {sb.COMPOSITION_HINT}"]
 
     def test_a_picture_knows_its_scene(self):
         board = sb.Storyboard(beats=[], scenes=SCENES)

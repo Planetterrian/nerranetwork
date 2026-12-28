@@ -62,10 +62,12 @@ MAP_MAX_WORDS = 60
 #: own narrower test. 27 of the 100 latest maps on ten EN video shows were
 #: missed (Tesla Ep672 "... come after", FF Ep264 "... are next", Beginners
 #: Ep236/239/241 "Up next", "Still ahead", "are the later stops"), so those
-#: hook Shorts read a list of other stories before their own.
+#: hook Shorts read a list of other stories before their own. Dec 28 2026:
+#: "sit next", "sit just behind it", "sits beside".
 _POSITION_MAP_CUE_RE = re.compile(
     r"\b(?:comes? after|(?:are|is|comes?) up next|up next|(?:are|is) next"
-    r"|still ahead|ahead (?:are|is|comes?)|later stops?|later on)\b",
+    r"|still ahead|ahead (?:are|is|comes?)|later stops?|later on"
+    r"|sits? (?:just )?(?:next|beside|behind|ahead of|with))\b",
     re.IGNORECASE)
 #: Dec 1 2026: a list that names one of the shows' own SECTIONS is a map in
 #: the opening position, cue word or not ("Kimbal Musk on Tesla and SpaceX
@@ -166,27 +168,30 @@ def map_line_range(script: str) -> Optional[Tuple[int, int]]:
     """``(first, after)`` line indices of the map in ``script_lines``.
 
     The map is the line right after the identity line when it reads as a
-    list of what comes next (:func:`is_map_line`), plus any short "Then ..."
-    line that finishes it. ``None`` for a script without
-    one (every episode before Oct 20, and any that wrote its lead there).
+    list of what comes next (:func:`is_map_line`,
+    :func:`engine.long_form_cards.lists_the_stories`), plus any short
+    "Then ..." line that finishes it. ``None`` for a script without one
+    (every episode before Oct 20, and any that wrote its lead there).
+
+    Dec 28 2026: a line after the map that reads like one is the story. Of
+    868 maps since Oct 20 the search ran on into the next line five times,
+    and four of those were the lead's own first lines, cut out of the Short
+    ("Ethan Mollick asked Claude ... to invent a new game or toy and then
+    actually build it", Beginners Ep271).
     """
     from engine import story_breaks as sb
+    from engine.long_form_cards import lists_the_stories
 
     lines = sb.script_lines(script)
     first = map_position(script)
-    if first is None:
-        return None
-    if not is_map_line(lines[first], opening=True):
+    if first is None or not (is_map_line(lines[first], opening=True)
+                             or lists_the_stories(lines, first)):
         return None
     after = first + 1
-    while after < len(lines) - 1:
-        nxt = lines[after]
-        if is_map_line(nxt) or (
-                _TAIL_RE.search(nxt) and len(nxt.split()) <= _TAIL_MAX_WORDS
-                and not re.search(r"\d", nxt)):
-            after += 1
-            continue
-        break
+    while after < len(lines) - 1 and _TAIL_RE.search(lines[after]) \
+            and len(lines[after].split()) <= _TAIL_MAX_WORDS \
+            and not re.search(r"\d", lines[after]):
+        after += 1
     return first, after
 
 

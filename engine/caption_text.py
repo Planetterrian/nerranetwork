@@ -412,13 +412,16 @@ _CYRILLIC = re.compile(r"[А-Яа-яЁё]")
 
 
 def letters_from_sounds(token: str) -> Optional[str]:
-    """«Эф-Эс-Ди» or "F-S-D" as the acronym it spells ("FSD"), else None."""
-    parts = [p for p in re.split(r"-", (token or "").strip(_TRAIL)) if p]
+    """«Эф-Эс-Ди», "F-S-D" or "l'O-N-U" as the acronym it spells ("FSD",
+    "l'ONU"), else None."""
+    elided = re.match(r"(?:[cdjlmnst]|qu)['’](?=[A-Z]-)", token or "", re.IGNORECASE)
+    article = elided.group() if elided else ""
+    parts = [p for p in re.split(r"-", (token or "")[len(article):].strip(_TRAIL)) if p]
     if len(parts) < 2:
         return None
     if all(re.fullmatch(r"[A-Z]", p) for p in parts):
         word = "".join(parts)
-        return _ACRONYM_CASE.get(word, word)
+        return article + _ACRONYM_CASE.get(word, word)
     out: List[str] = []
     k = 0
     while k < len(parts):
@@ -436,21 +439,108 @@ def letters_from_sounds(token: str) -> Optional[str]:
     return _ACRONYM_CASE.get(word, word)
 
 
-def _on_screen(ws: Sequence[str], ss: Sequence[str]) -> Optional[str]:
-    """The dub script's run *ss* as a viewer should read it, or ``None``
-    when Whisper's own words *ws* are the better spelling."""
+def _letters_joined(words: List[str], swaps: List[Tuple[str, str]]) -> None:
+    """Three letters or more still written one by one ("T-S-L-A", in one slot
+    or in four; «эф-эс-ди») become the word a viewer knows, in place."""
+    i = 0
+    while i < len(words):
+        k = i + 1
+        while k < len(words) and not words[k].startswith(" "):
+            k += 1
+        text = "".join(words[i:k])
+        core = text.strip().strip(_TRAIL + _LEAD + "«»")
+        word = letters_from_sounds(core) if core.count("-") >= 2 else None
+        if word:
+            words[i:k] = [text.replace(core, word, 1)] + [""] * (k - i - 1)
+            swaps.append((core, word))
+        i = k
+
+
+#: A web address said word by word, in the hosts the dubs name most.
+_SPOKEN_ADDRESS = re.compile(
+    r"(?<![\w-])([\w-]+) (?:точка|point) (ком|орг|com|org|net|ca|io|ai|fr)(?![\w-])",
+    re.IGNORECASE)
+_RU_HOSTS = {"физ": "Phys", "икс": "x", "спейс": "Space", "спэйс": "Space",
+             "тесланорт": "TeslaNorth"}
+_OWN_HOST = re.compile(r"н[еэ]рр[аэ]н[еэ]тв[оеё]рк", re.IGNORECASE)
+#: "Это «Тесла Шортс Тайм», выпуск семьсот восьмой."
+_EPISODE_LINE = re.compile(
+    r"^((?:Это|Ici|C['’]est) .{3,60}?(?:выпуск|эпизод|épisode)(?: номер| numéro)? )"
+    r"([^.,!?\n]+)", re.MULTILINE)
+_RU_ORDINALS: Optional[dict] = None
+
+
+def _address_read(m: "re.Match") -> str:
+    host, tld = m.group(1), m.group(2).lower()
+    if _CYRILLIC.search(host):
+        host = "nerranetwork" if _OWN_HOST.fullmatch(host) else _RU_HOSTS.get(host.lower())
+    elif host.lower() in _FR_NUMBER_WORDS:
+        host = None   # "planet quatre cinq huit neuf point org"
+    else:
+        host = letters_from_sounds(host) or host
+    return f"{host}.{ {'ком': 'com', 'орг': 'org'}.get(tld, tld)}" if host else m.group(0)
+
+
+def _episode_read(m: "re.Match") -> str:
+    global _RU_ORDINALS
+    said = m.group(2).strip()
+    value = french_number_value(said.split()) or russian_number_value(said.split())
+    if value is None:
+        if _RU_ORDINALS is None:
+            from engine.translate import russian_ordinal
+            _RU_ORDINALS = {russian_ordinal(n): n for n in range(1, 3000)}
+        value = _RU_ORDINALS.get(said.lower())
+    return m.group(1) + str(value) if value else m.group(0)
+
+
+def as_read(script: str) -> str:
+    """A dub's script with the show's name, the episode number and the web
+    addresses as a viewer reads them.
+
+    Dec 28 2026: the voice is given «Это «Тесла Шортс Тайм», выпуск семьсот
+    восьмой», and the first line of every Russian Tesla Short was captioned
+    "Это Тесла Short-Stime, выпуск 700-8". In December's 204 dub tracks the
+    show's own name was wrong in 62."""
+    from engine.translate import DUB_SHOW_NAMES_ON_SCREEN
+
+    for sounded, name in DUB_SHOW_NAMES_ON_SCREEN.items():
+        script = re.sub(re.escape(sounded), name, script, flags=re.IGNORECASE)
+    script = _EPISODE_LINE.sub(_episode_read, script)
+    script = _SPOKEN_ADDRESS.sub(_address_read, script)
+    return re.sub(r"(?<=Phys\.org )сп[еэ]йс\b", "Space", script, flags=re.IGNORECASE)
+
+
+def _own_words(script: str) -> frozenset:
+    """Which tokens of a dub's script (:func:`as_read`) are the show's own name
+    or the line with it and the episode number. The voice reads them out every
+    day, so what was heard there instead is a mishearing."""
+    from engine.translate import DUB_SHOW_NAMES_ON_SCREEN
+
+    names = "|".join(map(re.escape, set(DUB_SHOW_NAMES_ON_SCREEN.values())))
+    spans = [m.span() for m in re.finditer(names, script)]
+    spans += [m.span() for m in _EPISODE_LINE.finditer(script) if m.group(2).isdigit()]
+    return frozenset(i for i, m in enumerate(_TOKEN.finditer(script))
+                     if any(a <= m.start() < b for a, b in spans))
+
+
+def _on_screen(ws: Sequence[str], ss: Sequence[str],
+               signed: Optional[Sequence[str]] = None) -> Optional[str]:
+    """The dub script's run *ss* (*signed*, with the signs between its words)
+    as a viewer should read it, or ``None`` when Whisper's own words *ws* are
+    the better spelling."""
     if any(re.fullmatch(r"[A-Za-z]['’][A-Z]", t) for t in ss):
         return None   # "l'E" is a cut-off letter run, not a name
     toks = [letters_from_sounds(t) or t for t in ss]
     if len(toks) == 1:
         toks = [_RU_LONE_LETTERS.get(toks[0].lower(), toks[0])]
     from engine.translate import restore_brand_names
-    rep = restore_brand_names(" ".join(toks))
-    rep = re.sub(r"(?<=\w) point (?=(?:org|com|net|ca|io|ai|fr)\b)", ".", rep)
+    rep = restore_brand_names(" ".join(
+        shown + sign[len(t):] for shown, t, sign in zip(toks, ss, signed or ss)))
     if re.search(r"\bточка\b", rep, re.IGNORECASE):
         return None
     heard = " ".join(ws)
-    if _LATIN.search(heard) and not _CYRILLIC.search(heard) and _CYRILLIC.search(rep):
+    if _LATIN.search(heard) and not _CYRILLIC.search(heard) and _CYRILLIC.search(rep) \
+            and "nerranetwork.com" not in rep:
         return None   # "SpaceX Daily" is never rewritten «Спейс-Экс Дейли»
     return rep
 
@@ -619,7 +709,7 @@ def correct_words(words: Sequence[str], script: str,
     if lang == "ru":   # «40-9 лет»: Whisper's split of «сорок девять»
         out = [_RU_SPLIT_TENS.sub(r"\1\2", w) for w in out]
     swaps: List[Tuple[str, str]] = []
-    script = letters_written(script)
+    script = letters_written(as_read(script) if lang else script)
     if not words or not script_tokens(script):
         return out, swaps
     if not lang and is_lesson(script):
@@ -634,6 +724,7 @@ def correct_words(words: Sequence[str], script: str,
     names = _names_elsewhere(stoks, opens)
     initial = [f and _norm(t) not in names for t, f in zip(stoks, opens)]
     signed, apart = _signs_and_gaps(script)
+    own = _own_words(script) if lang else frozenset()
     wn = [_norm(w) for w in words]
     sn = [_norm(s) for s in stoks]
     sm = difflib.SequenceMatcher(None, wn, sn, autojunk=False)
@@ -654,6 +745,17 @@ def correct_words(words: Sequence[str], script: str,
             continue
         ws = [w.strip() for w in words[i1:i2]]
         ss = stoks[j1:j2]
+        if lang and ss[0].isdigit() and _digits(ws[:1]):
+            # The episode number, whatever follows it: "700-8.", "200 второй."
+            n = 2 if len(ws) > 1 and _RU_NUMBERISH.search(ws[1]) else 1
+            heard = " ".join(ws[:n])
+            out[i1] = (words[i1][:len(words[i1]) - len(words[i1].lstrip())] + ss[0]
+                       + heard[len(heard.rstrip(_TRAIL)):])
+            out[i1 + 1:i1 + n] = [""] * (n - 1)
+            swaps.append((heard, ss[0]))
+            i1, j1, ws, ss = i1 + n, j1 + 1, ws[n:], ss[1:]
+            if not ws or not ss:
+                continue
         if lang == "fr":
             # A sentence after the number is no part of it: "épisode deux cent
             # quatre-vingt-quinze. Une équipe" stayed "215" (Dec 28 2026).
@@ -685,10 +787,12 @@ def correct_words(words: Sequence[str], script: str,
             if not ws or not ss:
                 continue
         shown = signed[j1:j2 - 1] + ss[-1:]
-        if (_takes_script(ws, ss, initial[j1:j2], dub=bool(lang))
+        if own.issuperset(range(j1, j2)) and len(ws) <= MAX_RUN:
+            pass   # the show's own name, whatever was heard
+        elif (_takes_script(ws, ss, initial[j1:j2], dub=bool(lang))
                 or (not lang and _lost_shape(ws, ss, initial[j1:j2]))):
             if lang:
-                text = _on_screen(ws, ss)
+                text = _on_screen(ws, ss, shown)
                 if text is None or _norm(text) == _norm("".join(ws)):
                     continue
                 shown = text.split()
@@ -696,8 +800,11 @@ def correct_words(words: Sequence[str], script: str,
             continue
         shown[-1] = shown[-1].rstrip(".") + ws[-1][len(ws[-1].rstrip(_TRAIL)):]
         lead = " " if str(words[i1]).startswith(" ") else ""
-        out[i1:i2] = [lead + text if text else "" for text in _spread(ws, shown)]
+        out[i1:i2] = [(" " if n else lead) + text if text else ""
+                      for n, text in enumerate(_spread(ws, shown))]
         swaps.append((" ".join(ws), " ".join(shown)))
+    if lang:
+        _letters_joined(out, swaps)
     return out, swaps
 
 
