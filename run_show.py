@@ -8504,6 +8504,10 @@ def _write_lead_item(x_thread, config, metrics, *, articles, story, tokens, note
         m.get("lead_writer_dropped", 0))
     for text, why in (result.draft.dropped if result.draft else []):
         logger.info("  removed (%s): %s", why, text[:240])
+    # Read the two texts against each other: the counts only say where to look.
+    if result.new_text:
+        logger.info("  the item it %s", f"replaced: {result.old_text}" if result.rewritten
+                    else f"wrote: {result.new_text}")
     if not result.rewritten:
         return x_thread
     claims_mod.restore_stashed_claims(lw.merge_ledger(

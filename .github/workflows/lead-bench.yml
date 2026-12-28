@@ -48,5 +48,5 @@ jobs:
         env:
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
           LEAD_BENCH_DAYS: ${{ inputs.days }}
-          LEAD_BENCH_WRITERS: ${{ inputs.writers || 'grok-4.6:low/grok-4.6:low,grok-4.6:low/grok-4.3' }}
+          LEAD_BENCH_WRITERS: ${{ inputs.writers }}
         run: python scripts/lead_bench.py

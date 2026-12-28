@@ -264,6 +264,11 @@ class TestTheOldItemStays:
         assert lw._verdict(_of(told), old, "") == ""
         assert "facts against the item's 5" in lw._verdict(
             _of(["Harbor caps rovers there.", *told[1:2], "They were on drones.", told[3]]), old, "")
+        # The count takes a fact told twice for two, so one fewer is no worse.
+        assert lw._verdict(_of([
+            "Harbor caps rovers at 80 miles per hour.", "The cap began in February.",
+            "It covers 3,486 units.", "The contract is worth $23 million.",
+            "The limit takes a rover off its link."]), old, "") == ""
 
     def test_a_story_that_left_its_headline(self):
         # Bench, Nov 30: the item was one bank's upgrade; its articles told the merger.
@@ -349,6 +354,19 @@ class TestTheNotes:
             [{"n": 1, "kind": "event", "source": 1, "quote": "Harbor said yesterday that a unit had failed"}],
             src, episode_date=DAY)
         assert facts[0].note == "Harbor said on Tuesday that a unit had failed"
+
+    def test_words_that_say_something_else_give_way_to_the_ones_that_say_it(self):
+        # Bench 8, Dec 24: the lifted limit, quoted from the sentence after it.
+        raw = [{"n": 1, "kind": "event", "source": 2, "quote": "The company employs 9,000 people",
+                "note": "On Tuesday lawmakers from both parties asked the inspector general for a review."}]
+        facts, _ = lw.check_facts(raw, _sources(), episode_date=DAY)
+        assert facts[0].quote.startswith("Lawmakers from both parties asked")
+        assert facts[0].note.startswith("On Tuesday lawmakers")
+        # Nothing in the sources says it better: the words stay.
+        raw[0].update(quote="was never meant to be a weapon",
+                      note="Joan Teller said nobody had military use in mind.")
+        facts, _ = lw.check_facts(raw, _sources(), episode_date=DAY)
+        assert facts[0].quote == "was never meant to be a weapon"
 
     def test_a_weight_out_of_range_is_brought_into_it(self):
         raw = [{"n": i, "kind": "detail", "source": 1, "quote": FACTS[4][3], "weight": w}
@@ -724,13 +742,41 @@ class TestSaidAlready:
 class TestTheCeiling:
     def test_what_the_researcher_weighed_least_goes_first(self):
         src = _sources()[0]
-        filler = " ".join(["word"] * 55)
+        filler = " ".join(["word"] * 60)
         weights = [3, 2, 1, 3, 2]
         draft = lw.LeadDraft(sentences=[
             lw.LeadSentence(f"Sentence {i} {filler}.", [lw.LeadFact(i, "detail", src, "q", weight=w)])
-            for i, w in enumerate(weights)])
+            for i, w in enumerate(weights, 1)])
         lw.trim(draft)
         assert [s.facts[0].weight for s in draft.sentences] == [3, 2, 3, 2]
+
+    def test_a_few_words_over_cost_no_fact(self):
+        # Bench 8: eighteen words over took the $4.16 billion contract out.
+        src = _sources()[0]
+        filler = " ".join(["word"] * 53)
+        draft = lw.LeadDraft(sentences=[
+            lw.LeadSentence(f"Sentence {i} {filler}.", [lw.LeadFact(i, "detail", src, "q")])
+            for i in range(1, 6)])
+        assert lw.MAX_WORDS < len(draft.text.split()) < lw.WORDS_SLACK * lw.MAX_WORDS
+        lw.trim(draft)
+        assert len(draft.sentences) == 5 and not draft.dropped
+
+    def test_two_facts_weigh_more_than_one(self):
+        src = _sources()[0]
+        filler = " ".join(["word"] * 60)
+
+        def _s(name, *told):
+            return lw.LeadSentence(f"{name} {filler}.", [
+                lw.LeadFact(n, kind, src, f"q{n}", weight=w) for n, kind, w in told])
+
+        draft = lw.LeadDraft(sentences=[
+            _s("Opening", (1, "event", 3)),
+            _s("Contract", (2, "background", 2), (3, "background", 2)),
+            _s("Speech", (4, "reaction", 2)),
+            _s("Heart", (5, "cause", 3)),
+            _s("Next", (6, "next", 2), (7, "next", 1))])
+        lw.trim(draft)
+        assert [s.text.split()[0] for s in draft.sentences] == ["Opening", "Contract", "Heart", "Next"]
 
     def test_a_sentence_the_next_one_leans_on_stays(self):
         src = _sources()[0]
@@ -757,7 +803,8 @@ class TestTheCeiling:
             _s("A hearing follows on January 14.", "next")])
         lw.trim(draft)
         kept = [s.text for s in draft.sentences]
-        assert sum(len(t.split()) for t in kept) <= lw.MAX_WORDS and len(kept) <= lw.MAX_SENTENCES
+        assert sum(len(t.split()) for t in kept) <= lw.WORDS_SLACK * lw.MAX_WORDS
+        assert len(kept) <= lw.MAX_SENTENCES
         assert kept[0].startswith("Harbor capped") and kept[-1].startswith("A hearing follows")
         assert "The cap is 80 miles per hour across Norland and Ostby." in kept
         assert {why for _t, why in draft.dropped} == {"over the ceiling"}
@@ -1136,6 +1183,18 @@ class TestTheRun:
         assert calls == [
             dict(model=who[0], reasoning_effort=who[1], temperature=t, **same)
             for who, t in ((lw.RESEARCHER, lw.RESEARCH_TEMPERATURE), (lw.WRITER, lw.WRITER_TEMPERATURE))]
+
+    def test_the_run_log_holds_the_text_that_was_not_used(self, run, caplog):
+        # Read against each other: the first rehearsal kept the old item and
+        # nothing said what it had been weighed against.
+        _run, _calls, _stash, mp = run
+        with caplog.at_level("INFO"):
+            _run()
+            assert "the item it replaced: Harbor said it limits rovers in Norland" in caplog.text
+            mp.setattr(lw, "_verdict", lambda *a: "7 facts against the item's 8")
+            out, _metrics = _run()
+        assert out == DIGEST
+        assert "the item it wrote: Harbor confirmed on Wednesday" in caplog.text
 
     def test_a_script_that_came_with_the_digest_keeps_its_lead(self, run):
         _run, calls, _stash, mp = run

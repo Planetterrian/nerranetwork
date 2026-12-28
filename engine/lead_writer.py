@@ -23,10 +23,10 @@ Code checks both answers before a word replaces the item:
   before it did not. A draft with anything to put right goes back to the
   writer once, sentence by sentence with the editor's marks, and the draft
   that tells more is used;
-* the new item ships only when it carries at least as many facts as the old
-  one and still tells its headline and what the hook promises (a promise that
-  none of its articles holds keeps the old item's sentence). Anything else
-  keeps the item the digest call wrote, with the reason logged.
+* the new item ships only when it does not tell clearly less than the old one
+  and still tells its headline and what the hook promises (a promise that none
+  of its articles holds keeps the old item's sentence). Anything else keeps
+  the item the digest call wrote, with the reason and the new text logged.
 
 Every shipped sentence leaves a claims-ledger entry with its source and its
 supporting words, so the provenance gate reads the new lead like the rest of
@@ -99,8 +99,11 @@ MIN_TOTAL_CHARS = 1500
 MAX_FACTS = 24
 MIN_SENTENCES = 4
 MAX_SENTENCES = 12
-#: The item's length at most; what weighs least goes first.
+#: The item's length at most, as the writer is told it, and the share by which
+#: a draft may run over before a sentence goes: nine words too many are no
+#: reason to lose a fact.
 MAX_WORDS = 260
+WORDS_SLACK = 1.1
 #: Past this a sentence is no longer followed by ear.
 LONG_SENTENCE = 40
 #: A story this many words under its ceiling has room for the notes it left out.
@@ -1648,10 +1651,17 @@ def check_facts(raw: Sequence[dict], sources: Sequence[LeadSource], *, headline:
             continue
         kind = str(f.get("kind") or "").strip().lower()
         taken.add(n)
+        note = _note_of(str(f.get("note") or ""), quote, host, sources, known, given_figures,
+                        episode_date)
+        if _in_common(note, quote) < SAME_THING_WORDS:
+            # The words copied beside it say something else (Dec 24: the lifted
+            # limit, quoted from the sentence after): the source's own
+            # sentence on it is its evidence.
+            says_it = _found_support(note, [host]) or _found_support(note, sources)
+            if says_it is not None:
+                host, quote = says_it.source, says_it.quote
         facts.append(LeadFact(
-            n=n, kind=kind if kind in KINDS else "detail", source=host, quote=quote,
-            note=_note_of(str(f.get("note") or ""), quote, host, sources, known, given_figures,
-                          episode_date),
+            n=n, kind=kind if kind in KINDS else "detail", source=host, quote=quote, note=note,
             weight=min(3, max(1, _int(f.get("weight")) or 2))))
     return facts, unfounded
 
@@ -1802,14 +1812,15 @@ def _why(reason: str) -> str:
     }.get(kind, "")
 
 
-def _weight(sentence: LeadSentence) -> Tuple[int, int, float]:
-    """What a listener loses with it: the weight the researcher gave its
-    facts, then whether it only fills in (detail and background), then how
-    much of it is figures and names."""
-    fills_in = {f.kind for f in sentence.facts} <= {"detail", "background"}
+def _weight(sentence: LeadSentence) -> Tuple[bool, int, bool, float]:
+    """What a listener loses with it: a fact the story cannot be told without,
+    then what its facts weigh together, then whether it does more than fill in
+    (detail and background), then how much of it is figures and names."""
+    facts = {(f.n, f.quote): f for f in sentence.facts}.values()
     words = sentence.text.split()
     names = [w for w in words[1:] if w[:1].isupper()]
-    return (max((f.weight for f in sentence.facts), default=3), 0 if fills_in else 1,
+    return (any(f.weight >= 3 for f in facts), sum(f.weight for f in facts if f.n) or 2,
+            not {f.kind for f in facts} <= {"detail", "background"},
             (len(figures(sentence.text)) + len(names)) / len(words))
 
 
@@ -1818,7 +1829,7 @@ def trim(draft: LeadDraft) -> None:
     so what weighs least goes, wherever it stands, never simply the tail."""
     while len(draft.sentences) > MIN_SENTENCES and (
             len(draft.sentences) > MAX_SENTENCES
-            or sum(len(s.text.split()) for s in draft.sentences) > MAX_WORDS):
+            or sum(len(s.text.split()) for s in draft.sentences) > WORDS_SLACK * MAX_WORDS):
         rest = draft.sentences[1:]
         free = [s for s, after in zip(rest, [*rest[1:], None])
                 if after is None or not leans_on(after.text, s.text, [
@@ -1878,6 +1889,9 @@ def _hook_losses(hook: str, old: str, new: str) -> List[str]:
 #: a first sentence that was not written as one.
 MIN_HEADLINE_TOLD = 0.5
 MIN_OPENING_TOLD = 0.3
+#: Share of the old item's facts the new one must reach. Short of all of
+#: them, because the count takes a fact the old item told twice for two.
+MIN_FACTS_KEPT = 0.8
 
 
 def headline_told(headline: str, text: str) -> float:
@@ -1947,7 +1961,7 @@ def _verdict(draft: LeadDraft, item: LeadItem, hook: str) -> str:
     lost = _hook_losses(hook, item.body, f"{item.headline} {text}")
     if len(draft.sentences) < MIN_SENTENCES:
         return f"only {len(draft.sentences)} sentences held up"
-    if new_facts < old_facts and _specifics(text) < _specifics(item.body):
+    if new_facts < MIN_FACTS_KEPT * old_facts and _specifics(text) < _specifics(item.body):
         return f"{new_facts} facts against the item's {old_facts}"
     if lost:
         return "the hook's " + ", ".join(lost) + " went missing"
