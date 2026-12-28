@@ -49,7 +49,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from engine.digest_lint import _prose, urls_in
-from engine.lead_story import MIN_SHARED, STRONG_SHARED, LeadStory, StoryTokens
+from engine.lead_story import MIN_SHARED, LeadStory, StoryTokens
 from engine.story_breadth import outlet_key
 
 logger = logging.getLogger(__name__)
@@ -246,29 +246,21 @@ def _adds_to_title(text: str, title: str) -> bool:
 
 def lead_candidates(item: LeadItem, articles: Sequence[dict],
                     story: Optional[LeadStory], tokens: Optional[StoryTokens]) -> List[dict]:
-    """The listed articles that tell item 1's story, best first.
-
-    The day's most-carried story brings its members. On a day without one, an
-    article belongs when the item cites it, or when its headline shares three
-    story tokens with the item's (two, when it also shares two with an article
-    the item cites)."""
+    """The listed articles that may tell item 1's story, best first: the ones
+    the item cites, the members of the day's most-carried story when item 1 is
+    that story, and any other whose headline shares two story tokens with the
+    item's. The members alone left out Bloomberg and Engadget on Dec 23 and
+    Breaking Defense on Dec 24 2026. The headlines added 64 articles over a
+    month, five in six of them on the story; the researcher sets the rest
+    aside."""
     cited_urls = {_norm_url(u) for u in item.urls} - {""}
     cited = [a for a in articles if _norm_url(str(a.get("url") or "")) in cited_urls]
-    if story is not None:
-        ranked = list(story.member_articles)
-    elif tokens is not None:
+    ranked = list(story.member_articles) if story is not None else []
+    if tokens is not None:
         head = tokens.tokens(item.headline)
-        cited_tokens = [tokens.tokens(str(a.get("title") or "")) for a in cited]
-        scored = []
-        for i, art in enumerate(articles):
-            toks = tokens.tokens(str(art.get("title") or ""))
-            shared = len(toks & head)
-            beside = any(len(toks & c) >= MIN_SHARED for c in cited_tokens)
-            if shared >= STRONG_SHARED or (shared >= MIN_SHARED and beside):
-                scored.append((-shared, i, art))
-        ranked = [art for _s, _i, art in sorted(scored, key=lambda s: s[:2])]
-    else:
-        ranked = []
+        scored = [(-len(tokens.tokens(str(a.get("title") or "")) & head), i)
+                  for i, a in enumerate(articles) if not a.get("recurrence_exempt")]
+        ranked += [articles[i] for shared, i in sorted(scored) if -shared >= MIN_SHARED]
     out: List[dict] = []
     seen: Set[int] = set()
     for art in cited + ranked:
@@ -604,7 +596,10 @@ _WORD_FIGURE_RE = re.compile(
                             "billion", "trillion", "dozen", "dozens", "half", "quarter",
                             r"point(?=[\s-]+(?:" + "|".join(list(_UNITS)[:10]) + r")\b)"])
     + r")(?:[\s-]+(?:and\s+(?:a\s+)?|a\s+)?|\b))+", re.IGNORECASE)
-_CLOCK_RE = re.compile(r"\b(\d{1,2})(?::(\d{2})(?!\d)|\.(\d{2})(?=\s*[ap]\.?m\b))", re.IGNORECASE)
+#: "6:20", and "6.20" where the half of the day follows.
+_CLOCK_RE = re.compile(
+    r"\b(\d{1,2})(?::(\d{2})(?!\d)"
+    r"|\.(\d{2})(?=\s*(?:[ap]\.?m\b|in the (?:morning|afternoon|evening)\b)))", re.IGNORECASE)
 
 
 def _word_value(phrase: str) -> Optional[float]:

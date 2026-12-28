@@ -742,6 +742,12 @@ class TestSaidAlready:
         assert lw.restates("The rocket launched with the office's satellites at 4 p.m. Eastern.", [first])
         assert not lw.restates("The rocket launched with the office's satellites at 4:20 p.m.", [first])
 
+    @pytest.mark.parametrize("printed", ["6:20 a.m.", "6.20 a.m.", "6.20 in the morning", "6:20"])
+    def test_a_clock_time_is_one_time_however_it_is_printed(self, printed):
+        known = lw.known_figures(f"The rocket lifted off at {printed} from the coast.")
+        assert not lw.unsupported_figures("The rocket lifted off at 6:20 a.m. from the coast.", known)
+        assert lw.unsupported_figures("The rocket lifted off at 6:25 a.m. from the coast.", known)
+
     def test_a_fact_of_its_own_is_held_only_against_what_it_repeats(self):
         # Bench 3, Dec 24: that the limit was lifted went as said already.
         kept = ["SpaceX set a default 80 mph speed limit on all Starlink lines in Ukraine.",
@@ -946,6 +952,23 @@ class TestTheSources:
         arts = _articles()
         found = lw.lead_candidates(lw.find_lead_item(DIGEST), arts, None, StoryTokens())
         assert [a["url"] for a in found] == ["https://one.example/caps", "https://two.example/norland"]
+
+    def test_an_article_the_most_carried_story_left_out_joins_it_by_its_headline(self):
+        # Dec 24: Breaking Defense told the lead's story and was no member of it.
+        from engine.lead_story import StoryTokens
+        arts = _articles()
+        arts += [{"title": title, "source_name": "Three", "url": f"https://three.example/{n}", **more}
+                 for n, (title, more) in enumerate([
+                     ("Harbor slows Norland rovers and cites its contract", {}),
+                     ("Harbor opens a rover plant in Eastmark", {}),
+                     # The pipeline's own market line is never a source of the story.
+                     ("Harbor rovers and the Norland speed caps", {"recurrence_exempt": True}),
+                     ("Harbor names a chief of staff", {})])]
+        story = _story(arts[:2])
+        found = lw.lead_candidates(lw.find_lead_item(DIGEST), arts, story, StoryTokens())
+        assert [a["url"] for a in found] == [
+            "https://one.example/caps", "https://two.example/norland",
+            "https://three.example/0", "https://three.example/1"]
 
     def test_what_the_show_said_before_is_read_from_the_running_story_notes(self):
         match = {"date": "2026-12-22", "headline": "Harbor denies a cap", "times": 1}

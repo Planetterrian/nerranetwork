@@ -12551,25 +12551,28 @@ experiments:
     metric: null
     criteria: >
       Read over the 14 days from the first slate on this change. HIT when, on
-      both shows, item 1 was rewritten on at least 70% of the episodes the step
-      ran on AND, on the days a run recorded lead_story_outlets of 4 or more,
-      a rewritten lead tells a median of at least 10 of the facts found
-      (lead_writer_facts_told) from a median of at least 2 outlets
-      (lead_writer_outlets), AND no factual error the daily audit quotes
-      stands in a rewritten lead, AND no episode is lost to the step. MISS
-      when item 1 was rewritten on under half of the episodes, or two such
-      errors aired, or an episode is lost to it. Else INCONCLUSIVE.
+      both shows and over the episodes that recorded lead_story_outlets of 4
+      or more, item 1 was rewritten on at least 70% and a rewritten lead tells
+      a median of at least 10 of the facts found (lead_writer_facts_told) from
+      a median of at least 2 outlets (lead_writer_outlets), AND no factual
+      error the daily audit quotes stands in a rewritten lead on any day, AND
+      no episode is lost to the step. MISS when item 1 was rewritten on under
+      half of those episodes, or two such errors aired, or an episode is lost
+      to it. Else INCONCLUSIVE. On the other days the rate is reported, not
+      judged: the step leaves a thin lead alone.
     baseline: >
       Sixteen past lead days (four or more outlets, Nov 28 - Dec 27) on the
-      bench, run 52247658939: 15 of the 16 rewritten, from a median of 100
-      words and 4 facts as aired to 248 words and 10 facts, resting on a median
-      of 3 outlets and telling 13 of the 20 facts found; 38 s and $0.054 an
-      episode. An over-long opening line: 26 of the 30 latest had a usable
-      shorter version. As aired, Nov 28 - Dec 27, item 1 cited a median of 2
-      outlets on SpaceX and 1 on Tesla on lead days.
+      bench, run 52252824238: 15 of the 16 rewritten, from a median of 100
+      words and 4 facts as aired to 258 words and 9 facts, resting on a median
+      of 3 outlets and telling 13 of the 18 facts found; 45 s and $0.059 an
+      episode. Ten quieter days on the same run: 4 rewritten, from a median of
+      4 facts to 8.5. An over-long opening line: 27 of the 30 latest had a
+      usable shorter version. As aired, Nov 28 - Dec 27, item 1 cited a median
+      of 2 outlets on SpaceX and 1 on Tesla on lead days.
     readout_plan: >
-      lead_writer_rewritten, lead_writer_reason, lead_writer_facts_told,
-      lead_writer_facts_found, lead_writer_facts_before, lead_writer_facts_after,
+      lead_writer_rewritten, lead_writer_reason, lead_writer_other_story,
+      lead_writer_facts_told, lead_writer_facts_found,
+      lead_writer_facts_before, lead_writer_facts_after,
       lead_writer_words_before, lead_writer_words_after, lead_writer_outlets,
       lead_writer_drafts, lead_writer_dropped, lead_research_model,
       lead_writer_model, digest_hook_over_length and digest_hook_shortened

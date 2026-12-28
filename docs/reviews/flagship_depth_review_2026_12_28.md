@@ -212,10 +212,12 @@ is written from it.
 
 **Two calls, item 1 only.** A *researcher* reads every article the run holds on
 the story (up to eight, 8,000 characters each, opening up to six pages the run
-had not read) and lists each distinct fact: the exact words that state it, a
-note, its kind, a weight. A *writer* tells the story from those notes with the
-articles beside them. A lead that no four outlets carry gets the same treatment
-from whatever the digest cites, when that is 1,500 characters or more.
+had not read), sets aside a piece that turns out to tell another story, and
+lists each distinct fact: the exact words that state it, a note, its kind, a
+weight. A *writer* tells the story from those notes with the articles beside
+them. A lead that no four outlets carry gets the same treatment from the
+articles the digest cites and those whose headlines name the same thing, when
+they hold 1,500 characters or more.
 
 **Code decides what airs.** A fact counts only when its quoted words are in the
 article it names. A sentence ships only when it rests on such a fact, when its
@@ -223,12 +225,13 @@ figures, names, days and quotations stand in the articles beside what they
 belong to, when it is not an article's own wording (ten words in a row), and
 when it tells something the sentences before it did not. A draft with a fault
 goes back to the writer once, marked sentence by sentence. The new item
-replaces the old one only when it tells no less, still tells its headline and
-still tells what the hook promises; otherwise the digest's own item stays. Every
+replaces the old one only when it tells no less, still tells its headline,
+still tells what the hook promises and has not lost a quarter of its sentences
+to these checks; otherwise the digest's own item stays. Every
 shipped sentence leaves an entry in the claims ledger. The run log prints the
 item it replaced and every sentence it removed.
 
-**How it was chosen.** Fourteen bench runs on the month's sixteen lead days
+**How it was chosen.** Seventeen bench runs on the month's sixteen lead days
 (Actions "Lead writer bench", `scripts/lead_bench.py`; nothing published):
 
 | Tried | What came back |
@@ -238,14 +241,22 @@ item it replaced and every sentence it removed.
 | Two calls, the writer sees only the notes | no copying; clipped sentences that did not join into a story |
 | Two calls, the articles beside the notes, one round of an editor's marks | reads as one story; this ships |
 
-The shipped version wrote 15 of the 16 (Tesla's Nov 30 item keeps its own
-headline, which is not the story its articles tell):
+The shipped version wrote 15 of the 16 (run 52252824238; Tesla's Nov 30 item is
+an analyst's upgrade and its articles are about the merger, so the old item
+stays):
 
 | | As published | Written on its own |
 |---|---|---|
-| Distinct facts (median) | 4 | 10 |
-| Words (median) | 100 | 248 |
+| Distinct facts (median) | 4 | 9 |
+| Words (median) | 100 | 258 |
 | Outlets the sentences rest on (median) | | 3 |
+
+**Quiet days.** Ten more days, on which no four outlets carried item 1, came
+later, after a rehearsal ran two stories together (below). There the step has
+less to work with and more often leaves the item alone: it rewrote four (a
+median of 4 facts to 8.5; Starbase's tax agreement went from three facts to
+nine). The other six kept the digest's item: two held too little reporting once
+an article on another story was set aside, and four drafts failed a check.
 
 **One day, before and after** (Tesla, Dec 8, the merger collapse, sixteen
 outlets in the listing). As aired, 93 words and two facts:
@@ -287,7 +298,7 @@ Written on its own from the same day's articles, 277 words and ten facts
 > in a project called Terafab. SpaceX said it would keep pursuing its own
 > strategy and mission on its own.
 
-**Cost.** 38 seconds and five cents an episode at the median, 49 seconds and seven
+**Cost.** 45 seconds and six cents an episode at the median, 54 seconds and eight
 cents at most (three small calls), inside one four-minute limit; past it the
 old item ships.
 
@@ -312,7 +323,7 @@ three shorter versions, and one is used only when code finds nothing in it that
 the old line and its story do not say (no new figure, name, first or outcome; a
 limit on a number, a plan and a "not" stay what they were; at least half its
 words are the old line's). With no usable version the digest goes back as
-before. On the 30 latest over-long lines of the two shows 26 had a usable
+before. On the 30 latest over-long lines of the two shows 27 had a usable
 version. Only on the two lead-story shows, and only when the script has not been
 written yet.
 
@@ -357,8 +368,9 @@ Per episode, from the next run: `lead_story_outlets`, `lead_story_full_text`
 `lead_told_at_first_digest` (only when the structural retry fired). All of
 them read item 1 as it airs, after the lead has been written on its own. The
 lead writer records `lead_writer_rewritten` with its `lead_writer_reason` when
-the old item stayed, the facts found and told, the facts and words before and
-after, the outlets, the drafts and the sentences removed;
+the old item stayed, the articles set aside as another story
+(`lead_writer_other_story`), the facts found and told, the facts and words
+before and after, the outlets, the drafts and the sentences removed;
 `digest_hook_shortened` says whether an over-long opening line was said again.
 The register entry reads them with the Also Today count, the expansion retry and
 the daily audit's Repetitive flag. Predictions (scored at the Jan 11

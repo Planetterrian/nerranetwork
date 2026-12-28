@@ -5,9 +5,9 @@
 the run holds on it: a researcher's facts first, then the story from the
 facts. This bench runs that step on past days of SpaceX Daily and Tesla
 Shorts Time (Nov 28 - Dec 28 2026, ``tests/fixtures/lead_bench_2026_12.json``):
-sixteen whose lead was carried by four or more outlets, and ten quiet ones,
-whose articles were matched to the item by title, so that some of them tell
-another story. It prints, for each day: the item the show published, the pages
+seventeen whose lead was carried by four or more outlets, and ten quiet ones.
+Articles matched to the item by title alone are in it too, and some of those
+tell another story. It prints, for each day: the item the show published, the pages
 read, the facts found, and per writer the pieces set aside, the new item
 sentence by sentence with the facts each stands on and the longest run of a
 source's own phrasing in it, what the checks removed and why, and the facts
@@ -77,7 +77,7 @@ def story_of(day: dict) -> Optional[LeadStory]:
     """The day's most-carried story; None on a quiet day."""
     if not day["outlets"]:
         return None
-    arts = day["articles"]
+    arts = day["articles"][:day.get("members")]
     return LeadStory(seed=0, members=list(range(len(arts))), outlets=int(day["outlets"]),
                      member_articles=arts)
 
