@@ -1376,6 +1376,10 @@ class YouTubeConfig:
     # reuse the English storyboard at no cost; every other dub Short gets four
     # pictures of its own story, about $0.08. False = the episode's pictures.
     shorts_storyboard_dubs: bool = True
+    # Dec 28 2026 — a dub's long video shows the English one's pictures at the
+    # same moments (engine/dub_long.py), at no cost. False = the episode's
+    # pictures on a timer, from the first again when they run out.
+    long_form_pictures_dubs: bool = True
     # Dec 28 2026 — a story that names a spacecraft, a world or a launch site
     # somebody has photographed shows that photograph among its drawn pictures,
     # captioned and credited on screen (engine/real_photos.py; the library is

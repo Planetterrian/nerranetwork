@@ -43,6 +43,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from engine import dub_long
 from engine.ru_dub import _dub_tags
 from engine.youtube_policy import MAX_SHORTS_PER_EPISODE
 from engine.ru_dub import (  # language-neutral helpers — single source
@@ -402,6 +403,7 @@ def publish_lang_dub(
         short_entries = gallery_entries_for_episode(
             config.slug, episode_num, intended_use="social",
             manifest_path=manifest_path)
+        long_rows = dub_long.gallery_rows(config, episode_num, manifest_path)
     short_urls = [e["original_url"] for e in short_entries]
     if len(long_urls) < 2 and _is_fresh_episode(date_str):
         logger.info("lang_dub[%s]: %s Ep%s has %d scene(s) and is fresh — "
@@ -491,11 +493,15 @@ def publish_lang_dub(
             # Nov 3 2026: the render is timed (RU parity) and the number
             # rides the index row — committed data for the dub readout.
             _long_render_started = time.monotonic()
+            # Dec 28 2026: the English video's pictures, at its moments.
+            _long = dub_long.plan(config, episode_num, audio=audio,
+                                  rows=long_rows, folder=tmp)
             try:
                 build_long_form_video(
                     audio, cover, long_mp4,
                     scene_paths=(long_scenes
                                  if len(long_scenes) >= 2 else None),
+                    **_long.render(lang.code),
                     show_name=config.name,
                     outro_card_path=outro_card,
                     outro_card_duration=float(getattr(
@@ -513,9 +519,9 @@ def publish_lang_dub(
                 up = upload_video(
                     long_mp4, credentials=creds,
                     title=title,
-                    description=_long_description(config, desc, lang,
-                                                  episode_num=episode_num,
-                                                  kind="long"),
+                    description=_long_description(
+                        config, desc, lang, episode_num=episode_num, kind="long",
+                        real_photos=_long.photo_credits(lang.code)),
                     tags=_dub_tags(config, title),
                     category_id=int(getattr(yt, "category_id", 28)),
                     default_language=lang.default_language,
@@ -531,6 +537,8 @@ def publish_lang_dub(
                     hook=title, published=date_str, watch_url=long_url,
                     channel=lang.channel,
                     render_duration_s=result["long_form_render_duration_s"],
+                    pictures="story" if _long else "",
+                    photos=len(_long.photos.by_path),
                     index_path=idx_path)
                 if playlist:
                     try:

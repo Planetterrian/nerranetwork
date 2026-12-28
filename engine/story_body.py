@@ -561,13 +561,23 @@ def generate_shot_briefs(
 #: How much closer a picture's second framing is. At the size the pictures are
 #: delivered (2816 px across) what is left is still a full HD frame.
 CLOSE_UP = 1.45
+_CLOSER_NAME = "_close"
+
+
+def whole_picture(picture: Path) -> Path:
+    """The picture a :func:`close_up` was cut from, or *picture* itself."""
+    picture = Path(picture)
+    if not picture.stem.endswith(_CLOSER_NAME):
+        return picture
+    stem = picture.stem[:-len(_CLOSER_NAME)]
+    return next((p for p in sorted(picture.parent.iterdir()) if p.stem == stem), picture)
 
 
 def close_up(picture: Path) -> Path:
     """*picture* framed closer around what stands out in it, saved beside it.
     The picture itself when that cannot be made. Never raises."""
     picture = Path(picture)
-    out = picture.with_name(f"{picture.stem}_close.jpg")
+    out = picture.with_name(f"{picture.stem}{_CLOSER_NAME}.jpg")
     try:
         if not (out.exists() and out.stat().st_size):
             from PIL import Image

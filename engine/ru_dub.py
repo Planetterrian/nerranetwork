@@ -31,6 +31,7 @@ import time
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from engine import dub_long
 from engine.youtube_policy import MAX_SHORTS_PER_EPISODE
 
 logger = logging.getLogger(__name__)
@@ -711,6 +712,7 @@ def publish_ru_dub(
         short_entries = gallery_entries_for_episode(
             config.slug, episode_num, intended_use="social",
             manifest_path=manifest_path)
+        long_rows = dub_long.gallery_rows(config, episode_num, manifest_path)
     short_urls = [e["original_url"] for e in short_entries]
     if len(long_urls) < 2 and _is_fresh_episode(date_str):
         logger.info("ru_dub: %s Ep%s has %d gallery scene(s) and is fresh — "
@@ -802,10 +804,14 @@ def publish_ru_dub(
             # number rides the index row — the dub paths have no metrics
             # file, and the Oct 30 readout had to take it from the runs API.
             _long_render_started = time.monotonic()
+            # Dec 28 2026: the English video's pictures, at its moments.
+            _long = dub_long.plan(config, episode_num, audio=audio,
+                                  rows=long_rows, folder=tmp)
             try:
                 build_long_form_video(
                     audio, cover, long_mp4,
                     scene_paths=long_scenes if len(long_scenes) >= 2 else None,
+                    **_long.render("ru"),
                     show_name=config.name,
                     outro_card_path=outro_card,
                     outro_card_duration=float(getattr(
@@ -827,7 +833,8 @@ def publish_ru_dub(
                     description=_ru_long_description(
                         config, ru_desc,
                         episode_num=episode_num, kind="long",
-                        on=date_str),
+                        on=date_str,
+                        real_photos=_long.photo_credits("ru")),
                     tags=_dub_tags(config, ru_title),
                     category_id=int(getattr(yt, "category_id", 28)),
                     default_language="ru",
@@ -842,6 +849,8 @@ def publish_ru_dub(
                     kind="long", title=ru_title, hook=ru_title, published=date_str,
                     watch_url=long_url, channel="ru",
                     render_duration_s=result["long_form_render_duration_s"],
+                    pictures="story" if _long else "",
+                    photos=len(_long.photos.by_path),
                     index_path=PROJECT_ROOT / config.episode.output_dir
                     / "youtube_videos.ru.json")
                 pl = (getattr(yt, "ru_podcast_playlist_id", None) or "").strip()

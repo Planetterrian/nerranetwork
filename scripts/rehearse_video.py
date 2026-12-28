@@ -192,18 +192,19 @@ class LocalShelf:
         self.rows: list = []
 
     def upload_image(self, image_bytes, metadata, *, gallery_config=None):
-        from engine.gallery_uploader import UploadResult
+        from engine.gallery_uploader import UploadResult, compute_image_id
 
+        image_id = compute_image_id(image_bytes)
         name = (f"{metadata.episode_id}_{metadata.intended_use}"
                 f"_{len(self.rows):02d}.jpg")
         (self.folder / name).write_bytes(image_bytes)
         url = f"{LOCAL_URL}{name}"
         self.rows.append({
-            "image_id": Path(name).stem, "show_slug": metadata.show_slug,
+            "image_id": image_id, "show_slug": metadata.show_slug,
             "episode_id": metadata.episode_id, "intended_use": metadata.intended_use,
             "prompt": metadata.prompt, "original_url": url,
             "generated_at": dt.datetime.now(dt.timezone.utc).isoformat()})
-        return UploadResult(image_id=Path(name).stem, original_url=url,
+        return UploadResult(image_id=image_id, original_url=url,
                             thumbnail_url="", sidecar_url="", original_key=name,
                             thumbnail_key="", sidecar_key="")
 

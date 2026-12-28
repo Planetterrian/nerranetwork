@@ -10346,6 +10346,13 @@ def _publish_youtube(
         result["long_form_repeat_share"] = round(
             1 - len(set(_cut_pictures)) / len(_cut_pictures), 3)
 
+    # The dubs' long videos show the same pictures at the same moments.
+    if not getattr(args, "test", False):
+        from engine import dub_long
+        dub_long.record(config, episode_num,
+                        (_visual_plan or {}).get("scene_schedule"),
+                        photos=_long_photos, date=today.isoformat())
+
     # ---- Long-form motion opening (Dec 1 2026, engine/long_form_motion.py) ----
     # Proposal 6 of the Nov 29 video review: the first seconds of the EN
     # long-form animate its own first scene. Off unless
