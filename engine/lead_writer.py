@@ -1308,7 +1308,7 @@ def pin_day_words(sentence: str, published: Optional[_dt.date],
 #: "December 5, 2026", "5 December 2026", "in May 2026".
 _YEAR_AFTER_RE = re.compile(
     r"\b((?:\d{1,2}(?:st|nd|rd|th)?\s+)?(" + "|".join(_MONTHS) + r")(?:\s+(\d{1,2})(?:st|nd|rd|th)?)?)"
-    r",?\s+(20\d\d)\b")
+    r",?\s+(20\d\d)\b(,(?=\s+(?:as|at|by|for|from|in|of|on|to|with)\b))?")
 #: Days back from the episode over which a month and a day need no year, and
 #: days ahead of it.
 YEAR_UNSAID_BACK, YEAR_UNSAID_AHEAD = 300, 60
@@ -1316,14 +1316,21 @@ YEAR_UNSAID_BACK, YEAR_UNSAID_AHEAD = 300, 60
 
 def drop_year(text: str, episode_date: _dt.date) -> str:
     """The date without its year where a listener knows it: within ten months
-    back or two ahead. A quotation keeps its words."""
+    back or two ahead, unless it is the next year's and stands beside a later
+    one ("January 30 for new models and September 1, 2028"). A quotation keeps
+    its words."""
     def _sub(m: re.Match) -> str:
         try:
             meant = _dt.date(int(m.group(4)), _MONTH_NUM[m.group(2).lower()], int(m.group(3) or 15))
         except ValueError:
             return m.group(0)
         back = (episode_date - meant).days
-        return m.group(1) if -YEAR_UNSAID_AHEAD <= back <= YEAR_UNSAID_BACK else m.group(0)
+        if not -YEAR_UNSAID_AHEAD <= back <= YEAR_UNSAID_BACK or (
+                meant.year > episode_date.year and len(set(re.findall(r"\b20\d\d\b", m.string))) > 1):
+            return m.group(0)
+        # The comma after a year is the year's own, but for "Friday, December 25, 2026, from".
+        paired = re.search(r"(?:" + "|".join(_DAYS) + r"),\s+$", m.string[:m.start()])
+        return m.group(1) + (m.group(5) or "" if paired else "")
 
     return _unquoted(text or "", lambda part: _YEAR_AFTER_RE.sub(_sub, part))
 
@@ -1484,12 +1491,19 @@ def stray_names(text: str, facts: Sequence["LeadFact"], support: List["LeadFact"
     return out
 
 
+#: "In 2026", "this year", "over the past two weeks": a span holds many events.
+_SPAN_RE = re.compile(
+    r"\b(?:(?:in|during|through|throughout|over|since)\s+20\d\d|this year|"
+    r"(?:over|in|during) the (?:past|last|first) (?:[\w-]+ )?(?:weeks|months|years?))\b", re.IGNORECASE)
+
+
 def two_events(text: str, support: Sequence["LeadFact"]) -> str:
     """"September 28 and November 14" when *text* tells notes that are placed
-    on different days and names no day at all, or "". Told that way they are
-    one event: the ship caught in November had not carried September's
-    satellites (Dec 27 2026)."""
-    if _month_days(text) or _DAY_NAME_RE.search(text) or _MONTH_ONLY_RE.search(text):
+    on different days and names neither a day nor a span, or "". Told that way
+    they are one event: the ship caught in November had not carried
+    September's satellites (Dec 27 2026)."""
+    if (_month_days(text) or _DAY_NAME_RE.search(text) or _MONTH_ONLY_RE.search(text)
+            or _SPAN_RE.search(text)):
         return ""
     dated = [days for days in (_month_days(f.note) for f in support) if days]
     for i, days in enumerate(dated):
@@ -1514,7 +1528,7 @@ _OFF_THE_PAD_RE = re.compile(r"\b(?:leaving|(?:it |they )?left|clearing|(?:it )?
                              r"(?:launch\s+)?(?:pad|tower)\b", re.IGNORECASE)
 _UNIT_WORDS = r"(?:second|minute|hour|day|week|month|year)s?"
 _APPROX_WORDS = (r"(?:about|around|nearly|almost|roughly|approximately|some|over|under|more than|"
-                 r"less than|at least|up to|close to|just|only)")
+                 r"less than|at least|up to|close to|just|only|as \w+ as)")
 #: One moment under several names.
 _SAME_MOMENT = ({"liftoff", "launch", "launching", "launched", "lifted", "lifting", "takeoff"},
                 {"landing", "landed", "touchdown", "touched"},
@@ -1534,8 +1548,8 @@ def _moment(text: str) -> Set[str]:
 def uncount(text: str, sources: Sequence[LeadSource]) -> Tuple[str, str]:
     """``(text, removed)``: a length of time counted from an event its source
     does not count it from goes ("six minutes after liftoff", where the source
-    says six minutes after separation). The sentence that no longer stands
-    without it comes back empty."""
+    says six minutes after separation). A sentence that holds it in its middle
+    no longer stands without it and comes back empty."""
     for f in figures(text):
         m = _UNIT_RE.match(text, f.start + len(f.raw))
         if not m:
@@ -1548,9 +1562,13 @@ def uncount(text: str, sources: Sequence[LeadSource]) -> Tuple[str, str]:
             lines = _lines(s.text)
             for i, line in enumerate(lines):
                 for g in figures(line):
-                    u = re.match(r"[\s-]+" + unit + r"s?\b(\s+(?:after|before|into)\s+)?", line[g.start + len(g.raw):],
-                                 re.IGNORECASE)
+                    u = re.match(r"[\s-]+" + unit + r"s?\b(\s+(?:after|before|into)\s+|\s+(?:ahead|in advance)\b)?",
+                                 line[g.start + len(g.raw):], re.IGNORECASE)
                     if not u or not _gives([g], f.value, f.slack):
+                        continue
+                    if (u.group(1) or "").strip().lower() in ("ahead", "in advance"):
+                        if m.group(2).lower() == "before":  # of what the sentence is about
+                            return text, ""
                         continue
                     if u.group(1):
                         theirs = line[g.start + len(g.raw) + u.end():]
@@ -1568,7 +1586,7 @@ def uncount(text: str, sources: Sequence[LeadSource]) -> Tuple[str, str]:
         lead = re.search(r"\b" + _APPROX_WORDS + r"\s+$", text[:start], re.IGNORECASE)
         start = lead.start() if lead else start
         removed, head, tail = text[start:end], text[:start], text[end:]
-        if head.strip() and tail.lstrip()[:1] not in (".", ",", ";", ""):
+        if head.strip() and tail.strip(" .;!?"):
             return "", removed
         if not head.strip():
             tail = tail.lstrip(" ,;")
@@ -1889,10 +1907,19 @@ _US_AFTER_RE = re.compile(
     r"(\$[\d.,]*\d(?:[\s-](?:thousand|million|billion|trillion))?)\s+USD?\b(?=\s+[a-z]|\s*[.,;:)]|\s*$)")
 
 
+#: "costed at 15.6-billion-euro", "is 2-million-square-foot": the shape such a
+#: measure has before a noun, where no noun follows.
+_HYPHENED_RE = re.compile(
+    r"(?<![\w-])(\d[\d.,]*)-(?:(million|billion|trillion)-)?(euro|dollar|pound|acre|mile|square-foot)"
+    r"(?=\s*(?:[.,;:)]|$)|\s+(?:and|as|at|but|by|for|from|in|of|on|or|to|which|while|with)\b)")
+
+
 def _plain_figures(text: str) -> str:
     """Sums and rough numbers as they are said, whatever shape an outlet
     prints them in."""
     text = re.sub(r"\$\s+(?=\d)", "$", text.replace("US$", "$"))
+    text = _unquoted(text, lambda part: _HYPHENED_RE.sub(
+        lambda m: " ".join(filter(None, (m[1], m[2], {"square-foot": "square feet"}.get(m[3], f"{m[3]}s")))), part))
     text = re.sub(r"\b([Aa])n? ~\s?(?=[$€£]?\d)", r"\1 roughly ", text)
     text = re.sub(r"~\s?(?=[$€£]?\d)", "about ", text)
     return _unquoted(text, lambda part: _US_AFTER_RE.sub(r"\1", part))
@@ -2156,9 +2183,10 @@ MIN_OPENING_TOLD = 0.3
 MIN_FACTS_KEPT = 0.8
 #: A draft that loses this share of its sentences to the checks, and at least
 #: this many, is no longer the story that was written: the rest speaks of
-#: "that crossing" and "Phase 2" (Nov 28 on the bench, eight of eighteen; no
-#: other day of three runs lost more than two).
-MAX_REFUSED = 0.25
+#: "that crossing" and "Phase 2" (Nov 28 on the bench, eight of eighteen). At
+#: a quarter it threw away ten sentences that held up, because two more had an
+#: article's wording and one was misread (Dec 16).
+MAX_REFUSED = 0.3
 MIN_REFUSED = 3
 
 
@@ -2169,6 +2197,23 @@ def headline_told(headline: str, text: str) -> float:
         return {f.value for f in figures(t) if f.value > 1} | _content(t.replace("-", " "))
     named = _told(headline) - {float(y) for y in range(1990, 2100)}
     return len(named & _told(text)) / len(named) if named else 1.0
+
+
+#: Share of the headline's words an article's title has when it is the same one.
+SAME_TITLE = 0.8
+
+
+def tells_headline(draft: LeadDraft, headline: str) -> bool:
+    """The text has the headline's words, or it opens on the news of an
+    article that bears this headline and has its figures: "back on top in race
+    to be Europe's best-seller" came out as "moved ahead of the Dacia Sandero
+    for 2026 so far" and was thrown away for it."""
+    if headline_told(headline, draft.text) >= MIN_HEADLINE_TOLD:
+        return True
+    counts = {f.value for f in figures(headline) if f.value > 1 and not 1990 <= f.value < 2100}
+    return (counts <= {f.value for f in figures(draft.text)}
+            and any(f.kind == "event" and f.weight >= 3 and headline_told(headline, f.source.title) >= SAME_TITLE
+                    for s in draft.sentences[:1] for f in s.facts))
 
 
 def _source_urls(item: LeadItem, sentences: Sequence[LeadSentence]) -> List[str]:
@@ -2243,7 +2288,7 @@ def _verdict(draft: LeadDraft, item: LeadItem, hook: str, depth: Depth = LEAD) -
         return f"{new_facts} facts against the item's {old_facts}"
     if lost:
         return "the hook's " + ", ".join(lost) + " went missing"
-    if headline_told(item.headline, text) < MIN_HEADLINE_TOLD:
+    if not tells_headline(draft, item.headline):
         return HEADLINE_LOST
     if draft.opening_lost and headline_told(
             item.headline, draft.sentences[0].text) < MIN_OPENING_TOLD:

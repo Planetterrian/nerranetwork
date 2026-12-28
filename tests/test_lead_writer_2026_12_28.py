@@ -280,7 +280,7 @@ class TestTheOldItemStays:
         assert not res.rewritten and res.digest == digest
         assert res.reason == "it no longer tells its headline"
 
-    def test_a_story_that_lost_a_quarter_of_its_sentences(self):
+    def test_a_story_that_lost_three_sentences_in_ten(self):
         # Bench 16, Nov 28: eight of eighteen went, and the rest spoke of "that crossing" and "Phase 2".
         taken = [(x, [5]) for x in (
             "Fleet managers at 1,200 depots can ask for an exemption in writing, Harbor said on Wednesday.",
@@ -292,6 +292,14 @@ class TestTheOldItemStays:
         res, calls = _rewrite(_answer(story=STORY[:3] + taken[1:] + STORY[3:]))
         self._kept(res, "it came apart, 3 of its 10 sentences were refused")
         assert res.new_text and len(calls) == 1 + lw.MAX_DRAFTS
+        # Bench 21, Dec 16: three of twelve gone, and the ten that stood told the story whole.
+        draft, old = _checked(*STORY), lw.LeadItem(0, 0, "", "Harbor caps rover speeds in Norland", "Old.")
+        lost = ["One.", "Two.", "Three."]
+        draft.dropped = [(text, "copied: 12 words") for text in lost]
+        draft.written = [s.text for s in draft.sentences][:7] + lost
+        assert lw._verdict(draft, old, "").startswith("it came apart")
+        draft.written += ["Four.", "Five."]
+        assert lw._verdict(draft, old, "") == ""
 
     def test_thin_reporting_makes_no_call(self):
         arts = _articles()
@@ -438,8 +446,11 @@ class TestTwoEventsInOne:
         ("The letter to Senator Ana Ruiz is dated December 22, and a hearing follows.", [2, 7]),
         ("Her office published the letter to Senator Ana Ruiz.", [2]),
         ("The Coast Service contract covers 3,486 units, and a hearing is planned.", [3, 7]),
+        # Bench 21, Dec 27: the year's milestones of one rocket, told as the year's.
+        ("In 2026 the letter to Senator Ana Ruiz was published, and a hearing followed.", [2, 7]),
+        ("Over the past two weeks the letter to Senator Ana Ruiz came out and a hearing was set.", [2, 7]),
     ])
-    def test_a_day_that_is_named_or_a_note_without_one_joins_nothing(self, text, facts):
+    def test_a_day_or_a_span_that_is_named_or_a_note_without_one_joins_nothing(self, text, facts):
         assert _checked((text, facts)).sentences
 
 
@@ -654,6 +665,14 @@ class TestTheYear:
         ("The vote on 15 December 2026 passed.", "The vote on 15 December passed."),
         ("Harbor won the contract in May 2026.", "Harbor won the contract in May."),
         ("The hearing is due in January 2027.", "The hearing is due in January."),
+        # Its comma goes with it (Dec 22: "is targeting January 19, for Starliner-1").
+        ("Harbor aims at January 19, 2027, for the hearing.", "Harbor aims at January 19 for the hearing."),
+        ("It left on Friday, December 25, 2026, from Westhaven.", "It left on Friday, December 25, from Westhaven."),
+        ("It sold in May 2026, but not since.", "It sold in May, but not since."),
+        # Dec 26: heard as January 2028.
+        ("It holds from January 30, 2027 for new cars and September 1, 2028 for old ones.",
+         "It holds from January 30, 2027 for new cars and September 1, 2028 for old ones."),
+        ("Signed on December 5, 2026, it runs to May 2029.", "Signed on December 5, it runs to May 2029."),
         # A year a listener would need.
         ("The network began in May 2024.", "The network began in May 2024."),
         ("It was denied in January 2026.", "It was denied in January 2026."),
@@ -726,6 +745,17 @@ class TestALengthOfTime:
                           self.SPACE)[0] == "The booster touched down in the Pacific Ocean."
         assert lw.uncount("The booster came down six minutes after liftoff on the droneship.",
                           self.SPACE)[0] == "", "a sentence cut in the middle is not one"
+        assert lw.uncount("The booster can come down as early as six minutes after liftoff, and stays there.",
+                          self.SPACE)[0] == ""
+        assert lw.uncount("The booster can come down on the droneship as early as six minutes after liftoff.",
+                          self.SPACE)[0] == "The booster can come down on the droneship."
+
+    def test_ahead_is_before_what_the_sentence_is_about(self):
+        # Bench, Dec 26: "Warmup can start as far as, stays on 20 minutes past that time".
+        semi = [lw.LeadSource(1, "Five", "An update for the truck", "https://five.example/a",
+                              "Schedules can be set up to 36 hours ahead.", DAY)]
+        said = "Warmup can start as far as 36 hours before departure, and stays on for a while."
+        assert lw.uncount(said, semi) == (said, "")
 
 
 class TestAnotherOutletsWords:
@@ -776,6 +806,10 @@ class TestOneSentenceEach:
         ("“It cost $40 million US,” said Dahl.", "“It cost $40 million US,” said Dahl."),
         ("It has a ~130-mile range and cost ~$5,000.", "It has a roughly 130-mile range and cost about $5,000."),
         ("An ~80-mile trip.", "A roughly 80-mile trip."),
+        # Dec 18 and 19: the shape such a measure has before a noun, and no noun.
+        ("The programme is costed at 15.6-billion-euro and grows.", "The programme is costed at 15.6 billion euros and grows."),
+        ("It is roughly 2-million-square-foot.", "It is roughly 2 million square feet."),
+        ("A 2-million-square-foot plant on a 40-acre site.", "A 2-million-square-foot plant on a 40-acre site."),
     ])
     def test_a_sum_is_in_dollars_once(self, printed, said):
         # Dec 19: "a $40 million US grant", from a Canadian outlet.
@@ -1307,6 +1341,22 @@ class TestASecondDraft:
         # Dec 19: what the headline counts is part of its news, the year is not.
         told = "On Monday five men opened fire on the car. It took 13 shots, and the daughter was unhurt."
         assert lw.headline_told("Car stops 13 bullets in 2026, daughter unhurt", told) == 4 / 6
+
+    @pytest.mark.parametrize("headline, title, kind, told", [
+        ("Rover back on top in race to be the coast's best-seller", None, "event", True),
+        # Bench, Nov 30: the item was one bank's upgrade, the article another story.
+        ("Rover back on top in race to be the coast's best-seller", "Harbor and its rival in talks", "event", False),
+        ("Rover back on top in race to be the coast's best-seller", None, "background", False),
+        ("Rover back on top with 13 records in race for the coast", None, "event", False),
+    ])
+    def test_a_headline_told_in_other_words(self, headline, title, kind, told):
+        # Bench, Dec 27: thrown away, its opening said "moved ahead of the Sandero for 2026 so far".
+        source = lw.LeadSource(1, "Six", title or headline, "https://six.example/a", "", DAY)
+        draft = lw.LeadDraft(sentences=[lw.LeadSentence(
+            "In November Harbor sold more machines there than any rival.",
+            [lw.LeadFact(1, kind, source, "", weight=3)])])
+        assert lw.headline_told(headline, draft.text) < lw.MIN_HEADLINE_TOLD
+        assert lw.tells_headline(draft, headline) is told
 
     def test_a_fact_only_an_article_holds_brings_its_own_words(self):
         own = {"text": "Drivers in the north had filled a shared table of 600 lines by the autumn.",
