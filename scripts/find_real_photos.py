@@ -50,6 +50,9 @@ logger = logging.getLogger("find_real_photos")
 WANTS = _ROOT / "data" / "real_photo_wants.json"
 NASA_API = "https://images-api.nasa.gov/search"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
+#: The widths Commons keeps copies in. It asks a tool to take one of these and
+#: not the original, and turns away (429) one that goes for the originals.
+COMMONS_WIDTHS = (3840, 1920, 1280, 960)
 HEADERS = {"User-Agent": "photo-library-finder/1.0 (python-requests)"}
 TIMEOUT_S = 40
 
@@ -170,6 +173,14 @@ def nasa_rows(items: List[dict]) -> List[dict]:
     return rows
 
 
+def commons_copy(thumb: str, width: int) -> str:
+    """The largest of Commons' own copies of a file *width* pixels wide, from
+    the address of its small one, or ``""`` when it has none that is any use."""
+    size = next((w for w in COMMONS_WIDTHS if w < width), 0)
+    small = str(thumb or "").split("?")[0]
+    return re.sub(r"/\d+px-", f"/{size}px-", small) if size and "/thumb/" in small else ""
+
+
 def commons_rows(pages: dict) -> List[dict]:
     """The API's file pages as candidates, in search order (pure)."""
     rows = []
@@ -190,7 +201,9 @@ def commons_rows(pages: dict) -> List[dict]:
             "licence": licence_name(field("LicenseShortName")),
             "date": field("DateTimeOriginal")[:10],
             "page": str(info.get("descriptionurl") or ""),
-            "url": str(info.get("url") or ""), "thumb": str(info.get("thumburl") or ""),
+            "url": (commons_copy(info.get("thumburl"), int(info.get("width") or 0))
+                    or str(info.get("url") or "")),
+            "thumb": str(info.get("thumburl") or ""),
             "w": int(info.get("width") or 0), "h": int(info.get("height") or 0),
         })
     return rows

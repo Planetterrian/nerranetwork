@@ -123,6 +123,24 @@ class TestTheLibrary:
                  for a, on in (("16:9", p.wide), ("9:16", p.upright)) if on]
         assert len(set(names)) == len(names)
 
+    def test_a_commons_file_is_asked_for_in_a_size_commons_keeps(self):
+        """Commons turns away a tool that fetches originals: 113 photographs of
+        the first library could not be read at all (429, Dec 28 2026)."""
+        import find_real_photos as finder
+
+        for photo in rp.library().photos:
+            if "wikimedia" in photo.url:
+                size = re.search(r"/thumb/.+/(\d+)px-[^/]+$", photo.url)
+                assert size and int(size.group(1)) in finder.COMMONS_WIDTHS, photo.id
+        small = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/It.jpg/500px-It.jpg"
+        assert finder.commons_copy(small, 6000) == small.replace("/500px-", "/3840px-")
+        assert finder.commons_copy(small + "?utm_source=x", 3840).endswith("/1920px-It.jpg")
+        assert finder.commons_copy(small, 700) == ""  # no copy is big enough
+        page = {"title": "File:It.jpg", "imageinfo": [{
+            "mime": "image/jpeg", "width": 5000, "height": 3000, "thumburl": small,
+            "url": small.replace("/thumb", "").replace("/500px-It.jpg", "")}]}
+        assert finder.commons_rows({"1": page})[0]["url"].endswith("/3840px-It.jpg")
+
     def test_the_way_in_is_a_person_looking(self):
         """No code searches for a photograph while an episode is made."""
         source = (ROOT / "engine" / "real_photos.py").read_text(encoding="utf-8")
