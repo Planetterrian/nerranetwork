@@ -466,7 +466,9 @@ class TestDubVisuals:
                 for i in range(5)]
 
     @pytest.fixture(autouse=True)
-    def _no_clip(self, monkeypatch):
+    def _no_clip(self, show, tmp_path, monkeypatch):
+        # An empty show folder: the real one has a clip record of its own.
+        show.episode.output_dir = str(tmp_path / "digests")
         monkeypatch.setattr(share, "dub_short_kwargs", lambda *a, **k: ({}, "hook_stills"))
         monkeypatch.setattr(share, "later_clips", lambda *a, **k: {})
 

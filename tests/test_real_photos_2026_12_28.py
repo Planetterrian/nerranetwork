@@ -601,12 +601,13 @@ class TestTheCredits:
         assert "AI-generated" in text.splitlines()[0]
         assert "ИИ" in shown.description("ru") and "IA" in shown.description("fr")
 
-    def test_every_description_carries_them(self, shown):
+    def test_every_description_carries_them(self, shown, tmp_path):
         from engine.lang_dub import DUB_LANGUAGES, _long_description
         from engine.ru_dub import _ru_long_description
         from engine.video_metadata import build_short_metadata
 
         config = load_config(ROOT / "shows" / "fascinating_frontiers.yaml")
+        config.episode.output_dir = str(tmp_path)  # no live search terms in the tags
         block = shown.description()
         assert block in _ru_long_description(config, "x", episode_num=3, kind="short",
                                              real_photos=block)
