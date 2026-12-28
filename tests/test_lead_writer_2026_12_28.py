@@ -2,10 +2,11 @@
 
 The depth review gave the digest call the day's lead from four outlets, and
 the rehearsals still told it from one to three, one fact twice. The step in
-``engine/lead_writer.py`` writes item 1 alone from its sources. These guards
-hold the part that makes it safe to publish: what replaces the item is checked
-against the sources word by word, and anything short of a better item leaves
-the digest untouched.
+``engine/lead_writer.py`` writes item 1 alone: one call takes notes from its
+sources, a second tells the story from the notes. These guards hold the part
+that makes it safe to publish: what replaces the item is checked against the
+sources word by word, and anything short of a better item leaves the digest
+untouched.
 """
 from __future__ import annotations
 
@@ -98,9 +99,11 @@ STORY = [
 
 
 def _answer(facts=FACTS, story=STORY, wrap="```json\n%s\n```"):
-    return wrap % json.dumps({
-        "facts": [{"n": n, "kind": k, "source": s, "quote": q} for n, k, s, q in facts],
-        "story": [{"text": t, "facts": f} for t, f in story]})
+    """The two answers: the researcher's and the writer's."""
+    return (
+        wrap % json.dumps({"facts": [
+            {"n": n, "kind": k, "source": s, "quote": q} for n, k, s, q in facts]}),
+        wrap % json.dumps({"story": [{"text": t, "facts": f} for t, f in story]}))
 
 
 def _story(arts):
@@ -112,13 +115,28 @@ def _rewrite(answer=None, digest=DIGEST, arts=None, **kw):
     arts = arts if arts is not None else _articles()
     calls = []
 
-    def _call(prompt):
-        calls.append(prompt)
-        return answer if answer is not None else _answer()
+    def _asker(which):
+        def _call(prompt):
+            calls.append(prompt)
+            return (answer or _answer())[which]
+        return _call
 
     res = lw.rewrite_lead(digest, show_name="Orbit Daily", episode_date=DAY, articles=arts,
-                          story=kw.pop("story", _story(arts)), call=_call, **kw)
+                          story=kw.pop("story", _story(arts)), research=_asker(0), write=_asker(1), **kw)
     return res, calls
+
+
+def _facts(facts=FACTS, notes=None):
+    raw = [{"n": n, "kind": k, "source": s, "quote": q, "note": (notes or {}).get(n, "")}
+           for n, k, s, q in facts]
+    return lw.check_facts(raw, _sources(), headline="Harbor caps rover speeds in Norland",
+                          episode_date=DAY)[0]
+
+
+def _checked(*story, headline="Harbor caps rover speeds in Norland"):
+    """The draft of ``(text, fact numbers)`` sentences."""
+    return lw.check_story([{"text": t, "facts": f} for t, f in story], _facts(), _sources(),
+                          headline=headline, hook="", episode_date=DAY)
 
 
 def _sources():
@@ -131,7 +149,7 @@ class TestTheRewrite:
     def test_the_item_is_replaced_and_every_other_byte_stays(self):
         res, calls = _rewrite()
         assert res.rewritten, res.reason
-        assert len(calls) == 1
+        assert len(calls) == 2
         old, new = DIGEST.split("\n"), res.digest.split("\n")
         at = old.index("1. **Harbor caps rover speeds in Norland**")
         assert new[:at + 1] == old[:at + 1]
@@ -182,7 +200,15 @@ class TestTheOldItemStays:
         assert why in res.reason
 
     def test_an_answer_that_is_not_json(self):
-        self._kept(_rewrite("I could not find the facts.")[0], "could not be read")
+        facts, _story_json = _answer()
+        res, calls = _rewrite((facts, "I could not write the story."))
+        self._kept(res, "could not be read")
+        assert len(calls) == 1 + lw.MAX_DRAFTS
+
+    def test_a_researcher_who_found_nothing_ends_it(self):
+        res, calls = _rewrite(("I could not find the facts.", _answer()[1]))
+        self._kept(res, "only 0 facts found")
+        assert len(calls) == 1
 
     def test_too_few_sentences_hold_up(self):
         self._kept(_rewrite(_answer(story=STORY[:3]))[0], "only 3 sentences")
@@ -247,9 +273,10 @@ class TestWhatIsRemoved:
 
     def test_a_fact_whose_words_are_in_no_source_supports_nothing(self):
         facts = FACTS + [(8, "detail", 2, "the fleet will be withdrawn by the end of the month")]
-        res, _ = _rewrite(_answer(facts=facts))
+        res, calls = _rewrite(_answer(facts=facts))
         assert res.draft.unfounded == ["the fleet will be withdrawn by the end of the month"]
         assert 8 not in {f.n for f in res.draft.facts}
+        assert "the fleet will be withdrawn" not in calls[1]
 
     def test_a_fact_filed_under_the_wrong_source_is_credited_to_the_right_one(self):
         facts = [(n, k, 1, q) for n, k, _s, q in FACTS]
@@ -262,29 +289,56 @@ class TestWhatIsRemoved:
         assert [f.n for f in res.draft.untold] == [7]
 
 
+# --- the notes ----------------------------------------------------------------
+
+class TestTheNotes:
+    def test_a_note_that_holds_is_what_the_writer_reads(self):
+        note = "link drops within four seconds once a unit goes over the limit"
+        assert _facts(notes={5: note})[4].note == note
+
+    @pytest.mark.parametrize("note", [
+        "link drops within 14 seconds over the limit",           # a figure no source has
+        "link drops within four seconds, says Marta Quill",      # a name no source has
+        "unit “goes dark at once” over the limit",               # words nobody said
+        "in force since December 19",                            # a day no source names
+        "",
+    ])
+    def test_a_note_that_does_not_gives_way_to_the_quoted_words(self, note):
+        assert _facts(notes={5: note})[4].note == FACTS[4][3]
+
+    def test_the_quoted_words_carry_a_day_that_still_means_the_same(self):
+        src = [lw.LeadSource(1, "One", "Harbor leak", "https://one.example/a",
+                             "Harbor said yesterday that a unit had failed on the road to Ostby.",
+                             dt.date(2026, 12, 23))]
+        facts, _ = lw.check_facts(
+            [{"n": 1, "kind": "event", "source": 1, "quote": "Harbor said yesterday that a unit had failed"}],
+            src, episode_date=DAY)
+        assert facts[0].note == "Harbor said on Tuesday that a unit had failed"
+
+    def test_a_weight_out_of_range_is_brought_into_it(self):
+        raw = [{"n": i, "kind": "detail", "source": 1, "quote": FACTS[4][3], "weight": w}
+               for i, w in enumerate((3, 9, 0, "x", None), 1)]
+        facts, _ = lw.check_facts(raw, _sources(), episode_date=DAY)
+        assert [f.weight for f in facts] == [3, 3, 2, 2, 2]
+
+
 # --- the checks, one at a time ------------------------------------------------
 
 class TestAFigureInTheWrongPlace:
     """Every number was in the sources; it belonged to something else."""
 
-    def _check(self, text, facts):
-        return lw.check_answer(
-            [{"n": n, "kind": k, "source": s, "quote": q} for n, k, s, q in FACTS],
-            [{"text": text, "facts": facts}], _sources(), headline="Harbor caps rover speeds",
-            hook="", episode_date=DAY)
-
     def test_a_date_its_source_gives_for_another_event_is_removed(self):
-        draft = self._check("Harbor introduced the cap on January 14, after Vostrian units turned up "
-                            "on captured drones.", [4])
+        draft = _checked(("Harbor introduced the cap on January 14, after Vostrian units turned up "
+                          "on captured drones.", [4]))
         assert not draft.sentences
         assert draft.dropped[0][1] == "out of place: January 14"
 
     def test_a_month_its_source_gives_for_another_event_is_removed(self):
-        draft = self._check("Joan Teller said in October that the network “was never meant to be a weapon.”", [6])
+        draft = _checked(("Joan Teller said in October that the network “was never meant to be a weapon.”", [6]))
         assert draft.dropped[0][1] == "out of place: October"
 
     def test_a_figure_beside_the_same_thing_brings_its_words_with_it(self):
-        draft = self._check("Fleet managers at 1,200 depots can write to Harbor for an exemption.", [1])
+        draft = _checked(("Fleet managers at 1,200 depots can write to Harbor for an exemption.", [1]))
         assert [f.quote for f in draft.sentences[0].facts][1:] == [
             "Fleet managers at 1,200 depots can ask for an exemption in writing."]
 
@@ -362,6 +416,84 @@ class TestQuotations:
                                 "Teller.", src) == "speaker"
 
 
+    SPACE = [lw.LeadSource(
+        1, "Space", "SpaceX recovers a whole rocket", "https://space.example/a",
+        "Elon Musk was jubilant. “Today marks the first time in history that an orbital rocket has "
+        "been recovered in its entirety!!” he wrote in a post on X. NASA Administrator Jared Isaacman "
+        "hailed the catch in a post: “An extraordinary threshold crossed in space exploration.” "
+        "“That team delivered unprecedented speed. We went from a request for a proposal to the first "
+        "launch in six months,” said Dr. Erich Hernandez-Baquero, an assistant secretary.",
+        dt.date(2026, 12, 22))]
+    MUSK = "“Today marks the first time in history that an orbital rocket has been recovered,” he wrote."
+
+    @pytest.mark.parametrize("sentence, before, verdict", [
+        # Bench, Dec 23: "he" was the woman quoted a sentence earlier.
+        (MUSK, "Kate Tice called the catch perfect.", "no speaker"),
+        (MUSK, "Elon Musk watched from the control room.", ""),
+        ("“An extraordinary threshold crossed in space exploration,” wrote Elon Musk.", "", "speaker"),
+        ("“An extraordinary threshold crossed in space exploration,” wrote Administrator Jared Isaacman.", "", ""),
+        # The attribution follows the second sentence of what was said, after a "Dr."
+        ("“That team delivered unprecedented speed,” said Erich Hernandez-Baquero.", "", ""),
+        ("“That team delivered unprecedented speed,” said Jared Isaacman.", "", "speaker"),
+    ])
+    def test_who_said_it_is_read_from_both_sides_of_the_marks(self, sentence, before, verdict):
+        assert lw.bad_quotation(sentence, self.SPACE, before) == verdict
+
+    def test_speech_that_lost_its_marks_gets_them_back(self):
+        # Bench, Dec 14 and Dec 24: a senator's sentence ran on as our own.
+        bare = ("We went from a request for a proposal to the first launch in six months, said Erich "
+                "Hernandez-Baquero.")
+        assert lw.mark_quotations(bare, self.SPACE) == (
+            "“We went from a request for a proposal to the first launch in six months,” said Erich "
+            "Hernandez-Baquero.")
+        for ours in ("The rocket was recovered in its entirety for the first time.",
+                     "Isaacman called it “an extraordinary threshold crossed in space exploration.”"):
+            assert lw.mark_quotations(ours, self.SPACE) == ours
+
+
+class TestALengthOfTime:
+    """It belongs to the event its source counts it from."""
+
+    SPACE = [lw.LeadSource(
+        1, "Space", "SpaceX launches", "https://space.example/a",
+        "Approximately 2.5 minutes after liftoff, the first stage separated from the upper stage. The "
+        "booster landed on the droneship in the Pacific Ocean about six minutes later. The ship was "
+        "caught 22½ hours after it lifted off.", dt.date(2026, 12, 5))]
+
+    @pytest.mark.parametrize("sentence", [
+        "The first stage separated 2.5 minutes after liftoff.",
+        "The booster landed about six minutes after separation.",
+        "The ship was caught 22 hours after launch.",
+        "The booster landed on the droneship in the Pacific Ocean.",
+    ])
+    def test_counted_as_the_source_counts_it(self, sentence):
+        assert lw.uncount(sentence, self.SPACE) == (sentence, "")
+
+    def test_counted_from_something_else_it_goes(self):
+        # Two benches, Dec 6: the landing came eight and a half minutes after liftoff.
+        assert lw.uncount("The booster landed on the droneship in the Pacific Ocean six minutes after liftoff.",
+                          self.SPACE) == (
+            "The booster landed on the droneship in the Pacific Ocean.", "six minutes after liftoff")
+        assert lw.uncount("About six minutes after liftoff, the booster landed on the droneship.",
+                          self.SPACE)[0] == "The booster landed on the droneship."
+        assert lw.uncount("The booster came down six minutes after liftoff on the droneship.",
+                          self.SPACE)[0] == "", "a sentence cut in the middle is not one"
+
+
+class TestAnotherOutletsWords:
+    def test_its_phrasing_counts_and_names_and_figures_do_not(self):
+        s = _sources()
+        assert lw.copied_run("Fleet managers at 1,200 depots can ask for an exemption in writing.", s) == 10
+        assert lw.copied_run("The letter to Senator Ana Ruiz is dated December 22.", s) <= 3
+        assert lw.copied_run("Dahl said “we were never told about this” and left.", s) <= 2
+
+    def test_a_sentence_that_takes_it_over_is_removed(self):
+        lifted = ("Drivers in the north of the country had complained since the spring that their units "
+                  "went dark on open roads.")
+        draft = _checked((lifted, [5]))
+        assert draft.dropped[0][1].startswith("copied: ")
+
+
 class TestSaidAlready:
     KEPT = ["Before it can test without a safety driver, a company must drive 50,000 miles with one on board.",
             "Ship 45 reached the stand on December 13 and began its tank tests a day later."]
@@ -379,15 +511,33 @@ class TestSaidAlready:
     def test_a_name_with_a_number_and_a_new_name_are_not_repeats(self, sentence):
         assert not lw.restates(sentence, self.KEPT)
 
+    def test_one_moment_on_two_clocks_is_one_fact(self):
+        first = "The rocket launched from Vandenberg on Saturday at 1:00 p.m. with the office's satellites."
+        assert lw.restates("The rocket launched with the office's satellites at 4 p.m. Eastern.", [first])
+        assert not lw.restates("The rocket launched with the office's satellites at 4:20 p.m.", [first])
+
+    def test_a_first_is_a_fact(self):
+        # Bench, Dec 23: "the first time both were caught" went as a repeat.
+        told = "SpaceX recovered both stages of its Starship rocket on Tuesday."
+        assert not lw.restates("SpaceX recovered both stages of its Starship rocket for the first time.", [told])
+        assert lw.restates("SpaceX recovered both stages of the rocket with its first stage.", [told])
+
     def test_a_sentence_that_leans_on_one_that_is_not_there(self):
-        draft = lw.check_answer(
-            [{"n": 1, "kind": "event", "source": 1, "quote": FACTS[0][3]}],
-            [{"text": "This complicated the talks between Harbor and the Coast Service.", "facts": [1]}],
-            _sources(), headline="", hook="", episode_date=DAY)
+        draft = _checked(("This complicated the talks between Harbor and the Coast Service.", [1]))
         assert draft.dropped[0][1] == "points back"
 
 
 class TestTheCeiling:
+    def test_what_the_researcher_weighed_least_goes_first(self):
+        src = _sources()[0]
+        filler = " ".join(["word"] * 55)
+        weights = [3, 2, 1, 3, 2]
+        draft = lw.LeadDraft(sentences=[
+            lw.LeadSentence(f"Sentence {i} {filler}.", [lw.LeadFact(i, "detail", src, "q", weight=w)])
+            for i, w in enumerate(weights)])
+        lw.trim(draft)
+        assert [s.facts[0].weight for s in draft.sentences] == [3, 2, 3, 2]
+
     def test_the_least_specific_detail_goes_and_the_ending_stays(self):
         src = _sources()[0]
 
@@ -432,6 +582,10 @@ class TestDays:
         # The speaker's own word.
         assert lw.pin_day_words("“Today marks a first,” Teller wrote yesterday.", dt.date(2026, 12, 22), DAY) == (
             "“Today marks a first,” Teller wrote on Monday.")
+        assert lw.pin_day_words("The cause of today's fault is open.", dt.date(2026, 12, 23), DAY) == (
+            "The cause of Wednesday's fault is open.")
+        assert lw.pin_day_words("As of today, no one was hurt.", dt.date(2026, 12, 23), DAY) == (
+            "As of Wednesday, no one was hurt.")
         # Still true on the episode's own date.
         assert lw.pin_day_words("It leaked today.", DAY, DAY) == "It leaked today."
         assert lw.pin_day_words("It leaked today.", None, DAY) == "It leaked today."
@@ -469,10 +623,24 @@ class TestTheSources:
 
     def test_the_prompt_names_what_the_rest_of_the_episode_tells(self):
         _res, calls = _rewrite(notes={})
-        assert "- Pier 4 crane passes its load test" in calls[0]
-        assert "How a speed cap works: A rover reports its own speed" in calls[0]
-        assert "WHAT THIS SHOW ALREADY TOLD" not in calls[0]
-        assert "(published by Two, Wednesday, December 23, 2026)" in calls[0]
+        research, write = calls
+        assert "(published by Two, Wednesday, December 23, 2026)" in research
+        assert "Pier 4" not in research
+        assert "- Pier 4 crane passes its load test" in write
+        assert "How a speed cap works: A rover reports its own speed" in write
+        assert "WHAT THIS SHOW ALREADY TOLD" not in write
+
+    def test_the_writer_reads_the_notes_and_understands_them_by_the_articles(self):
+        _res, calls = _rewrite(reads_articles=True)
+        assert FIRST[:80] in calls[0] and SECOND[:80] in calls[0]
+        assert "[3] detail; 2; Two: The Coast Service contract covers 3,486 units" in calls[1]
+        assert FIRST[:80] in calls[1] and "in the notes or the articles is not written" in calls[1]
+
+    def test_a_writer_of_the_notes_alone_sees_no_article(self):
+        _res, calls = _rewrite(reads_articles=False)
+        assert "Drivers in the north of the country" not in calls[1]
+        assert "that is not in the notes is not written" in calls[1]
+        assert "THE ARTICLES" not in calls[1] and '"quote"' not in calls[1]
 
     def test_more_pages_are_read_before_the_call(self):
         arts = _articles()
@@ -484,6 +652,32 @@ class TestTheSources:
 
         res, calls = _rewrite(arts=arts, fetch_more=_read)
         assert res.rewritten and "Mikael Dahl" in calls[0]
+
+    def test_a_page_read_in_part_is_read_again_to_its_end(self, monkeypatch):
+        import engine.article_text as at
+        asked = []
+        monkeypatch.setattr(at, "enrich_lead_story",
+                            lambda rest, *, outlets, fetch=None: asked.append(
+                                ([a["source_name"] for a in rest], outlets)) or len(rest))
+        arts = [dict(source_name="Whole", url="https://a.example/1", full_text="Every word of it."),
+                dict(source_name="Kept", url="https://b.example/1", full_text="Part […]", lead_text="All of it"),
+                dict(source_name="Cut", url="https://c.example/1", full_text="The first part […]"),
+                dict(source_name="Unread", url="https://d.example/1")]
+        assert lw.read_more(arts) == 2
+        assert asked == [(["Cut", "Unread"], lw.LEAD_PAGES - 2)]
+
+    def test_the_researcher_reads_further_than_the_digest_does(self):
+        from engine.article_text import LEAD_KEEP_CHARS, enrich_lead_story
+        from engine.claims import build_local_texts
+        body = "".join(f"<p>Paragraph {i} tells what happened at the depot that day in some detail.</p>"
+                       for i in range(120))
+        art = {"title": "Depot", "url": "https://a.example/1", "source_name": "A"}
+        assert enrich_lead_story([art], outlets=1, max_chars=2000,
+                                 fetch=lambda url: (200, f"<article>{body}</article>")) == 1
+        assert len(art["full_text"]) <= 2010 < lw.SOURCE_CHARS < len(art["lead_text"]) <= LEAD_KEEP_CHARS + 10
+        assert "Paragraph 100 " in lw._article_text(art)
+        # The provenance gate knows the longer copy too.
+        assert "Paragraph 100 " in next(iter(build_local_texts([art]).values()))
 
 
 class TestTheItem:
@@ -502,16 +696,20 @@ class TestTheItem:
         assert item.body.startswith("The car drove itself home in Austin.")
 
 
-class TestThePrompt:
-    def test_it_formats_and_shows_no_sentence_to_copy(self):
-        text = lw.PROMPT_PATH.read_text(encoding="utf-8")
-        prompt = lw.build_prompt(show_name="Orbit Daily", episode_date=DAY, headline="H", hook="",
-                                 sources=_sources())
-        assert "{" not in prompt.replace(
-            '{"facts": [{"n": 1, "kind": "", "source": 1, "quote": ""}], '
-            '"story": [{"text": "", "facts": [1]}]}', "")
-        assert "Thursday, December 24, 2026" in prompt
-        assert "“" not in text, "a quoted specimen becomes a line the model repeats"
+class TestThePrompts:
+    def test_they_format_and_show_no_sentence_to_copy(self):
+        research = lw.research_prompt(show_name="Orbit Daily", episode_date=DAY, headline="H",
+                                      sources=_sources())
+        write = lw.writer_prompt(show_name="Orbit Daily", episode_date=DAY, headline="H", hook="",
+                                 facts=_facts())
+        shapes = ('{"facts": [{"n": 1, "kind": "", "source": 1, "quote": "", "note": "", "weight": 3}]}',
+                  '{"story": [{"text": "", "facts": [1]}]}')
+        for prompt, shape in zip((research, write), shapes):
+            assert shape in prompt and "{" not in prompt.replace(shape, "")
+            assert "Thursday, December 24, 2026" in prompt
+        for path in (lw.RESEARCH_PROMPT_PATH, lw.PROMPT_PATH):
+            text = path.read_text(encoding="utf-8").replace("“ and ”", "")
+            assert "“" not in text and "”" not in text, "a quoted specimen becomes a line it repeats"
 
 
 class TestTheCall:
@@ -532,7 +730,7 @@ class TestTheCall:
 
         monkeypatch.setattr(generator, "_call_grok", _call)
         monkeypatch.setattr(tenacity.nap.time, "sleep", lambda s: None)
-        assert lw.ask("prompt") == ("{}", {"model": lw.LEAD_MODEL})
+        assert lw.ask_researcher("prompt") == ("{}", {"model": lw.RESEARCH_MODEL})
         assert len(tries) == lw.LEAD_ATTEMPTS
 
     def test_the_attempts_fit_in_the_deadline(self):
@@ -564,7 +762,9 @@ class TestTheRun:
 
         def _call(prompt, **kw):
             calls.append(kw)
-            return _answer(), {"model": kw["model"], "usage": {"prompt_tokens": 10, "completion_tokens": 5}}
+            facts, story = _answer()
+            return (facts if "You are the researcher" in prompt else story,
+                    {"model": kw["model"], "usage": {"prompt_tokens": 10, "completion_tokens": 5}})
 
         monkeypatch.setattr(generator, "_call_grok", _call)
         monkeypatch.setattr(generator, "peek_combined_script", lambda: None)
@@ -593,9 +793,11 @@ class TestTheRun:
         assert metrics["lead_writer_facts_after"] > metrics["lead_writer_facts_before"]
         assert "old" not in {c.get("id") for c in stash["claims"]}
         assert len(stash["claims"]) == len(STORY)
-        assert calls == [dict(model=lw.LEAD_MODEL, temperature=lw.LEAD_TEMPERATURE, stream=True,
-                              max_tokens=lw.LEAD_MAX_TOKENS, timeout=lw.LEAD_TIMEOUT_S,
-                              reasoning_effort=None)]
+        same = dict(stream=True, max_tokens=lw.LEAD_MAX_TOKENS, timeout=lw.LEAD_TIMEOUT_S)
+        assert calls == [
+            dict(model=lw.RESEARCH_MODEL, temperature=lw.RESEARCH_TEMPERATURE, reasoning_effort=None, **same),
+            dict(model=lw.WRITER_MODEL, temperature=lw.WRITER_TEMPERATURE,
+                 reasoning_effort=lw.WRITER_EFFORT, **same)]
 
     def test_a_script_that_came_with_the_digest_keeps_its_lead(self, run):
         _run, calls, _stash, mp = run

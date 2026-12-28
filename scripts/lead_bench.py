@@ -13,7 +13,10 @@ why, and the facts not told. Read the sentences against those facts and
 against the published item; the counts only say where to look.
 
     python scripts/lead_bench.py                              # the shipped writer
-    python scripts/lead_bench.py --days spacex:2026-12-24 --writers grok-4.3,grok-4.6:low
+    python scripts/lead_bench.py --days spacex:2026-12-24 --writers grok-4.3+notes,grok-4.6:low
+
+A writer is ``model``, ``model:effort`` or either with ``+notes`` (it sees the
+notes and none of the articles).
 
 Prints to the log only and writes nothing. Needs GROK_API_KEY and open
 network (Actions "Lead writer bench"). A page a publisher has taken down or
@@ -64,10 +67,12 @@ def story_of(day: dict) -> LeadStory:
                      member_articles=arts)
 
 
-def writer_of(spec: str) -> Tuple[str, Optional[str]]:
-    """``grok-4.6:low`` is the model and its reasoning effort."""
+def writer_of(spec: str) -> Tuple[str, Optional[str], bool]:
+    """``grok-4.6:low+notes``: the model, its reasoning effort, and whether
+    it reads the articles beside the notes."""
+    spec, _, mode = spec.partition("+")
     model, _, effort = spec.partition(":")
-    return model, effort or None
+    return model, effort or None, mode != "notes"
 
 
 def caller(ask: Callable, model: str, effort: Optional[str], spent: Dict[str, float]):
@@ -77,18 +82,21 @@ def caller(ask: Callable, model: str, effort: Optional[str], spent: Dict[str, fl
         t0 = time.time()
         text, meta = ask(prompt, model=model, effort=effort)
         usage = meta.get("usage") or {}
-        spent.update(
-            seconds=time.time() - t0, prompt=int(usage.get("prompt_tokens") or 0),
-            completion=int(usage.get("completion_tokens") or 0))
-        spent["cost"] = _estimate_grok_cost(model, int(spent["prompt"]), int(spent["completion"]))
+        used = {"prompt": int(usage.get("prompt_tokens") or 0),
+                "completion": int(usage.get("completion_tokens") or 0)}
+        used["cost"] = _estimate_grok_cost(model, used["prompt"], used["completion"])
+        used.update(seconds=time.time() - t0, calls=1)
+        for key, value in used.items():
+            spent[key] = spent.get(key, 0) + value
         return text
 
     return _call
 
 
 def _spent(spent: Dict[str, float]) -> str:
-    return (f"{spent.get('seconds', 0):.0f} s, {spent.get('prompt', 0):.0f} in, "
-            f"{spent.get('completion', 0):.0f} out, ${spent.get('cost', 0):.4f}")
+    return (f"{spent.get('calls', 0):.0f} call(s), {spent.get('seconds', 0):.0f} s, "
+            f"{spent.get('prompt', 0):.0f} in, {spent.get('completion', 0):.0f} out, "
+            f"${spent.get('cost', 0):.4f}")
 
 
 def report(day: dict, writers: List[str]) -> str:
@@ -114,12 +122,12 @@ def report(day: dict, writers: List[str]) -> str:
         return answers[0]
 
     for writer in writers:
-        model, effort = writer_of(writer)
+        model, effort, reads = writer_of(writer)
         spent: Dict[str, float] = {}
         try:
             res = lw.rewrite_lead(
                 digest, show_name=day["show_name"], episode_date=dt.date.fromisoformat(date),
-                articles=day["articles"], story=story_of(day), tokens=tokens,
+                articles=day["articles"], story=story_of(day), tokens=tokens, reads_articles=reads,
                 research=_research, write=caller(lw.ask_writer, model, effort, spent))
         except Exception as exc:  # noqa: BLE001 - a bench reports, never raises
             out.append(f"--- {writer}: FAILED {type(exc).__name__}: {str(exc)[:300]}")
@@ -150,6 +158,9 @@ def report(day: dict, writers: List[str]) -> str:
             out.append(f"    {i}. {s.text} [{facts}]" + (f" copies {run}" if run > 6 else ""))
         for text, reason in res.draft.dropped:
             out.append(f"    removed ({reason}): {text}")
+            if reason.startswith("quotation"):
+                for quote in lw.quotations(text):
+                    out.append("        printed as: " + (lw.printed_as(quote, res.sources) or "nowhere"))
         out.append("    not told: " + (", ".join(str(f.n) for f in res.draft.untold) or "nothing"))
     return "\n".join(out)
 
@@ -158,10 +169,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     shipped = lw.WRITER_MODEL + (f":{lw.WRITER_EFFORT}" if lw.WRITER_EFFORT else "")
     ap.add_argument("--writers", default=os.getenv("LEAD_BENCH_WRITERS") or shipped,
-                    help="writers side by side, each model or model:effort (low, medium, high)")
+                    help="writers side by side: model, model:effort, either with +notes")
     ap.add_argument("--days", default=os.getenv("LEAD_BENCH_DAYS") or "",
                     help="show:date, comma separated (default: every day)")
-    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--workers", type=int, default=8)
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, stream=sys.stdout)
     writers = [m.strip() for m in args.writers.split(",") if m.strip()]
