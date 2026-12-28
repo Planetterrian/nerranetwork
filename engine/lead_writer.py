@@ -23,11 +23,12 @@ replaces the item:
   and quotation in it is in the sources and stands beside what it belongs to,
   it is not an article's own wording, and it tells something the sentences
   before it did not;
-* a checker reads every sentence that stands beside the passages it was written
-  from, for what no pattern sees: a cap set in October and admitted in
-  December had become one "first admitted in October". A draft with anything
-  to put right goes back to the writer once, sentence by sentence with the
-  editor's marks, and the draft that tells more is used;
+* a checker reads every sentence that stands beside the articles it rests on,
+  for what no pattern sees: a cap set in October and admitted in December had
+  become one "first admitted in October". What it refuses counts only when the
+  words it points to are in an article. A draft with anything to put right goes
+  back to the writer once, sentence by sentence with the editor's marks, and
+  the draft that tells more is used;
 * the new item ships only when it does not tell clearly less than the old one
   and still tells its headline and what the hook promises (a promise that none
   of its articles holds keeps the old item's sentence). Anything else keeps
@@ -555,25 +556,21 @@ def writer_prompt(*, show_name: str, episode_date: _dt.date, headline: str, hook
     })
 
 
-def _passage(fact: "LeadFact") -> str:
-    """The article around the words of *fact*, those words once."""
-    around = _around(fact.quote, fact.source)
-    beside = around[len(fact.quote):].strip()
-    return beside if _flat(fact.quote) in _flat(beside) else around
+def _rests_on(draft: "LeadDraft") -> List[LeadSource]:
+    """The articles that the sentences of *draft* rest on."""
+    cited = {f.source.number: f.source for s in draft.sentences for f in s.facts}
+    return [cited[n] for n in sorted(cited)]
 
 
 def check_prompt(draft: "LeadDraft", *, show_name: str, episode_date: _dt.date) -> str:
-    """Every sentence of *draft* above the passages it rests on."""
-    blocks = []
-    for i, s in enumerate(draft.sentences, 1):
-        passages = dict.fromkeys(
-            f"   ({f.source.outlet}, {_date_label(f.source.published)}) {_passage(f)}"
-            for f in s.facts)
-        blocks.append("\n".join([f"{i}. {s.text}", *passages]))
+    """The sentences of *draft* and the articles they rest on, whole. Shown
+    only the passage around each fact, the checker refused what stood
+    elsewhere in the article: three refusals of four on the bench."""
     return CHECK_PROMPT_PATH.read_text(encoding="utf-8").format_map({
         "show_name": show_name,
         "episode_date": _date_label(episode_date),
-        "sentences": "\n\n".join(blocks),
+        "sentences": "\n".join(f"{i}. {s.text}" for i, s in enumerate(draft.sentences, 1)),
+        "sources": _source_blocks(_rests_on(draft)),
     })
 
 
@@ -659,12 +656,17 @@ def set_aside(answer: str, sources: Sequence[LeadSource]) -> List[LeadSource]:
 
 def misread(answer: str, draft: "LeadDraft") -> Dict[str, str]:
     """The sentences of *draft* that the checker found to say something else
-    than their passages, each with what the passages say."""
+    than their articles, each with what the articles say. One counts only
+    when the words that are to show it are in an article."""
     out: Dict[str, str] = {}
+    articles = _rests_on(draft)
     for entry in parse_answer(answer, "wrong"):
         n = _int(entry.get("n"))
-        if 1 <= n <= len(draft.sentences):
-            out[draft.sentences[n - 1].text] = " ".join(str(entry.get("why") or "").split())[:200]
+        quote = _quoted(entry)
+        shown = [p for p in re.split(r"\.\.\.|…", quote) if len(p.split()) >= 3]
+        if 1 <= n <= len(draft.sentences) and shown and all(_host(p, 0, articles) for p in shown):
+            why = " ".join(str(entry.get("why") or "").split())[:200]
+            out[draft.sentences[n - 1].text] = f"{why} (“{' '.join(quote.split()[:40])}”)"
     return out
 
 
@@ -1197,14 +1199,14 @@ def _days_in(text: str, base: Optional[_dt.date],
 
 
 def _days_meant(sources: Sequence[LeadSource], episode_date: _dt.date) -> Tuple[Set[Tuple[int, int]], Set[str]]:
-    """The days the sources place their events on, their own publication
-    dates among them."""
+    """The days the sources place their events on. A post tells of the day it
+    was written; the day an article was published is only that."""
     days: Set[Tuple[int, int]] = set()
     names: Set[str] = set()
     for s in sources:
         d, n = _days_in(f"{s.title} {s.text}", s.published, episode_date)
         days, names = days | d, names | n
-        if s.published is not None:
+        if s.post and s.published is not None:
             days.add((s.published.month, s.published.day))
             names.add(_DAYS[s.published.weekday()])
     return days, names
@@ -1217,6 +1219,34 @@ def bad_day(sentence: str, sources: Sequence[LeadSource], episode_date: _dt.date
     if _month_days(sentence) - month_days:
         return True
     return bool(set(_DAY_NAME_RE.findall(sentence or "")) - names)
+
+
+_MONTH_DAY = (r"(?:(?:" + "|".join(_MONTHS) + r")\s+\d{1,2}|\d{1,2}\s+(?:" + "|".join(_MONTHS) + r"))"
+              r"(?:st|nd|rd|th)?\b")
+#: "On Friday, December 25," at the start; " on Friday morning", "said Friday" inside.
+_PLACED_RE = re.compile(
+    r"(?:^On\s+|\s+on\s+|(?<=\bsaid)\s+|(?<=\bwrote)\s+|(?<=\bannounced)\s+)"
+    r"(?:(?:" + "|".join(_DAYS) + r")\b(?:,?\s+" + _MONTH_DAY + r")?|" + _MONTH_DAY + r")"
+    r"(?:\s+(?:morning|afternoon|evening|night)\b)?(?:(?<=\d),|(?<=[a-z]),(?!\s+(?:and|but|which|who)\b))?")
+
+
+def undated(text: str, sources: Sequence[LeadSource], episode_date: _dt.date) -> str:
+    """*text* without a day that only the date above an article gives. Asked
+    to say when, the writer takes that one (Dec 26: an update found on
+    Wednesday was issued "on Friday"). A day that stands nowhere at all is
+    left for :func:`bad_day` to refuse."""
+    if not bad_day(text, sources, episode_date):
+        return text
+    above = [s.published for s in sources if s.published is not None]
+
+    def _cut(m: re.Match) -> str:
+        said = m.group(0)
+        only_above = (_month_days(said) <= {(d.month, d.day) for d in above}
+                      and set(_DAY_NAME_RE.findall(said)) <= {_DAYS[d.weekday()] for d in above})
+        return "" if only_above and bad_day(said, sources, episode_date) else said
+
+    out = _unquoted(text, lambda part: _PLACED_RE.sub(_cut, part)).strip()
+    return out[:1].upper() + out[1:]
 
 
 #: "as of today", "until yesterday": the preposition is there already.
@@ -1472,7 +1502,8 @@ def two_events(text: str, support: Sequence["LeadFact"]) -> str:
 
 #: Counts and clocks that a listener in North America does not live by.
 _FAR_UNIT_RE = re.compile(
-    r"\b(?:(?i:lakhs?|crores?)|(?<=[\dm.] )(?:IST|CET|CEST|BST|MSK|JST|KST|SGT|HKT|AEST|AEDT|NZDT))\b")
+    r"\b(?:(?i:lakhs?|crores?)|FY\s?\d{2,4}"
+    r"|(?<=[\dm.] )(?:IST|CET|CEST|BST|MSK|JST|KST|SGT|HKT|AEST|AEDT|NZDT))\b")
 
 _UNIT_RE = re.compile(
     r"[\s-]+(second|minute|hour|day|week|month|year)s?\s+(after|before|into)\s+"
@@ -1572,7 +1603,8 @@ _POINTS_BACK_RE = re.compile(
 #: "He added", "those terms": words that take their meaning from the sentence
 #: before.
 _PRONOUN_OPENS_RE = re.compile(r"^(he|she|they|it|his|her|their|its)\b", re.IGNORECASE)
-_THOSE_RE = re.compile(r"\b(?:those|these|such|that|this)\s+(?:[A-Z]{2,5}\s+)?([a-z][\w’'-]{2,})")
+_THOSE_RE = re.compile(
+    r"\b(?:[Tt]hose|[Tt]hese|[Ss]uch|[Tt]hat|[Tt]his)\s+(?:[A-Z]{2,5}\s+)?([a-z][\w’'-]{2,})")
 
 #: Share of a sentence's content words an earlier sentence, or all of them
 #: together, already said when it brings no new figure, name or quotation.
@@ -1768,7 +1800,7 @@ def _note_of(raw: str, quote: str, source: LeadSource, sources: Sequence[LeadSou
     """The researcher's note when every figure, name, day and quotation in it
     is in the sources; otherwise the quoted words, their day words pinned."""
     note = right_weekday(unmark(_plain_figures(" ".join((raw or "").split())), sources), episode_date)
-    note = drop_year(note, episode_date)
+    note = undated(drop_year(note, episode_date), sources, episode_date)
     years = range(episode_date.year - 1, episode_date.year + 2)
     if (len(note.split()) >= 3
             and not unsupported_figures(note, given, years)
@@ -1861,6 +1893,7 @@ def _plain_figures(text: str) -> str:
     """Sums and rough numbers as they are said, whatever shape an outlet
     prints them in."""
     text = re.sub(r"\$\s+(?=\d)", "$", text.replace("US$", "$"))
+    text = re.sub(r"\b([Aa])n? ~\s?(?=[$€£]?\d)", r"\1 roughly ", text)
     text = re.sub(r"~\s?(?=[$€£]?\d)", "about ", text)
     return _unquoted(text, lambda part: _US_AFTER_RE.sub(r"\1", part))
 
@@ -1922,6 +1955,7 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
             text = pin_day_words(text, support[0].source.published, episode_date)
         text = mark_quotations(unmark(text, sources, notes), sources)
         text = drop_year(right_weekday(text, episode_date), episode_date)
+        text = undated(text, sources, episode_date)
 
         def _refuse(sentence: str, why: str) -> None:
             nonlocal gone
@@ -2129,8 +2163,12 @@ MIN_REFUSED = 3
 
 
 def headline_told(headline: str, text: str) -> float:
-    words = _content(headline.replace("-", " "))
-    return len(words & _content(text.replace("-", " "))) / len(words) if words else 1.0
+    """The share of the headline's words and figures, its year aside, that
+    *text* has."""
+    def _told(t: str) -> Set[Any]:
+        return {f.value for f in figures(t) if f.value > 1} | _content(t.replace("-", " "))
+    named = _told(headline) - {float(y) for y in range(1990, 2100)}
+    return len(named & _told(text)) / len(named) if named else 1.0
 
 
 def _source_urls(item: LeadItem, sentences: Sequence[LeadSentence]) -> List[str]:
@@ -2379,6 +2417,7 @@ def rewrite_item(
         out.reason = f"only {len(facts)} facts found"
         return out
     elsewhere = told_elsewhere(digest, item, tokens, [s.url for s in sources])
+    sound: Set[str] = set()  # sentences the checker has read and let stand
 
     def _checked(raw: List[dict]) -> LeadDraft:
         hold = partial(check_story, raw, facts, sources, headline=item.headline, hook=hook,
@@ -2389,6 +2428,8 @@ def rewrite_item(
             try:
                 wrong = misread(check(check_prompt(
                     whole, show_name=show_name, episode_date=episode_date)), whole)
+                wrong = {text: why for text, why in wrong.items() if text not in sound}
+                sound.update(s.text for s in whole.sentences if s.text not in wrong)
             except Exception as exc:  # noqa: BLE001 - it held up against every check in code
                 logger.warning("Lead writer: a draft was not read beside its articles (%s)", exc)
         out.misread += wrong.items()

@@ -447,17 +447,19 @@ class TestUnitsFromAfar:
     """Dec 18 and 26: "undocks at 4:50 pm IST", "cut the price by Rs 9 lakh"."""
 
     SOURCE = [lw.LeadSource(1, "Four", "Harbor cuts its price in Sorland", "https://four.example/a",
-                            "Harbor cut the price of a rover by Rs 9 lakh in May. The sale opened at "
-                            "4:50 pm IST on Tuesday, December 22.", DAY)]
+                            "Harbor cut the price of a rover by Rs 9 lakh in May, late in FY26. The sale "
+                            "opened at 4:50 pm IST on Tuesday, December 22.", DAY)]
 
     def _checked(self, text):
-        facts = [lw.LeadFact(1, "event", self.SOURCE[0], "Harbor cut the price of a rover by Rs 9 lakh in May"),
+        facts = [lw.LeadFact(1, "event", self.SOURCE[0],
+                             "Harbor cut the price of a rover by Rs 9 lakh in May, late in FY26"),
                  lw.LeadFact(2, "detail", self.SOURCE[0], "The sale opened at 4:50 pm IST on Tuesday")]
         return lw.check_story([{"text": text, "facts": [1, 2]}], facts, self.SOURCE,
                               headline="", hook="", episode_date=DAY)
 
     @pytest.mark.parametrize("text, unit", [
         ("Harbor cut the price of a rover by Rs 9 lakh in May.", "lakh"),
+        ("Harbor cut the price of a rover in May, late in FY26.", "FY26"),
         ("The sale opened at 4:50 pm IST on Tuesday.", "IST"),
     ])
     def test_they_go_back_to_the_writer(self, text, unit):
@@ -772,7 +774,8 @@ class TestOneSentenceEach:
         ("It started at $84,990 USD, or US$ 80,000.", "It started at $84,990, or $80,000."),
         ("A $2 billion US Air Force contract.", "A $2 billion US Air Force contract."),
         ("“It cost $40 million US,” said Dahl.", "“It cost $40 million US,” said Dahl."),
-        ("It has a ~130 mile range and cost ~$5,000.", "It has a about 130 mile range and cost about $5,000."),
+        ("It has a ~130-mile range and cost ~$5,000.", "It has a roughly 130-mile range and cost about $5,000."),
+        ("An ~80-mile trip.", "A roughly 80-mile trip."),
     ])
     def test_a_sum_is_in_dollars_once(self, printed, said):
         # Dec 19: "a $40 million US grant", from a Canadian outlet.
@@ -845,6 +848,9 @@ class TestSaidAlready:
         assert not lw.leans_on("He also asked for a review.", "He said the network was safe.")
         assert not lw.leans_on("Harbor said that units go dark.", "Drivers complained in the spring.")
         # Bench 9, Dec 16: the first sentence left standing.
+        # Dec 18: the ceiling took the sentence with the drawings out.
+        assert lw.leans_on("Those drawings also show a test stand.",
+                           "New site drawings call the first pad 16A.", ["Harbor set a launch mount."])
         assert lw.leans_on("Harbor is the first maker to win that EU approval.",
                            "The EU gave its approval to hands-free driving on any road.")
 
@@ -935,6 +941,42 @@ class TestDays:
             assert not lw.bad_day(ok, s, DAY), ok
         for bad in ("It came on Saturday.", "The hearing is on January 15."):
             assert lw.bad_day(bad, s, DAY), bad
+
+    @pytest.mark.parametrize("said, told", [
+        ("On Thursday Harbor shut the depot.", "Harbor shut the depot."),
+        ("On Thursday, December 24, Harbor shut the depot.", "Harbor shut the depot."),
+        ("Harbor shut the depot on Thursday morning, and nobody was hurt.",
+         "Harbor shut the depot, and nobody was hurt."),
+        ("Harbor said Thursday it had shut the depot.", "Harbor said it had shut the depot."),
+        ("In Ostby, on December 24, Harbor shut the depot.", "In Ostby, Harbor shut the depot."),
+        # The article does say when, and a day that stands nowhere is refused whole.
+        ("The gate jammed on Tuesday.", "The gate jammed on Tuesday."),
+        ("Harbor shut the depot on Saturday.", "Harbor shut the depot on Saturday."),
+    ])
+    def test_the_day_above_an_article_is_not_the_day_of_the_event(self, said, told):
+        # Dec 26, Tesla: an update that was found on Wednesday was issued "on
+        # Friday", the day the article about it was published.
+        src = [lw.LeadSource(1, "One", "Harbor shuts its Ostby depot", "https://one.example/a",
+                             "Harbor has shut its depot in Ostby. The gate had jammed on Tuesday.", DAY)]
+        assert lw.undated(said, src, DAY) == told
+        assert lw.bad_day(told, src, DAY) == ("Saturday" in told)
+        facts, _ = lw.check_facts(
+            [{"n": 1, "kind": "event", "source": 1, "quote": "Harbor has shut its depot in Ostby", "note": said}],
+            src, episode_date=DAY)
+        if "Saturday" not in said:
+            assert facts[0].note == told
+        # A post is written on the day it tells of.
+        post = [dataclasses.replace(src[0], post=True)]
+        assert lw.undated(said, post, DAY) == said
+
+    def test_a_day_that_cannot_be_left_out_goes_back(self):
+        src = [lw.LeadSource(1, "One", "Harbor shuts its Ostby depot", "https://one.example/a",
+                             "Harbor has shut its depot in Ostby.", DAY)]
+        assert lw.bad_day(lw.undated("Thursday's order shut the depot.", src, DAY), src, DAY)
+        for name in ("lead_research", "lead_writer"):
+            prompt = (ROOT / f"shows/prompts/_shared/{name}.txt").read_text(encoding="utf-8")
+            assert "published" in prompt.split("on which day it happened" if name == "lead_research"
+                                               else "puts on a day")[1][:160]
 
     def test_yesterday_is_the_day_its_source_meant(self):
         assert lw.pin_day_words("The leak came yesterday.", dt.date(2026, 12, 23), DAY) == (
@@ -1262,6 +1304,9 @@ class TestASecondDraft:
         # Dec 24: a "tap-to-drive" feature, told as "tap the screen so the car drives".
         told = "A Cybercab update will let owners tap the screen so the car drives or parks there."
         assert lw.headline_told("Cybercab will gain tap-to-drive and park feature", told) >= lw.MIN_HEADLINE_TOLD
+        # Dec 19: what the headline counts is part of its news, the year is not.
+        told = "On Monday five men opened fire on the car. It took 13 shots, and the daughter was unhurt."
+        assert lw.headline_told("Car stops 13 bullets in 2026, daughter unhurt", told) == 4 / 6
 
     def test_a_fact_only_an_article_holds_brings_its_own_words(self):
         own = {"text": "Drivers in the north had filled a shared table of 600 lines by the autumn.",
@@ -1366,8 +1411,10 @@ class TestTheChecker:
 
     BENT = ("Harbor introduced the cap in the February letter, after Vostrian units turned up on captured drones.", [4])
 
-    def _run(self, *stories, wrong=(), **kw):
-        """*wrong*: per draft, the sentences the checker refuses."""
+    PROOF = "The cap was introduced in February after Vostrian units were found on captured drones"
+
+    def _run(self, *stories, wrong=(), quote=PROOF, **kw):
+        """*wrong*: per draft, the sentences the checker refuses, each on *quote*."""
         prompts, arts = {"write": [], "check": []}, _articles()
 
         def _write(prompt):
@@ -1380,26 +1427,43 @@ class TestTheChecker:
             if isinstance(found, Exception):
                 raise found
             numbers = {t: n for n, t in re.findall(r"^(\d+)\. (.+)$", prompt, re.M)}
-            return json.dumps({"wrong": [{"n": int(numbers[t]), "why": why} for t, why in found.items()]})
+            return json.dumps({"wrong": [
+                {"n": int(numbers[t]), "quote": quote, "why": why} for t, why in found.items()]})
 
         res = lw.rewrite_lead(DIGEST, show_name="Orbit Daily", episode_date=DAY, articles=arts, story=_story(arts),
                               research=lambda p: _answer()[0], write=_write, check=_check, **kw)
         return res, prompts
 
-    def test_it_reads_every_sentence_above_the_passages_it_rests_on(self):
+    def test_it_reads_the_story_beside_the_whole_articles(self):
         _res, prompts = self._run(STORY)
         (prompt,) = prompts["check"]
         assert "EPISODE DATE: Thursday, December 24, 2026" in prompt
-        block = prompt.split(f"4. {STORY[3][0]}\n")[1].split("\n\n")[0]
-        assert block.startswith("   (One, Thursday, December 24, 2026) The admission came in a letter")
-        assert block.count("introduced in February after Vostrian units") == 1
-        assert "Harbor said a unit above the limit loses its link" in block  # the sentence beside it
-        assert "[4]" not in prompt and "detail" not in prompt  # the notes can be what is wrong
+        assert "\n".join(f"{i}. {t}" for i, (t, _f) in enumerate(STORY, 1)) in prompt
+        # What it cannot see it refused: three refusals of four, Dec 28.
+        assert FIRST in prompt and SECOND in prompt
+        assert "[4]" not in prompt and "background" not in prompt  # the notes can be what is wrong
+        # An article no sentence rests on is left out.
+        _res, prompts = self._run([STORY[0], STORY[1], STORY[3], STORY[4]])
+        assert FIRST in prompts["check"][0] and SECOND not in prompts["check"][0]
+
+    @pytest.mark.parametrize("quote", ["", "in February", "Harbor introduced the cap in the spring of 2024"])
+    def test_a_refusal_must_point_to_words_that_are_there(self, quote):
+        story = STORY[:3] + [self.BENT] + STORY[4:]
+        res, _prompts = self._run(story, STORY, wrong=[{self.BENT[0]: "no"}], quote=quote)
+        assert not res.misread and self.BENT[0] in res.new_text
+
+    def test_a_sentence_it_let_stand_is_not_refused_later(self):
+        # Dec 22: one sentence was refused in the first draft and not in the second.
+        story = STORY[:3] + [self.BENT] + STORY[4:]
+        res, prompts = self._run(story, STORY, wrong=[{self.BENT[0]: "no"}, {STORY[4][0]: "no"}])
+        assert len(prompts["check"]) == 2 and [text for text, _why in res.misread] == [self.BENT[0]]
+        assert STORY[4][0] in res.new_text
 
     def test_what_it_refuses_goes_back_with_what_the_articles_say(self):
         story = STORY[:3] + [self.BENT] + STORY[4:]
         why = "the cap dates from February, the letter from December 22"
         res, prompts = self._run(story, STORY, wrong=[{self.BENT[0]: why}])
+        why += f" (“{self.PROOF}”)"
         assert f"4. {self.BENT[0]} [REFUSED: the articles say something else: {why}]" in prompts["write"][1]
         assert res.rewritten and STORY[3][0] in res.new_text and self.BENT[0] not in res.new_text
         assert res.misread == [(self.BENT[0], why)] and res.metrics["lead_writer_misread"] == 1
@@ -1422,20 +1486,26 @@ class TestTheChecker:
         assert res.rewritten and not res.misread
 
     def test_a_number_that_is_no_sentence_refuses_nothing(self):
-        draft = lw.LeadDraft(sentences=[lw.LeadSentence("The cap dates from February.")])
-        answer = json.dumps({"wrong": [{"n": 0, "why": "x"}, {"n": 2, "why": "x"}, {"n": "one"}, "1"]})
-        assert lw.misread(answer, draft) == {} == lw.misread("nothing wrong", draft)
+        draft = lw.LeadDraft(sentences=[lw.LeadSentence(
+            "The cap dates from February.", [lw.LeadFact(1, "detail", _sources()[0], self.PROOF)])])
 
-    def test_its_exam_holds_as_many_right_sentences_as_wrong_ones(self):
+        def _answered(*numbers):
+            return json.dumps({"wrong": [{"n": n, "quote": self.PROOF, "why": "x"} for n in numbers] + ["1"]})
+        assert lw.misread(_answered(0, 2, "one"), draft) == {} == lw.misread("nothing wrong", draft)
+        assert list(lw.misread(_answered(1), draft)) == ["The cap dates from February."]
+
+    def test_its_exam_holds_more_right_sentences_than_wrong_ones(self):
+        # A checker that refuses good sentences does more harm than the faults.
         sys.path.insert(0, str(ROOT / "scripts"))
         import lead_bench
         exam = lead_bench.exam_drafts()
         faults = [bool(fault) for _draft, found in exam for fault in found]
-        assert len(faults) >= 24 and faults.count(True) == faults.count(False)
+        assert 15 <= faults.count(True) < faults.count(False)
+        assert any(not any(found) for _draft, found in exam)
         for draft, _found in exam:
             prompt = lw.check_prompt(draft, show_name="Orbit Daily", episode_date=DAY)
-            for s in draft.sentences:
-                assert s.text in prompt and all(prompt.count(f.quote) == 1 for f in s.facts)
+            assert all(s.text in prompt and s.facts for s in draft.sentences)
+            assert all(f.source.text in prompt for s in draft.sentences for f in s.facts)
 
     def test_the_researcher_reads_the_first_version(self):
         # Dec 18: the mated booster and the 2027 debut went with the old item.

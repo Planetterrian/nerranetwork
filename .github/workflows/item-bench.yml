@@ -45,7 +45,7 @@ jobs:
       - name: Hand the checker its exam
         env:
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
-        run: python scripts/lead_bench.py --exam
+        run: python scripts/lead_bench.py --exam --checkers grok-4.6:low,grok-4.6:medium
       - name: Write the short items of past days
         env:
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}

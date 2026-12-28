@@ -24,9 +24,9 @@ item; the counts only say where to look.
 ``--items`` runs ``engine/item_writer.py`` on ten of those days instead
 (``tests/fixtures/item_bench_2026_12.json``): every short item with its
 published text, its sources, the text written from them and what the checks
-removed. ``--exam`` hands the checker sentences whose fault is known, and as
-many that are right (``tests/fixtures/check_exam_2026_12.json``): a checker that
-lets faults through is no use, one that refuses good sentences does harm.
+removed. ``--exam`` hands the checker sentences whose fault is known, and more
+that are right (``tests/fixtures/check_exam_2026_12.json``): a checker that lets
+faults through is no use, one that refuses good sentences does harm.
 ``--hooks`` tries ``engine/hook_fit.py``: the latest digests of the two
 shows whose opening line is over the spoken ceiling, each with the shorter
 versions the call wrote, what is wrong with each and the one a run would use.
@@ -272,21 +272,22 @@ def items_report(day: dict) -> str:
 def exam_drafts() -> List[Tuple[lw.LeadDraft, List[str]]]:
     """The exam's items, each with what is wrong with its sentences ("" = right)."""
     exam = json.loads(EXAM_FIXTURE.read_text(encoding="utf-8"))
-    facts = {
-        name: lw.LeadFact(n=0, kind="detail", quote=p["text"], source=lw.LeadSource(
-            number=0, outlet=p["outlet"], title="", url="", text=p["text"],
-            published=dt.date.fromisoformat(p["published"])))
-        for name, p in exam["passages"].items()}
+    articles = {
+        name: lw.LeadFact(n=0, kind="detail", quote="", source=lw.LeadSource(
+            number=n, outlet=a["outlet"], title=a["title"], url="", text=a["text"],
+            published=dt.date.fromisoformat(a["published"])))
+        for n, (name, a) in enumerate(exam["articles"].items(), 1)}
     return [(lw.LeadDraft(sentences=[
-        lw.LeadSentence(s["text"], [facts[name] for name in s["passages"]]) for s in item]),
-        [s["wrong"] for s in item]) for item in exam["items"]]
+        lw.LeadSentence(s["text"], [articles[name] for name in item["articles"]])
+        for s in item["sentences"]]),
+        [s["wrong"] for s in item["sentences"]]) for item in exam["items"]]
 
 
-def exam_report() -> str:
-    """What the checker caught, missed and refused for nothing."""
+def exam_report(spec: str) -> str:
+    """What the checker *spec* caught, missed and refused for nothing."""
     day = dt.date.fromisoformat(json.loads(EXAM_FIXTURE.read_text(encoding="utf-8"))["episode_date"])
     spent: Dict[str, float] = {}
-    ask = caller(lw.ask_checker, lw.CHECKER, spent)
+    ask = caller(lw.ask_checker, who_of(spec), spent)
     exam = exam_drafts()
     with ThreadPoolExecutor(max_workers=len(exam)) as pool:
         answers = list(pool.map(
@@ -304,7 +305,7 @@ def exam_report() -> str:
             out.append(f"    {verdict}: {s.text}" + "".join(
                 f"\n        {who}: {why}" for who, why in (("fault", fault), ("checker", found.get(s.text)))
                 if why))
-    return ("=== the checker's exam | " + ", ".join(f"{n} {what}" for what, n in count.items())
+    return (f"=== the checker's exam | {spec} | " + ", ".join(f"{n} {what}" for what, n in count.items())
             + f" | {_spent(spent)}\n" + "\n".join(out))
 
 
@@ -357,6 +358,8 @@ def main() -> int:
                     help="write the short items of past days again instead")
     ap.add_argument("--exam", action="store_true",
                     help="hand the checker sentences whose fault is known instead")
+    ap.add_argument("--checkers", default=spec_of(lw.CHECKER),
+                    help="who sits the exam: model or model:effort, comma separated")
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, stream=sys.stdout)
     if args.hooks:
@@ -365,7 +368,8 @@ def main() -> int:
                 print(text, flush=True)
         return 0
     if args.exam:
-        print(exam_report(), flush=True)
+        for spec in args.checkers.split(","):
+            print(exam_report(spec.strip()), flush=True)
         return 0
     writers = [m.strip() for m in args.writers.split(",") if m.strip()]
     wanted = {d.strip() for d in args.days.split(",") if d.strip()}

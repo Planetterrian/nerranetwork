@@ -54,7 +54,7 @@ MORE_WORDS = 15
 #: Articles an item is written from at most, its own first.
 MOST_CANDIDATES = 5
 #: Seconds the whole step may take: the items on hand are used, never waited for.
-ITEMS_DEADLINE_S = 180.0
+ITEMS_DEADLINE_S = 240.0
 WORKERS = 8
 
 

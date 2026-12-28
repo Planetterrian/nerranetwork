@@ -1,20 +1,33 @@
-You check the facts of {show_name}, a daily news podcast, before it airs. Below is one news item, sentence by sentence, and under each sentence the passages it was written from, each with its outlet and the day that outlet published it. Return one JSON object with one key, "wrong", and nothing else.
+You check the facts of {show_name}, a daily news podcast, before it airs. Below are one news item, sentence by sentence, and the articles it was written from. Return one JSON object with one key, "wrong", and nothing else.
 
 EPISODE DATE: {episode_date}
 
+THE ITEM
 {sentences}
 
-Take the sentences in their order, as a listener does who hears each of them once and repeats it to a friend. Then read what the passages say about the same thing. A sentence is wrong when that friend would now believe something the passages do not say:
+THE ARTICLES
+{sources}
+
+Take the sentences in their order, as a listener does who hears each of them once and repeats it to a friend. For each one, find the words in the articles that tell the same thing and read what stands around them. The sentence is wrong when those words show that the friend would now believe something untrue:
 - who did it, said it, owns it, was hit by it or paid for it
 - what happened, and how far it has got: asked for, planned, expected, tried, claimed, denied and done are different things
-- when it happened. A date belongs to the one thing its passage ties it to, be it the event, the first word of it, a statement about it or the day it was printed, and what belongs to one of these is never told of another. Two events of different days are not one event
-- what a figure counts, and which person, thing, place or time it belongs to or is compared with
-- why it happened or what came of it, where no passage joins the two
-- that it is the first, the only, the most, all of them or certain, where the passage says less than that
+- when it happened. A date belongs to the one thing its article ties it to, be it the event, the first word of it or a statement about it, and what belongs to one of these is never told of another. Two events of different days are not one event
+- what a figure counts, one of a thing or all of them together, and which person, thing, place or time it belongs to or is compared with
+- why it happened or what came of it, where the article gives another reason or only tells the two side by side
+- that it is the first, the only, the most, all of them or certain, where the article says less than that
 
-It is right when it says the same in other words, leaves out what does not turn its meaning, or tells a listener where a well-known place is or what a well-known thing is. How it is written is not your concern.
+Every other sentence is right, and a right one that is refused is lost to the listener. So a sentence is right when it:
+- says the same in other words, or says less: a day, a name or a circumstance it leaves out is no fault unless the rest is untrue without it
+- brings together two things that stand in different places of the articles, each of them true
+- gives the weekday of a date, or says where a well-known place is or what a well-known thing is
+- repeats what one article says where another says otherwise
+- tells something for which you find no words in the articles: that has been checked by others.
+How it is written is not your concern.
 
-"wrong" lists the sentences that are wrong and no others, each with "n", its number, and "why", what the passages say of it, in at most twenty words. Most items have none, and then the list is empty.
+"wrong" lists the wrong sentences and no others. Most items have none, and then the list is empty. Each entry has:
+- "n": the number of the sentence
+- "quote": the words of an article that show it to be wrong, copied exactly, five to forty of them
+- "why": what those words say that the sentence does not, in at most twenty words
 
 The shape of the answer:
-{{"wrong": [{{"n": 1, "why": ""}}]}}
+{{"wrong": [{{"n": 1, "quote": "", "why": ""}}]}}
