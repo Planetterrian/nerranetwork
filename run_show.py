@@ -3952,9 +3952,18 @@ def run(args: argparse.Namespace) -> None:
         if _lead_story is not None and _lead_tokens is not None:
             try:
                 from engine.lead_story import measure_lead_item
-                for _lk, _lv in measure_lead_item(
-                        x_thread, _lead_story, _lead_tokens).items():
+                _lead_m = measure_lead_item(x_thread, _lead_story, _lead_tokens)
+                for _lk, _lv in _lead_m.items():
                     metrics.record(_lk, _lv)
+                # A rehearsal saves no metrics file, so the reading is
+                # also logged: it is how a rehearsal shows the lead's depth.
+                if _lead_m:
+                    logger.info(
+                        "Lead item: the most-carried story is told at item %s; "
+                        "item 1 cites %d outlet(s) in %d words",
+                        _lead_m.get("lead_told_at") or "none",
+                        _lead_m.get("lead_item_outlets_cited", 0),
+                        _lead_m.get("lead_item_words", 0))
             except Exception as _lm_exc:  # noqa: BLE001 — metrics only
                 logger.debug("Lead-item metrics skipped: %s", _lm_exc)
 
