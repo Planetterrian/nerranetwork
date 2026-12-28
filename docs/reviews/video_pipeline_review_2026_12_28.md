@@ -430,8 +430,8 @@ both had been there all year.
   the two shows' directions give a story about software, a price or a rule one
   bold physical comparison and stay in that one world until the next story: a
   smaller model beating a bigger one is a light aircraft leading a heavy one.
-  Five tries on the scene bench: Models & Agents 1%, MAG 7 5% on a table and
-  14% screens.
+  On the last of seven scene benches: Models & Agents 0%, MAG 7 5% on a table
+  and 5% screens.
 - *Empty streets.* Omni View's direction had asked for places and allowed
   people, and half of the 72 scenes on the first bench were empty, quiet,
   closed or shuttered. It asks for the life in a place now, people at work or
@@ -459,11 +459,16 @@ Top World's stopped on Oct 18, a morning with two merges just before it.
 Dec 28) and every push loop goes through it (guard
 `tests/test_rebase_on_main_2026_12_28.py`).
 
-**What it costs**, once everything is on: about $100-120 a month against the
-$115-130 estimated. Short pictures about $30 ($8 for the hooks, $22 for the
-dubs' other Shorts), the long videos' pictures about $45-50, the clips $18-32,
-the newer model about $8. The photographs, the captions, the dubs' long videos
-and row 7 cost nothing; row 6 saves a little.
+**What it costs, measured on the first day.** Dec 28's pictures, clips and
+scene writing came to $7.64, against $4.20 a day from Dec 1 to 27: about $100 a
+month more, with two of the eight long videos in the control arm and three
+shows still on the morning's old code. Once everything is on it is about $130 a
+month, the top of the $115-130 estimated: the long videos' pictures about $65
+(they were put at $45-50: a story-led long video takes 22 to 36 pictures, 29 on
+average), the Shorts' about $35, the clips about $20, the newer model about
+$10. The photographs, the captions, the dubs' long videos and row 7 cost
+nothing; row 6 saves a little. The daily total is the credit files' `image_api`
+and `motion_api`, one file a run and one a dub job.
 
 **Seen and not fixed here.** The label on a long video names the chapter, so
 where a chapter runs on over other stories the label stays with the first of
