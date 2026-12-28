@@ -134,6 +134,8 @@ class Depth:
     #: The parts the writer plans it in, and the quotes it may carry.
     parts: str
     quotes: str
+    #: A last word on what does not fit.
+    room: str = ""
 
 
 LEAD = Depth(role="the lead story", pages=LEAD_PAGES, sources=MAX_SOURCES, min_chars=MIN_TOTAL_CHARS,
@@ -413,12 +415,13 @@ def told_before(notes: Iterable[str]) -> List[str]:
 
 def told_elsewhere(digest: str, item: LeadItem, tokens: Optional[StoryTokens],
                    source_urls: Iterable[str] = ()) -> List[str]:
-    """What the rest of the digest tells: each other item's headline and the
-    opening of each prose section. An item that cites one of the story's own
-    sources and names the same story is left out, so *item* tells its facts
-    (the overlap pass then removes the second telling)."""
+    """What the rest of the digest tells: the lead whole, each other item's
+    headline and the opening of each prose section. An item that cites one of
+    the story's own sources and names the same story is left out, so *item*
+    tells its facts (the overlap pass then removes the second telling)."""
     own_urls = {_norm_url(u) for u in list(source_urls) + list(item.urls)} - {""}
     head = tokens.tokens(item.headline) if tokens is not None else frozenset()
+    lead = find_lead_item(digest)
     lines = (digest or "").split("\n")
     out: List[str] = []
     section, prose = "", []
@@ -447,7 +450,9 @@ def told_elsewhere(digest: str, item: LeadItem, tokens: Optional[StoryTokens],
             same = (any(_norm_url(u) in own_urls for u in urls_in("\n".join(lines[i:j])))
                     and tokens is not None
                     and len(tokens.tokens(m.group(2)) & head) >= MIN_SHARED)
-            if not same:
+            if lead is not None and i == lead.start:
+                out.append(f"{lead.headline}: {lead.body}")
+            elif not same:
                 out.append(m.group(2).strip())
             i = j
             continue
@@ -530,6 +535,7 @@ def writer_prompt(*, show_name: str, episode_date: _dt.date, headline: str, hook
         "role": depth.role,
         "parts": depth.parts,
         "quotes": depth.quotes,
+        "room": depth.room,
         "min_sentences": depth.min_sentences,
         "max_sentences": depth.max_sentences,
         "max_words": depth.max_words,
@@ -615,7 +621,8 @@ def set_aside(answer: str, sources: Sequence[LeadSource]) -> List[LeadSource]:
 # --- figures ----------------------------------------------------------------
 
 _SCALES = {"hundred": 1e2, "thousand": 1e3, "k": 1e3, "million": 1e6, "m": 1e6, "mn": 1e6,
-           "billion": 1e9, "bn": 1e9, "b": 1e9, "trillion": 1e12, "tn": 1e12, "t": 1e12}
+           "billion": 1e9, "bn": 1e9, "b": 1e9, "trillion": 1e12, "tn": 1e12, "t": 1e12,
+           "lakh": 1e5, "crore": 1e7}
 _UNITS = {w: i for i, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen "
     "fourteen fifteen sixteen seventeen eighteen nineteen".split())}
@@ -628,7 +635,7 @@ _ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixt
              "twentieth": 20, "thirtieth": 30}
 _DIGIT_FIGURE_RE = re.compile(
     r"(?<![\w.])[$€£]?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?"
-    r"(?:(?:\s|-)?(hundred|thousand|million|billion|trillion|bn|mn|tn|[kmbt](?![a-z]))\b)?",
+    r"(?:(?:\s|-)?(hundred|thousand|million|billion|trillion|lakh|crore|bn|mn|tn|[kmbt](?![a-z]))\b)?",
     re.IGNORECASE)
 _WORD_FIGURE_RE = re.compile(
     r"\b(?:(?:" + "|".join([*_UNITS, *_TENS, *_ORDINALS, "hundred", "thousand", "million",
@@ -1397,6 +1404,26 @@ def stray_names(text: str, facts: Sequence["LeadFact"], support: List["LeadFact"
     return out
 
 
+def two_events(text: str, support: Sequence["LeadFact"]) -> str:
+    """"September 28 and November 14" when *text* tells notes that are placed
+    on different days and names no day at all, or "". Told that way they are
+    one event: the ship caught in November had not carried September's
+    satellites (Dec 27 2026)."""
+    if _month_days(text) or _DAY_NAME_RE.search(text) or _MONTH_ONLY_RE.search(text):
+        return ""
+    dated = [days for days in (_month_days(f.note) for f in support) if days]
+    for i, days in enumerate(dated):
+        for others in dated[i + 1:]:
+            if not days & others:
+                return " and ".join(f"{_MONTHS[month - 1]} {day}"
+                                    for month, day in (min(days), min(others)))
+    return ""
+
+
+#: Counts and clocks that a listener in North America does not live by.
+_FAR_UNIT_RE = re.compile(
+    r"\b(?:(?i:lakhs?|crores?)|(?<=[\dm.] )(?:IST|CET|CEST|BST|MSK|JST|KST|SGT|HKT|AEST|AEDT|NZDT))\b")
+
 _UNIT_RE = re.compile(
     r"[\s-]+(second|minute|hour|day|week|month|year)s?\s+(after|before|into)\s+"
     r"((?:the |its |their |that |this |a |an )?[\w'’-]+(?:[\s-](?!on\b|in\b|at\b|and\b|as\b|with\b|"
@@ -1690,7 +1717,7 @@ def _note_of(raw: str, quote: str, source: LeadSource, sources: Sequence[LeadSou
              known: str, given: Sequence[Figure], episode_date: _dt.date) -> str:
     """The researcher's note when every figure, name, day and quotation in it
     is in the sources; otherwise the quoted words, their day words pinned."""
-    note = right_weekday(unmark(" ".join((raw or "").split()), sources), episode_date)
+    note = right_weekday(unmark(_plain_dollars(" ".join((raw or "").split())), sources), episode_date)
     note = drop_year(note, episode_date)
     years = range(episode_date.year - 1, episode_date.year + 2)
     if (len(note.split()) >= 3
@@ -1775,13 +1802,23 @@ def _found_support(sentence: str, sources: Sequence[LeadSource]) -> Optional[Lea
 MIN_CLAUSE_WORDS = 5
 
 
+#: "$40 million US", as Canadian outlets print it: the sign says dollars.
+_US_AFTER_RE = re.compile(
+    r"(\$[\d.,]*\d(?:[\s-](?:thousand|million|billion|trillion))?)\s+USD?\b(?=\s+[a-z]|\s*[.,;:)]|\s*$)")
+
+
+def _plain_dollars(text: str) -> str:
+    """The sum as it is said, whatever shape its outlet prints it in."""
+    text = re.sub(r"\$\s+(?=\d)", "$", text.replace("US$", "$"))
+    return _unquoted(text, lambda part: _US_AFTER_RE.sub(r"\1", part))
+
+
 def _one_each(raw: Sequence[dict]) -> List[dict]:
     """The story's entries, each of them one sentence: two that a semicolon
     joins are two to a listener."""
     out: List[dict] = []
     for entry in raw:
-        text = " ".join(str(entry.get("text") or "").replace("**", "").replace("US$", "$").split())
-        text = re.sub(r"\$\s+(?=\d)", "$", text)
+        text = _plain_dollars(" ".join(str(entry.get("text") or "").replace("**", "").split()))
         parts = [x.strip() for x in _unquoted(
             text, lambda part: part.replace("; ", "\x00")).split("\x00")]
         if ":" in parts[0] or min(len(x.split()) for x in parts) < MIN_CLAUSE_WORDS:
@@ -1866,6 +1903,10 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
             reason = "wording no source uses"
         elif _POINTS_BACK_RE.match(text):
             reason = "points back"
+        elif _FAR_UNIT_RE.search(_QUOTE_RE.sub(" ", text)):
+            reason = "far unit: " + _FAR_UNIT_RE.search(_QUOTE_RE.sub(" ", text)).group(0)
+        elif two_events(text, support):
+            reason = "two events: " + two_events(text, support)
         elif gone and leans_on(text, gone, kept):
             reason = "leans on what went"
         elif restates(text, kept, own_fact=bool(own - told), outlets=outlets):
@@ -1919,6 +1960,8 @@ def _why(reason: str) -> str:
         "figure": f"no article gives the figure {what}",
         "name": f"no article names {what}",
         "out of place": f"in the articles, {what} belongs to something else",
+        "two events": f"it tells what happened on {what} as one event",
+        "far unit": f"its listener does not count or tell time in {what}: say it in full, or leave it out",
         "copied": f"it repeats {what} in a row of an article's own wording",
     }.get(kind, "")
 
@@ -2023,8 +2066,8 @@ MIN_REFUSED = 3
 
 
 def headline_told(headline: str, text: str) -> float:
-    words = _content(headline)
-    return len(words & _content(text)) / len(words) if words else 1.0
+    words = _content(headline.replace("-", " "))
+    return len(words & _content(text.replace("-", " "))) / len(words) if words else 1.0
 
 
 def _source_urls(item: LeadItem, sentences: Sequence[LeadSentence]) -> List[str]:

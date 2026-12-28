@@ -423,6 +423,52 @@ class TestAFigureInTheWrongPlace:
         assert _stray("The cap comes after 600 days.", "A strike lasted 600 days.") == "600"
 
 
+class TestTwoEventsInOne:
+    """Dec 27, SpaceX: the ship caught on November 14 "had deployed 26
+    satellites", which another ship did on September 28."""
+
+    def test_two_days_told_as_one_are_refused(self):
+        draft = _checked(("The letter to Senator Ana Ruiz, published by her office, came before a hearing.", [2, 7]))
+        assert draft.dropped[0][1] == "two events: December 22 and January 14"
+        assert "December 22 and January 14 as one event" in lw.editors_note(draft, "")
+
+    @pytest.mark.parametrize("text, facts", [
+        ("The letter to Senator Ana Ruiz is dated December 22, and a hearing follows.", [2, 7]),
+        ("Her office published the letter to Senator Ana Ruiz.", [2]),
+        ("The Coast Service contract covers 3,486 units, and a hearing is planned.", [3, 7]),
+    ])
+    def test_a_day_that_is_named_or_a_note_without_one_joins_nothing(self, text, facts):
+        assert _checked((text, facts)).sentences
+
+
+class TestUnitsFromAfar:
+    """Dec 18 and 26: "undocks at 4:50 pm IST", "cut the price by Rs 9 lakh"."""
+
+    SOURCE = [lw.LeadSource(1, "Four", "Harbor cuts its price in Sorland", "https://four.example/a",
+                            "Harbor cut the price of a rover by Rs 9 lakh in May. The sale opened at "
+                            "4:50 pm IST on Tuesday, December 22.", DAY)]
+
+    def _checked(self, text):
+        facts = [lw.LeadFact(1, "event", self.SOURCE[0], "Harbor cut the price of a rover by Rs 9 lakh in May"),
+                 lw.LeadFact(2, "detail", self.SOURCE[0], "The sale opened at 4:50 pm IST on Tuesday")]
+        return lw.check_story([{"text": text, "facts": [1, 2]}], facts, self.SOURCE,
+                              headline="", hook="", episode_date=DAY)
+
+    @pytest.mark.parametrize("text, unit", [
+        ("Harbor cut the price of a rover by Rs 9 lakh in May.", "lakh"),
+        ("The sale opened at 4:50 pm IST on Tuesday.", "IST"),
+    ])
+    def test_they_go_back_to_the_writer(self, text, unit):
+        draft = self._checked(text)
+        assert draft.dropped == [(text, f"far unit: {unit}")]
+        assert f"does not count or tell time in {unit}" in lw.editors_note(draft, "")
+
+    def test_said_in_full_they_stand_and_a_wrong_sum_does_not(self):
+        assert self._checked("Harbor cut the price of a rover by 900,000 rupees in May.").sentences
+        wrong = self._checked("Harbor cut the price of a rover by 90,000 rupees in May.")
+        assert wrong.dropped[0][1] == "figure: 90,000"
+
+
 class TestFigures:
     KNOWN = lw.figures(
         "SpaceX won $2.29bn in May. It launched 24 satellites after twenty-two hours; the drop was "
@@ -718,6 +764,16 @@ class TestOneSentenceEach:
     ])
     def test_a_list_and_a_quotation_stay_whole(self, text):
         assert [e["text"] for e in lw._one_each([{"text": text, "facts": [1]}])] == [text]
+
+    @pytest.mark.parametrize("printed, said", [
+        ("A $40 million US grant for an $8 billion US lab.", "A $40 million grant for an $8 billion lab."),
+        ("It started at $84,990 USD, or US$ 80,000.", "It started at $84,990, or $80,000."),
+        ("A $2 billion US Air Force contract.", "A $2 billion US Air Force contract."),
+        ("“It cost $40 million US,” said Dahl.", "“It cost $40 million US,” said Dahl."),
+    ])
+    def test_a_sum_is_in_dollars_once(self, printed, said):
+        # Dec 19: "a $40 million US grant", from a Canadian outlet.
+        assert [e["text"] for e in lw._one_each([{"text": printed, "facts": [1]}])] == [said]
 
 
 class TestSaidAlready:
@@ -1198,6 +1254,11 @@ class TestASecondDraft:
         assert lw._verdict(_checked(*STORY[:5]), lw.LeadItem(0, 0, "", "Harbor caps rover speeds for Ruiz",
                                                              "Harbor told Senator Ana Ruiz."),
                            "Harbor caps rover speeds, a letter to Ana Ruiz says.") == ""
+
+    def test_a_hyphened_headline_is_told_by_its_words(self):
+        # Dec 24: a "tap-to-drive" feature, told as "tap the screen so the car drives".
+        told = "A Cybercab update will let owners tap the screen so the car drives or parks there."
+        assert lw.headline_told("Cybercab will gain tap-to-drive and park feature", told) >= lw.MIN_HEADLINE_TOLD
 
     def test_a_fact_only_an_article_holds_brings_its_own_words(self):
         own = {"text": "Drivers in the north had filled a shared table of 600 lines by the autumn.",

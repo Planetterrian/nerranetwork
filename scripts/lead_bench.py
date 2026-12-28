@@ -233,9 +233,11 @@ def items_report(day: dict) -> str:
     show, date = day["show"], day["date"]
     spent: Dict[str, float] = {}
     digest = (ROOT / day["digest"]).read_text(encoding="utf-8")
+    story = next((story_of(d) for d in json.loads(FIXTURE.read_text(encoding="utf-8"))["days"]
+                  if (d["show"], d["date"]) == (show, date)), None)
     t0 = time.time()
     res = iw.write_items(
-        digest, articles=copy.deepcopy(day["articles"]), most=99,
+        digest, articles=copy.deepcopy(day["articles"]), most=99, story=story,
         tokens=StoryTokens(window_headlines(show, date)), show_name=day["show_name"],
         episode_date=dt.date.fromisoformat(date),
         research=caller(lw.ask_researcher, lw.RESEARCHER, spent),

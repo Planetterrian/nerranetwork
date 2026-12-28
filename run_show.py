@@ -3795,6 +3795,13 @@ def run(args: argparse.Namespace) -> None:
                 x_thread, config, metrics, articles=articles, story=_lead_story,
                 tokens=_lead_tokens, notes=_recurrence_notes, episode_date=today,
                 tracker=tracker)
+        # Then the items the digest told in a sentence or two, each from its
+        # own article (engine/item_writer.py, opt-in ``item_writer``).
+        if getattr(config, "item_writer", 0) and not is_deep_dive:
+            x_thread = _write_short_items(
+                x_thread, config, metrics, articles=articles, story=_lead_story,
+                tokens=_lead_tokens, notes=_recurrence_notes, episode_date=today,
+                tracker=tracker)
 
         # Extract the daily hook (headline) from the digest
         hook = _extract_hook(x_thread)
@@ -8476,6 +8483,41 @@ def _shorten_hook(x_thread, hook, metrics, *, tracker=None):
     return (new, line) if done else (x_thread, hook)
 
 
+def _story_askers(metrics, tracker, seconds, step):
+    """The researcher's and the writer's calls of one step (engine/lead_writer.py).
+    Together they end within *seconds*, and each is on the episode's bill as
+    ``<step>_research`` / ``<step>_writer``. Several items may ask at once."""
+    import threading
+
+    from engine import lead_writer as lw
+    from engine.tracking import record_llm_usage_from_meta
+
+    deadline = time.monotonic() + seconds
+    one_at_a_time = threading.Lock()
+
+    def _asker(ask, stage):
+        def _call(prompt):
+            text, meta = _call_with_deadline(
+                lambda: ask(prompt), max(1.0, deadline - time.monotonic()))
+            with one_at_a_time:
+                record_llm_usage_from_meta(tracker, stage, meta)
+                metrics.record(f"{stage}_model", str((meta or {}).get("model") or ""))
+            return text
+        return _call
+
+    return _asker(lw.ask_researcher, f"{step}_research"), _asker(lw.ask_writer, f"{step}_writer")
+
+
+def _why_not_rewritten(seconds):
+    """Why no item of the digest may be written again now, or ""."""
+    from engine.generator import peek_combined_script
+    if peek_combined_script() is not None:
+        return "the script came with the digest"
+    if _pipeline_budget_remaining() < _STRUCTURAL_RETRY_RESERVE_S + seconds:
+        return "no time left"
+    return ""
+
+
 def _write_lead_item(x_thread, config, metrics, *, articles, story, tokens, notes,
                      episode_date, tracker=None):
     """Item 1 written once more from every article on its story
@@ -8487,38 +8529,18 @@ def _write_lead_item(x_thread, config, metrics, *, articles, story, tokens, note
     try:
         from engine import claims as claims_mod
         from engine import lead_writer as lw
-        from engine.generator import peek_combined_script
-        from engine.lead_story import measure_lead_item
-        from engine.tracking import record_llm_usage_from_meta
 
-        if peek_combined_script() is not None:
-            logger.info("Lead writer: the script came with the digest; item 1 stays")
+        no = _why_not_rewritten(lw.LEAD_DEADLINE_S)
+        if no:
+            logger.warning("Lead writer: item 1 stays (%s)", no)
+            metrics.record("lead_writer_reason", no)
             return x_thread
-        if _pipeline_budget_remaining() < _STRUCTURAL_RETRY_RESERVE_S + lw.LEAD_DEADLINE_S:
-            logger.warning("Lead writer: the rest of the episode needs the time left; item 1 stays")
-            metrics.record("lead_writer_reason", "no time left")
-            return x_thread
-
-        deadline = time.monotonic() + lw.LEAD_DEADLINE_S
-
-        def _asker(ask, stage):
-            def _call(prompt):
-                text, meta = _call_with_deadline(
-                    lambda: ask(prompt), max(1.0, deadline - time.monotonic()))
-                record_llm_usage_from_meta(tracker, stage, meta)
-                metrics.record(f"{stage}_model", str((meta or {}).get("model") or ""))
-                return text
-            return _call
-
-        told = (measure_lead_item(x_thread, story, tokens)
-                if story is not None and tokens is not None else {})
+        research, write = _story_askers(metrics, tracker, lw.LEAD_DEADLINE_S, "lead")
         result = lw.rewrite_lead(
             x_thread, show_name=config.name, episode_date=episode_date,
-            articles=articles, story=story if told.get("lead_item_is_lead") else None,
-            tokens=tokens, research=_asker(lw.ask_researcher, "lead_research"),
-            write=_asker(lw.ask_writer, "lead_writer"), fetch_more=lw.read_more,
-            notes={id(articles[i]): note for i, note in (notes or {}).items()
-                   if 0 <= i < len(articles)})
+            articles=articles, story=_if_item_one_tells(story, x_thread, tokens),
+            tokens=tokens, research=research, write=write, fetch_more=lw.read_more,
+            notes=_notes_by_article(articles, notes))
     except Exception as exc:  # noqa: BLE001 — the item the digest wrote still ships
         logger.warning("Lead writer failed (non-fatal): %s", exc)
         metrics.record("lead_writer_reason", f"error: {type(exc).__name__}")
@@ -8538,14 +8560,7 @@ def _write_lead_item(x_thread, config, metrics, *, articles, story, tokens, note
         m.get("lead_writer_words_after", 0), m.get("lead_writer_outlets", 0),
         m.get("lead_writer_facts_told", 0), m.get("lead_writer_facts_found", 0),
         m.get("lead_writer_dropped", 0))
-    for s in result.aside:
-        logger.info("  set aside, another story: %s | %s", s.outlet, s.title[:120])
-    for text, why in (result.draft.dropped if result.draft else []):
-        logger.info("  removed (%s): %s", why, text[:240])
-    # Read the two texts against each other: the counts only say where to look.
-    if result.new_text:
-        logger.info("  the item it %s", f"replaced: {result.old_text}" if result.rewritten
-                    else f"wrote: {result.new_text}")
+    _log_rewrite(result)
     if not result.rewritten:
         return x_thread
     claims_mod.restore_stashed_claims(lw.merge_ledger(
@@ -8553,6 +8568,76 @@ def _write_lead_item(x_thread, config, metrics, *, articles, story, tokens, note
     # The lead now tells what a later item may have told in part.
     return _dedupe_digest_sections(
         result.digest, config, metrics, also_exempt=lw.sections_of_one(result.digest))
+
+
+def _write_short_items(x_thread, config, metrics, *, articles, story, tokens, notes,
+                       episode_date, tracker=None):
+    """The items told in a sentence or two, each written once more from its
+    own article (engine/item_writer.py), up to ``item_writer`` of them. Every
+    item for which that does not work out stays. Never raises."""
+    if not x_thread or tokens is None:
+        return x_thread
+    try:
+        from functools import partial
+
+        from engine import claims as claims_mod
+        from engine import item_writer as iw
+        from engine import lead_writer as lw
+
+        no = _why_not_rewritten(iw.ITEMS_DEADLINE_S)
+        if no:
+            logger.warning("Item writer: the items stay (%s)", no)
+            return x_thread
+        research, write = _story_askers(metrics, tracker, iw.ITEMS_DEADLINE_S, "item")
+        result = iw.write_items(
+            x_thread, articles=articles, tokens=tokens, most=config.item_writer,
+            story=_if_item_one_tells(story, x_thread, tokens),
+            show_name=config.name, episode_date=episode_date, research=research, write=write,
+            fetch_more=partial(lw.read_more, pages=iw.ITEM.pages),
+            notes=_notes_by_article(articles, notes))
+    except Exception as exc:  # noqa: BLE001 — the items the digest wrote still ship
+        logger.warning("Item writer failed (non-fatal): %s", exc)
+        return x_thread
+    # Consumer: the register entry item-writer-2026-12-28.
+    for key, value in result.metrics.items():
+        metrics.record(key, value)
+    logger.info("Item writer: %d of %d short items written again",
+                len(result.rewritten), len(result.results))
+    for item, res in zip(result.items, result.results):
+        logger.info("Item writer: %s", iw.report_line(item, res))
+        _log_rewrite(res)
+    if not result.rewritten:
+        return x_thread
+    claims = claims_mod.peek_stashed_claims()
+    for res in result.rewritten:
+        claims = lw.merge_ledger(claims, res.old_text, res.new_text, res.entries)
+    claims_mod.restore_stashed_claims(claims)
+    return _dedupe_digest_sections(
+        result.digest, config, metrics, also_exempt=lw.sections_of_one(result.digest))
+
+
+def _if_item_one_tells(story, x_thread, tokens):
+    """The day's most-carried story when item 1 of the digest tells it, else None."""
+    from engine.lead_story import measure_lead_item
+    if story is None or tokens is None:
+        return None
+    return story if measure_lead_item(x_thread, story, tokens).get("lead_item_is_lead") else None
+
+
+def _notes_by_article(articles, notes):
+    return {id(articles[i]): note for i, note in (notes or {}).items()
+            if 0 <= i < len(articles)}
+
+
+def _log_rewrite(result):
+    """What the counts do not say: the two texts, and what was left out."""
+    for s in result.aside:
+        logger.info("  set aside, another story: %s | %s", s.outlet, s.title[:120])
+    for text, why in (result.draft.dropped if result.draft else []):
+        logger.info("  removed (%s): %s", why, text[:240])
+    if result.new_text:
+        logger.info("  the item it %s", f"replaced: {result.old_text}" if result.rewritten
+                    else f"wrote: {result.new_text}")
 
 
 def _dedupe_digest_sections(x_thread, config, metrics, *, also_exempt=()):

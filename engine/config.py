@@ -1639,6 +1639,11 @@ class ShowConfig:
     # what the hook promises. A show whose script is written with its digest
     # (``llm.combined_generation``) never runs it. False = byte-identical.
     lead_writer: bool = False
+    # Dec 28 2026 (same review, engine/item_writer.py): then up to this many
+    # of the other numbered items under sixty words are written again the
+    # same way, each from its own article, in at most a hundred words.
+    # 0 = byte-identical.
+    item_writer: int = 0
     # Oct 19 2026: how many fetched articles the digest prompt lists after
     # the relevance sort (run_show's MAX_ARTICLES_FOR_LLM — a literal 40
     # since May 2026). The operator asked that sourced news be REPORTED
@@ -2013,6 +2018,7 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         lead_story_outlets=int(data.get("lead_story_outlets", 0) or 0),
         lead_story_chars=int(data.get("lead_story_chars", 4000) or 4000),
         lead_writer=bool(data.get("lead_writer", False)),
+        item_writer=int(data.get("item_writer", 0) or 0),
         max_prompt_articles=int(data.get("max_prompt_articles", 0) or 0),
         absence_sentence_filter=bool(data.get("absence_sentence_filter", False)),
         host_experience_filter=bool(data.get("host_experience_filter", False)),
