@@ -1583,7 +1583,8 @@ def feed_description(
     """Show notes for one edition item. With *chapters* (the exact JSON
     chapters we just built) every line carries its start time — a ~2 h
     episode with thirteen segments is navigated from the notes in every
-    app, not only the few that render ``podcast:chapters``. Mira's field
+    app, not only the few that render ``podcast:chapters``. A part under
+    half a minute has no line of its own (Spotify's rule). Mira's field
     note, the edition's only unique text, is quoted in full: it was
     previously aired and then discarded from every written surface but
     the blog."""
@@ -1607,10 +1608,14 @@ def feed_description(
     lines += ["In this edition:"]
     chapter_list = (chapters or {}).get("chapters") or []
     if chapter_list:
+        # Spotify makes the episode's chapters out of these lines and wants
+        # them 30 s apart; Mira's field note is often shorter than that.
+        from engine.audio_chapters import notes_lines
         lines += [
-            f"{format_timestamp(ch.get('startTime', 0.0))} {ch.get('title', '')}"
-            for ch in chapter_list
-            if str(ch.get("title", "")).strip()
+            f"{format_timestamp(start)} {title}"
+            for start, title in notes_lines([
+                (float(ch.get("startTime") or 0.0), ch.get("title", ""))
+                for ch in chapter_list if str(ch.get("title", "")).strip()])
         ]
     else:
         lines += [f"• {seg.show_name}: {seg.hook or seg.episode_title}" for seg in segments]

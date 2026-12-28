@@ -1109,7 +1109,7 @@ class TestShowNotes:
         segs = [_seg(1, "SpaceX Daily", "lead"), _seg(2, "Tesla Shorts Time", "second")]
         chapters = build_chapters([("Welcome from Mira", 33.2),
                                    ("SpaceX Daily — lead", 458.0),
-                                   ("Mira's field note", 23.4),
+                                   ("Mira's field note", 31.4),
                                    ("Tesla Shorts Time — second", 384.4),
                                    ("Sign-off", 30.8)], "Ep 14")
         notes = feed_description(SPEC, segs, dt.date(2026, 9, 3), chapters,

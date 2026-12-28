@@ -6849,7 +6849,7 @@ def _make_feed_writer(
             metrics.record("show_notes_sources", len(_src_line.split(" · ")))
         # Chapter timestamps (Nov 11 2026, engine.audio_chapters): Spotify
         # builds chapters only from "0:00 Title" lines in the description,
-        # and most apps linkify them. Same list and rules as YouTube's.
+        # and most apps linkify them. YouTube's list, 30 s apart for Spotify.
         try:
             from engine.audio_chapters import chapter_timestamp_block
             _ch_block = chapter_timestamp_block(

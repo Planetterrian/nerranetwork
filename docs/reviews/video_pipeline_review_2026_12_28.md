@@ -526,6 +526,18 @@ several one-line stories together: its chapter names one of them.
 A one-sentence story in front of a longer one still has no chapter: YouTube
 wants ten seconds. Guard `tests/test_every_story_has_a_chapter_2026_12_28.py`.
 
+**Spotify wants thirty.** It reads chapters only from an episode's notes: at
+least three, the first at 0:00, [30 seconds between one start and the next](https://support.spotify.com/us/creators/article/creating-and-managing-chapters/).
+The notes followed YouTube's ten, so 338 of the 391 lists broke its rule, and
+more chapters means more short ones. The notes are thinned to thirty now
+(`engine.audio_chapters.space_out`), 386 of the 391 meet the rule, and the set
+kept is the one that leaves the least speech under another story's name: 2%,
+against 8% for dropping the short ones as they come. Nerra Daily writes its own
+list, and on 23 of its last 40 days a field note of 18 to 28 seconds broke the
+rule; it goes through the same step. YouTube's list, the MP3 and the chapters
+file keep every chapter. Nobody has seen it in Spotify yet. Guard
+`tests/test_spotify_chapters_2026_12_28.py`.
+
 The video rehearsal prints a contact sheet of every file into its log and can
 rehearse the dub channels (`dubs: ru,fr`), so a change to what a video looks
 like can be looked at before it ships.

@@ -16,8 +16,8 @@ This module is the one owner of both shapes:
   tag changes. It runs on the finished file before the upload and the feed
   (both read its size). Any failure leaves the file exactly as it was.
 * :func:`chapter_timestamp_block` renders ``0:00 Title`` lines for show
-  notes, with YouTube's rules (first line at 0:00, nothing shorter than
-  10 s), which are also the rules Spotify's description chapters follow.
+  notes: YouTube's list, thinned by :func:`space_out` to the wider spacing
+  Spotify asks for.
 
 Chapter text is metadata only: nothing here changes what a listener hears.
 """
@@ -37,6 +37,14 @@ logger = logging.getLogger(__name__)
 #: ID3v2.3 is the version Apple Podcasts' own spec asks for, and every app
 #: that reads CHAP frames reads it.
 ID3V2_VERSION = "3"
+
+#: Spotify's rules for the chapters it reads out of an episode's notes: at
+#: least three, the first at 0:00, and at least 30 seconds between one start
+#: and the next (support.spotify.com, "Episode chapters", read Dec 28 2026).
+#: YouTube's spacing is 10 s, and the notes followed that one until then: 338
+#: of 391 episodes (the last 14 of every show) broke Spotify's.
+SPOTIFY_MIN_CHAPTERS = 3
+SPOTIFY_MIN_GAP_S = 30.0
 
 ChapterSource = Union[str, Path, dict, Sequence[dict], None]
 
@@ -214,6 +222,50 @@ def read_mp3_chapters(mp3_path: Union[str, Path]) -> List[dict]:
     ]
 
 
+def space_out(lines: Sequence[Tuple[float, str]],
+              min_gap_s: float = SPOTIFY_MIN_GAP_S) -> List[Tuple[float, str]]:
+    """The chapters of *lines* (in order, the first at 0:00) that stay when
+    every start must be *min_gap_s* after the one before it.
+
+    A chapter that goes plays on under the name before it, so the set kept is
+    the one that leaves the least speech under another story's name. The first
+    line is the longest of the chapters that begin inside the first
+    *min_gap_s*, moved to 0:00: a lead story that starts after a fifteen-second
+    opening is listed by its own name, never as "Introduction". No title is
+    ever changed.
+    """
+    marks = list(lines)
+    if len(marks) < 2:
+        return marks
+    starts = [start for start, _title in marks]
+    # How long the last chapter runs is not in the list: it counts as one gap.
+    lengths = [b - a for a, b in zip(starts, starts[1:])] + [min_gap_s]
+    # A chapter that begins inside the first gap can only open the list.
+    opens = [0.0 if start < min_gap_s else start for start in starts]
+    # The best list that ends on each chapter: what it names rightly (seconds,
+    # then how many chapters), and the chapter before it, None for the first.
+    best: List[Tuple[Tuple[float, int], Optional[int]]] = []
+    for i, start in enumerate(opens):
+        before = [((best[j][0][0] + lengths[i], best[j][0][1] + 1), j)
+                  for j in range(i) if start - opens[j] >= min_gap_s]
+        best.append(max(before, key=lambda option: option[0]) if before
+                    else ((lengths[i], 1), None))
+    at: Optional[int] = max(range(len(marks)), key=lambda i: best[i][0])
+    kept: List[Tuple[float, str]] = []
+    while at is not None:
+        kept.append((opens[at], marks[at][1]))
+        at = best[at][1]
+    return kept[::-1]
+
+
+def notes_lines(lines: Sequence[Tuple[float, str]]) -> List[Tuple[float, str]]:
+    """The chapters an episode's notes list: *lines* spaced for Spotify, or
+    all of them when that leaves too few for Spotify to show anything. The
+    apps that only link the times still use those."""
+    spaced = space_out(lines)
+    return spaced if len(spaced) >= SPOTIFY_MIN_CHAPTERS else list(lines)
+
+
 _NOTES_LABELS = {"en": "Chapters", "ru": "Главы", "fr": "Chapitres",
                  "es": "Capítulos"}
 
@@ -221,14 +273,14 @@ _NOTES_LABELS = {"en": "Chapters", "ru": "Главы", "fr": "Chapitres",
 def chapter_timestamp_block(source: ChapterSource, *, language: str = "en",
                             with_label: bool = True) -> str:
     """``Chapters:`` followed by ``0:00 Title`` lines for show notes, or
-    ``""`` when fewer than two chapters render. The lines follow YouTube's
-    rules (first at 0:00, none under 10 s) through the one formatter the
-    YouTube description already uses, so the two lists never disagree."""
-    from engine.video_metadata import _format_chapter_block
+    ``""`` when fewer than two chapters render. They are the YouTube
+    description's list, thinned to Spotify's spacing (:func:`notes_lines`)."""
+    from engine.video_metadata import _chapter_lines, _render_chapter_lines
 
-    marks = chapter_marks(source)
-    block = _format_chapter_block(
-        [{"startTime": s, "title": t} for s, t in marks], language=language)
+    lines = _chapter_lines(
+        [{"startTime": s, "title": t} for s, t in chapter_marks(source)],
+        language=language)
+    block = _render_chapter_lines(notes_lines(lines))
     if not block:
         return ""
     if not with_label:

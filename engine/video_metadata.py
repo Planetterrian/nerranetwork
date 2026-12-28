@@ -204,15 +204,31 @@ def _drop_leading_hook(body: str, hook: str) -> str:
 def _format_chapter_block(chapters: List[Dict], *, language: str = "en") -> str:
     """Render chapters as the YouTube-compatible ``0:00 Title`` block.
 
+    The list is :func:`_chapter_lines`'. Returns an empty string only when
+    fewer than 2 real chapters render.
+    """
+    return _render_chapter_lines(_chapter_lines(chapters, language=language))
+
+
+def _render_chapter_lines(lines: List[tuple]) -> str:
+    """``0:00 Title`` lines, or ``""`` for a list that does not open at 0:00."""
+    rendered = [f"{_format_chapter_timestamp(s)} {t}" for s, t in lines]
+    if not rendered or not rendered[0].startswith("0:00"):
+        return ""
+    return "\n".join(rendered)
+
+
+def _chapter_lines(chapters: List[Dict], *, language: str = "en") -> List[tuple]:
+    """``[(start_seconds, title), …]`` as YouTube accepts them, or ``[]``.
+
     A chapter list that starts after 0:00 (the network's normal shape —
     chapter 1 begins after the music intro) gets a synthetic ``0:00
     Intro`` line prepended; when chapter 1 starts inside the first 10 s
     it is clamped to 0:00 instead, because a sub-10 s opening chapter
-    makes YouTube ignore the whole block. Returns an empty string only
-    when fewer than 2 real chapters render.
+    makes YouTube ignore the whole block.
     """
     if not chapters or len(chapters) < 2:
-        return ""
+        return []
 
     parsed: List[tuple] = []
     for ch in chapters:
@@ -229,7 +245,7 @@ def _format_chapter_block(chapters: List[Dict], *, language: str = "en") -> str:
         parsed.append((start_f, title))
 
     if len(parsed) < 2:
-        return ""
+        return []
     parsed.sort(key=lambda pair: pair[0])
 
     first_start = parsed[0][0]
@@ -242,13 +258,7 @@ def _format_chapter_block(chapters: List[Dict], *, language: str = "en") -> str:
         parsed.insert(0, (0.0, label))
 
     parsed = _merge_short_chapters(parsed)
-    if len(parsed) < 2:
-        return ""
-
-    rendered = [f"{_format_chapter_timestamp(s)} {t}" for s, t in parsed]
-    if not rendered or not rendered[0].startswith("0:00"):
-        return ""
-    return "\n".join(rendered)
+    return parsed if len(parsed) >= 2 else []
 
 
 def _merge_short_chapters(parsed: List[tuple]) -> List[tuple]:
