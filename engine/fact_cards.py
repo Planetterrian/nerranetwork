@@ -27,6 +27,12 @@ Rules that bind:
   ``engine.chapters`` (never end on "for"/"of"/"the").
 * Cards keep ``MIN_GAP_S`` apart and clear of chapter title cards, so
   the frame never shows two cards popping at once.
+* **A share quote is never a card while ``engine.share_prices`` says
+  prices are not shown** (Dec 28 2026): "TSLA closed Friday at $410.65,
+  down $14.11" put the close on screen in every flagship video after the
+  Dec 25 decision took quotes off every page and email. The host still
+  says it; the frame no longer displays it. A deal, a fine or a
+  simulated trade is not a quote (``_quote_word_indexes``).
 """
 
 from __future__ import annotations
@@ -37,6 +43,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, List, Optional, Sequence, Tuple
 
+from engine.share_prices import prices_shown
 from engine.titles import FACT_CARD_LABEL_MAX, clip_words
 
 logger = logging.getLogger(__name__)
@@ -438,6 +445,98 @@ def _label_for(words: Sequence[dict], run: dict) -> Tuple[Optional[str], str]:
     return None, ""
 
 
+#: A quote is "<ticker|shares|stock> <verb> [day words] at|near|around
+#: <figure>": "TSLA closed Friday at", "SPC -X is trading at", "shares
+#: ended the session at". Whisper spells a ticker the TTS read letter by
+#: letter as "SPC -X" or "T -S -L -A", so the pieces are joined first.
+_QUOTE_VERBS = frozenset({
+    "closed", "closes", "opened", "opens", "ended", "ends", "finished",
+    "finishes", "settled", "settles", "traded", "trades", "trading",
+})
+_QUOTE_AUX = frozenset({"is", "was", "has", "had", "last"})
+_QUOTE_SUBJECTS = frozenset({"shares", "stock"})
+_QUOTE_FILLERS = frozenset({
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday",
+    "sunday", "today", "yesterday", "the", "day", "session", "week",
+    "trading", "on",
+})
+_QUOTE_PREPS = frozenset({"at", "near", "around"})
+#: Change words that may open the sentence after the quote ("SPC X closed
+#: at $135.13. Up 5.4%.").
+_QUOTE_CHANGE_WORDS = frozenset({"up", "down", "flat", "unchanged"})
+_TICKER_PIECE_RE = re.compile(r"^[A-Z]{1,5}$")
+
+
+def _core(tok: str) -> str:
+    """A token without the punctuation Whisper hangs on it."""
+    return _clean(tok).strip("-.,;:!?\"'()")
+
+
+def _ticker_before(words: Sequence[dict], k: int) -> int:
+    """Index where a ticker ending at *k* starts, or -1 when none does."""
+    pieces: List[str] = []
+    j = k
+    while j >= 0 and len(pieces) < 5:
+        core = _core(words[j].get("word"))
+        if not _TICKER_PIECE_RE.match(core):
+            break
+        pieces.insert(0, core)
+        j -= 1
+    joined = "".join(pieces)
+    return j + 1 if 2 <= len(joined) <= 5 else -1
+
+
+def _quote_word_indexes(words: Sequence[dict]) -> frozenset:
+    """Indexes of the words that belong to a spoken share quote.
+
+    The span runs from the quote's subject to the end of its sentence, and
+    takes in the next sentence when it opens on the change ("Up 5.4%.").
+    Anything else is left alone: "The Whiz deal closed at $32 billion" has
+    no ticker, "closed a $350 million offering" no "at".
+    """
+    n = len(words)
+    marked: set = set()
+    for i in range(n):
+        if _core(words[i].get("word")).lower() not in _QUOTE_VERBS:
+            continue
+        # The subject: a ticker or shares/stock, past "is"/"last".
+        k = i - 1
+        while k >= 0 and _core(words[k].get("word")).lower() in _QUOTE_AUX:
+            k -= 1
+        if k < 0:
+            continue
+        subject_from = -1
+        if _core(words[k].get("word")).lower() in _QUOTE_SUBJECTS:
+            subject_from = k
+        else:
+            subject_from = _ticker_before(words, k)
+        if subject_from < 0:
+            continue
+        # Then "at" (or near/around) within a few day words, then a figure.
+        j = i + 1
+        while j < n and j - i <= 4 and _core(words[j].get("word")).lower() in _QUOTE_FILLERS:
+            j += 1
+        if j + 1 >= n or _core(words[j].get("word")).lower() not in _QUOTE_PREPS:
+            continue
+        if not _START_RE.match(_clean(words[j + 1].get("word"))):
+            continue
+        # Mark to the end of the sentence, and the change sentence after.
+        m = subject_from
+        while m < n:
+            marked.add(m)
+            if _clean(words[m].get("word")).endswith(_SENTENCE_END) and m > j:
+                break
+            m += 1
+        if m + 1 < n and _core(words[m + 1].get("word")).lower() in _QUOTE_CHANGE_WORDS:
+            m += 1
+            while m < n:
+                marked.add(m)
+                if _clean(words[m].get("word")).endswith(_SENTENCE_END):
+                    break
+                m += 1
+    return frozenset(marked)
+
+
 def extract_fact_cards(
     words: Sequence[dict],
     *,
@@ -450,9 +549,12 @@ def extract_fact_cards(
     if not words:
         return []
     chapters = sorted(float(c) for c in chapter_starts or [] if c is not None)
+    quoted = frozenset() if prices_shown() else _quote_word_indexes(words)
     candidates: List[FactCard] = []
     for run in _merge_runs(words):
         if run["start"] < open_skip_s:
+            continue
+        if run["idx_from"] in quoted:
             continue
         if any(0.0 <= run["start"] - c < CHAPTER_CLEAR_S for c in chapters):
             continue

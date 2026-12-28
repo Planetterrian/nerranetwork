@@ -89,6 +89,13 @@ class TestPillGeneration:
 # ---------------------------------------------------------------------------
 
 
+def _pill_overlays(graph: str) -> int:
+    """Overlays that stamp a pill. Dec 28 2026: the network grade lays its
+    vignette on as an overlay too ([bgvmask]overlay, engine.video._grade),
+    which is not a pill."""
+    return graph.count("overlay=") - graph.count("vmask]overlay=")
+
+
 class TestLongFormFilterGraphWithUrlPill:
 
     def test_default_no_url_pill(self):
@@ -98,7 +105,7 @@ class TestLongFormFilterGraphWithUrlPill:
         graph = _long_form_filter_graph()
         assert "[3:v]" not in graph
         # Single brand overlay only.
-        assert graph.count("overlay=") == 1
+        assert _pill_overlays(graph) == 1
 
     def test_with_url_pill_adds_top_right_overlay(self):
         """``with_url_pill=True`` adds a [3:v] URL pill overlay at
@@ -112,7 +119,7 @@ class TestLongFormFilterGraphWithUrlPill:
         # Top-right URL pill at x=W-w-24:y=24.
         assert "overlay=x=W-w-24:y=24" in graph
         # Two overlays total.
-        assert graph.count("overlay=") == 2
+        assert _pill_overlays(graph) == 2
         # Final output label is still [v].
         assert graph.endswith("[v]")
 
@@ -122,7 +129,7 @@ class TestShortFormFilterGraphWithUrlPill:
     def test_default_no_url_pill(self):
         graph = _short_form_filter_graph()
         assert "[3:v]" not in graph
-        assert graph.count("overlay=") == 1
+        assert _pill_overlays(graph) == 1
 
     def test_with_url_pill_adds_bottom_center_overlay(self):
         """For 9:16 Shorts the URL pill goes bottom-center (top is
@@ -135,7 +142,7 @@ class TestShortFormFilterGraphWithUrlPill:
         assert "overlay=x=W-w-24:y=24" in graph
         # Bottom-center URL pill.
         assert "overlay=x=(W-w)/2:y=H-h-100" in graph
-        assert graph.count("overlay=") == 2
+        assert _pill_overlays(graph) == 2
 
     def test_with_url_pill_and_hook_both_render(self):
         """Hook caption + URL pill must coexist — caption comes after
@@ -146,7 +153,7 @@ class TestShortFormFilterGraphWithUrlPill:
             with_url_pill=True,
         )
         # All three overlays present.
-        assert graph.count("overlay=") == 2  # show pill + URL pill
+        assert _pill_overlays(graph) == 2  # show pill + URL pill
         assert "drawtext" in graph  # hook caption
         # The drawtext input is the [stamped] label (URL pill output),
         # NOT the [branded] label (show pill output) — pin the chain

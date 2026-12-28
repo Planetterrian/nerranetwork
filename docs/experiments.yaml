@@ -12535,3 +12535,50 @@ experiments:
       not have (run_show._retry_lead_regressions); lead_told_at_first_digest
       records where the first digest told it.
       Guards tests/test_flagship_lead_depth_2026_12_28.py. ⚠️ AUDIO.
+  - id: render-grade-mask-2026-12-28
+    title: "The video grade's vignette drawn as a mask: the same picture in about a quarter less render time"
+    area: efficiency
+    shipped: 2026-12-28
+    readout: 2027-01-05
+    status: reading
+    metric: long_form_render_median_s_7d
+    baseline: 661
+    target: >
+      The 7-day median long-form render (long_form_render_median_s_7d) falls
+      from 661 s (69 renders, Dec 21-27) to 530 s or under over the first full
+      week on this change, with the same look on a spot-check of two
+      long-forms and two hook Shorts and no render job lost.
+    target_rule: "<= 530"
+    criteria: >
+      HIT when the median is at or under 530 s and the spot-check finds the
+      same vignette, contrast and colour. MISS when it falls by less than 10%
+      (above 595 s), or the spot-check shows banding, a lighter or darker
+      frame edge, or a render fails on the new graph. Else INCONCLUSIVE. The
+      show mix moves a median (Models & Agents renders for 2,000 s,
+      Beginners for 350 s), so read render seconds per audio second beside it
+      (median 1.49, p90 1.71 on Dec 21-27) before crediting the change.
+    readout_plan: >
+      long_form_render_duration_s and audio_duration_s from
+      digests/*/metrics_ep*.json dated by their credit files (the dashboard's
+      own read), per show against Dec 21-27; youtube_publish_duration_s
+      (median 821 s on Dec 21-27) for the whole stage, which the hook Short
+      and the X clip share; frames at 10 s, the midpoint and the end of one
+      flagship and one other long-form, and of two hook Shorts, against the
+      same shows' Dec 27 videos.
+    notes: >
+      Review docs/reviews/video_pipeline_review_2026_12_28.md. ffmpeg's
+      vignette filter has no slice threading, so every long-form, Short and X
+      clip graded on one core (about 13 ms a 1080p frame) while the others
+      waited; the Sep 13 preset trial (x264-preset-faster-2026-09-13) had
+      already shown the encoder was not where the time was.
+      engine.video._grade paints the same factor once into an alpha mask and
+      lays it on with overlay, which is threaded. On the real builder (4
+      cores, 60 s, same Ken Burns seed) the render took 55-59 s against 81 s,
+      PSNR 49.2 dB and SSIM 0.994 against the old graph. RENDER_LOOK_VERSION
+      stays 2 (the look is unchanged). Runner rehearsal Dec 28 (run
+      52227156376, MAG 7 Ep096, nothing published): 748 s against 850 s for
+      the same episode on main on Dec 27 (12% as measured), on a machine
+      that took 27 s against 21.5 s for the Short's untouched first stage;
+      scaled by that step, about 29%. Guards
+      tests/test_video_pipeline_review_2026_12_28.py,
+      tests/test_video_commands.py::TestNetworkGrade.
