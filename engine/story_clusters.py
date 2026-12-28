@@ -147,6 +147,18 @@ def annotation_for(lead_index: int, lead_title: str) -> str:
     )
 
 
+def notes_for(clusters: Sequence[Sequence[int]], articles: Sequence[dict]) -> Dict[int, str]:
+    """The annotation line of every non-lead member, keyed by its index in
+    *articles*; the note names the lead by its number in that same list."""
+    notes: Dict[int, str] = {}
+    for group in clusters:
+        lead = group[0]
+        lead_title = str(articles[lead].get("title") or "")
+        for idx in group[1:]:
+            notes[idx] = annotation_for(lead, lead_title)
+    return notes
+
+
 def annotate_articles(
     articles: Sequence[dict],
     *,
@@ -154,13 +166,27 @@ def annotate_articles(
 ) -> Dict[int, str]:
     """Map article-list index -> annotation line for every non-lead member
     of a cluster. The lead carries nothing: it is the item."""
-    notes: Dict[int, str] = {}
-    for group in cluster_articles(articles, window_headlines=window_headlines):
-        lead = group[0]
-        lead_title = str(articles[lead].get("title") or "")
-        for idx in group[1:]:
-            notes[idx] = annotation_for(lead, lead_title)
-    return notes
+    return notes_for(cluster_articles(articles, window_headlines=window_headlines), articles)
+
+
+def follow_clusters(clusters: Sequence[Sequence[int]], noted: Sequence[dict],
+                    listed: Sequence[dict]) -> List[List[int]]:
+    """*clusters* re-numbered from the list they were found on to the list
+    the prompt prints (Dec 28 2026; see ``story_recurrence.follow_notes``).
+
+    The date probe re-sorts the list and the stale gate drops articles, so an
+    index kept from before them named another article: the "same story as
+    article #7" note stood under the wrong entry and pointed at the wrong
+    one, and the retold check read the wrong headlines. The member listed
+    first now leads its group; a group left with one member is no group."""
+    place = {id(a): i for i, a in enumerate(listed)}
+    out: List[List[int]] = []
+    for group in clusters:
+        moved = sorted(place[id(noted[i])] for i in group
+                       if 0 <= i < len(noted) and id(noted[i]) in place)
+        if len(moved) > 1:
+            out.append(moved)
+    return out
 
 
 _DIGEST_ITEM_RE = re.compile(

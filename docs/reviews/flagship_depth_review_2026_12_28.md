@@ -156,6 +156,25 @@ All prompt text describes shapes; there is no example sentence to copy.
   four outlets, so the hook's story led: a long X post told in eight
   sentences.
 
+## Found on the way: story notes under the wrong articles
+
+The prompt marks an article whose story the show has told before ("already
+told on Tuesday"), a running story, and an article that is the same story as
+another in the list. Those notes were stored by position. After they were
+written the date probe re-sorted the list and the stale gate dropped articles,
+and the prompt printed each note under whatever article had moved into that
+place: a new story could be marked as already told and the old one left
+unmarked, and the check that a story is not told as two items read the wrong
+articles too. From Nov 28 to Dec 27 both steps ran on nearly every episode of
+all 18 shows that carry notes (30 of 30 on Tesla, SpaceX and Vancouver).
+
+Notes now belong to the article and are placed again just before the prompt is
+written. Rehearsed on three shows (Dec 28, nothing published; every script
+passed the spoken-text gate): 19 of 21 noted articles had moved on Omni View
+Top World (run 52229979725), 3 of 3 on Tesla (52229977089) and 2 of 3 on
+SpaceX (52229974719). Register entry: `story-notes-follow-articles-2026-12-28`
+(readout Jan 12).
+
 ## Instruments
 
 Per episode, from the next run: `lead_story_outlets`, `lead_story_full_text`

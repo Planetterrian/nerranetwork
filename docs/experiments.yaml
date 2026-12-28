@@ -12582,3 +12582,40 @@ experiments:
       scaled by that step, about 29%. Guards
       tests/test_video_pipeline_review_2026_12_28.py,
       tests/test_video_commands.py::TestNetworkGrade.
+  - id: story-notes-follow-articles-2026-12-28
+    title: "Each story note is printed under the article it was written for"
+    area: shows
+    shipped: 2026-12-28
+    readout: 2027-01-12
+    status: reading
+    metric: null
+    criteria: >
+      Read over the 14 days from the first slate on this change, on the 18
+      news shows that carry notes. Dec 14-27, before: 1.64 stories an episode
+      in the finished digest matched one the show had told in its recent
+      window (203 episodes; SpaceX 2.93, Tesla 2.29), and a story carried by
+      several outlets was told as two items on 16 of 192 episodes (8.3%). HIT
+      when the first is at or under 1.3 and the second at or under 5%. MISS
+      when neither falls by a tenth. Else INCONCLUSIVE.
+    readout_plan: >
+      story_recurrence_in_digest and story_clusters_retold_in_digest from
+      digests/*/metrics_ep*.json (and digests/*/members/), dated by the
+      digest's file name. Both read the finished digest, so they mean the same
+      before and after. The news moves them too (2.22 an episode Nov 30 -
+      Dec 13), so read the 18 shows together, not one show.
+    notes: >
+      Found while rehearsing flagship-lead-depth-2026-12-28. The "already
+      told", "running story" and "same story as article #N" notes were stored
+      by position in the article list; the date probe then re-sorted that list
+      and the stale gate dropped articles, and the prompt printed each note
+      under whatever article had moved into its place. Nov 28 - Dec 27 this
+      could happen on nearly every episode of all 18 shows (both steps ran on
+      every Tesla, SpaceX and Vancouver episode). In the rehearsals 19 of 21
+      noted articles had moved on Omni View Top World, 3 of 3 on Tesla and 2
+      of 3 on SpaceX: a new story could carry "already told on Tuesday" and
+      the old one nothing. Notes are now keyed to the article and re-read at
+      its place just before the prompt is written
+      (engine.story_recurrence.follow_notes, engine.story_clusters.notes_for /
+      follow_clusters); the check for a story told twice reads the same list.
+      Guards tests/test_story_notes_follow_articles_2026_12_28.py. ⚠️ AUDIO:
+      prompt context on every news show.
