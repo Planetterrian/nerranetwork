@@ -44,6 +44,17 @@ Since Dec 15 2026, the dashboard rows in this table are worked by Claude in the 
 | Close Stuart Berkowitz's duplicate application 4484f810 | open | 2026-11-04 | The chase job now closes such rows itself (see Closed); this one can wait for the next chase run or be closed by hand. |
 | Re-run the Pyvot correction for Michael Kamins' episode | open | 2026-11-04 | `scripts/apply_corrections.py --show age_of_ai --episode <n> --apply` now also amends `episode_records` (the record was fixed by hand today). |
 
+## Dec 28 2026: the iPhone and iPad app's first App Store review
+
+The steps in order are in `docs/SUBMIT.md` of the private repository `Planetterrian/nerra-app`.
+
+| Item | Owner | Status | Evidence / next step |
+|---|---|---|---|
+| Two secrets for Apple's reviewer | Patrick | open | Cloudflare > Workers & Pages > `nerra-gallery-api` > Settings > Variables and Secrets, type Secret: `APP_REVIEW_EMAIL` (`appreview-` and random letters `@nerranetwork.com`) and `APP_REVIEW_CODE` (six random digits). Without them Apple can't sign in. `docs/ios_app.md`, "App Review's sign-in". |
+| Try build 20 on a real iPhone, with one free test purchase | Patrick | after the upload | A new free account, because an account with a website plan is refused. The server has never seen a real Apple transaction. |
+| Submit for review | Patrick | his yes | Everything else in App Store Connect is filled in by Claude and saved as a draft. |
+| After approval: `NERRA_APP_LIVE = True` in `engine/brand.py` | Claude | waits for Apple | Turns on the App Store lines on the site and in the show notes. |
+
 ## Dec 26 2026: Mira, a deep review of every interview
 
 Review `docs/reviews/mira_interview_review_2026_12_26.md`; how to run each tool, `docs/age_of_ai_rehearsal.md`.
