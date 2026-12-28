@@ -26,7 +26,12 @@ def _w(tokens, start=10.0, step=0.5):
 
 
 class TestFigureMerging:
-    def test_split_dollar_figure_is_rejoined(self):
+    def test_split_dollar_figure_is_rejoined(self, monkeypatch):
+        # Dec 28 2026: a share close is a quote, kept off the frame while
+        # engine.share_prices says prices are not shown
+        # (tests/test_video_pipeline_review_2026_12_28.py). The merge is
+        # read with the licence on.
+        monkeypatch.setattr("engine.share_prices.PRICES_LICENSED", True)
         words = _w(["TSLA", "closed", "at", "$368", ".16,", "up", "4%."])
         cards = fc.extract_fact_cards(words, open_skip_s=0)
         figs = [c.figure for c in cards]
@@ -205,9 +210,11 @@ class TestWiring:
             data = yaml.safe_load((ROOT / "shows" / f"{slug}.yaml").read_text(encoding="utf-8"))
             assert "fact_cards_enabled" not in (data.get("youtube") or {}), slug
 
-    def test_real_transcript_produces_sane_cards(self):
+    def test_real_transcript_produces_sane_cards(self, monkeypatch):
         """A committed Tesla transcript: the split "$368" ".16," is one
-        figure and the episode number never becomes a card."""
+        figure and the episode number never becomes a card. (The figure is
+        the TSLA close, a quote: read with the licence on, Dec 28 2026.)"""
+        monkeypatch.setattr("engine.share_prices.PRICES_LICENSED", True)
         t = ROOT / "digests/tesla_shorts_time/Tesla_Shorts_Time_Pod_Ep600_20260909_transcript.json"
         c = ROOT / "digests/tesla_shorts_time/chapters_ep600.json"
         if not t.exists():

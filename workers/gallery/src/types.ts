@@ -86,6 +86,10 @@ export interface Env {
   APPLE_IAP?: string;
   APPLE_IAP_SANDBOX?: string;          // "off" refuses TestFlight / App Review purchases
   APPLE_BUNDLE_ID?: string;            // default com.planetterrianventures.nerra
+  // Dec 28 2026: App Review's sign-in in the app (review_sign_in.ts). Off
+  // unless both are set.
+  APP_REVIEW_EMAIL?: string;           // wrangler secret put
+  APP_REVIEW_CODE?: string;            // wrangler secret put
 }
 
 /** What a sign-up does to tags beyond the ones it adds (Dec 28 2026). */

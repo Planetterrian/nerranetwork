@@ -2206,57 +2206,77 @@ class TestLongFormCaptionLayer:
 # July 31 2026 render pass — network grade (C1) + Shorts sharpen (C2)
 # ---------------------------------------------------------------------------
 #
-# One grade chain (_GRADE_CHAIN) applied wherever the composite forms
-# its [bg]: long-form both branches, Shorts, and the fused single-pass
-# graph. Applied ONCE per delivered pixel — never inside the stage-1
-# slideshow graph, or the two-stage path would grade twice.
+# One grade applied wherever the composite forms its [bg]: long-form both
+# branches, Shorts, and the fused single-pass graph. Applied ONCE per
+# delivered pixel — never inside the stage-1 slideshow graph, or the
+# two-stage path would grade twice. Dec 28 2026: the grade is drawn by
+# ``engine.video._grade`` (eq, then the vignette as a held alpha mask laid
+# on with the slice-threaded ``overlay``, then gradfun); ``_GRADE_CHAIN``
+# is kept as the record of the look and no graph contains it.
 
 class TestNetworkGrade:
-    def _grade(self):
-        from engine.video import _GRADE_CHAIN
-        return _GRADE_CHAIN
+    @staticmethod
+    def _parts():
+        from engine.video import _GRADE_DEBAND, _GRADE_EQ
+        return _GRADE_EQ, _GRADE_DEBAND
+
+    def _graded_once(self, graph):
+        eq, deband = self._parts()
+        assert graph.count(eq) == 1
+        assert graph.count(deband) == 1
+        assert graph.count("vmask]overlay=x=0:y=0") == 1
+        # The vignette filter itself (single-threaded) is gone.
+        assert "vignette=" not in graph
+        # eq -> mask overlay -> gradfun, in that order, before [bg].
+        assert graph.index(eq) < graph.index("vmask]overlay") < graph.index(deband)
+        return graph.index(deband)
 
     def test_grade_chain_constant_shape(self):
-        grade = self._grade()
+        from engine.video import _GRADE_CHAIN, _grade
+        grade = _GRADE_CHAIN
         assert "eq=contrast=1.05:saturation=1.08:gamma=0.98" in grade
         assert "vignette=angle=PI/5" in grade
         assert "gradfun=3.5:8" in grade
         # Deliberately NO noise grain — it fights the 4 Mbps maxrate
         # ceiling (see _VIDEO_ENCODE).
         assert "noise" not in grade
+        drawn = _grade("[0:v]null", tag="t", width=1920, height=1080, fps=30)
+        assert "noise" not in drawn
+        assert "cos(PI/5*" in drawn
 
     def test_long_form_video_bg_branch_is_graded(self):
         graph = _long_form_filter_graph(bg_is_video=True)
-        assert self._grade() in graph
         # Grade lands on the [bg] formation, before the pill overlays.
-        assert graph.index(self._grade()) < graph.index("[bg]")
+        assert self._graded_once(graph) < graph.index("[bg]")
 
     def test_long_form_degraded_cover_branch_is_graded(self):
         graph = _long_form_filter_graph(bg_is_video=False)
-        assert self._grade() in graph
+        self._graded_once(graph)
 
     def test_short_form_bg_is_graded_and_sharpened(self):
         from engine.video import _SHORTS_SHARPEN
         graph = _short_form_filter_graph()
-        assert self._grade() in graph
+        deband_at = self._graded_once(graph)
         # C2: mild luma-only output sharpen for the 9:16 upsample.
         assert _SHORTS_SHARPEN in graph
         assert "unsharp=5:5:0.5:5:5:0.0" in graph
         # Sharpen follows the grade in the bg chain.
-        assert graph.index(self._grade()) < graph.index(_SHORTS_SHARPEN)
+        assert deband_at < graph.index(_SHORTS_SHARPEN)
+        # The mask is drawn at the vertical frame's own size.
+        assert "s=1080x1920" in graph
 
     def test_single_pass_graph_is_graded_once(self):
         from engine.video import _single_pass_long_form_filter_graph
         graph = _single_pass_long_form_filter_graph(3)
-        assert graph.count(self._grade()) == 1
-        assert graph.index(self._grade()) < graph.index("[bg]")
+        assert self._graded_once(graph) < graph.index("[bg]")
 
     def test_stage_one_slideshow_graph_is_not_graded(self):
         """The two-stage path grades at composite time; grading the
         intermediate too would double-apply the look."""
+        eq, deband = self._parts()
         graph = _slideshow_filter_graph(scene_count=3)
-        assert self._grade() not in graph
-        assert "vignette" not in graph
+        assert eq not in graph and deband not in graph
+        assert "vignette" not in graph and "vmask" not in graph
 
     def test_long_form_sharpen_is_shorts_only(self):
         """Long-form skips the unsharp stage — 2.0x lanczos prescale

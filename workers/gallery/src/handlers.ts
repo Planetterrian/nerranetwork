@@ -59,6 +59,7 @@ import { DAILY_OFF_TAG, GALLERY_TAG as SUBSCRIBER_TAG, isEmailShowTag, MEMBER_TA
 import { signJwt, verifyJwt } from "./jwt";
 import { buildMagicLinkEmail } from "./magic-email";
 import { noteAnswer } from "./refusals";
+import { isReviewAddress, reviewSignIn } from "./review_sign_in";
 import { WELCOME_HTML, WELCOME_SUBJECT, WELCOME_TEXT } from "./welcome-email.generated";
 import type {
   ButtondownClient,
@@ -839,6 +840,9 @@ export async function handleLogin(
     return jsonResponse(request, 400, { ok: false, error: "invalid email" });
   }
 
+  // Dec 28 2026: App Review's address has a fixed code and no mailbox.
+  if (isReviewAddress(env, email)) return jsonResponse(request, 200, { ok: true });
+
   // Always-200 contract: don't disclose whether the address is in
   // the list. Internal failures still 200 — the operator can spot
   // them in Worker logs / Resend dashboard.
@@ -926,6 +930,15 @@ export async function issueLoginCode(env: Env, email: string): Promise<string> {
   return code;
 }
 
+/** Dec 28 2026: App Review's fixed code in the shape of an emailed one, or
+ *  null for every other address (review_sign_in.ts). It is never used up. */
+async function reviewCodeRecord(env: Env, email: string): Promise<string | null> {
+  const review = reviewSignIn(env);
+  if (review?.email !== email) return null;
+  const hash = await sha256Hex(`${env.JWT_SECRET}:${email}:${review.code}`);
+  return JSON.stringify({ hash, tries: 0 });
+}
+
 export async function handleLoginCode(
   request: Request,
   env: Env,
@@ -958,7 +971,8 @@ export async function handleLoginCode(
       retryAfter: EMAIL_LIMIT_TTL_SECONDS }, { "Retry-After": String(EMAIL_LIMIT_TTL_SECONDS) });
   }
   const key = LOGIN_CODE_PREFIX + email;
-  const raw = await env.RATE_LIMIT_KV.get(key);
+  const raw = (body?.client === "app" ? await reviewCodeRecord(env, email) : null)
+    ?? await env.RATE_LIMIT_KV.get(key);
   let rec: { hash: string; tries: number } | null = null;
   try { rec = raw ? JSON.parse(raw) : null; } catch { rec = null; }
   if (!rec) {

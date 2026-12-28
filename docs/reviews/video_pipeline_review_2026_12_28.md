@@ -1,0 +1,263 @@
+# Video pipeline review, Nov 27 - Dec 27 2026
+
+Thread "Upgrade video quality and efficiency" (Patrick, Dec 28): review the
+last month of video production and posting in depth, and find ways to make
+the videos much better and the work more efficient, using the newest and most
+efficient systems. Follows `video_check_2026_12_22.md`. Built in PR #2071.
+
+## In one paragraph
+
+The video job is reliable (367 of 367 renders landed) and cheap in money
+($122 of images and clips for 362 episodes), but slow and repetitive. Most of
+its time goes to rendering English long-forms whose median is under 20 views
+on nine of twelve shows, and about a third of the filter time in that render was one
+ffmpeg filter running on one core. The pictures are the weakest part: a
+long-form shows 8 to 19 pictures, each two to four times; the hook Short cuts
+away from its own story after the first picture; eleven pictures in the month
+were made-up photos of real public figures; and every SpaceX and Tesla video
+still put the share close on screen after the Dec 25 price decision. This
+pass makes the render faster at the same look (27-32% locally; 12% on a
+runner rehearsal on a slower machine, about 29% allowing for it) and takes
+the price cards off; PR #2072, merged the same morning from the app thread,
+already keeps real people out of every picture. The ranked plan spends the saved time,
+and a little money, where the audience data says it matters: real mission
+pictures for the space shows, more pictures per story, Shorts that stay on
+their story, and captions that spell names right.
+
+## The month in numbers
+
+**Work.** 367 render-video jobs, every one landed (the 8 runs marked
+"cancelled" were only the trailing homepage job); 362 episodes have video.
+106.5 job-hours, 70.6 of them inside the long-form render. Over Dec 21-27 the
+median long-form render was 661 s (69 renders), 1.49 times the audio (p90
+1.71). MAG 7 Ep096 on Dec 27 is typical: a 1,163 s job, of which the
+long-form took 850 s, the hook Short 72 s (22 s slideshow, 50 s composite)
+and the X clip 65 s (a second full render of the Short without the YouTube
+asks).
+
+**Money.** $95.26 of Grok Imagine stills and $27.23 of motion clips, $122.49
+in all, about $0.34 an episode. Actions minutes cost nothing (public repo), so
+render time matters as time to publish and as headroom in the run budget
+(Omni View's long-form took 2,234 s on Dec 22 against a 1,949 s estimate).
+
+**Results** (videos published Nov 27 - Dec 24, read Dec 27):
+
+| | videos | views | per video |
+|---|---|---|---|
+| EN long-forms | 251 | 8,558 | 34 (mean) |
+| EN Shorts | 276 | 5,396 | 20 |
+| RU Shorts | 226 | 27,048 | 120 |
+| FR Shorts | 141 | 6,522 | 46 |
+
+EN long-form medians: Tesla 74.5, SpaceX 43.5, Models & Agents 21, AI Chips
+15, Fascinating Frontiers 14.5, MAG 7 14.5, Beginners 12, Modern Investing 9,
+Omni View 8.5, First Principles 8.5, Unintended Consequences 4,
+Planetterrian 3. The RU Fascinating Frontiers Shorts had a median of 161.5.
+
+Four weeks to Dec 27 (`api/youtube_growth.json`): EN 21,618 views and 43 net
+subscribers (prior four weeks 28,620), RU 39,695 and 33 (prior 60,713), FR
+11,305 and 17 (prior 6,858); the latest week may still fill in. EN weekly
+views averaged about 9,200 in October and 5,400 in December.
+
+## What the videos look like
+
+Frames of the Dec 27 long-forms and Shorts (sampled twice a second for the
+holds), plus the gallery manifest's prompts for the month.
+
+1. **Pictures repeat.** A long-form shows 8 to 19 distinct pictures, each
+   two to four times. The median hold is 9-14 s on the 6-7 minute shows and
+   over 25 s on Models & Agents (15 minutes against the 36-slot cap,
+   `engine.scene_scheduler._MAX_SLIDESHOW_SLOTS`). SpaceX Ep205 used 10 fresh
+   pictures, 5 from the library and 3 stock b-roll clips for 6 minutes.
+2. **Made-up photos of real people.** Eleven gallery prompts named a public
+   figure: Musk "seated at a wooden desk signing papers" (SpaceX, Dec 27, in
+   the long-form and the Short), Trump twice, Vance and Putin (Omni View),
+   Bezos twice (Beginners) and Jensen Huang three times (MAG 7). The picture
+   editor's brief allowed a person "when the story is about a person", and
+   one prompt was a headline used whole. On a network whose promise is that
+   every story is sourced, a photoreal picture of a CEO doing something no
+   source reported is the wrong kind of picture, synthetic-media flag or not.
+   Fixed on Dec 28 by PR #2072 (see below).
+3. **The hook Short leaves its story.** After its first picture the Short
+   cycles through the episode's other stories' pictures
+   (`engine.visual_reuse.short_visual_extras` takes one fresh scene per
+   story plus two library scenes): Mars and Webb pictures under the
+   spacewalk story on Fascinating Frontiers, a satellite dish and Musk under
+   Starship on SpaceX.
+4. **Captions run over the end card.** On 5 of 8 Shorts (Tesla, SpaceX, FF,
+   MAG 7, UC) the last words' captions sit on the end card's cover strip.
+   The order is deliberate (captions burn after the end card so spoken
+   words keep their captions); the layout is what needs to change.
+5. **The share close on screen.** Every SpaceX and Tesla video showed the
+   close as a fact card ("$410.65 / Down $14.11"), 50 cards in December,
+   after the Dec 25 decision took quotes off every page and email.
+6. **Image faults the prompts do not stop.** Screens with gibberish UI text
+   on Models & Agents and Omni View despite the no-text hint; very dark
+   Models & Agents scenes; generic suited men on Omni View and UC.
+7. **Names in captions.** Whisper's words differ from the script on 14.3% of
+   capitalised words; the Dec 1 caption fix (`engine.caption_text`) brings
+   that to 6.8%, and most of the rest are spelled numbers and possessives.
+   True misses remain: Cerebras as "Cerebrus", Kimbal as "Kimball", Kalshi
+   as "CalShi", Claude as "Clod", Xinhua as "Jinhua", Mladenov as
+   "Maladinov". Two shapes are systematic: a name that opens a sentence is
+   never respelled (`_takes_script` skips sentence-initial capitals), and
+   the hook Short reads the spliced (map-cut) transcript, where the fix
+   loses its alignment ("Joshua Kutrick and a Neil Menon" in FF Ep296's
+   Short, spelled right in the long-form).
+
+What is not a defect: the "blank amber frame" at 83 s in SpaceX Ep205 is a
+blurred real exhaust clip, and "TSLAming" in a Tesla caption is in the
+script itself.
+
+## Built in PR #2071
+
+1. **The same picture, rendered faster.** ffmpeg's `vignette` filter
+   has no slice threading, so every long-form, Short and X clip graded on one
+   core (about 13 ms a 1080p frame) while the other three waited. The Sep 13
+   preset trial had already shown the encoder was not where the time was.
+   `engine.video._grade` paints the same factor (ffmpeg's own formula) once
+   into an alpha mask and lays it on with `overlay`, which is threaded. On
+   the real builder (4 cores, a 60 s episode, the same Ken Burns seed): 55-59
+   s against 81 s, PSNR 49.2 dB and SSIM 0.994 against the old graph; the
+   vignette alone lands within two code values (mean 0.3). Every render path
+   was rendered and checked: single pass with and without the opening clip,
+   two-stage, the cover fallback, the Short slideshow, the Short cover card.
+   On GitHub's runner a rehearsal of MAG 7 Ep096 on the branch (run
+   52227156376, nothing published, 27 uploads refused) rendered the long-form
+   in 748 s against 850 s for the same episode on main on Dec 27: 12% as
+   measured, on a slower machine. The Short's first stage, which this change
+   does not touch, took 27 s there against 21.5 s on Dec 27's run; scaled by
+   that step the gain is about 29%, in line with the local benchmark. The X
+   clip's graded stage took 35 s against 43 s. One pair on two machines
+   cannot pin the number, so the register reads a week of production:
+   `render-grade-mask-2026-12-28` (661 s to 530 s or under, readout Jan 5).
+2. **No share-price cards while prices are off.** `engine.fact_cards` skips
+   a spoken quote ("TSLA closed Friday at", "SPC -X is trading at", with
+   Whisper's letter-by-letter spellings joined first) and the change
+   sentence after it while `engine.share_prices.prices_shown()` is false. A
+   deal that "closed at $32 billion" or an offering keeps its card. Across
+   December's 430 transcripts it removes 52 quote cards (25 SpaceX, 25 Tesla,
+   two from one ETF quote on Modern Investing); other figures take 8 of the
+   freed places, so the total goes from 1,952 to 1,908. The host still says
+   the close.
+
+Guards: `tests/test_video_pipeline_review_2026_12_28.py`. CLAUDE.md is 38
+bytes under its cap, so no line was added there.
+
+**Made-up people: shipped the same day in PR #2072.** The app thread found
+the same pictures that morning. Its `engine/picture_people.py` puts the rule
+in both picture-editor prompts (scene briefs and story-body shots), takes a
+real person's name out of every text that leads a picture or clip prompt
+(briefs, subject lines, both motion clips, the thumbnail), and stops the
+gallery reusing a picture whose prompt named somebody. This PR's first
+version added a hint to every prompt instead; it dropped it when it merged
+main, so the rule has one owner.
+
+## The ranked plan (not built)
+
+Ranked by what the audience data says matters, then by cost. Each is one
+small PR with its own register entry.
+
+1. **Real mission pictures for the space shows.** Fascinating Frontiers is
+   the network's reach engine in Russian (median 161.5 views per RU Short
+   against 14.5 for its EN long-forms), and SpaceX and Planetterrian cover
+   the same missions. NASA's images and video are generally not under
+   copyright in the US; NASA asks for credit, no implied endorsement, no use
+   of its logos, and care with identifiable astronauts in commercial use.
+   A picker that matches a story's mission names against NASA's image
+   library would put real photographs of Artemis, the ISS or Webb where an
+   AI render stands now, at no cost, with the credit line the gallery
+   already carries for stock imagery (Nov 3). ESA's open images are CC
+   BY-SA IGO (share-alike), so they are case by case, and SpaceX's own
+   photos need their own licence check. Read: FF retention at a fixed age
+   and the RU dub Shorts against the month before.
+2. **Hook Shorts that stay on their story.** Give the Short two or three
+   vertical pictures of the hook story itself (variants of the same brief)
+   instead of one picture per story. About two extra images a Short, $0.04,
+   roughly $11 a month across 276 EN Shorts. Read: hook-Short average view
+   percentage and day-3 views against the same shows' December.
+3. **More pictures per story, so nothing repeats.** Two pictures for each
+   story instead of one (about 9 more per long-form, $0.18, about $45 a
+   month), so a 6-minute show needs no picture twice. Do this after the
+   story-body readout (Jan 5), which tests shot plans by airtime on the same
+   long-forms; if story body wins, this is its next step.
+4. **Captions that keep their names.** Respell the full transcript before
+   the map cut, so the hook Short keeps the long-form's corrected names, and
+   treat a sentence-initial capital as a name when the script uses the same
+   word capitalised mid-sentence. No cost. Read: re-run the name check on a
+   week of Shorts (residual true misses should fall from about 1 in 15
+   capitalised words).
+5. **Captions and the end card stop overlapping.** Raise the caption band
+   above the end card's cover strip for the last 3 s, or move the strip
+   below the band. No cost; one rehearsal render to check.
+6. **Fewer renders nobody sees.** Beginners still renders a 350-700 s
+   long-form every day for the Apple video feed alone (its YouTube long-form
+   is held to Jan 13), and nothing in the repo measures that feed (video
+   enclosures carry no OP3 prefix). Either skip that render during the hold
+   or measure the feed first. The same question applies to any show the
+   Jan 22 long-form readout (`en-long-narrowing-2026-12-15`) takes off
+   YouTube. This one is Patrick's call.
+7. **Fix the image faults by show.** Models & Agents: brighter scenes and no
+   screens (screens are where the gibberish text comes from); Omni View and
+   UC: places and objects rather than generic people. Show YAML changes, one
+   rehearsal render each.
+8. **Try the newer still model on one show.** `grok-imagine-image-2.0` costs
+   $0.04 an image against $0.02 today. Under the model playbook: one show
+   (FF) for two weeks, read the frame audit (text, darkness, repeats) and
+   retention, never a network flip. About $0.22 more per FF episode.
+9. **Full-motion hook Shorts on the shows where motion won.** The hook clip
+   already runs on `grok-imagine-video-1.5-lite` (image to video, $0.03 a
+   second at 720p, the cheapest model the code knows). Animating three or
+   four of the Short's pictures instead of the first one would cost about
+   $0.50-0.70 a Short, $50-65 a month on Tesla, SpaceX and FF. Only after
+   the image-to-video readout (Dec 31) holds its HIT.
+10. **The X clip reuses the Short's slideshow.** The X copy renders the
+    Short's whole slideshow again (22 s on MAG 7) only to drop the YouTube
+    asks from the composite. Small, about 20 s an episode.
+
+Not proposed: switching video vendors. None of the alternatives priced for
+this review (Google's Veo 3.1 Lite and Fast, Kling, Seedance, Sora, LTX) is
+meaningfully cheaper than xAI's 1.5-lite at 720p for a comparable clip, and
+the network's clip, image and brief calls already run on one xAI key with
+pinned models. Not proposed either: another opening-cut experiment (the map
+cut read no difference, Dec 15).
+
+## The newest systems, as of Dec 28
+
+- **Stills:** `grok-imagine-image` ($0.02) is in use; `grok-imagine-image-2.0`
+  is $0.04 at 1K (to $0.08 at 2K), takes image input for edits ($0.01 an
+  input image). Every request asks for one image (`"n": 1`).
+- **Motion:** `grok-imagine-video-1.5-lite` at $0.02/$0.03/$0.14 a second for
+  480p/720p/1080p, text or image in; `grok-imagine-video-1.5` at $0.08/$0.14/
+  $0.25. The hook Shorts on the flagships, FF, Planetterrian, FPD and
+  Beginners already use 1.5-lite; the long-form motion open does too.
+- **Rendering:** ffmpeg 8 on `ubuntu-26.04` runners (4 vCPU). The remaining
+  single-threaded stage is `zoompan`, which the 2x supersample needs as a
+  measured judder guard; after this pass the render uses about 3.1 of 4
+  cores.
+- **API host:** xAI's documentation and API moved to `docs.grok.com` /
+  `api.grok.com`; the code calls `api.x.ai`, which still answers. Worth one
+  line in the model-currency check when it next changes.
+- **Policy:** YouTube's "inauthentic content" rule for the Partner Program
+  judges a channel's uploads as a pattern; mass-produced, templated videos
+  are the risk it names, which is one more reason for items 1-3.
+
+## Readouts this plan waits on
+
+- Thumbnail v2 A/B: Dec 31.
+- Hook-Short image-to-video: Dec 31.
+- Story body A/B: Jan 5.
+- Planetterrian dubs: Jan 8.
+- Long-form motion open and the Shorts identity cut: Jan 12.
+- EN long-form narrowing (MIT, Beginners): Jan 22.
+
+## Sources
+
+- NASA images and media usage guidelines:
+  https://nasa.gov/nasa-brand-center/images-and-media
+- ESA Open Access and Creative Commons:
+  https://esa.int/About_Us/Digital_Agenda/Open_Access_and_Creative_Commons
+- xAI model pages: https://docs.grok.com/developers/models/grok-imagine-image-2.0,
+  https://docs.grok.com/developers/models/grok-imagine-video-1.5-lite
+- Veo 3.1 Lite announcement (Mar 31 2026):
+  https://blog.google/innovation-and-ai/technology/ai/veo-3-1-lite/

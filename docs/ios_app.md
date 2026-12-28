@@ -177,6 +177,29 @@ Rules:
   same shape (`workers/gallery/test/fixtures/make_iap_fixtures.mjs`).
 - Guards: `workers/gallery/test/iap_2026_12_21.test.ts`.
 
+## App Review's sign-in (Dec 28 2026)
+
+The app signs in with a code sent by email, and Apple wants such a code
+[in the review notes in advance](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review):
+without it the review can wait days for a phone call. So
+`workers/gallery/src/review_sign_in.ts` gives ONE address a fixed code, in the
+app only, while two Worker secrets are set:
+
+| Secret | Value |
+| --- | --- |
+| `APP_REVIEW_EMAIL` | `appreview-<random letters>@nerranetwork.com`. Any other address is ignored, so it can never open a listener's account. It needs no mailbox: no sign-in or plan email is sent to it |
+| `APP_REVIEW_CODE` | six random digits |
+
+- Set them in the Cloudflare dashboard (Workers & Pages > `nerra-gallery-api`
+  > Settings > Variables and Secrets, type **Secret**: the next deploy removes
+  a plain variable) or with `wrangler secret put`.
+- They belong in App Store Connect's sign-in fields and review notes, never in
+  this public repository.
+- Apple reviews every update, so leave them set while the app is in the store.
+  Deleting either one turns the sign-in off.
+- Limits on wrong codes and the revocation list apply as for everybody.
+- Guards: `workers/gallery/test/review_sign_in_2026_12_28.test.ts`.
+
 ## Following a story (Dec 21 2026)
 
 `api/stories.json` lists each story a listener can follow with the episodes

@@ -12535,3 +12535,87 @@ experiments:
       not have (run_show._retry_lead_regressions); lead_told_at_first_digest
       records where the first digest told it.
       Guards tests/test_flagship_lead_depth_2026_12_28.py. ⚠️ AUDIO.
+  - id: render-grade-mask-2026-12-28
+    title: "The video grade's vignette drawn as a mask: the same picture in about a quarter less render time"
+    area: efficiency
+    shipped: 2026-12-28
+    readout: 2027-01-05
+    status: reading
+    metric: long_form_render_median_s_7d
+    baseline: 661
+    target: >
+      The 7-day median long-form render (long_form_render_median_s_7d) falls
+      from 661 s (69 renders, Dec 21-27) to 530 s or under over the first full
+      week on this change, with the same look on a spot-check of two
+      long-forms and two hook Shorts and no render job lost.
+    target_rule: "<= 530"
+    criteria: >
+      HIT when the median is at or under 530 s and the spot-check finds the
+      same vignette, contrast and colour. MISS when it falls by less than 10%
+      (above 595 s), or the spot-check shows banding, a lighter or darker
+      frame edge, or a render fails on the new graph. Else INCONCLUSIVE. The
+      show mix moves a median (Models & Agents renders for 2,000 s,
+      Beginners for 350 s), so read render seconds per audio second beside it
+      (median 1.49, p90 1.71 on Dec 21-27) before crediting the change.
+    readout_plan: >
+      long_form_render_duration_s and audio_duration_s from
+      digests/*/metrics_ep*.json dated by their credit files (the dashboard's
+      own read), per show against Dec 21-27; youtube_publish_duration_s
+      (median 821 s on Dec 21-27) for the whole stage, which the hook Short
+      and the X clip share; frames at 10 s, the midpoint and the end of one
+      flagship and one other long-form, and of two hook Shorts, against the
+      same shows' Dec 27 videos.
+    notes: >
+      Review docs/reviews/video_pipeline_review_2026_12_28.md. ffmpeg's
+      vignette filter has no slice threading, so every long-form, Short and X
+      clip graded on one core (about 13 ms a 1080p frame) while the others
+      waited; the Sep 13 preset trial (x264-preset-faster-2026-09-13) had
+      already shown the encoder was not where the time was.
+      engine.video._grade paints the same factor once into an alpha mask and
+      lays it on with overlay, which is threaded. On the real builder (4
+      cores, 60 s, same Ken Burns seed) the render took 55-59 s against 81 s,
+      PSNR 49.2 dB and SSIM 0.994 against the old graph. RENDER_LOOK_VERSION
+      stays 2 (the look is unchanged). Runner rehearsal Dec 28 (run
+      52227156376, MAG 7 Ep096, nothing published): 748 s against 850 s for
+      the same episode on main on Dec 27 (12% as measured), on a machine
+      that took 27 s against 21.5 s for the Short's untouched first stage;
+      scaled by that step, about 29%. Guards
+      tests/test_video_pipeline_review_2026_12_28.py,
+      tests/test_video_commands.py::TestNetworkGrade.
+  - id: story-notes-follow-articles-2026-12-28
+    title: "Each story note is printed under the article it was written for"
+    area: shows
+    shipped: 2026-12-28
+    readout: 2027-01-12
+    status: reading
+    metric: null
+    criteria: >
+      Read over the 14 days from the first slate on this change, on the 18
+      news shows that carry notes. Dec 14-27, before: 1.64 stories an episode
+      in the finished digest matched one the show had told in its recent
+      window (203 episodes; SpaceX 2.93, Tesla 2.29), and a story carried by
+      several outlets was told as two items on 16 of 192 episodes (8.3%). HIT
+      when the first is at or under 1.3 and the second at or under 5%. MISS
+      when neither falls by a tenth. Else INCONCLUSIVE.
+    readout_plan: >
+      story_recurrence_in_digest and story_clusters_retold_in_digest from
+      digests/*/metrics_ep*.json (and digests/*/members/), dated by the
+      digest's file name. Both read the finished digest, so they mean the same
+      before and after. The news moves them too (2.22 an episode Nov 30 -
+      Dec 13), so read the 18 shows together, not one show.
+    notes: >
+      Found while rehearsing flagship-lead-depth-2026-12-28. The "already
+      told", "running story" and "same story as article #N" notes were stored
+      by position in the article list; the date probe then re-sorted that list
+      and the stale gate dropped articles, and the prompt printed each note
+      under whatever article had moved into its place. Nov 28 - Dec 27 this
+      could happen on nearly every episode of all 18 shows (both steps ran on
+      every Tesla, SpaceX and Vancouver episode). In the rehearsals 19 of 21
+      noted articles had moved on Omni View Top World, 3 of 3 on Tesla and 2
+      of 3 on SpaceX: a new story could carry "already told on Tuesday" and
+      the old one nothing. Notes are now keyed to the article and re-read at
+      its place just before the prompt is written
+      (engine.story_recurrence.follow_notes, engine.story_clusters.notes_for /
+      follow_clusters); the check for a story told twice reads the same list.
+      Guards tests/test_story_notes_follow_articles_2026_12_28.py. ⚠️ AUDIO:
+      prompt context on every news show.

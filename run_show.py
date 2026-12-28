@@ -2389,6 +2389,9 @@ def run(args: argparse.Namespace) -> None:
         # renders the legacy listing.
         _recurrence_notes: dict = {}
         _recurrence_index = None
+        # The list as the notes below are written on it (see "the notes
+        # follow their articles" under the stale gate).
+        _noted_articles = list(articles)
         if getattr(config, "story_recurrence", False):
             try:
                 from engine.story_recurrence import (
@@ -2609,6 +2612,31 @@ def run(args: argparse.Namespace) -> None:
                 metrics.record("articles_betting_lines_removed", _n_bet)
             except Exception as _bet_exc:  # noqa: BLE001 — never block a run
                 logger.warning("Betting-line strip failed (non-fatal): %s", _bet_exc)
+
+        # Dec 28 2026 (flagship depth review): the notes follow their
+        # articles. They are keyed by position in the list they were written
+        # on, and since then the date probe re-sorted that list (it dated
+        # 20-30 of 60 articles on nearly every episode from Nov 28 to Dec 27)
+        # and the stale gate dropped articles from it. Read back by position,
+        # "already covered, include it only if something is new, not the hook"
+        # stood under stories no episode had told, and "same story as article
+        # #7" pointed at another story, on every show that writes notes.
+        if _recurrence_notes or _article_clusters:
+            from engine.story_clusters import follow_clusters, notes_for
+            from engine.story_recurrence import follow_notes
+            _noted_at = sorted(set(_recurrence_notes) | set(_cluster_notes))
+            _moved = [i for i in _noted_at if i >= len(articles)
+                      or articles[i] is not _noted_articles[i]]
+            _recurrence_notes = follow_notes(
+                _recurrence_notes, _noted_articles, articles)
+            _article_clusters = follow_clusters(
+                _article_clusters, _noted_articles, articles)
+            _cluster_notes = notes_for(_article_clusters, articles)
+            if _moved:
+                logger.info(
+                    "Story notes: %d of %d articles carrying a note moved after "
+                    "it was written (date probe, stale gate); each note is "
+                    "printed under its own article", len(_moved), len(_noted_at))
 
         from engine.article_text import render_full_text_block
         from engine.article_text import speakable_source_name

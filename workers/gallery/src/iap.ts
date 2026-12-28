@@ -51,6 +51,7 @@ import {
   writeWelcomeFeedIfAbsent,
   type MemberRecord,
 } from "./personal";
+import { isReviewAddress } from "./review_sign_in";
 import type { Env, HandlerDeps } from "./types";
 
 export const APPLE_BUNDLE_ID = "com.planetterrianventures.nerra";
@@ -250,7 +251,8 @@ async function applyPaidTransaction(
     } catch (e) {
       console.warn("iap: welcome feed skipped:", (e as Error).message);
     }
-    if (deps.mail && deps.host) {
+    // App Review buys with an address that has no mailbox (Dec 28 2026).
+    if (deps.mail && deps.host && !isReviewAddress(env, email)) {
       try {
         await sendWelcomeEmail(env, deps.mail, deps.host, email, rec, r.ok);
       } catch (e) {
