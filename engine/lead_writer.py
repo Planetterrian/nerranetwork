@@ -1998,7 +1998,7 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
             text = pin_day_words(text, support[0].source.published, episode_date)
         text = mark_quotations(unmark(text, sources, notes), sources)
         text = drop_year(right_weekday(text, episode_date), episode_date)
-        text = house_capitals(undated(text, sources, episode_date))
+        text = month_first(house_capitals(undated(text, sources, episode_date)))
 
         def _refuse(sentence: str, why: str) -> None:
             nonlocal gone
@@ -2210,6 +2210,25 @@ def house_capitals(text: str) -> str:
     """"Nasa" and "Nato" as this network prints them: British and Indian
     outlets write a spoken abbreviation like a name."""
     return re.sub(r"\b(?:Nasa|Esa|Jaxa|Nato|Isro)\b", lambda m: m.group(0).upper(), text)
+
+
+#: "On 14 November", "Wednesday, 23 December 2025". A bare "14 November" can
+#: count something ("flew 14 November missions") or end a range ("3 to 14
+#: November"), so the word before it has to place an event.
+_DAY_FIRST_RE = re.compile(
+    r"((?:^|\b(?:[Oo]n|[Bb]y|[Uu]ntil|[Ss]ince|[Bb]efore|[Aa]fter|" + "|".join(_DAYS) + r"),?\s+))"
+    r"(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(" + "|".join(_MONTHS) + r")\b"
+    r"(?:,?\s+(20\d\d)\b)?")
+
+
+def month_first(text: str) -> str:
+    """"On November 14" where a British outlet prints "On 14 November"; a
+    quotation keeps its words."""
+    def _sub(m: re.Match) -> str:
+        day = f"{m.group(1)}{m.group(3)} {int(m.group(2))}"
+        return f"{day}, {m.group(4)}" if m.group(4) else day
+
+    return _unquoted(text, lambda part: _DAY_FIRST_RE.sub(_sub, part))
 
 
 def headline_told(headline: str, text: str) -> float:

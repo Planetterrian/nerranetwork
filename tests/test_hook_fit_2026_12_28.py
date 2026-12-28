@@ -218,6 +218,165 @@ class TestTheRun:
         assert "if _lead_tokens is not None and len(_retry_hook) > _HOOK_MAX:" in block[:400]
 
 
+OLD = "Russian jamming is disrupting Starlink terminals in Ukraine while the export rules stay unclear."
+DAY = f"""# SpaceX Daily
+**HOOK:** {OLD}
+
+### Top News
+1. **Russia Says It Jams Starlink Near Kherson**
+   Russian units say they blocked Starlink terminals near Kherson again this week.
+   Source: https://a.example/jam
+
+2. **SpaceX Launches 27 Satellites From Vandenberg**
+   A Falcon 9 carried 27 satellites from Vandenberg on Sunday. It was the first launch from there in
+   57 days. The booster landed at sea for the 14th time.
+   Source: https://b.example/launch
+
+3. **Texas Agency Backs a Park at Boca Chica**
+   State staff want to buy the land for $18 million and vote in January.
+   Source: https://c.example/park
+
+### AI & Compute
+1. **Colossus Gets a Second Water Plant**
+   The plant would clean 13 million gallons a day.
+   Source: https://d.example/water
+
+### Also Today
+**Launch pad work:** Crews finished the tower at Pad 37.
+"""
+NEW = "A Falcon 9 flew from Vandenberg on Sunday, the first launch from there in 57 days."
+PARK = "Texas state staff want to buy land at Boca Chica for a park, and they vote in January."
+
+
+def told(line):
+    return "Starlink" in line and "jam" in line.lower()
+
+
+class TestAnotherOpening:
+    """The line opens on another of the day's stories; the digest stays."""
+
+    def _open(self, answer, digest=DAY, **kwargs):
+        asked = []
+
+        def call(prompt, **k):
+            asked.append(prompt)
+            return answer, {}
+        return hf.other_opening(digest, OLD, told=told, times=4, call=call, **kwargs), asked
+
+    def test_the_new_story_comes_first_and_every_story_stays(self):
+        (digest, line), asked = self._open(f"[1] {NEW}\n[2] {PARK}")
+        assert line == NEW and digest.splitlines()[1] == f"**HOOK:** {NEW}"
+        assert OLD not in digest
+        heads = [i.headline for i in hf.numbered_items(digest)]
+        assert heads == ["SpaceX Launches 27 Satellites From Vandenberg", "Russia Says It Jams Starlink Near Kherson",
+                         "Texas Agency Backs a Park at Boca Chica", "Colossus Gets a Second Water Plant"]
+        assert [i.head.strip()[:2] for i in hf.numbered_items(digest)] == ["1.", "2.", "3.", "1."]
+        # The call reads the untold stories of the first section and no other.
+        assert "[1] SpaceX Launches 27" in asked[0] and "[2] Texas Agency Backs" in asked[0]
+        assert "Jams Starlink" not in asked[0].split("The story, by its number:")[1]
+        assert "Colossus" not in asked[0] and "4 recent days" in asked[0]
+        assert "HOOK SHAPE" in asked[0] and "another of today's stories" in asked[0]
+
+    def test_the_first_usable_line_is_used(self):
+        (digest, line), _ = self._open(
+            "[1] A Falcon 9 flew 29 satellites from Vandenberg on Sunday after 57 days.\n"
+            "[1] Russia jammed Starlink again as a Falcon 9 flew from Vandenberg on Sunday.\n"
+            f"[2] {PARK}")
+        assert line == PARK
+        assert hf.find_lead_item(digest).headline == "Texas Agency Backs a Park at Boca Chica"
+
+    def test_the_story_most_outlets_carry_is_the_only_choice(self):
+        """Number three of the section is the day's lead: nothing else opens."""
+        (digest, line), asked = self._open(f"[1] {PARK}", lead=3)
+        assert line == PARK and hf.find_lead_item(digest).headline.startswith("Texas Agency")
+        assert "opens on the story below" in asked[0] and "four versions of it" in asked[0]
+        assert "Falcon" not in asked[0].split("The story, by its number:")[1]
+
+    @pytest.mark.parametrize("answer", ["", "No line.", f"[7] {NEW}", NEW, f"[1] {OLD}"])
+    def test_no_usable_line_is_none(self, answer):
+        assert self._open(answer)[0] is None
+
+    def test_nothing_is_asked_when_every_story_was_told(self):
+        only = DAY[:DAY.index("2. **SpaceX")] + DAY[DAY.index("### AI & Compute"):]
+        assert self._open(NEW, digest=only) == (None, [])
+
+    @pytest.mark.parametrize("line, why", [
+        (NEW, ""),
+        ("A Falcon 9 will fly from Vandenberg on Sunday, the first launch in 57 days.", ""),
+        ("A Falcon 9 rocket flew the 27 satellites of a Japanese customer from Vandenberg.", "Japanese"),
+        ("SpaceX won the race back to Vandenberg with 27 satellites on a Falcon 9.", "won"),
+        ("Rockets keep crews busy at the coast before the holidays while people watch.", "something else"),
+    ])
+    def test_the_line_says_what_its_own_story_says(self, line, why):
+        item = hf.other_stories(DAY, told)[0]
+        wrong = hf.read_choices(f"[1] {line}", [item], told)[0][2]
+        assert why in wrong if why else wrong == ""
+
+
+class TestAnotherOpeningInTheRun:
+    MATCH = {"times": 4, "date": "2026-12-27", "headline": "Russia Jams Starlink"}
+
+    class Index:
+        def hook_match(self, line):
+            return {"times": 4} if told(line) else None
+
+    def _run(self, monkeypatch, answer=(DAY, NEW), script=None):
+        import run_show
+        from engine import generator
+        from engine.lead_story import StoryTokens
+        seen = {}
+
+        def other(digest, hook, **kwargs):
+            seen.update(kwargs, hook=hook)
+            return answer
+        monkeypatch.setattr(generator, "peek_combined_script", lambda: script)
+        monkeypatch.setattr(hf, "other_opening", other)
+        metrics = _Metrics()
+        done = run_show._open_on_another_story(
+            DAY, OLD, self.MATCH, self.Index(), [], None, StoryTokens([]), metrics)
+        return done, metrics, seen
+
+    def test_the_line_and_the_digest_change_together(self, monkeypatch):
+        opened = DAY.replace(OLD, NEW)
+        done, metrics, seen = self._run(monkeypatch, (opened, NEW))
+        assert done == (opened, NEW) and metrics == {"digest_hook_moved": 1}
+        assert seen["times"] == 4 and seen["lead"] == 0 and seen["hook"] == OLD
+        assert seen["told"](OLD) and not seen["told"](NEW)
+
+    @pytest.mark.parametrize("kwargs", [{"answer": None}, {"answer": (DAY, NEW)}, {"script": "Hook. Script."}])
+    def test_otherwise_the_digest_goes_back_as_before(self, monkeypatch, kwargs):
+        """No line, a line that is not the digest's own, a script already written."""
+        done, metrics, _ = self._run(monkeypatch, **kwargs)
+        assert done == (DAY, "") and metrics == {"digest_hook_moved": 0}
+
+    def test_a_failure_costs_nothing(self, monkeypatch):
+        import run_show
+        assert run_show._open_on_another_story(
+            DAY, OLD, self.MATCH, None, None, None, None, _Metrics()) == (DAY, "")
+
+    def test_it_comes_before_the_lints_and_only_on_a_lead_story_show(self):
+        src = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        block = src[src.index("        _hook_recurrence = None\n        _hr_hook"):]
+        opened = block.index("_open_on_another_story(")
+        assert "if _hook_recurrence and _lead_tokens is not None:" in block[opened - 120:opened]
+        assert opened < block.index("run_digest_lints(") < block.index("generate_digest_structural_retry")
+        assert "_hook_now, _hook_too_long, _hook_recurrence = _other_hook, False, None" in block[opened:opened + 400]
+
+
+class TestTheItemThatMoves:
+    def test_the_rest_keep_their_order(self):
+        from engine.hook_item import promote_item
+        moved = promote_item(DAY, "Texas Agency Backs a Park at Boca Chica")
+        assert [i.headline.split()[0] for i in hf.numbered_items(moved)] == ["Texas", "Russia", "SpaceX", "Colossus"]
+        assert sorted(moved.split()) == sorted(DAY.split())
+
+    @pytest.mark.parametrize("headline", ["Russia Says It Jams Starlink Near Kherson", "Nowhere",
+                                          "Colossus Gets a Second Water Plant"])
+    def test_first_already_or_in_no_such_section(self, headline):
+        from engine.hook_item import promote_item
+        assert promote_item(DAY, headline) == DAY
+
+
 class TestTheBench:
     def test_past_long_hooks_are_found_newest_first(self, monkeypatch, tmp_path):
         import sys
@@ -232,3 +391,19 @@ class TestTheBench:
             folder.mkdir(parents=True, exist_ok=True)
             (folder / f"{name}.md").write_text(DIGEST.replace(HOOK, hook), encoding="utf-8")
         assert [p.stem[-8:] for p in lead_bench.long_hooks(2)] == ["20261216", "20261207"]
+        assert [p.stem[-8:] for p in lead_bench.digests(3)] == ["20261216", "20261208", "20261207"]
+
+    def test_a_past_digest_opens_on_another_of_its_stories(self, monkeypatch, tmp_path):
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import lead_bench
+        from engine import generator
+        monkeypatch.setattr(lead_bench, "ROOT", tmp_path)
+        monkeypatch.setattr(generator, "_call_grok", lambda prompt, **k: (f"[2] {NEW}\n[2] No.", {}))
+        folder = tmp_path / "digests" / "spacex"
+        folder.mkdir(parents=True)
+        (folder / "SpaceX_Daily_Ep206_20261228.md").write_text(DAY, encoding="utf-8")
+        (folder / "spacex_content_tracker.json").write_text('{"episodes": []}', encoding="utf-8")
+        text = lead_bench.other_report(lead_bench.digests(1)[0])
+        assert f"--- used ({len(NEW)}): {NEW}" in text and "REFUSED: not a sentence" in text
+        assert "item 1 now: SpaceX Launches 27 Satellites" in text

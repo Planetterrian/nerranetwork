@@ -184,6 +184,34 @@ class TestRehearseInputOnRunShow:
         for step in guarded:
             assert "github.event.inputs.rehearse != 'true'" in step["if"], step.get("name")
 
+    def test_a_rehearsal_gets_the_days_news_and_writes_no_memory(self, tmp_path):
+        """Dec 28 2026: rehearsed after the day's episode, SpaceX Daily got the
+        nine articles that episode had left, and skipped."""
+        import datetime
+        import json
+
+        from engine.content_tracker import ContentTracker
+        today, before = datetime.date.today(), datetime.date.today() - datetime.timedelta(days=1)
+        path = tmp_path / "spacex_content_tracker.json"
+        told = {before: "Booster returns to port", today: "State staff back a park at Boca Chica"}
+        path.write_text(json.dumps({"episodes": [
+            {"date": str(day), "headlines": [title], "urls": [f"https://a.example/{day}"]}
+            for day, title in told.items()]}), encoding="utf-8")
+        saved = path.read_text(encoding="utf-8")
+        tracker = ContentTracker("spacex", tmp_path)
+        tracker.load()
+        article = {"title": told[today], "url": f"https://a.example/{today}", "description": ""}
+        assert tracker.filter_recent_articles([dict(article)]) == []
+        tracker.rehearse()
+        assert tracker.get_recent_headlines() == [told[before]]
+        assert len(tracker.filter_recent_articles([dict(article)])) == 1
+        tracker.save()
+        assert path.read_text(encoding="utf-8") == saved
+        source = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        assert ('if getattr(args, "rehearse", False):\n            content_tracker.rehearse()' in source
+                and source.index("content_tracker.load()") < source.index("content_tracker.rehearse()")
+                < source.index("content_tracker, min_articles,"))
+
     def test_no_commit_or_publish_step_runs_in_a_rehearsal(self):
         for name in ("Commit skip state (queue cooldown + skip marker)",
                      "Commit and push output", "Start the video job",

@@ -692,6 +692,22 @@ class TestHouseCapitals:
             "NASA and ESA told NATO that NASA’s crew, Nasal spray aside, is well.")
 
 
+class TestMonthFirst:
+    """Item bench 9: three items took a British outlet's "On 14 November" over."""
+
+    @pytest.mark.parametrize("text, out", [
+        ("On 14 November the ship came back.", "On November 14 the ship came back."),
+        ("Teller said Thursday, 24 December, that it might.", "Teller said Thursday, December 24, that it might."),
+        ("It ran until the 5th of May 2025.", "It ran until May 5, 2025."),
+        # A count, a range and a quotation are no such date.
+        ("Harbor flew 14 November missions.", "Harbor flew 14 November missions."),
+        ("It is open from 3 to 14 November.", "It is open from 3 to 14 November."),
+        ("Teller wrote “I saw it on 15 November.”", "Teller wrote “I saw it on 15 November.”"),
+    ])
+    def test_a_date_is_said_month_first(self, text, out):
+        assert lw.month_first(text) == out
+
+
 class TestANameInTheWrongPlace:
     """Bench 3, Dec 21: a launch abandoned in Texas was told at Florida's Pad 39A,
     which the articles name for something else."""

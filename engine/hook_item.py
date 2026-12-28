@@ -116,6 +116,21 @@ def promote_hook_item(digest: str, *, min_shared: int = MIN_SHARED_TOKENS) -> Tu
     if (best == 0 or scores[best] < min_shared
             or scores[best] < scores[0] + PROMOTION_MARGIN):
         return digest, 0
-    item = blocks.pop(start + best)
-    blocks.insert(start, item)
-    return "\n\n".join(_renumber(blocks)), best + 1
+    return _first(blocks, start, best), best + 1
+
+
+def _first(blocks: List[str], start: int, k: int) -> str:
+    blocks.insert(start, blocks.pop(start + k))
+    return "\n\n".join(_renumber(blocks))
+
+
+def promote_item(digest: str, headline: str) -> str:
+    """*digest* with the item under *headline* at the top of its first numbered
+    section; unchanged when it is there already, or is not in that section."""
+    blocks = _split_blocks(digest)
+    start, end = _first_item_run(blocks)
+    for k, block in enumerate(blocks[start:end] if start >= 0 else []):
+        m = _BOLD_RE.search(block)
+        if k and m and m.group(1).strip() == headline.strip():
+            return _first(blocks, start, k)
+    return digest

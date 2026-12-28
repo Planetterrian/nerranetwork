@@ -776,6 +776,17 @@ class ContentTracker:
             "aired_schema": AIRED_SCHEMA,
             "episodes": [],
         }
+        #: True in a rehearsal: nothing is written back to the file.
+        self.read_only = False
+
+    def rehearse(self) -> None:
+        """Ready the loaded tracker for ``--rehearse``: today's record is set
+        aside and the file stays as it is. A rehearsal after the day's episode
+        used to get only the news that episode had left (Dec 28 2026: nine
+        articles on SpaceX Daily, which usually has 46)."""
+        today = datetime.date.today().isoformat()
+        self.data["episodes"] = [ep for ep in self.data["episodes"] if ep.get("date") != today]
+        self.read_only = True
 
     def load(self) -> None:
         """Load tracker from JSON file with shared lock."""
@@ -815,6 +826,8 @@ class ContentTracker:
         Uses ``fcntl.flock()`` to prevent concurrent writes from
         parallel show runs corrupting the tracker JSON.
         """
+        if self.read_only:
+            return
         self._prune_old_episodes()
         self.data["last_updated"] = datetime.date.today().isoformat()
         try:

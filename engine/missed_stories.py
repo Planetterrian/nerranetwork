@@ -50,6 +50,9 @@ MISSED_DEADLINE_S = 90.0
 FEWEST_STORIES = 8
 #: Also Today is a list to the ear beyond this many (``also_today.txt``).
 MOST_SHORT = 5
+#: The digest lints that ask for a missing story. The whole digest used to be
+#: drawn again for them; the second reader adds the story to the one there is.
+MENDS = ("broad_story_told", "thin_selection")
 
 
 @dataclass

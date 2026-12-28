@@ -362,6 +362,17 @@ class TestTheRetryKeepsTheLead:
             _LEAD_FIRST, _LEAD_MOVED, story, StoryTokens([]), window, arts) == [
                 "lead_story_moved", "hook_recurrence"]
 
+    def test_a_retry_that_lost_stories_is_refused(self):
+        from run_show import _retry_lead_regressions
+        more = "".join(f"\n{n}. **Story number {n}: Outlet {n}**\n   It has a fact.\n"
+                       f"   Source: [s](https://s.example/{n})\n" for n in range(3, 9))
+        full, shorter, thin = _LEAD_FIRST + more, _LEAD_FIRST + more[:more.index("\n7.")], _LEAD_FIRST
+
+        def lost(retry):
+            return _retry_lead_regressions(full, retry, self._story(), StoryTokens([]), None, [])
+        assert lost(shorter) == [], "six of eight: a retold story may fold into one"
+        assert lost(thin) == ["stories_lost"]
+
     def test_a_retold_hook_that_is_news_today_or_told_once_passes(self):
         from run_show import _retry_lead_regressions
         live = [{"title": "Chip factory opens in Ohio", "story_outlets": LIVE_MIN_OUTLETS}]

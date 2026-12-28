@@ -1384,6 +1384,8 @@ def run(args: argparse.Namespace) -> None:
                 content_tracker.save()
         except Exception as _mig_exc:  # noqa: BLE001 — dedup memory, never blocks
             logger.warning("Tracker aired migration failed (non-fatal): %s", _mig_exc)
+        if getattr(args, "rehearse", False):
+            content_tracker.rehearse()
 
         feed_dicts = [
             {
@@ -3443,33 +3445,6 @@ def run(args: argparse.Namespace) -> None:
                 x_thread, _hook_now = _shorten_hook(
                     x_thread, _hook_now, metrics, tracker=tracker)
                 _hook_too_long = len(_hook_now) > _HOOK_MAX
-        # Digest lints (Sep 23 2026, engine/digest_lint.py): the per-show
-        # structural checks the launch-cohort review asked for — WYNTK opens
-        # on the hook's story, a lead is never sourced only to X, a desk's
-        # Progress Watch is a result or an explicit none, and so on. A
-        # finding rides this same one-shot regeneration; metrics record
-        # every lint whether or not it fired.
-        _lint_findings: list = []
-        _lint_names = list(getattr(config, "digest_lints", []) or [])
-        _lint_ctx: dict = {"articles": articles}
-        # Dec 8 2026 (readout of content-followups-2026-10-17): the lint
-        # record of the digest that SHIPS. The post-retry lint used to be the
-        # last thing recorded even when the retry was REJECTED, so the
-        # per-lint counters and ``digest_lints_fired_after_retry`` described
-        # a digest nobody published (MIT Ep217/241/253 read "hook_supported
-        # still fired" while the original that shipped passed it).
-        _shipped_lints = None  # (lint names, lint metrics) or None
-        if _lint_names and not is_deep_dive:
-            from engine.digest_lint import run_digest_lints
-            _lint_ctx = _digest_lint_context(
-                config, articles, locals().get("template_vars") or {}, episode_num)
-            x_thread = _restore_item_sources(x_thread, articles, _lint_names, metrics)
-            _lint_findings, _lint_metrics = run_digest_lints(
-                x_thread, _lint_names, context=_lint_ctx)
-            for _lk, _lv in _lint_metrics.items():
-                metrics.record(_lk, _lv)
-            metrics.record("digest_lints_fired", [f.lint for f in _lint_findings])
-            _shipped_lints = ([f.lint for f in _lint_findings], dict(_lint_metrics))
         # Oct 13 2026: the hook led with a story the show had already told
         # on three recent days (Tesla Ep632 — Solar Roof, an August event,
         # hook + essay for a third of the episode) with the ALREADY-COVERED
@@ -3480,6 +3455,7 @@ def run(args: argparse.Namespace) -> None:
         # on Tesla's last 16 hooks: fires once (10-12); a story covered once
         # before (10-04/05/06) is a legitimate update and passes.
         _hook_recurrence = None
+        _hr_hook = ""
         if _recurrence_index is not None and not is_deep_dive:
             try:
                 from engine.digest_lint import hook_line as _hook_line_of
@@ -3511,6 +3487,43 @@ def run(args: argparse.Namespace) -> None:
                                int(_hr_match.get("times", 0)) if _hr_match else 0)
             except Exception as _hr_exc:  # noqa: BLE001 — never block a run
                 logger.warning("Hook recurrence check failed (non-fatal): %s", _hr_exc)
+        # Dec 28 2026: on such a show the opening line alone moves to another
+        # of the day's stories (engine/hook_fit.py, ``other_opening``). Drawing
+        # the whole digest again for it was SpaceX's commonest retry (14 of 31
+        # days), and what came back was shorter on 9 of the 12 it shipped.
+        if _hook_recurrence and _lead_tokens is not None:
+            x_thread, _other_hook = _open_on_another_story(
+                x_thread, _hr_hook, _hook_recurrence, _recurrence_index, articles,
+                _lead_story, _lead_tokens, metrics, tracker=tracker)
+            if _other_hook:
+                _hook_now, _hook_too_long, _hook_recurrence = _other_hook, False, None
+        # Digest lints (Sep 23 2026, engine/digest_lint.py): the per-show
+        # structural checks the launch-cohort review asked for — WYNTK opens
+        # on the hook's story, a lead is never sourced only to X, a desk's
+        # Progress Watch is a result or an explicit none, and so on. A
+        # finding rides this same one-shot regeneration; metrics record
+        # every lint whether or not it fired.
+        _lint_findings: list = []
+        _lint_names = list(getattr(config, "digest_lints", []) or [])
+        _lint_ctx: dict = {"articles": articles}
+        # Dec 8 2026 (readout of content-followups-2026-10-17): the lint
+        # record of the digest that SHIPS. The post-retry lint used to be the
+        # last thing recorded even when the retry was REJECTED, so the
+        # per-lint counters and ``digest_lints_fired_after_retry`` described
+        # a digest nobody published (MIT Ep217/241/253 read "hook_supported
+        # still fired" while the original that shipped passed it).
+        _shipped_lints = None  # (lint names, lint metrics) or None
+        if _lint_names and not is_deep_dive:
+            from engine.digest_lint import run_digest_lints
+            _lint_ctx = _digest_lint_context(
+                config, articles, locals().get("template_vars") or {}, episode_num)
+            x_thread = _restore_item_sources(x_thread, articles, _lint_names, metrics)
+            _lint_findings, _lint_metrics = run_digest_lints(
+                x_thread, _lint_names, context=_lint_ctx)
+            for _lk, _lv in _lint_metrics.items():
+                metrics.record(_lk, _lv)
+            metrics.record("digest_lints_fired", [f.lint for f in _lint_findings])
+            _shipped_lints = ([f.lint for f in _lint_findings], dict(_lint_metrics))
         if _hook_recurrence:
             # Rides the lint findings so the corrective regeneration names it
             # like any other structural defect.
@@ -3540,8 +3553,10 @@ def run(args: argparse.Namespace) -> None:
                 "story_cluster_retold", retold_cluster_note(_retold_clusters), {})]
         if (_val_factory or _hook_too_long or _lint_findings) and not is_deep_dive:
             _struct_defects: list = []
+            _mended = _mended_later(x_thread, config, _lead_story, _lead_tokens)
             for _lf in _lint_findings:
-                _struct_defects.append(_lf.note)
+                if _lf.lint not in _mended:
+                    _struct_defects.append(_lf.note)
             if not _hook_now:
                 _struct_defects.append("the **HOOK:** line is missing")
             elif _hook_too_long:
@@ -3779,6 +3794,7 @@ def run(args: argparse.Namespace) -> None:
                     f"{_names} still fired after the one-shot regeneration",
                 )
 
+        _judged = x_thread
         # Dec 8 2026: the deep dive keeps the story it re-tells; the body item
         # and its earlier telling in the script go (engine/deep_dive_claim.py,
         # opt-in ``deep_dive_claims_item``). The regeneration cleared the
@@ -3818,6 +3834,14 @@ def run(args: argparse.Namespace) -> None:
                 x_thread, config, metrics, articles=articles, tokens=_lead_tokens,
                 content_tracker=content_tracker, episode_date=today, tracker=tracker)
             _grok_lead_sources = _grok_lead_sources + _essay_pages
+        # The lints judged the digest before those steps; their record is of
+        # the one that ships.
+        if _shipped_lints is not None and x_thread != _judged:
+            from engine.digest_lint import run_digest_lints as _lint_again
+            _now_f, _now_m = _lint_again(x_thread, _lint_names, context=_lint_ctx)
+            for _lk, _lv in _now_m.items():
+                metrics.record(_lk, _lv)
+            metrics.record("digest_lints_shipped", [f.lint for f in _now_f])
 
         # Extract the daily hook (headline) from the digest
         hook = _extract_hook(x_thread)
@@ -8314,41 +8338,56 @@ def _digest_lint_context(config, articles, template_vars, episode_num) -> dict:
     return ctx
 
 
+def _told_before(recurrence_index, articles, lead_tokens):
+    """The test of an opening line: whether it tells a story the show told on
+    HOOK_RECURRENCE_MIN_DAYS or more recent days that fewer than
+    LIVE_MIN_OUTLETS outlets carry today."""
+    from engine.lead_story import hook_outlets_today
+    from engine.story_recurrence import LIVE_MIN_OUTLETS
+
+    def _told(line):
+        match = recurrence_index.hook_match(line) if line else None
+        return bool(match and int(match.get("times", 1)) >= HOOK_RECURRENCE_MIN_DAYS
+                    and hook_outlets_today(line, articles, lead_tokens) < LIVE_MIN_OUTLETS)
+    return _told
+
+
+#: Share of the first draft's stories a structural retry must still tell.
+RETRY_STORIES_KEPT = 0.75
+
+
 def _retry_lead_regressions(original, candidate, lead_story, lead_tokens,
                             recurrence_index, articles) -> list:
-    """What a structural retry did to the lead that the original did not
-    (Dec 28 2026, flagship depth review). Empty when the retry kept it.
+    """What a structural retry did to the day's stories that the original did
+    not (Dec 28 2026, flagship depth review). Empty when the retry kept them.
 
     ``lead_story_moved``: the original told the day's most-carried story at
     item 1 and the retry does not (``engine.lead_story.lead_kept``).
-    ``hook_recurrence``: the retry's hook leads with a story the show told on
-    HOOK_RECURRENCE_MIN_DAYS or more recent days that fewer than
-    LIVE_MIN_OUTLETS outlets carry today — the gate the original's hook
-    passed, which nothing re-ran on the retry. Pass ``recurrence_index=None``
-    when the original's hook failed that gate (the retry is then no worse).
+    ``stories_lost``: the retry tells fewer than RETRY_STORIES_KEPT of the
+    original's stories. A retold story folded into one passes.
+    ``hook_recurrence``: the retry's hook leads with a story the show told
+    before (:func:`_told_before`), the gate the original's hook passed, which
+    nothing re-ran on the retry. Pass ``recurrence_index=None`` when the
+    original's hook failed that gate (the retry is then no worse).
     Never raises: a check that fails keeps the retry, as before."""
+    from engine.digest_lint import hook_line, story_item_count
+    from engine.lead_story import lead_kept
+
+    def _hook_retold():
+        return (recurrence_index is not None and lead_tokens is not None
+                and _told_before(recurrence_index, articles, lead_tokens)(hook_line(candidate or "") or ""))
+
     found: list = []
-    try:
-        from engine.lead_story import lead_kept
-
-        if not lead_kept(original, candidate, lead_story, lead_tokens):
-            found.append("lead_story_moved")
-    except Exception as exc:  # noqa: BLE001 — never costs a run
-        logger.debug("Retry lead check skipped: %s", exc)
-    if recurrence_index is None or lead_tokens is None:
-        return found
-    try:
-        from engine.digest_lint import hook_line
-        from engine.lead_story import hook_outlets_today
-        from engine.story_recurrence import LIVE_MIN_OUTLETS
-
-        hook = hook_line(candidate or "") or ""
-        match = recurrence_index.hook_match(hook) if hook else None
-        if (match and int(match.get("times", 1)) >= HOOK_RECURRENCE_MIN_DAYS
-                and hook_outlets_today(hook, articles, lead_tokens) < LIVE_MIN_OUTLETS):
-            found.append("hook_recurrence")
-    except Exception as exc:  # noqa: BLE001 — never costs a run
-        logger.debug("Retry hook recurrence check skipped: %s", exc)
+    for name, broken in (
+            ("lead_story_moved", lambda: not lead_kept(original, candidate, lead_story, lead_tokens)),
+            ("stories_lost", lambda: (story_item_count(candidate)
+                                      < RETRY_STORIES_KEPT * story_item_count(original))),
+            ("hook_recurrence", _hook_retold)):
+        try:
+            if broken():
+                found.append(name)
+        except Exception as exc:  # noqa: BLE001 — never costs a run
+            logger.debug("Retry check %s skipped: %s", name, exc)
     return found
 
 
@@ -8514,6 +8553,35 @@ def _shorten_hook(x_thread, hook, metrics, *, tracker=None):
     return (new, line) if done else (x_thread, hook)
 
 
+def _open_on_another_story(x_thread, hook, match, recurrence_index, articles, lead_story,
+                           lead_tokens, metrics, *, tracker=None):
+    """``(digest, line)`` with the episode opening on another of its stories
+    (engine/hook_fit.py, ``other_opening``) when *hook* tells one the show has
+    told before (*match*), or ``(x_thread, "")`` when no usable line comes or
+    the script already opens on the old one. Never raises."""
+    line = ""
+    try:
+        from engine import hook_fit
+        from engine.generator import peek_combined_script
+        from engine.lead_story import measure_lead_item
+
+        if peek_combined_script() is None:
+            lead = measure_lead_item(x_thread, lead_story, lead_tokens).get("lead_told_at", 0)
+            done = _call_with_deadline(lambda: hook_fit.other_opening(
+                x_thread, hook, told=_told_before(recurrence_index, articles, lead_tokens),
+                times=int(match["times"]), lead=lead, tracker=tracker,
+                budget_left_s=_pipeline_budget_remaining()), 120)
+            if done and _extract_hook(done[0]) == done[1]:
+                x_thread, line = done
+    except Exception as exc:  # noqa: BLE001 — the digest is sent back, as before
+        logger.warning("Other opening failed (non-fatal): %s", exc)
+    # Consumer: the register entry opening-line-alone-2026-12-28.
+    metrics.record("digest_hook_moved", int(bool(line)))
+    logger.info("Hook on a story told on %s recent days %s (%s)", match["times"],
+                f"moves to another: {line}" if line else "has no other line", hook)
+    return x_thread, line
+
+
 def _story_askers(metrics, tracker, seconds, step):
     """The researcher's, the writer's and the checker's calls of one step
     (engine/lead_writer.py), by the names ``rewrite_item`` takes them. Together
@@ -8553,6 +8621,19 @@ def _why_not_rewritten(seconds):
     return ""
 
 
+def _mended_later(x_thread, config, lead_story, lead_tokens) -> tuple:
+    """The digest lints the second reader mends below (engine/missed_stories.py),
+    for which the whole digest is not drawn again. None on a day whose
+    most-carried story is the one missing: that is the lead, not an addition."""
+    if not getattr(config, "missed_stories", 0) or lead_tokens is None:
+        return ()
+    from engine.lead_story import measure_lead_item
+    from engine.missed_stories import MENDS, MISSED_DEADLINE_S
+    if not measure_lead_item(x_thread, lead_story, lead_tokens).get("lead_told_at", 1):
+        return ()
+    return () if _why_not_rewritten(MISSED_DEADLINE_S) else MENDS
+
+
 def _add_missed_stories(x_thread, config, metrics, *, articles, tokens, content_tracker,
                         episode_date, tracker=None):
     """The stories of the day the digest left out, up to ``missed_stories`` of
@@ -8582,7 +8663,7 @@ def _add_missed_stories(x_thread, config, metrics, *, articles, tokens, content_
     # Consumer: the register entry missed-stories-2026-12-28.
     for key, value in done.metrics.items():
         metrics.record(key, value)
-    for line in ms.report_lines(done):
+    for line in ms.report_lines(done) or ["none named"]:
         logger.info("Missed stories: %s", line)
     return done.digest
 
@@ -8742,10 +8823,6 @@ def _write_essay(x_thread, config, metrics, *, articles, tokens, content_tracker
         return x_thread, []
     claims_mod.restore_stashed_claims(lw.merge_ledger(
         claims_mod.peek_stashed_claims(), result.old_text, result.new_text, result.entries))
-    from engine.digest_lint import deep_dive_item_containment
-    nearest = deep_dive_item_containment(result.digest)
-    if nearest is not None:  # the lints measured the essay the digest wrote
-        metrics.record("deep_dive_contains_body_item", nearest.share)
     return result.digest, result.pages
 
 

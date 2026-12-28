@@ -263,6 +263,34 @@ class TestTheRun:
         assert calls == sorted(calls)
         assert 'if getattr(config, "missed_stories", 0) and not is_deep_dive:' in source
 
+    def test_a_missing_story_no_longer_sends_the_digest_back(self, run, monkeypatch):
+        """Its lints ask for what this step does; drawing the whole digest
+        again for it lost other stories."""
+        import run_show
+        from engine import generator
+        from engine.digest_lint import LINTS
+        from engine.lead_story import LeadStory
+        assert set(ms.MENDS) <= set(LINTS)
+        lead = LeadStory(seed=0, outlets=5, member_articles=[ARTICLES[0]])
+        gone = LeadStory(seed=0, outlets=5, member_articles=[
+            {"title": "Comet Arrives Over Patagonia Tonight", "url": "https://far.example/comet"}])
+
+        def mended(config=self._Config(), lead_story=None, tokens=StoryTokens()):
+            return run_show._mended_later(DIGEST, config, lead_story, tokens)
+        assert mended() == mended(lead_story=lead) == ms.MENDS
+        assert mended(lead_story=gone) == (), "the day's lead is missing: that is no addition"
+        assert mended(tokens=None) == () and mended(config=object()) == ()
+        monkeypatch.setattr(generator, "peek_combined_script", lambda: "a script")
+        assert mended() == (), "nothing can be added, so the digest goes back"
+
+    def test_the_lints_on_record_are_the_shipped_digests(self):
+        source = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        again = source.index("_now_f, _now_m = _lint_again(")
+        assert source.index("_judged = x_thread\n") < source.index("x_thread = _add_missed_stories(")
+        assert source.index("x_thread, _essay_pages = _write_essay(") < again
+        assert again < source.index("# Extract the daily hook (headline) from the digest")
+        assert 'metrics.record("digest_lints_shipped", [f.lint for f in _now_f])' in source[again:again + 400]
+
     def test_only_shows_whose_items_are_written_from_their_pages_opt_in(self):
         """A story added here is one sentence until the item writer tells it."""
         shows = {p.stem: load_config(p) for p in sorted((ROOT / "shows").glob("*.yaml"))

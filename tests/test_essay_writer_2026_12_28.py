@@ -428,12 +428,6 @@ class TestTheRun:
         assert digest == DIGEST and pages == [] and stash["claims"] == before
         assert metrics["essay_writer_reason"] == reason
 
-    def test_the_share_on_record_is_the_new_essays(self, run):
-        """How much of an item the essay tells again (``digest_lint``) was
-        measured on the essay the digest wrote."""
-        _digest, _pages, metrics = run[0]()
-        assert metrics["deep_dive_contains_body_item"] < 0.5
-
     @pytest.mark.parametrize("show", ["spacex", "tesla"])
     def test_a_show_that_opts_in_sends_no_digest_back_for_its_essay(self, show):
         from engine.config import load_config

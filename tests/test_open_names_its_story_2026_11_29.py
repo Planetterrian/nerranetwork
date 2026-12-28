@@ -161,15 +161,15 @@ class TestPriceMoves:
 
 class TestNaturalLength:
     @pytest.mark.parametrize("slug,floor", [
-        ("spacex", 640), ("tesla", 1000),
+        # Dec 28 2026: under every first draft of the month (506, 731), where
+        # the items are written later from the pages behind them.
+        ("spacex", 500), ("tesla", 700),
         ("first_principles", 700), ("unintended_consequences", 770),
     ])
     def test_the_floor_is_a_thin_day_tripwire(self, slug, floor):
-        show = yaml.safe_load(_read(f"shows/{slug}.yaml"))
-        assert show["llm"]["min_digest_words"] == floor
-        # Dec 28 2026: off where the pages behind the items write them and a
-        # second reader adds the stories a thin digest lacks.
-        assert show["llm"]["digest_expand_below_target"] is not bool(show.get("missed_stories"))
+        llm = yaml.safe_load(_read(f"shows/{slug}.yaml"))["llm"]
+        assert llm["min_digest_words"] == floor
+        assert llm["digest_expand_below_target"] is True
 
     # Dec 9 2026: moved on their own (Patrick's every-day-publishing call).
     @pytest.mark.parametrize("slug,skip", [("first_principles", 720),

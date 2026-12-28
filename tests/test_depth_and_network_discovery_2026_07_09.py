@@ -24,10 +24,11 @@ _DAY = dt.date(2026, 7, 9)
 
 _DEPTH_PILOTS = {
     # Nov 29 2026: tesla and spacex floors became thin-day tripwires
-    # (tests/test_open_names_its_story_2026_11_29.py, natural-length).
-    "tesla": 1000,
+    # (tests/test_open_names_its_story_2026_11_29.py, natural-length), and on
+    # Dec 28 lower ones: their items are written later, from their own pages.
+    "tesla": 700,
     "fascinating_frontiers": 1400,
-    "spacex": 640,
+    "spacex": 500,
     "models_agents": 1300,
 }
 
@@ -39,11 +40,7 @@ class TestDigestExpandPilots:
             (SHOWS / f"{slug}.yaml").read_text(encoding="utf-8")
         ) or {}
         llm = data.get("llm") or {}
-        # Dec 28 2026: where the items are written from their own pages
-        # (engine/item_writer.py), lengthening them in the digest call takes
-        # them out of its reach, and a second reader adds the missing stories.
-        written_later = bool(data.get("item_writer") and data.get("missed_stories"))
-        assert llm.get("digest_expand_below_target") is not written_later, slug
+        assert llm.get("digest_expand_below_target") is True, slug
         assert llm.get("min_digest_words") == floor, slug
 
     @pytest.mark.parametrize("slug", list(_DEPTH_PILOTS))

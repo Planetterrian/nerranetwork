@@ -57,3 +57,8 @@ jobs:
         env:
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
         run: python scripts/lead_bench.py --hooks 30
+      - name: Open past episodes on another story
+        if: ${{ !inputs.days }}
+        env:
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+        run: python scripts/lead_bench.py --other 24

@@ -20,6 +20,7 @@ item; the counts only say where to look.
     python scripts/lead_bench.py --items                       # the other stories
     python scripts/lead_bench.py --exam                        # what the checker catches
     python scripts/lead_bench.py --hooks 30                    # over-long opening lines
+    python scripts/lead_bench.py --other 24                    # a line on another story
 
 ``--items`` runs ``engine/item_writer.py`` on eleven days instead
 (``tests/fixtures/item_bench_2026_12.json``): every short item with its
@@ -30,6 +31,8 @@ faults through is no use, one that refuses good sentences does harm.
 ``--hooks`` tries ``engine/hook_fit.py``: the latest digests of the two
 shows whose opening line is over the spoken ceiling, each with the shorter
 versions the call wrote, what is wrong with each and the one a run would use.
+``--other`` takes their latest digests as if each opened on a story told
+before, and prints the lines on other stories in the same way.
 
 A writer is ``model`` or ``model:effort``; ``researcher/writer`` names both,
 and ``+notes`` at the end shows the writer the notes and none of the articles.
@@ -309,25 +312,25 @@ def exam_report(spec: str) -> str:
             + f" | {_spent(spent)}\n" + "\n".join(out))
 
 
-def long_hooks(count: int) -> List[Path]:
-    """The latest *count* digests of the two shows with a hook over the ceiling."""
+def digests(count: int, *, over: int = 0) -> List[Path]:
+    """The latest *count* digests of the two shows with a hook over *over*
+    characters."""
     from engine.digest_lint import hook_line
-    from engine.titles import SPOKEN_HOOK_MAX_CHARS
 
     found = [p for tracker in TRACKERS.values() for p in (ROOT / tracker).parent.glob("*_Ep*.md")
-             if len(hook_line(p.read_text(encoding="utf-8"))) > SPOKEN_HOOK_MAX_CHARS]
+             if len(hook_line(p.read_text(encoding="utf-8"))) > over]
     return sorted(found, key=lambda p: p.stem.rsplit("_", 1)[-1], reverse=True)[:count]
 
 
-def hook_report(path: Path) -> str:
-    from engine import hook_fit
-    from engine.digest_lint import hook_line
-    from engine.generator import _call_grok
+def long_hooks(count: int) -> List[Path]:
+    from engine.titles import SPOKEN_HOOK_MAX_CHARS
 
-    digest = path.read_text(encoding="utf-8")
-    hook, story = hook_line(digest), hook_fit.lead_story_text(digest)
-    out = [f"\n=== {path.stem} | {len(hook)} characters: {hook}"]
-    kept: List[str] = []
+    return digests(count, over=SPOKEN_HOOK_MAX_CHARS)
+
+
+def _keeping(out: List[str], kept: List[str]) -> Callable:
+    """The run's call, which adds its seconds to *out* and its answer to *kept*."""
+    from engine.generator import _call_grok
 
     def _call(prompt: str, **kwargs):
         with CALLS_AT_ONCE:
@@ -337,11 +340,53 @@ def hook_report(path: Path) -> str:
         kept.append(text)
         return text, meta
 
-    line = hook_fit.shorter_hook(digest, hook, call=_call)
+    return _call
+
+
+def hook_report(path: Path) -> str:
+    from engine import hook_fit
+    from engine.digest_lint import hook_line
+
+    digest = path.read_text(encoding="utf-8")
+    hook, story = hook_line(digest), hook_fit.lead_story_text(digest)
+    out = [f"\n=== {path.stem} | {len(hook)} characters: {hook}"]
+    kept: List[str] = []
+    line = hook_fit.shorter_hook(digest, hook, call=_keeping(out, kept))
     for text in kept:
         out += [f"    {len(ln)}: {ln}" + (f"  REFUSED: {why}" if why else "")
                 for ln, why in hook_fit.read_answer(text, hook, story)]
     out.append(f"--- used ({len(line)}): {line}" if line else "--- NONE USABLE")
+    return "\n".join(out)
+
+
+def other_report(path: Path) -> str:
+    from engine import hook_fit
+    from engine.digest_lint import hook_line
+    from engine.lead_story import MIN_SHARED
+    from engine.story_recurrence import RecurrenceIndex
+
+    digest = path.read_text(encoding="utf-8")
+    hook, day = hook_line(digest), path.stem.rsplit("_", 1)[-1]
+    show = next(s for s, tracker in TRACKERS.items() if (ROOT / tracker).parent == path.parent)
+    date = f"{day[:4]}-{day[4:6]}-{day[6:]}"
+    episodes = json.loads((ROOT / TRACKERS[show]).read_text(encoding="utf-8")).get("episodes", [])
+    index = RecurrenceIndex([e for e in episodes if str(e.get("date") or "") < date])
+    tokens = StoryTokens(window_headlines(show, date))
+    old = tokens.tokens(hook)
+
+    def _told(line: str) -> bool:
+        return (len(old & tokens.tokens(line)) >= MIN_SHARED
+                or int((index.hook_match(line) or {}).get("times", 0)) > 1)
+
+    items = hook_fit.other_stories(digest, _told)
+    out = [f"\n=== {path.stem} | {len(items)} other stories | not to open on: {hook}"]
+    kept: List[str] = []
+    done = hook_fit.other_opening(digest, hook, told=_told, times=3, call=_keeping(out, kept))
+    for text in kept:
+        out += [f"    {len(line)}: {line}" + (f"  REFUSED: {why}" if why else "") + f"  [{item.headline}]"
+                for line, item, why in hook_fit.read_choices(text, items, _told)]
+    out.append(f"--- used ({len(done[1])}): {done[1]}\n    item 1 now: "
+               f"{hook_fit.find_lead_item(done[0]).headline}" if done else "--- NONE USABLE")
     return "\n".join(out)
 
 
@@ -354,6 +399,8 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=16, help="days at one time")
     ap.add_argument("--hooks", type=int, default=0,
                     help="shorten this many past over-long hooks instead")
+    ap.add_argument("--other", type=int, default=0,
+                    help="open this many past digests on another of their stories instead")
     ap.add_argument("--items", action="store_true",
                     help="write the short items of past days again instead")
     ap.add_argument("--exam", action="store_true",
@@ -362,9 +409,10 @@ def main() -> int:
                     help="who sits the exam: model or model:effort, comma separated")
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, stream=sys.stdout)
-    if args.hooks:
+    if args.hooks or args.other:
         with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
-            for text in pool.map(hook_report, long_hooks(args.hooks)):
+            for text in (pool.map(hook_report, long_hooks(args.hooks)) if args.hooks
+                         else pool.map(other_report, digests(args.other))):
                 print(text, flush=True)
         return 0
     if args.exam:
