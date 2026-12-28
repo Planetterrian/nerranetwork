@@ -55,7 +55,7 @@
 
 import { countSignup, countsKv } from "./landings";
 import { corsHeaders, jsonResponse } from "./cors";
-import { DAILY_OFF_TAG, isEmailShowTag, MEMBER_TAG } from "./email";
+import { DAILY_OFF_TAG, GALLERY_TAG as SUBSCRIBER_TAG, isEmailShowTag, MEMBER_TAG } from "./email";
 import { signJwt, verifyJwt } from "./jwt";
 import { buildMagicLinkEmail } from "./magic-email";
 import { noteAnswer } from "./refusals";
@@ -73,7 +73,6 @@ import type {
 // Tunables
 // ---------------------------------------------------------------------------
 
-const SUBSCRIBER_TAG = "gallery-subscriber";
 const COOKIE_NAME = "nn_gallery";
 
 // ---------------------------------------------------------------------------
@@ -259,9 +258,10 @@ export function resolveSubscribeTags(
  * `account` asks for a free account and nothing else: a new address starts
  * with the email off, and one already on the list keeps the choice it made.
  * A sign-up that asks for Nerra Daily takes an earlier "never" back. The
- * Russian lists, and the Soft Personal form without its newsletter box, say
- * nothing about it. Canada's anti-spam rules want this question asked apart
- * from the account itself (CRTC 2012-548, paragraph 16).
+ * Russian lists ask for their own email and say nothing about this one; the
+ * Soft Personal form without its newsletter box asks for none. Canada's
+ * anti-spam rules want this question asked apart from the account itself
+ * (CRTC 2012-548, paragraph 16).
  */
 export function dailyEmailRules(
   list: string,
@@ -272,8 +272,10 @@ export function dailyEmailRules(
   if (list === "account" && !asksForShows && !opts?.networkNewsletter) {
     return { onCreate: [DAILY_OFF_TAG] };
   }
-  const asks = asksForShows || tags.includes(MEMBER_TAG) || tags.includes(SUBSCRIBER_TAG);
-  return asks ? { drop: [DAILY_OFF_TAG] } : undefined;
+  if (asksForShows || tags.includes(MEMBER_TAG) || tags.includes(SUBSCRIBER_TAG)) {
+    return { drop: [DAILY_OFF_TAG], wantsEmail: true };
+  }
+  return list.startsWith("ru-") ? { wantsEmail: true } : undefined;
 }
 
 /** The seven first-touch fields (Planetterrian attribution convention v1,
@@ -498,6 +500,34 @@ export async function sendWelcomeEmail(
   return outcome;
 }
 
+/** A confirmation link is sent again at most once a day, so a form cannot
+ *  be used to fill somebody's inbox. */
+const CONFIRM_AGAIN_SECONDS = 24 * 60 * 60;
+
+/** What the form tells an address on file that gets no email (Dec 28 2026).
+ *  "confirm": a link is in its inbox and opening it starts the email.
+ *  "stopped": we cannot send to it. Until then both read "You're on the
+ *  list", and nothing ever came. */
+async function askedToConfirm(
+  env: Env,
+  deps: HandlerDeps,
+  email: string,
+  standing: "confirm" | "unconfirmed" | "stopped" | undefined,
+): Promise<"confirm" | "stopped" | undefined> {
+  if (!standing || standing === "stopped") return standing;
+  const again = standing === "unconfirmed";
+  try {
+    const kv = env.RATE_LIMIT_KV;
+    const key = `confirm:${await sha256Hex(email)}`;
+    if (again && (!kv || (await kv.get(key)))) return "confirm";
+    await kv?.put(key, new Date().toISOString(), { expirationTtl: CONFIRM_AGAIN_SECONDS });
+    if (again) await deps.buttondown.remindToConfirm?.(env.BUTTONDOWN_API_KEY, email);
+  } catch (e) {
+    console.warn("subscribe: no reminder to confirm:", (e as Error).message);
+  }
+  return "confirm";
+}
+
 export async function handleSubscribe(
   request: Request,
   env: Env,
@@ -572,6 +602,7 @@ export async function handleSubscribe(
                  result.status, result.detail ?? "");
     return jsonResponse(request, 502, { ok: false, error: "subscribe failed" });
   }
+  const standing = await askedToConfirm(env, deps, email, result.standing);
 
   // N-PR0: exactly one structured success line for Workers Observability
   // dashboards (Soft Personal / funnel counts). `already` lets dashboards
@@ -586,6 +617,8 @@ export async function handleSubscribe(
     first_touch_campaign: firstTouch.first_touch_campaign ?? null,
     ts: new Date().toISOString(),
     already: result.alreadySubscribed === true,
+    // Set when the address gets no email yet: "confirm" or "stopped".
+    standing: standing ?? null,
   }));
 
   // Durable daily counter (PII-free): only brand-new subscribes
@@ -643,7 +676,7 @@ export async function handleSubscribe(
   return jsonResponse(
     request,
     200,
-    { ok: true, alreadySubscribed: result.alreadySubscribed },
+    { ok: true, alreadySubscribed: result.alreadySubscribed, ...(standing ? { standing } : {}) },
     { "Set-Cookie": cookieFor(token, SUBSCRIBER_TTL_SECONDS) },
   );
 }

@@ -1351,15 +1351,22 @@ export async function handleEmailPrefs(request: Request, env: Env): Promise<Resp
     }
   }
   if (isEmailFrequency(body?.frequency)) change.frequency = body.frequency;
+  // Dec 28 2026: a member who had unsubscribed could not come back. My Nerra
+  // sent them to the sign-up form, and the form changed nothing. Only a caller
+  // that says `subscribe` starts the email: the app sends a frequency with
+  // every save and tells its reader that saving does not.
+  change.subscribe = body?.subscribe === true && change.frequency !== "off";
   const tags = await applyEmailChange(env, sess.email, change);
-  if (!tags) {
+  const state = await readEmailState(env, sess.email);
+  // An address that gets no email and asks for none has nothing to save.
+  const nothingToDo = change.frequency === "off" && state !== null && !state.subscribed;
+  if (!tags && !nothingToDo) {
     return jsonResponse(request, 502, {
       ok: false,
       error: "not saved",
       message: "Your email settings could not be saved. Try again in a minute.",
     });
   }
-  const state = await readEmailState(env, sess.email);
   return jsonResponse(request, 200, { ok: true, email: state });
 }
 

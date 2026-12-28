@@ -94,6 +94,9 @@ export interface TagRules {
   onCreate?: string[];
   /** Taken off an address that is already on the list. */
   drop?: string[];
+  /** This sign-up asks for an email, so an address that unsubscribed is
+   *  asked to confirm that it wants one again (buttondown.ts askBack). */
+  wantsEmail?: boolean;
 }
 
 export interface ButtondownClient {
@@ -114,7 +117,11 @@ export interface ButtondownClient {
     /** Redacted upstream body for the Worker log only (see
      *  buttondown.ts SubscribeResult) — never returned to the client. */
     detail?: string;
+    /** Why an address on file gets no email (buttondown.ts Standing). */
+    standing?: "confirm" | "unconfirmed" | "stopped";
   }>;
+  /** Sends the confirmation link again. Optional: only the live client has it. */
+  remindToConfirm?(apiKey: string, email: string): Promise<boolean>;
   isSubscribed(
     apiKey: string,
     email: string,

@@ -44,9 +44,9 @@ function fakeButtondown(tags: string[], type = "regular") {
   const state = { tags: [...tags], patches: [] as string[][] };
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
     if (!init || !init.method || init.method === "GET") {
-      return new Response(JSON.stringify({ results: [
+      return new Response(JSON.stringify(
         { id: "sub_1", email_address: "fan@example.com", tags: state.tags, type },
-      ] }), { status: 200 });
+      ), { status: 200 });
     }
     if (init.method === "PATCH") {
       const body = JSON.parse(String(init.body));

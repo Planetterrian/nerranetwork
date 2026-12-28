@@ -74,9 +74,9 @@ describe("subscribe()", () => {
         return new Response("subscriber already exists", { status: 400 });
       }
       if (init?.method === "PATCH") return new Response("{}", { status: 200 });
-      return new Response(JSON.stringify({
-        results: [{ id: "sub_1", tags: ["Tesla Shorts Time"] }],
-      }), { status: 200 });
+      return new Response(JSON.stringify(
+        { id: "sub_1", email_address: "alice@example.com", tags: ["Tesla Shorts Time"] },
+      ), { status: 200 });
     });
 
     const result = await subscribe("abc", "alice@example.com",
@@ -102,9 +102,9 @@ describe("subscribe()", () => {
       if (init?.method === "POST") {
         return new Response("already present", { status: 400 });
       }
-      return new Response(JSON.stringify({
-        results: [{ id: "sub_1", tags: ["Nerra-Member"] }],
-      }), { status: 200 });
+      return new Response(JSON.stringify(
+        { id: "sub_1", email_address: "alice@example.com", tags: ["Nerra-Member"] },
+      ), { status: 200 });
     });
     const result = await subscribe("abc", "alice@example.com", "nerra-member");
     expect(result.tagsMerged).toEqual([]);      // nothing to add
@@ -151,25 +151,29 @@ describe("subscribe()", () => {
 
 
 describe("isSubscribed()", () => {
-  it("returns exists:true when results include the email case-insensitively", async () => {
-    mockFetch(async () =>
-      new Response(JSON.stringify({
-        count: 1,
-        results: [{ email_address: "Alice@Example.com" }],
-      }), { status: 200 }),
+  it("asks for that one address, whatever case it was saved in", async () => {
+    const spy = mockFetch(async () =>
+      new Response(JSON.stringify({ email_address: "Alice+x@Example.com" }), { status: 200 }),
     );
-    const result = await isSubscribed("abc", "alice@example.com");
+    const result = await isSubscribed("abc", "alice+x@example.com");
     expect(result.ok).toBe(true);
     expect(result.exists).toBe(true);
+    expect(spy.mock.calls[0][0]).toBe(
+      "https://api.buttondown.email/v1/subscribers/alice%2Bx%40example.com");
   });
 
-  it("returns exists:false when results don't include the email", async () => {
-    mockFetch(async () =>
-      new Response(JSON.stringify({ count: 0, results: [] }), { status: 200 }),
-    );
+  it("returns exists:false for an address nobody has", async () => {
+    mockFetch(async () => new Response("{}", { status: 404 }));
     const result = await isSubscribed("abc", "alice@example.com");
     expect(result.ok).toBe(true);
     expect(result.exists).toBe(false);
+  });
+
+  it("never takes somebody else's record for the one it asked for", async () => {
+    mockFetch(async () =>
+      new Response(JSON.stringify({ id: "sub_9", email_address: "bob@example.com" }), { status: 200 }));
+    const result = await isSubscribed("abc", "alice@example.com");
+    expect(result).toMatchObject({ ok: false, exists: false, error: "BUTTONDOWN_BAD_ANSWER" });
   });
 
   it("surfaces HTTP errors", async () => {

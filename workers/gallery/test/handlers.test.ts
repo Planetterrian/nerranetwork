@@ -216,7 +216,7 @@ describe("POST /api/subscribe", () => {
     expect(resp.status).toBe(200);
     expect(deps.buttondown.subscribe).toHaveBeenCalledWith(
       "fake-bd", "boris@example.com", ["ru-spacex", "src-youtube-ru"],
-      undefined, undefined,
+      undefined, { wantsEmail: true },
     );
   });
 
@@ -233,7 +233,7 @@ describe("POST /api/subscribe", () => {
     // this endpoint sent before subscribe lists existed.
     expect(deps.buttondown.subscribe).toHaveBeenCalledWith(
       "fake-bd", "alice@example.com", ["gallery-subscriber"],
-      undefined, { drop: ["nerra-daily-off"] },
+      undefined, { drop: ["nerra-daily-off"], wantsEmail: true },
     );
     const setCookie = resp.headers.get("Set-Cookie");
     expect(setCookie).toMatch(/^nn_gallery=/);
@@ -340,7 +340,7 @@ describe("POST /api/subscribe", () => {
       ["personal-interest", "src-nerranetwork",
        "SpaceX Daily", "nerra-member"],
       { first_name: "Pat" },
-      { drop: ["nerra-daily-off"] },
+      { drop: ["nerra-daily-off"], wantsEmail: true },
     );
   });
 
@@ -418,7 +418,7 @@ describe("POST /api/subscribe subscribe_ok log (N-PR0)", () => {
     expect(lines[0]).not.toMatch(/@/);
     expect(lines[0]).not.toContain("first_name");
     expect(Object.keys(payload).sort()).toEqual(
-      ["already", "event", "first_touch_campaign", "list", "source", "ts"],
+      ["already", "event", "first_touch_campaign", "list", "source", "standing", "ts"],
     );
   });
 
@@ -470,7 +470,7 @@ describe("POST /api/subscribe subscribe_ok log (N-PR0)", () => {
     expect(resp.status).toBe(200);
     expect(deps.buttondown.subscribe).toHaveBeenCalledWith(
       "fake-bd", "allowlist@example.com", ["gallery-subscriber"], undefined,
-      { drop: ["nerra-daily-off"] },
+      { drop: ["nerra-daily-off"], wantsEmail: true },
     );
     const lines = subscribeOkLines(logSpy);
     expect(lines).toHaveLength(1);
