@@ -390,16 +390,15 @@ def _fallback_shots(story: str, n: int) -> List[str]:
     return [f"{base}, {_SHOT_FRAMINGS[k % len(_SHOT_FRAMINGS)]}" for k in range(n)]
 
 
-def _in_place(raw, n: int) -> List[str]:
-    """*raw*'s scenes on their own places, ``""`` where one is missing, breaks
-    a rule or repeats an earlier one: every picture belongs to the words it is
-    shown over, so none may move up."""
+def _in_place(raw: Sequence[Optional[str]]) -> List[str]:
+    """One story's scenes on their own places, ``""`` where one is missing,
+    breaks a rule or repeats an earlier one: every picture belongs to the words
+    it is shown over, so none may move up."""
     from engine.picture_people import anonymise
     from engine.scene_briefs import _brief_ok, _clean_brief, dedupe_brief_indices
 
-    shots = [anonymise(_clean_brief(x)) if isinstance(x, str) else ""
-             for x in (raw if isinstance(raw, list) else [])[:n]]
-    shots = [t if _brief_ok(t) else "" for t in shots] + [""] * (n - len(shots))
+    shots = [anonymise(_clean_brief(x)) if x else "" for x in raw]
+    shots = [t if _brief_ok(t) else "" for t in shots]
     kept = set(dedupe_brief_indices(shots))
     return [t if i in kept else "" for i, t in enumerate(shots)]
 
@@ -432,6 +431,38 @@ def _parse_nested(text: str) -> Optional[list]:
     except json.JSONDecodeError:
         return None
     return data if isinstance(data, list) else None
+
+
+#: ``"3.2": "…"``: the second picture of the third story, as asked for.
+_NUMBERED_RE = re.compile(r'"(\d+)\.(\d+)\.?"\s*:\s*"((?:[^"\\]|\\.)*)"')
+
+
+def _by_number(text: str, counts: Sequence[int]) -> Dict[Tuple[int, int], str]:
+    """``{(story, picture): scene}`` of a model's answer, both from 0. Asked for
+    under their numbers, so that a scene left out moves none of the others; an
+    answer in lists is still read by position."""
+    import json
+
+    out: Dict[Tuple[int, int], str] = {}
+    for story, picture, raw in _NUMBERED_RE.findall(text or ""):
+        try:
+            scene = json.loads(f'"{raw}"', strict=False)
+        except json.JSONDecodeError:
+            scene = raw
+        out[(int(story) - 1, int(picture) - 1)] = scene
+    if not out:
+        data = _parse_nested(text) or []
+        if len(data) == sum(counts) and all(isinstance(x, str) for x in data):
+            flat = iter(data)
+            data = [[next(flat) for _k in range(n)] for n in counts]
+        out = {(i, k): scene for i, scenes in enumerate(data) if isinstance(scenes, list)
+               for k, scene in enumerate(scenes) if isinstance(scene, str)}
+    return {(i, k): scene for (i, k), scene in out.items()
+            if 0 <= i < len(counts) and 0 <= k < counts[i]}
+
+
+def _numbers(places: Sequence[Tuple[int, int]]) -> str:
+    return ", ".join(f"{i + 1}.{k + 1}" for i, k in places)
 
 
 def _told_in_pictures(stories: Sequence[Tuple[str, int]],
@@ -469,16 +500,23 @@ def _told_in_pictures(stories: Sequence[Tuple[str, int]],
 
 def _several_shots(stories: Sequence[Tuple[str, int]]) -> str:
     """The editor's brief when only the stories are known."""
-    numbered = "\n".join(f"{i + 1}. ({n} shots) {s}" for i, (s, n) in enumerate(stories))
+    numbered = "\n".join(
+        f"{i + 1}. {s}\n   pictures {_numbers([(i, k) for k in range(n)])}"
+        for i, (s, n) in enumerate(stories))
     return (
         "Each story below is told on screen for a while, so it needs several "
-        "DIFFERENT pictures, the number given in brackets:\n\n" + numbered + "\n\n"
+        "DIFFERENT pictures, numbered under it:\n\n" + numbered + "\n\n"
         "Every picture must be recognisably about its own story and no other. "
         "Across one story's pictures, change the subject (the place, the machine "
         "or object, the people at work, a telling detail) and the distance "
         "(wide, medium, close), and give each a setting, a light and a camera "
         "angle. Each picture is one literal, photographable scene of 6-32 words. "
     )
+
+
+#: Up to this many missing scenes are the neighbours' from another place; more
+#: than that are asked for once more.
+_BORROWED_AT_MOST = 2
 
 
 def generate_shot_briefs(
@@ -495,14 +533,16 @@ def generate_shot_briefs(
 ) -> Tuple[List[List[str]], bool]:
     """``(briefs per story, model_written)``: ``n`` distinct shots of each story.
 
-    One Grok text call for the whole episode. *passages* holds, story by
-    story, what is said over each of its pictures, and each is written from
-    its own words; without them a story's shots differ in subject and distance
-    and stay on that story. *one_story* is the line of an episode whose
-    stories are all parts of one. A story written one shot short gets one of
-    its own scenes from another place; a story the model misses (or a failed
-    call) gets the deterministic brief at different framings, so the shape of
-    the output always equals the input. Never raises.
+    One Grok text call for the whole episode, and one more when it left scenes
+    out: Fascinating Frontiers Ep294 (Dec 28 2026 rehearsal) got ten scenes for
+    its 22 places, and the ten were thrown away with the rest. *passages* holds,
+    story by story, what is said over each of its pictures, and each is written
+    from its own words; without them a story's shots differ in subject and
+    distance and stay on that story. *one_story* is the line of an episode whose
+    stories are all parts of one. A place still empty gets one of its story's
+    own scenes from another place; a story with none (or a failed call) gets the
+    deterministic brief at different framings, so the shape of the output always
+    equals the input. Never raises.
     """
     from engine.picture_people import RULE as _NO_REAL_PEOPLE
     from engine.scene_briefs import BY_ITS_LOOKS
@@ -529,35 +569,49 @@ def generate_shot_briefs(
         "writing or signage in any scene; nobody hurt or dead; "
         f"{_NO_REAL_PEOPLE}; {BY_ITS_LOOKS}; never invent facts beyond "
         f"{'the narration' if told else 'the story line'}.\n\n"
-        f"Return ONLY a JSON array of {len(stories)} arrays of strings, one "
-        "array per story in the same order, each with exactly "
-        + ("one string per passage." if told else "the number of pictures asked for.")
     )
-    try:
+    counts = [n for _s, n in stories]
+    everything = [(i, k) for i, n in enumerate(counts) for k in range(n)]
+    shots: List[List[str]] = [[""] * n for n in counts]
+
+    def missing() -> List[Tuple[int, int]]:
+        return [(i, k) for i, k in everything if not shots[i][k]]
+
+    def ask(wanted: Sequence[Tuple[int, int]], already: str = "") -> None:
         from engine.generator import _call_grok
         from engine.tracking import record_llm_usage_from_meta
 
-        total = sum(n for _s, n in stories)
-        text, meta = _call_grok(prompt, model=model, temperature=0.6,
-                                max_tokens=90 * total + 300)
+        text, meta = _call_grok(
+            prompt + already + f"Return ONLY a JSON object with exactly {len(wanted)} "
+            f"entries, one for each of the numbers {_numbers(wanted)}: the number is "
+            "the key and its picture, one string, is the value.",
+            model=model, temperature=0.6, max_tokens=90 * len(wanted) + 300)
         record_llm_usage_from_meta(tracker, "story_shot_briefs", meta)
-        data = _parse_nested(text)
-        if not data:
-            raise ValueError("no JSON array in the shot-brief response")
-        if len(data) == total and all(isinstance(x, str) for x in data):
-            flat = iter(data)       # every scene, without the stories' brackets
-            data = [[next(flat) for _k in range(n)] for _s, n in stories]
-        shots = [_in_place(data[i] if i < len(data) else [], n)
-                 for i, (_s, n) in enumerate(stories)]
-        written = sum(1 for story in shots for t in story if t)
-        if written < max(1, total // 2):
-            raise ValueError(f"only {written} of {total} shots usable")
+        answer = _by_number(text, counts)
+        for i, story in enumerate(shots):
+            shots[i] = _in_place([t or answer.get((i, k), "") for k, t in enumerate(story)])
+
+    try:
+        ask(everything)
+        left = missing()
+        if len(left) > _BORROWED_AT_MOST or not all(any(story) for story in shots):
+            logger.info("story body: %d of %d scenes missing from the first answer "
+                        "(%s), asked for once more", len(left), len(everything),
+                        _numbers(left))
+            written = "\n".join(f"{i + 1}.{k + 1} {shots[i][k]}"
+                                for i, k in everything if shots[i][k])
+            ask(left, f"Already written, not to be repeated:\n{written}\n\n"
+                if written else "")
+    except Exception as exc:  # noqa: BLE001 — briefs are best-effort
+        logger.warning("story body: writing the scenes stopped (%s)", exc)
+    total, written = len(everything), len(everything) - len(missing())
+    if written:
         logger.info("story body: %d of %d shots model-written%s", written, total,
                     " from their own words" if told else "")
-        return [_fill_gaps(story, fallback[i]) for i, story in enumerate(shots)], True
-    except Exception as exc:  # noqa: BLE001 — briefs are best-effort
-        logger.warning("story body: shot briefs fell back (%s)", exc)
-        return fallback, False
+    else:
+        logger.warning("story body: no scene was written, the headlines stand in")
+    return ([_fill_gaps(story, fallback[i]) for i, story in enumerate(shots)],
+            written * 2 >= total)
 
 
 # ---------------------------------------------------------------- schedule

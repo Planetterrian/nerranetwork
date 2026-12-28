@@ -156,6 +156,89 @@ class TestBriefsFallback:
         assert all(b.startswith(door + ", ") for b in briefs[0][1:])
         assert not any("RainGuard" in b for b in briefs[0])
 
+    SCENES = ["a wide red desert valley at dawn seen from a ridge",
+              "close view of a silver spacecraft panel in hard sunlight",
+              "technicians in white coats around a gold foil lander indoors",
+              "a radio dish turning under stars, low angle",
+              "ice crystals on dark rock beside a rover wheel, macro",
+              "a rocket standing on its pad at blue hour, wide view",
+              "a hangar door opening on a white capsule, morning light"]
+
+    def _asked(self, monkeypatch, answers):
+        asked = []
+
+        def call(prompt, **kw):
+            asked.append(prompt)
+            answer = answers[len(asked) - 1]
+            if isinstance(answer, Exception):
+                raise answer
+            return answer, {}
+
+        monkeypatch.setattr("engine.generator._call_grok", call)
+        return asked
+
+    def test_every_scene_is_read_by_its_number(self, monkeypatch):
+        """Out of order, and one left out: none of the others may move up."""
+        import json
+        s = self.SCENES
+        self._asked(monkeypatch, [json.dumps(
+            {"2.2": s[4], "1.1": s[0], "2.1": s[3], "1.3": s[2]})])
+        briefs, model = sb.generate_shot_briefs([("Mars rover", 3), ("Dish", 2)])
+        assert model
+        assert briefs[0][0] == s[0] and briefs[0][2] == s[2]
+        assert briefs[1] == [s[3], s[4]]
+        assert briefs[0][1].startswith((s[0], s[2]))    # the neighbour's, moved
+
+    def test_scenes_left_out_are_asked_for_and_the_written_ones_stay(self, monkeypatch):
+        """Fascinating Frontiers Ep294 (Dec 28 2026 rehearsal): one scene a
+        story came back, 10 for 22 places, and the ten were thrown away: the
+        whole video was drawn from its headlines."""
+        import json
+        s = self.SCENES
+        asked = self._asked(monkeypatch, [
+            json.dumps([[s[0]], [s[3]]]),
+            json.dumps({"1.2": s[1], "1.3": s[2], "2.2": s[4], "2.1": s[6]})])
+        briefs, model = sb.generate_shot_briefs(
+            [("Mars rover", 3), ("Dish", 2)],
+            passages=[["the valley", "its panel", "the lander"], ["the dish", "the ice"]])
+        assert model and briefs == [[s[0], s[1], s[2]], [s[3], s[4]]]
+        assert len(asked) == 2
+        assert "each of the numbers 1.2, 1.3, 2.2:" in asked[1]
+        assert f"1.1 {s[0]}" in asked[1] and "its panel" in asked[1]
+
+    def test_what_was_written_survives_a_second_call_that_fails(self, monkeypatch):
+        import json
+        s = self.SCENES
+        self._asked(monkeypatch, [json.dumps({"1.1": s[0]}), TimeoutError("slow")])
+        briefs, model = sb.generate_shot_briefs([("Mars rover", 3), ("Dish found", 2)])
+        assert not model                                 # one of five
+        assert [len(b) for b in briefs] == [3, 2]
+        assert briefs[0][0] == s[0] and all(b.startswith(s[0]) for b in briefs[0])
+        assert len(set(briefs[0])) == 3
+
+    def test_one_or_two_missing_are_not_worth_a_second_call(self, monkeypatch):
+        import json
+        s = self.SCENES
+        asked = self._asked(monkeypatch, [json.dumps({"1.1": s[0], "1.3": s[2], "2.1": s[3]})])
+        briefs, model = sb.generate_shot_briefs([("Mars rover", 3), ("Dish", 2)])
+        assert len(asked) == 1 and model and [len(b) for b in briefs] == [3, 2]
+
+    def test_a_story_with_no_scene_at_all_is_asked_for(self, monkeypatch):
+        import json
+        s = self.SCENES
+        asked = self._asked(monkeypatch, [
+            json.dumps({"1.1": s[0], "1.2": s[1]}), json.dumps({"2.1": s[5]})])
+        briefs, _model = sb.generate_shot_briefs([("Mars rover", 2), ("Rocket", 1)])
+        assert len(asked) == 2 and briefs == [[s[0], s[1]], [s[5]]]
+
+    def test_an_answer_cut_off_keeps_its_finished_scenes(self, monkeypatch):
+        import json
+        s = self.SCENES
+        cut = json.dumps({"1.1": s[0], "1.2": s[1], "1.3": s[2]})[:-30]
+        asked = self._asked(monkeypatch, [cut])
+        briefs, model = sb.generate_shot_briefs([("Mars rover", 3)])
+        assert len(asked) == 1 and model and briefs[0][:2] == [s[0], s[1]]
+
     def test_plan_in_the_arm_flattens_in_story_order(self):
         out = sb.plan(_cfg("on"), episode_num=71, chapters=CHAPTERS,
                       audio_duration_s=DUR, headlines=[])
