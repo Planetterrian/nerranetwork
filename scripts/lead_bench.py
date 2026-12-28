@@ -332,6 +332,11 @@ def long_hooks(count: int) -> List[Path]:
     return digests(count, over=SPOKEN_HOOK_MAX_CHARS)
 
 
+def rehearsed_openings() -> List[Path]:
+    """Opening lines a rehearsal once said again badly, each with its story."""
+    return sorted((ROOT / "tests" / "fixtures" / "openings").glob("*.md"))
+
+
 def _keeping(out: List[str], kept: List[str], who: Optional[lw.Who] = None) -> Callable:
     """The run's call, which adds its seconds to *out* and its answer to *kept*."""
     def _call(prompt: str):
@@ -367,7 +372,7 @@ def _checked(path: Path, spent: Dict[str, float]) -> Tuple[str, str, Callable]:
     from engine import hook_fit
     from engine.config import load_config
 
-    show = next(s for s, tracker in TRACKERS.items() if (ROOT / tracker).parent == path.parent)
+    show = next(s for s in TRACKERS if path.stem.lower().startswith(s))
     day = dt.datetime.strptime(path.stem.rsplit("_", 1)[-1], "%Y%m%d").date()
     return show, day.isoformat(), partial(
         hook_fit.untrue, show_name=load_config(ROOT / "shows" / f"{show}.yaml").name, episode_date=day,
@@ -462,7 +467,8 @@ def main() -> int:
         with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
             for text in (pool.map(hook_report, long_hooks(args.hooks)) if args.hooks
                          else pool.map(other_report, digests(args.other)) if args.other
-                         else pool.map(lambda p: opening_report(p, writers), digests(args.openings))):
+                         else pool.map(lambda p: opening_report(p, writers),
+                                       digests(args.openings) + rehearsed_openings())):
                 print(text, flush=True)
         return 0
     if args.exam:

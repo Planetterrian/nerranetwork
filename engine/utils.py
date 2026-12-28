@@ -925,7 +925,16 @@ def fix_phonetic_garbles(text: str) -> str:
             return found
         return _PHONETIC_GARBLES[key]
 
-    return _PHONETIC_GARBLE_RE.sub(_repair, text)
+    text = _PHONETIC_GARBLE_RE.sub(_repair, text)
+    return _WHEEL_LESS_CAR_RE.sub("steering-wheel-less", text)
+
+
+#: Dec 28 2026: "Tesla handed its first wheel-less Cybercab to a private buyer"
+#: opened Tesla Ep709, a car without wheels to a listener. Only the car that is
+#: driven without a steering wheel, in the words before its name.
+_WHEEL_LESS_CAR_RE = re.compile(
+    r"(?<!steering)(?<!steering[\s-])\bwheel-?less(?=(?:[\s,]+[\w’'-]+){0,3}?[\s,]+"
+    r"(?:Cybercab|robotaxi|Tesla|taxi|car|vehicle)s?\b)", re.IGNORECASE)
 
 
 #: Dec 8 2026: garbles that are ALSO ordinary English when written in lower

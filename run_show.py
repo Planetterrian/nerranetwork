@@ -3849,6 +3849,11 @@ def run(args: argparse.Namespace) -> None:
                 metrics.record(_lk, _lv)
             metrics.record("digest_lints_shipped", [f.lint for f in _now_f])
 
+        # Words the model garbles, before the hook is read: it also titles the
+        # video, the post and the feed item.
+        from engine.utils import fix_phonetic_garbles
+        x_thread = fix_phonetic_garbles(x_thread)
+
         # Extract the daily hook (headline) from the digest
         hook = _extract_hook(x_thread)
         if hook:
@@ -3925,10 +3930,8 @@ def run(args: argparse.Namespace) -> None:
         # passes are idempotent.
         from engine.newsletter_body import transform_daily_body
         from engine.newsletter_sanitizer import scrub_scaffold
-        from engine.utils import fix_phonetic_garbles
         x_thread = scrub_scaffold(x_thread)
         x_thread = transform_daily_body(x_thread, slug=getattr(config, "slug", ""))
-        x_thread = fix_phonetic_garbles(x_thread)
         # Oct 14 2026: the narrative shows' research pages reach the reader.
         # They were the episode's only sources and no surface listed them
         # (UC Ep141 / FPD Ep129 published with an empty Sources card). A
@@ -7967,6 +7970,17 @@ def _extract_short_title(digest: str) -> str | None:
                 return title
     return None
 
+
+def _without_short_title(digest: str) -> str:
+    """*digest* without its ``**TITLE:**`` line, for the title to be asked for
+    again (engine/app_title.py). It was written with an opening line that has
+    been replaced since, and tells the same story in the same way: SpaceX
+    Ep177's was "Orbital Compute Cleared", for what Elon Musk had claimed."""
+    lines = digest.splitlines(keepends=True)
+    at = next((n for n, line in enumerate(lines) if _extract_short_title(line)), None)
+    return digest if at is None else "".join(lines[:at] + lines[at + 1:])
+
+
 def _clean_digest_for_podcast(digest: str) -> str:
     """Strip metadata from a digest before it is fed to the podcast script prompt.
 
@@ -8582,7 +8596,7 @@ def _open_on_another_story(x_thread, hook, match, recurrence_index, articles, le
                               check=_story_askers(metrics, tracker, 100, "hook")["check"]),
                 budget_left_s=_pipeline_budget_remaining()), 120)
             if done and _extract_hook(done[0]) == done[1]:
-                x_thread, line = done
+                x_thread, line = _without_short_title(done[0]), done[1]
     except Exception as exc:  # noqa: BLE001 — the digest is sent back, as before
         logger.warning("Other opening failed (non-fatal): %s", exc)
     # Consumer: the register entry opening-line-alone-2026-12-28.
@@ -8624,7 +8638,7 @@ def _true_opening(x_thread, metrics, *, show_name, episode_date, tracker=None):
         if wrong:
             logger.info("Opening line says more than its story (%s) and %s (%s)", wrong,
                         f"is written again: {line}" if done else "has no truer version", hook)
-        return new if done else x_thread
+        return _without_short_title(new) if done else x_thread
     except Exception as exc:  # noqa: BLE001 — the line stays, as before
         logger.warning("Opening line not read beside its story (non-fatal): %s", exc)
         return x_thread

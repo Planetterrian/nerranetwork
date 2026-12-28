@@ -129,6 +129,27 @@ class TestWhatAShorterLineMaySay:
         hook = "Tesla opened a Model Y line in Berlin in May, adding a third shift to the plant."
         assert misfit("Tesla opened a third Model Y shift at its Berlin plant.", hook, hook) == ""
 
+    @pytest.mark.parametrize("judged", [False, True])
+    def test_no_older_step_of_the_story(self, judged):
+        """The Dec 28 rehearsal: the news was what an adviser had said on Sunday,
+        and the line told of a step of October 23 from the story's tenth sentence."""
+        opens = "SpaceX Clears Up the Limits in Ukraine. An adviser said on Sunday that no new limits are confirmed."
+        story = opens + (" SpaceX stopped enforcing some limits in Ukraine on Friday, October 23. The network "
+                         "should work in Ukraine by March 2027.")
+
+        def wrong(line):
+            return hf.misfit(line, opens, story, news=story, judged=judged)
+        assert wrong("SpaceX stopped enforcing some limits in Ukraine on October 23.").endswith("story: October")
+        assert wrong("The SpaceX network in Ukraine should work by March 2027.").endswith("story: March")
+        assert wrong("An adviser said SpaceX has no new limits confirmed in Ukraine.") == ""
+
+    @pytest.mark.parametrize("day", ["December 20", "Dec. 20"])
+    def test_a_date_the_news_has_may_stay(self, day):
+        hook = f"SpaceX targets {day} for the sixteenth flight of its Starship rocket."
+        assert misfit("SpaceX targets December 20 for the sixteenth flight of Starship.", hook, hook) == ""
+        march = "Crews march past the pad as SpaceX readies its sixteenth Starship flight there."
+        assert misfit("March past the pad: SpaceX readies its sixteenth Starship flight there.", march, march) == ""
+
 
 class TestTheCall:
     def test_the_most_faithful_usable_line_is_used(self):
@@ -166,6 +187,20 @@ class TestTheCall:
         story = hf.lead_story_text(digest)
         assert misfit(words, story=story) == misfit(news, story=story) == ""
         assert hf.shorter_hook(digest, HOOK, call=lambda *a, **k: (f"{words}\n{news}", {})) == news
+
+    def test_of_equals_the_one_it_would_say_on_air(self):
+        """The call puts that one first. Dec 24: "Tesla sent its first two-seat
+        Cybercab to a private Austin owner" went before "Tesla delivered its
+        first Cybercab to a private customer", for one word of the headline."""
+        item = hf.find_lead_item(DAY.replace("Russia Says It Jams Starlink Near Kherson",
+                                             "First Private Cybercab Reaches Owner in Austin"))
+        plain = "Tesla delivered its first Cybercab to a private customer in Austin, Texas."
+        close = "Tesla sent its first two-seat Cybercab to a private Austin owner."
+        less = "A customer in Austin has a new car from Tesla."
+        assert hf._best([plain, close, less], SAYS_MORE, item) == plain
+        assert hf._best([close, plain], SAYS_MORE, item) == close
+        assert hf._best([less, close, plain], SAYS_MORE, item) == close
+        assert hf._best([], SAYS_MORE, item) == ""
 
     @pytest.mark.parametrize("answer", ["", "Sorry, no.", HOOK])
     def test_no_usable_line_is_none(self, answer):
@@ -445,6 +480,12 @@ class TestAnotherOpeningInTheRun:
         assert seen["told"](OLD) and not seen["told"](NEW)
         assert seen["judge"].keywords["show_name"] == "SpaceX Daily" and seen["judge"].keywords["check"]
 
+    def test_the_title_of_the_old_story_goes(self, monkeypatch):
+        """It is asked for again, from the new line and its story (engine/app_title.py)."""
+        opened = DAY.replace(OLD, NEW)
+        titled = opened.replace("\n\n### Top News", "\n**TITLE:** Russia Jams Starlink Again\n\n### Top News")
+        assert self._run(monkeypatch, (titled, NEW))[0] == (opened, NEW)
+
     @pytest.mark.parametrize("kwargs", [{"answer": None}, {"answer": (DAY, NEW)}, {"script": "Hook. Script."}])
     def test_otherwise_the_digest_goes_back_as_before(self, monkeypatch, kwargs):
         """No line, a line that is not the digest's own, a script already written."""
@@ -548,6 +589,16 @@ class TestEveryLineBesideItsStory:
         assert metrics == {"digest_hook_untrue": 1, "digest_hook_corrected": 1}
         assert seen["hook"] == SAYS_MORE and seen["judge"].keywords["show_name"] == "SpaceX Daily"
 
+    @pytest.mark.parametrize("line, stays", [(NEW, False), ("", True)])
+    def test_a_title_that_says_what_the_old_line_said_goes_with_it(self, monkeypatch, line, stays):
+        """SpaceX Ep177 was "Orbital Compute Cleared", for what Elon Musk claimed."""
+        import run_show
+        titled = self.DIGEST.replace("\n\n### Top News", "\n**TITLE:** SpaceX Lands Its Last Falcon 9\n\n### Top News")
+        monkeypatch.setattr(self.__class__, "DIGEST", titled)
+        digest, _, _ = self._run(monkeypatch, ("The first, not the last.", line))
+        assert (run_show._extract_short_title(digest) == "SpaceX Lands Its Last Falcon 9") is stays
+        assert digest.count("\n") == titled.count("\n") - (not stays)
+
     @pytest.mark.parametrize("answer, metrics", [
         (("", ""), {"digest_hook_untrue": 0, "digest_hook_corrected": 0}),
         (("Not the last.", ""), {"digest_hook_untrue": 1, "digest_hook_corrected": 0}),
@@ -569,6 +620,26 @@ class TestEveryLineBesideItsStory:
         after = src[at:]
         assert after.index("_lint_again(x_thread") < after.index("hook = _extract_hook(x_thread)")
         assert after.index("hook = _extract_hook(x_thread)") < after.index('metrics.record_stage("generate_podcast_script"')
+
+
+class TestWhatAListenerHears:
+    @pytest.mark.parametrize("text, said", [
+        # Tesla Ep709 opened on it: a car without wheels.
+        ("Tesla handed its first wheel-less Cybercab to a private buyer in Austin.",
+         "Tesla handed its first steering-wheel-less Cybercab to a private buyer in Austin."),
+        ("A wheelless, two-seat robotaxi and 200 steering-wheel-less taxis.",
+         "A steering-wheel-less, two-seat robotaxi and 200 steering-wheel-less taxis."),
+        ("The wheel-less rover landed. The Cybercab is a taxi.", "The wheel-less rover landed. The Cybercab is a taxi.")])
+    def test_a_car_has_wheels(self, text, said):
+        from engine.utils import fix_phonetic_garbles
+        assert fix_phonetic_garbles(text) == said == fix_phonetic_garbles(said)
+
+    def test_the_words_are_mended_before_the_line_is_read(self):
+        """The line also titles the video, the post and the feed item."""
+        src = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        assert (src.index("            x_thread = _true_opening(\n")
+                < src.index("x_thread = fix_phonetic_garbles(x_thread)")
+                < src.index("        hook = _extract_hook(x_thread)\n        if hook:"))
 
 
 class TestTheItemThatMoves:
@@ -600,6 +671,19 @@ class TestTheBench:
             (folder / f"{name}.md").write_text(DIGEST.replace(HOOK, hook), encoding="utf-8")
         assert [p.stem[-8:] for p in lead_bench.long_hooks(2)] == ["20261216", "20261207"]
         assert [p.stem[-8:] for p in lead_bench.digests(3)] == ["20261216", "20261208", "20261207"]
+
+    def test_a_rehearsed_line_is_read_with_the_published_ones(self):
+        """Its show and its date come from its name, its story from its text."""
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import lead_bench
+        from engine.digest_lint import hook_line
+        assert lead_bench.rehearsed_openings()
+        for path in lead_bench.rehearsed_openings():
+            show, day, judge = lead_bench._checked(path, {})
+            assert show in lead_bench.TRACKERS and day.startswith("2026-") and judge.keywords["show_name"]
+            digest = path.read_text(encoding="utf-8")
+            assert hook_line(digest) and hf.story_of(digest, hook_line(digest))
 
     def test_a_past_digest_opens_on_another_of_its_stories(self, monkeypatch, tmp_path):
         import sys

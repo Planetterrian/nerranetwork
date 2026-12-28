@@ -43,9 +43,9 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from engine.lead_writer import (
-    _FIRSTS_RE, _TENS, _UNITS, SMALL_COUNT, Figure, LeadDraft, LeadFact, LeadItem, LeadSentence,
-    LeadSource, _content, _lines, _read_object, _words, ask_writer, check_prompt, figures, find_lead_item,
-    known_figures, misread, numbered_items, unsupported_figures, unsupported_names)
+    _FIRSTS_RE, _MONTHS, _TENS, _UNITS, SMALL_COUNT, Figure, LeadDraft, LeadFact, LeadItem,
+    LeadSentence, LeadSource, _content, _lines, _read_object, _words, ask_writer, check_prompt, figures,
+    find_lead_item, known_figures, misread, numbered_items, unsupported_figures, unsupported_names)
 from engine.titles import SPOKEN_HOOK_MAX_CHARS
 
 logger = logging.getLogger(__name__)
@@ -66,6 +66,9 @@ SAME_NEWS_SHARE = 0.5
 SAME_CLAUSE_WORDS = 2
 #: Words of news a line may not say twice: one of 3,500 published ones did.
 SAID_TWICE = 3
+#: Words of the story's news a line may have fewer than the one with most of
+#: them, and still be the one to use.
+NEWS_WORDS_FEWER = 1
 #: Share of an opening line's words the story it opens on has.
 OPENS_ON_SHARE = 0.25
 #: Stories another opening is chosen from, and the characters it reads of each.
@@ -120,6 +123,9 @@ _COMPARED_RE = re.compile(
     r"shorter|heavier|lighter|better|worse)\b(.*?\bthan\b)?", re.IGNORECASE)
 #: Nothing was said before the first line, so nothing in it can point back.
 _POINTS_BACK_RE = re.compile(r"\b(?:those|these|such)\s+(?!who\b|that\b|which\b|as\b)[a-z][\w’'-]+", re.IGNORECASE)
+#: A month by its name. "May" and "March" also begin a sentence: with a number.
+_MONTH_RE = re.compile(
+    r"\b(?:(" + "|".join(m for m in _MONTHS if m not in ("March", "May")) + r")\b|(March|May)\s+\d)")
 #: A spoken sentence has small words in it; a headline does without.
 _SPOKEN_RE = re.compile(r"\b(?:an?|the|its?|their|his|her|this|that)\b", re.IGNORECASE)
 _CLAUSE_RE = re.compile(
@@ -172,6 +178,9 @@ def misfit(line: str, hook: str, story: str, *, news: str = "", judged: bool = F
              + ([] if judged else sorted(_claims(line) - _claims(said))))
     if wrong:
         return "says what the story does not: " + ", ".join(wrong)
+    dated = [m for pair in _MONTH_RE.findall(line) for m in pair if m and not re.search(rf"\b{m[:3]}", hook)]
+    if dated:
+        return f"names a date from further down the story: {dated[0]}"
     for f in figures(line):
         now, was = _limit(line, f.start), _limits_of(hook, f.value)
         if (now not in was) if was else (now and now not in _limits_of(story, f.value)):
@@ -271,7 +280,8 @@ def build_prompt(hook: str, story: str) -> str:
         "claim.\n\n"
         "The rules for the line:\n" + _RULE_PATH.read_text(encoding="utf-8").strip()
         + f"\n\nThe line:\n{hook}\n\nThe story:\n{story}\n\n"
-        "Answer with three versions, one on each line and nothing else."
+        "Answer with three versions, one on each line and nothing else, first the one you would say on "
+        "air."
     )
 
 
@@ -293,12 +303,15 @@ def _ask(prompt: str, *, tracker: Optional[dict], budget_left_s: Optional[float]
 
 
 def _best(lines: Sequence[str], hook: str, item: LeadItem) -> str:
-    """The line to use of those that pass, "" of none: a spoken one before a
-    headline, then the one with most of the words of the story's own headline,
-    then with most of the old line's."""
-    return max(lines, default="", key=lambda line: (
-        bool(_SPOKEN_RE.search(line)), len(_content(line) & _content(item.headline)),
-        len(_content(line) & _content(hook))))
+    """The line to use of those that pass, "" of none. The call puts the one it
+    would say on air first: that one, unless it reads like a headline beside
+    others that do not, or leaves out news that another tells: words of the
+    story's own headline, then those and the old line's."""
+    lines = [line for line in lines if _SPOKEN_RE.search(line)] or list(lines)
+    for news in (_content(item.headline), _content(item.headline) | _content(hook)):
+        has = [len(_content(line) & news) for line in lines]
+        lines = [line for line, n in zip(lines, has) if n >= max(has) - NEWS_WORDS_FEWER]
+    return lines[0] if lines else ""
 
 
 def shorter_hook(digest: str, hook: str, *, tracker: Optional[dict] = None,
@@ -448,13 +461,15 @@ def build_true_prompt(hook: str, item: LeadItem, wrong: str) -> str:
         "to people who know nothing of the story yet. Someone read that line beside the finished "
         f"story and found that it says something else.\n\nThe line:\n{hook}\n\n"
         f"What is wrong with it:\n{wrong}\n\nThe story:\n{item.headline}. {item.body[:STORY_CHARS]}\n\n"
-        f"Write the line again, in {low} to {high} characters, so that it says no more than the story "
-        "does: what is planned is told as planned, a test as a test, what someone claims with the name "
-        "of who claims it, a part not as the whole. What was right in the line stays. " + _SAID
+        f"Write the line again, in {low} to {high} characters. It tells what is new today, as the "
+        "story's first sentences have it, never an earlier step from further down. And it says no more "
+        "than the story does: what is planned is told as planned, a test as a test, a part not as the "
+        "whole, and what someone claims with who claims it, by name when everyone knows the name and by "
+        "what they are when not. What was right in the line stays where it explains itself. " + _SAID
         + "Every name and figure is the story's, a figure in digits and counting what it counts there."
         "\n\nThe rules for the line:\n" + _RULE_PATH.read_text(encoding="utf-8").strip()
-        + "\n\nAnswer with four versions, one on each line and nothing else, first the one you would "
-        "say on air."
+        + "\n\nAnswer with four versions, one on each line and nothing else. Build each as a sentence of "
+        "its own, not the one before it with a word changed, and put first the one you would say on air."
     )
 
 
