@@ -321,9 +321,12 @@ class TestTheWorkerEndpoint:
     def test_counts_only(self):
         body = self.TS[self.TS.index("export async function handleShowDemand"):]
         # Dec 1 2026: plus `acquisition`, counts by source/campaign/page only.
-        assert "{ ok: true, members, demand, acquisition }" in body
+        # Dec 28 2026: plus `free_accounts`, one number.
+        answer = body.split("return jsonResponse(request, 200, {")[1].split("});")[0]
+        assert "ok: true, members, demand, acquisition," in answer
+        assert "free_accounts: records.filter(isFreeAccount).length" in answer
         for field in ("first_name", "city", "feed_token:", "email"):
-            assert f"{field}" not in body.split("return jsonResponse(request, 200")[1][:80]
+            assert field not in answer
 
 
 class TestTheSite:

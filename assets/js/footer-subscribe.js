@@ -511,7 +511,7 @@
   function heldUp(data) {
     var standing = data && data.standing;
     if (standing === 'confirm') {
-      return { state: 'ok', button: 'Check your email',
+      return { state: 'ok', button: 'Check your inbox',
         text: 'One more step: open the link in the email we’ve sent you, and your emails start.' };
     }
     if (standing === 'stopped') {

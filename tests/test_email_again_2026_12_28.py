@@ -30,7 +30,7 @@ class TestTheForms:
     def test_an_address_that_has_to_confirm_is_told_to_open_the_link(self):
         out = _run(answer={"standing": "confirm"}, records={"2026-12-15": SENT})
         assert "open the link in the email" in out["status"] and out["state"] == "ok"
-        assert out["button"] == "Check your email" and out["disabled"]
+        assert out["button"] == "Check your inbox" and out["disabled"]
         assert out["link"] is None
 
     def test_an_address_we_cannot_send_to_is_told_so_and_can_be_changed(self):
