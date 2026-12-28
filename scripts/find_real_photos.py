@@ -76,6 +76,11 @@ _THIRD_PARTY_RE = re.compile(
     r"|(?:credit|courtesy)[^.\n]{0,20}(?:SpaceX|Boeing|Blue Origin|Rocket Lab|ULA|"
     r"United Launch Alliance|Lockheed|Northrop|Axiom|Sierra|Firefly|Intuitive|JAXA|"
     r"Roscosmos|CNES|Arianespace)", re.I)
+#: A photograph NASA's library only passes on: whose it is stays the company's.
+_COMPANY_RE = re.compile(
+    r"^\W*(?:SpaceX|Boeing|Blue Origin|Rocket Lab|ULA|United Launch Alliance|Lockheed.*"
+    r"|Northrop.*|Axiom.*|Sierra Space|Firefly.*|Intuitive Machines|Astrobotic|ISRO|JAXA"
+    r"|Roscosmos|CNES|Arianespace)\W*$", re.I)
 _LICENCES = {
     "public domain": "public domain", "pd": "public domain", "cc0": "CC0",
     "cc by 2.0": "CC BY 2.0", "cc by 2.5": "CC BY 2.5",
@@ -102,6 +107,8 @@ def reject_reason(row: dict, *, people_ok: bool = False) -> str:
         return "licence"
     if _THIRD_PARTY_RE.search(f"{text} {row.get('credit') or ''}"):
         return "third party"
+    if row.get("source") == "nasa" and _COMPANY_RE.search(str(row.get("credit") or "")):
+        return "a company's"
     if _NOT_A_PHOTO_RE.search(text):
         return "not a photograph"
     if not people_ok and _PEOPLE_RE.search(f"{row.get('title') or ''} "
@@ -288,7 +295,7 @@ def find(wants: Dict[str, dict], only: List[str], out_dir: Path) -> int:
             print_sheet(sheet)
         found += len(rows)
     logger.info("%d candidates in all", found)
-    return 0 if found else 1
+    return 0 if found or not wants else 1
 
 
 def check(only: List[str], out_dir: Path) -> int:
