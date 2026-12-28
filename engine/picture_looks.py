@@ -53,25 +53,34 @@ LOOKS = (
      "An Optimus is a slim robot the height of a person, with smooth closed panels over its "
      "body and limbs and a plain glossy black face"),
     # 23.4 x 15.1 inches on a kickstand: https://www.slashgear.com/1760912/every-starlink-dish-explained/
-    (re.compile(r"\bStarlink(?: \w+)? (?:terminal|dish(?=es\b|\b)|antenna|receiver)(?:e?s)?\b", re.I),
+    (re.compile(r"\bStarlink(?: \w+)? (?:terminal|antenna|receiver)s?\b", re.I),
      "A Starlink terminal is a thin, flat white rectangle the size of a large tray, set low "
      "and tilted up at the sky"),
 )
 _INSIDE_A_CYBERCAB = (
     "The cabin of a Cybercab has two wide seats side by side, facing a bare, low dashboard "
     "with one large screen in its middle")
-#: A dish is drawn round, whatever is said about it afterwards.
-_ROUND_WORD = re.compile(r"\b(Starlink)(?: satellite)? dish(es)?\b", re.I)
+#: Words the image model takes for something else, and the ones it knows. A dish
+#: is drawn round, whatever is said about it afterwards. SpaceX's "Ship" came out
+#: as a space shuttle, and "Booster 24" on its own as a rocket with wings.
+_KNOWN_AS = (
+    (re.compile(r"\bStarlink(?: satellite)? dish\b", re.I), "Starlink terminal"),
+    (re.compile(r"\bStarlink(?: satellite)? dishes\b", re.I), "Starlink terminals"),
+    (re.compile(r"\b(?:Starship )?Ship \d+(?: (?:upper )?stage)?\b"), "Starship upper stage"),
+    (re.compile(r"\b([a-z]+,? )Ship(?: (?:upper )?stage)?\b(?! [A-Z])"), r"\1Starship upper stage"),
+    (re.compile(r"\b(?:Super Heavy )?Booster \d{1,2}\b"), "Super Heavy booster"),
+)
 
 
 def with_looks(prompt: str) -> str:
     """*prompt*, and what each machine it names looks like. A prompt that names
     none is returned as it is."""
     prompt = prompt or ""
+    for word, known in _KNOWN_AS:
+        prompt = word.sub(known, prompt)
     said = [look for name, look in LOOKS if name.search(prompt)]
     if not said:
         return prompt
     if said[0].startswith("A Cybercab") and _IN_THE_CABIN.search(prompt):
         said[0] = _INSIDE_A_CYBERCAB
-    prompt = _ROUND_WORD.sub(lambda m: f"{m.group(1)} terminal{'s' if m.group(2) else ''}", prompt)
     return f"{prompt.rstrip(' .')}. {'. '.join(said)}."

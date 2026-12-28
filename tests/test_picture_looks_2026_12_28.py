@@ -2,7 +2,8 @@
 
 One Tesla Short held a grey, a black and a gold four-door saloon, all of them
 "Cybercab"; a Powerwall was a black television and a Starlink terminal a
-billboard on two posts (``engine/picture_looks.py``).
+billboard on two posts (``engine/picture_looks.py``). What it knows by another
+name is called by that one.
 """
 from __future__ import annotations
 
@@ -75,6 +76,27 @@ def test_no_shows_own_subjects_are_touched_unless_they_name_one():
 def test_a_dish_is_drawn_round_so_it_is_called_a_terminal():
     sent = with_looks("Starlink satellite dishes on a school roof, a Starlink dish on a truck")
     assert sent.startswith("Starlink terminals on a school roof, a Starlink terminal on a truck. ")
+
+
+@pytest.mark.parametrize("scene, sent", [
+    ("Heat shield tiles on the Ship upper stage at dusk", "tiles on the Starship upper stage at dusk"),
+    ("Tower arms gripping descending Ship 42 at dusk", "descending Starship upper stage at dusk"),
+    ("Starship Ship 43 on a ground-test stand", "Starship upper stage on a ground-test stand"),
+    ("Booster 24 rolling along a road at dusk", "Super Heavy booster rolling along a road"),
+    ("Super Heavy Booster 24 on Pad 39A", "Super Heavy booster on Pad 39A"),
+])
+def test_a_rocket_stage_is_called_what_the_image_model_knows(scene, sent):
+    """The Dec 28 SpaceX video showed a space shuttle over "the Ship"."""
+    assert sent in with_looks(scene) and "Starship Starship" not in with_looks(scene)
+    assert "Super Heavy Super" not in with_looks(scene)
+
+
+@pytest.mark.parametrize("scene", [
+    "A cargo ship leaving port", "Tankers in the Ship Channel at Houston", "Starship on the pad",
+    "A nurse preparing a booster dose", "Falcon 9 Booster 1081 landing at sea",
+])
+def test_other_ships_and_boosters_keep_their_names(scene):
+    assert with_looks(scene) == scene
 
 
 def test_a_look_says_what_is_there():

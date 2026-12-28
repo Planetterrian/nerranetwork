@@ -447,8 +447,10 @@ both had been there all year.
   four-door saloon in one Short; a Powerwall was a black television and a
   Starlink terminal a round dish on a mast. `engine/picture_looks.py` holds what
   five machines look like, and a prompt that names one is sent with that
-  sentence. The stored prompt stays the scene's own words, which the chapter
-  matcher and the gallery search read.
+  sentence. "The Ship" and "Booster 24", drawn as a space shuttle and as a
+  rocket with wings, are sent as the Starship upper stage and the Super Heavy
+  booster, which it knows. The stored prompt stays the scene's own words, which
+  the chapter matcher and the gallery search read.
 - *What a dub's script writes for the voice.* Where the machine had written it
   the same way it stayed on screen: «Спейс-Экс» in 15 of December's 105 Russian
   dubs, and numbers in words («две целых девяносто три сотых»). A viewer reads
