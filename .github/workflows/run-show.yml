@@ -897,10 +897,13 @@ jobs:
         # (a cloud session's proxy refuses it), so the exact text the
         # rehearsal synthesized is also printed here, folded, for anyone who
         # can read the job log. Text only; the MP3 stays in the artifact.
+        # Dec 28 2026: the digest is printed too — most brief changes are
+        # digest-side, and a script alone cannot show what the digest gave
+        # it (a rehearsal saves no metrics file either).
         if: github.event.inputs.rehearse == 'true' && steps.pipeline.outputs.skipped != 'true'
         continue-on-error: true
         run: |
-          find digests -name 'rehearsal_*_tts.txt' | sort | while read -r f; do
+          find digests \( -name 'rehearsal_*_tts.txt' -o -name 'rehearsal_*.md' \) | sort | while read -r f; do
             echo "::group::$f ($(wc -w < "$f") words)"
             cat "$f"
             echo
