@@ -60,13 +60,14 @@ _TEXTY = re.compile(
     r"dashboard mock-?ups?|code[\w ]{0,20} terminal|calendar pages?|crossed[- ]out|"
     r"printed (?:pages?|papers?|sheets?|documents?|reports?|text)|sign areas?|signage|"
     r"(?:software|app|web|user) interfaces?)\b", re.I)
+_CALLED_POSTER = re.compile(r"^(?:the )?(?:video |opening )?poster(?: shot| picture)?\s*[:,–-]\s*", re.I)
 _IN_BRACKETS = re.compile(r"\s*\([^()]*\)")
 _LABELED_THING = re.compile(r"\blabell?ed (?=[a-z])(?!(?:with|as|by|in|for|and)\b)")
 
 
 def _clean_brief(raw: str) -> str:
     t = re.sub(r"\s+", " ", str(raw or "")).strip().strip('"“”').strip()
-    t = t.rstrip(".;,")
+    t = _CALLED_POSTER.sub("", t.rstrip(".;,"))
     t = _IN_BRACKETS.sub("", t)        # "three tokens (yes, no, score)": the tokens
     return _LABELED_THING.sub("", t)   # "three labeled garments": the garments
 
