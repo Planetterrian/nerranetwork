@@ -3528,6 +3528,20 @@ def run(args: argparse.Namespace) -> None:
                 # (37% of episodes regenerated, nothing said why). The
                 # dashboard and the review snapshot read this list.
                 metrics.record("digest_structural_regen_reasons", list(_struct_defects))
+                if _lead_story is not None and _lead_tokens is not None:
+                    try:
+                        from engine.lead_story import measure_lead_item
+                        _first_lead = measure_lead_item(x_thread, _lead_story, _lead_tokens)
+                        metrics.record("lead_told_at_first_digest",
+                                       _first_lead.get("lead_told_at", 0))
+                        logger.info(
+                            "Lead item (first digest): the most-carried story is "
+                            "told at item %s; item 1 cites %d outlet(s) in %d words",
+                            _first_lead.get("lead_told_at") or "none",
+                            _first_lead.get("lead_item_outlets_cited", 0),
+                            _first_lead.get("lead_item_words", 0))
+                    except Exception as _fl_exc:  # noqa: BLE001 — log only
+                        logger.debug("First-digest lead reading skipped: %s", _fl_exc)
                 # The corrective instruction is GENERIC — it used to name
                 # Tesla's specific sections ("Top 12 News Items, Tesla X
                 # Takeover…"), which were nonsensical for the other 12 shows
@@ -3619,6 +3633,22 @@ def run(args: argparse.Namespace) -> None:
                                 _candidate, articles, _article_clusters, _retold_clusters, metrics,
                                 must_improve=_struct_defects == [_lint_findings[-1].note]):
                             _new_lints = ["story_cluster_retold"]
+                        # Dec 28 2026 (flagship depth review): the retry is
+                        # asked to repair one defect, never to change the
+                        # lead, and the first rehearsals showed it doing
+                        # both — leading on a five-day-old flight and moving
+                        # the six-outlet story of the day to item 5. On a
+                        # lead-story show, a retry that moves the most-carried
+                        # story off item 1, or leads with a retold story the
+                        # original's hook did not, is a worse digest. Only
+                        # when the original's hook is usable: a missing or
+                        # over-long hook is the retry's to fix.
+                        if (not _new_lints and _lead_tokens is not None
+                                and _hook_now and not _hook_too_long):
+                            _new_lints = _retry_lead_regressions(
+                                x_thread, _candidate, _lead_story, _lead_tokens,
+                                _recurrence_index if _hook_recurrence is None else None,
+                                articles)
                         if _new_lints:
                             logger.warning(
                                 "Structural retry introduced lint defect(s) the "
@@ -8194,6 +8224,44 @@ def _digest_lint_context(config, articles, template_vars, episode_num) -> dict:
     except Exception as exc:  # noqa: BLE001 — a lint input never costs a run
         logger.warning("Digest lint context partial (non-fatal): %s", exc)
     return ctx
+
+
+def _retry_lead_regressions(original, candidate, lead_story, lead_tokens,
+                            recurrence_index, articles) -> list:
+    """What a structural retry did to the lead that the original did not
+    (Dec 28 2026, flagship depth review). Empty when the retry kept it.
+
+    ``lead_story_moved``: the original told the day's most-carried story at
+    item 1 and the retry does not (``engine.lead_story.lead_kept``).
+    ``hook_recurrence``: the retry's hook leads with a story the show told on
+    HOOK_RECURRENCE_MIN_DAYS or more recent days that fewer than
+    LIVE_MIN_OUTLETS outlets carry today — the gate the original's hook
+    passed, which nothing re-ran on the retry. Pass ``recurrence_index=None``
+    when the original's hook failed that gate (the retry is then no worse).
+    Never raises: a check that fails keeps the retry, as before."""
+    found: list = []
+    try:
+        from engine.lead_story import lead_kept
+
+        if not lead_kept(original, candidate, lead_story, lead_tokens):
+            found.append("lead_story_moved")
+    except Exception as exc:  # noqa: BLE001 — never costs a run
+        logger.debug("Retry lead check skipped: %s", exc)
+    if recurrence_index is None or lead_tokens is None:
+        return found
+    try:
+        from engine.digest_lint import hook_line
+        from engine.lead_story import hook_outlets_today
+        from engine.story_recurrence import LIVE_MIN_OUTLETS
+
+        hook = hook_line(candidate or "") or ""
+        match = recurrence_index.hook_match(hook) if hook else None
+        if (match and int(match.get("times", 1)) >= HOOK_RECURRENCE_MIN_DAYS
+                and hook_outlets_today(hook, articles, lead_tokens) < LIVE_MIN_OUTLETS):
+            found.append("hook_recurrence")
+    except Exception as exc:  # noqa: BLE001 — never costs a run
+        logger.debug("Retry hook recurrence check skipped: %s", exc)
+    return found
 
 
 def _cluster_retry_worse(candidate, articles, clusters, retold_before, metrics,
