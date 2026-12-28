@@ -11,8 +11,8 @@ import pytest
 from engine import ru_dub
 from engine import translate as tr
 from engine.caption_text import (
-    as_read, correct_words, letters_from_sounds, russian_number_value, unknown_names,
-    written_passage)
+    as_read, correct_words, letters_from_sounds, unknown_names, written_passage)
+from engine.spoken_numbers import french_number, french_number_value, russian_number_value
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = (
@@ -161,6 +161,8 @@ class TestRussianNumbers:
          "выросла на 0,49%, до"),
         ("на площадке 39A. Апирации с", "на площадке тридцать девять А. Операции с",
          "на площадке 39A. Операции с"),
+        ("Первая ступень Б-1995 выполнила", "Первая ступень Бэ тысяча девяносто пять выполнила",
+         "Первая ступень Б-1095 выполнила"),
         # Right as it was heard, or two numbers side by side.
         ("группа 31-2 летит", "группа тридцать один-два летит", "группа 31-2 летит"),
         ("версия 2.26.42.3 и новее", "версия две тысячи двадцать шесть точка сорок два точка три и новее",
@@ -213,14 +215,124 @@ class TestADubIsItsScriptReadAloud:
         assert _fix(heard, "и последнее слово и всё", "ru") == heard
 
 
-class TestFrenchNumbersThatGoOn:
-    @pytest.mark.parametrize("heard,script", [
-        ("le 143e lancement", "le cent quarante-troisième lancement"),
-        ("à 151 $ et 77 cents", "à cent cinquante et un dollars et soixante-dix-sept cents"),
-        ("les 21 et 22 décembre", "les vingt et un et vingt-deux décembre"),
+class TestFrenchFigures:
+    @pytest.mark.parametrize("heard,script,want", [
+        ("à 169°C, elle", "à cent soixante-dix-neuf degrés Celsius, elle", "à 179°C, elle"),
+        ("prévue en de 2017, pour", "prévue en deux mille vingt-sept, pour", "prévue en 2027, pour"),
+        ("le B-1413 est", "le B mille quatre-vingt-treize est", "le B-1093 est"),
+        ("vol USSF-484, 14, est", "vol USSF quatre cent quatre-vingt-quatorze, est", "vol USSF-494, est"),
+        ("rayon de 142,69 unités", "rayon de cent quarante-deux virgule soixante-dix-neuf unités",
+         "rayon de 142,79 unités"),
+        ("il y a 5 en 3 lancements", "il y a cinquante-trois lancements", "il y a 53 lancements"),
+        ("sa 19e mission", "sa cent vingt-neuvième mission", "sa 129e mission"),
+        ("le propulsor 24, prêt", "le propulseur vingt-quatre, prêt", "le propulseur 24, prêt"),
+        ("la mission NRWL 53, hier", "la mission NROL-53, hier", "la mission NROL-53, hier"),
+        ("autour de trappist 1 et", "autour de TRAPPIST-1 et", "autour de TRAPPIST-1 et"),
+        ("action SPC X monte", "action S-P-C-X monte", "action SPCX monte"),
+        # Right as it was heard, a time, or two numbers side by side.
+        ("le 143e lancement", "le cent quarante-troisième lancement", "le 143e lancement"),
+        ("à 151 $ et 77 cents", "à cent cinquante et un dollars et soixante-dix-sept cents",
+         "à 151 $ et 77 cents"),
+        ("les 21 et 22 décembre", "les vingt et un et vingt-deux décembre", "les 21 et 22 décembre"),
+        ("à 1h36, elle", "à une heure trente-six, elle", "à 1h36, elle"),
+        ("la galaxie NGC1792 forme", "la galaxie NGC dix-sept quatre-vingt-douze forme",
+         "la galaxie NGC1792 forme"),
     ])
-    def test_left_alone(self, heard, script):
-        assert _fix(heard, script, "fr") == heard
+    def test_what_is_shown(self, heard, script, want):
+        assert _fix(heard, script, "fr") == want
+
+
+class TestANameWithItsNumber:
+    """«Шэнджоу 23» was corrected to «Шэньчжоу-двадцать 3»: the script writes a
+    name's number out on a hyphen, and only half of it was read as a number."""
+
+    @pytest.mark.parametrize("heard,script,lang,want", [
+        ("на корабле Шэнджоу 23 в", "на корабле Шэньчжоу-двадцать три в", "ru", "на корабле Шэньчжоу-23 в"),
+        ("проб тянь Вень два у", "проб Тяньвэнь-два у", "ru", "проб Тяньвэнь-2 у"),
+        ("миссия Чан Е7 и", "миссия Чанъэ-семь и", "ru", "миссия Чанъэ-7 и"),
+        ("в океане. АТС-1001. По", "в океане. АТСН-сто один. По", "ru", "в океане. АТСН-101. По"),
+        ("захоронены плутонни 244, Еот 129, Гавни 182 и Кюри 247. Проект",
+         "захоронены плутоний-двести сорок четыре, йод-сто двадцать девять, гафний-сто "
+         "восемьдесят два и кюрий-двести сорок семь. Проект", "ru",
+         "захоронены плутоний-244, йод-129, гафний-182 и кюрий-247. Проект"),
+        ("что куча 4 и трон уйдёт", "что «Ку-четыре и-трон» уйдёт", "ru", "что Q4 и-трон уйдёт"),
+        ("vers la 1 00028 et", "vers la mi-deux mille vingt-huit et", "fr", "vers la mi-2028 et"),
+        ("selon le Crew 13, qui", "selon le Crew-treize, qui", "fr", "selon le Crew-13, qui"),
+        # Already right, and in the letters a viewer knows.
+        ("ракета Falcon 9 смыса Канаверал", "ракета Фалкон-девять с мыса Канаверал", "ru",
+         "ракета Falcon 9 с мыса Канаверал"),
+        ("на AI-4, как", "на Эй-Ай-четыре, как", "ru", "на AI-4, как"),
+        ("точке L2. Спящие", "точке эль-два. Спящие", "ru", "точке L2. Спящие"),
+        ("спутник S-4-0-1-3-3 и", "спутник эс-четыре-ноль-один-три-три и", "ru", "спутник S-4-0-1-3-3 и"),
+    ])
+    def test_what_is_shown(self, heard, script, lang, want):
+        assert _fix(heard, script, lang) == want
+
+    @pytest.mark.parametrize("text", [
+        "во-первых, один-два пуска", "кто-то один из-за двух", "quatre-vingt-dix-sept et vingt et un",
+        "le vice-Premier ministre en avant-première", "a-t-il cent dollars",
+    ])
+    def test_a_hyphen_is_not_always_a_name(self, text):
+        assert as_read(text) == text
+
+
+class TestNoFigureWasSaid:
+    """A French script writes a name in its own letters, so a figure heard
+    where it has no number is a word misheard."""
+
+    @pytest.mark.parametrize("heard,script,want", [
+        ("selon Universe 2D. Le", "selon Universe Today. Le", "selon Universe Today. Le"),
+        ("utilisée à 20 d'un berg pour", "utilisée à Vandenberg pour", "utilisée à Vandenberg pour"),
+        ("candidat planète 9 au", "candidat planète naine au", "candidat planète naine au"),
+        ("en phase 1-2 ont", "en phase un-deux ont", "en phase 1-2 ont"),
+        ("le formulaire 8K de", "le formulaire huit-K de", "le formulaire 8K de"),
+    ])
+    def test_what_is_shown(self, heard, script, want):
+        assert _fix(heard, script, "fr") == want
+
+
+class TestSignsAndAccents:
+    @pytest.mark.parametrize("heard,script,want", [
+        # A sign after its figure is shorter than the word and as good.
+        ("de 25 % des", "de vingt-cinq pour cent des", "de 25 % des"),
+        ("à 3675 $ et", "à trois mille six cent soixante-cinq dollars et", "à 3665 $ et"),
+        ("à 124 m de", "à cent vingt-quatre mètres de", "à 124 m de"),
+        # But it was another word, or no figure stands before it.
+        ("dollars et 49 $ sur", "dollars et quarante-neuf cents sur", "dollars et 49 cents sur"),
+        ("de chaque $ de", "de chaque dollar de", "de chaque dollar de"),
+        # The same word but for its accents.
+        ("comme l'à rapporté Reuters où CNN", "comme l'a rapporté Reuters ou CNN",
+         "comme l'a rapporté Reuters ou CNN"),
+        ("aux Etats-Unis, a Paris", "aux États-Unis, à Paris", "aux États-Unis, à Paris"),
+    ])
+    def test_french(self, heard, script, want):
+        assert _fix(heard, script, "fr") == want
+
+    def test_russian(self):
+        """«все» and «всё» are two words, «миссии» and «миссий» two cases; a
+        stress mark is for the voice."""
+        assert _fix("Все еще ждет миссии и ион", "Всё ещё ждёт миссий и ио\u0301н", "ru") == (
+            "Всё ещё ждёт миссий и ион")
+
+
+class TestFrenchNumberWords:
+    def test_every_number_a_script_writes_is_read_back(self):
+        from engine.translate import french_cardinal
+        assert [n for n in range(10000)
+                if french_number_value(french_cardinal(n).split()) != n] == []
+
+    @pytest.mark.parametrize("words,want", [
+        ("deux virgule quatre-vingt-treize kelvins", ("2,93", 3, False)),
+        ("zéro virgule zéro cinq", ("0,05", 4, False)),
+        ("vingt et unième vol", ("21", 3, True)),
+        ("quatre millions quatorze mille observées", ("4014000", 4, False)),
+        ("six cents millions de", ("600", 2, False)),   # Whisper writes the word
+        ("dix-huit zéro huit", ("18", 1, False)),       # 1808, said in halves
+        ("quinze cents", ("15", 1, False)),             # after the dollars
+        ("Starship vole", (None, 0, False)),
+    ])
+    def test_where_a_number_ends(self, words, want):
+        assert french_number(words.split()) == want
 
 
 class TestTitles:

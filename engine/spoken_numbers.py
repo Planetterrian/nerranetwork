@@ -1,4 +1,4 @@
-"""Russian number words read back as figures (Dec 28 2026).
+"""Russian and French number words read back as figures (Dec 28 2026).
 
 A dub's script writes every number out for the voice, and Whisper writes what
 it hears in figures, often the wrong ones: «29 1990 долларов» for «двадцать
@@ -7,7 +7,9 @@ it hears in figures, often the wrong ones: «29 1990 долларов» for «д
 миллиарда». In 56 Russian dubs of December about one figure an episode was
 wrong, a third of them the year of the news. Russian declines a number, so
 every case it is written in is known here, and the forms of its ordinals, its
-decimals and its halves.
+decimals and its halves. In 28 French dubs one figure in two episodes was wrong
+("169 °C" for «cent soixante-dix-neuf degrés», "B-1413" for «B mille
+quatre-vingt-treize»).
 """
 
 from __future__ import annotations
@@ -122,4 +124,99 @@ def russian_number(tokens: Sequence[str]) -> Tuple[Optional[str], int, bool]:
 def russian_number_value(tokens: Sequence[str]) -> Optional[int]:
     """0..999,999 when *tokens* are one whole number and nothing else."""
     figure, taken, _ordinal = russian_number(tokens)
+    return int(figure) if figure and taken == len(tokens) and figure.isdigit() else None
+
+
+# --------------------------------------------------------------------- French
+
+_FR_WORDS = {word: n for n, word in enumerate(
+    "zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze "
+    "quinze seize".split())}
+_FR_WORDS.update({"zero": 0, "une": 1, "vingt": 20, "vingts": 20, "trente": 30,
+                  "quarante": 40, "cinquante": 50, "soixante": 60})
+_FR_SCALES = {"mille": 1000, "mil": 1000, "million": 10 ** 6, "millions": 10 ** 6,
+              "milliard": 10 ** 9, "milliards": 10 ** 9}
+_FR_KNOWN = {**dict.fromkeys(("et", "cent", "cents")), **_FR_WORDS, **_FR_SCALES}
+_FR_ORDINALS = {{"cinq": "cinqu", "neuf": "neuv"}.get(word, word.removesuffix("e")) + "ième": word
+                for word in [*_FR_WORDS, "cent", "mille"]}
+#: Said so far: the finished thousands, the group being said, the last scale.
+_State = Tuple[int, Optional[int], int]
+
+
+def _french_add(state: _State, word: str) -> Optional[_State]:
+    """The number with *word* said after it, or None where another begins:
+    "dix-sept quatre-vingt-douze", the galaxy NGC 1792, is two."""
+    total, group, floor = state
+    if word in ("cent", "cents"):
+        if group is None:   # "cents" alone are the ones after the dollars
+            return (total, 100, floor) if word == "cent" else None
+        return (total, group * 100, floor) if 2 <= group <= 9 else None
+    if word in _FR_SCALES:
+        size = _FR_SCALES[word]
+        if size >= floor or (group is None and (total or size > 1000)):
+            return None
+        return total + (1 if group is None else group) * size, None, size
+    n = _FR_WORDS[word]
+    if group is None:
+        return total, n, floor
+    last = group % 100
+    if n == 20 and last == 4:
+        return total, group + 76, floor   # quatre-vingts
+    fits = (0 < n if last == 0 and group else 0 < n < 10 if last in (20, 30, 40, 50)
+            else 0 < n < 17 if last in (60, 80) else 6 < n < 10 if last in (10, 70, 90) else False)
+    return (total, group + n, floor) if fits else None
+
+
+def _french_whole(low: Sequence[str]) -> Tuple[int, int, bool]:
+    """``(value, words taken, is it an ordinal)``. A million is a word of its
+    own ("600 millions") unless the number goes on after it."""
+    state: _State = (0, None, 10 ** 12)
+    i = 0
+    while i < len(low):
+        parts = low[i].split("-")
+        ordinal = parts[-1] in _FR_ORDINALS
+        if ordinal:
+            parts[-1] = _FR_ORDINALS[parts[-1]]
+        if not all(p in _FR_KNOWN for p in parts):
+            break
+        if parts == ["et"] and not ((state[1] or 0) % 100 in (20, 30, 40, 50, 60) and re.match(
+                r"(?:une?|onze|unième|onzième)$", low[i + 1] if i + 1 < len(low) else "")):
+            break
+        if (_FR_SCALES.get(parts[0], 0) > 1000 and state[2] > 10 ** 9
+                and not _french_whole(low[i + 1:])[1]):
+            break
+        after: Optional[_State] = state
+        for part in parts:
+            after = _french_add(after, part) if after and part != "et" else after
+        if after is None:
+            break
+        state, i = after, i + 1
+        if ordinal:
+            return state[0] + (state[1] or 0), i, True
+    return state[0] + (state[1] or 0), i, False
+
+
+def french_number(tokens: Sequence[str]) -> Tuple[Optional[str], int, bool]:
+    """:func:`russian_number` for French: ``("2,93", 3, False)`` for «deux
+    virgule quatre-vingt-treize», ``("129", 2, True)`` for «cent
+    vingt-neuvième»."""
+    low = [t.lower() for t in tokens]
+    if low and low[0] in ("premier", "première"):
+        return "1", 1, True
+    value, i, ordinal = _french_whole(low)
+    if not i:
+        return None, 0, False
+    if not ordinal and low[i:i + 1] == ["virgule"]:
+        zeros = i + 1
+        while low[zeros:zeros + 1] == ["zéro"]:
+            zeros += 1
+        part, n, _closes = _french_whole(low[zeros:])
+        if n or zeros > i + 1:
+            return f"{value},{'0' * (zeros - i - 1)}{part if n else ''}", zeros + n, False
+    return str(value), i, ordinal
+
+
+def french_number_value(tokens: Sequence[str]) -> Optional[int]:
+    """*tokens* as one whole number and nothing else, or None."""
+    figure, taken, _ordinal = french_number(tokens)
     return int(figure) if figure and taken == len(tokens) and figure.isdigit() else None

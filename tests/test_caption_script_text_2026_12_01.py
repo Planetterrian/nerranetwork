@@ -122,6 +122,9 @@ class TestNamesWithANumberOrAShapeOfTheirOwn:
         (["the", " Climethal", " 111", " trial"], "the CLIMB THAL-111 trial",
          "the CLIMB THAL-111 trial"),
         (["and", " Changya", " 7,", " due"], "and Chang'e-7, due", "and Chang'e-7, due"),
+        # A maker's code needs no capital, but keeps the ones a listener wrote.
+        (["and", " I.O.2,", " which"], "and io2, which", "and io2, which"),
+        (["the", " Gemini", " 4", " Pro", " tier"], "the gemini-4-pro tier", "the Gemini 4 Pro tier"),
     ])
     def test_a_name_that_carries_a_number(self, heard, script, want):
         out, _ = ct.correct_words(heard, script)
@@ -162,10 +165,10 @@ class TestNamesWithANumberOrAShapeOfTheirOwn:
     def test_what_only_looks_different_stays(self, heard, script):
         assert ct.correct_words(heard, script)[0] == heard
 
-    def test_a_figure_in_a_dub_is_left_to_its_own_rules(self):
+    def test_a_name_with_its_number_in_a_dub(self):
         heard = ["avec", " chat", " GPT", " et", " Quen", " 3"]
         assert ct.correct_words(heard, "avec ChatGPT et Qwen3", "fr")[0] == [
-            "avec", " ChatGPT", "", " et", " Quen", " 3"]
+            "avec", " ChatGPT", "", " et", " Qwen3", ""]
 
     def test_a_dub_gets_its_capitals_back_on_names_alone(self):
         """A word the script writes both ways keeps the way it was heard, and
