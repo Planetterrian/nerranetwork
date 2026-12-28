@@ -501,7 +501,8 @@ def write_scenes(
                      "something in them to read, or were alike.")
         else:
             raise ValueError(f"only {len(scenes)} of {n} scenes usable, asked twice")
-        logger.info("Short storyboard: %d scenes written", len(scenes))
+        logger.info("Short storyboard: %d scenes written: %s", len(scenes),
+                    " | ".join(scenes))
         return scenes
     except Exception as exc:  # noqa: BLE001 — the Short keeps its own pictures
         logger.warning("Short storyboard: no scenes (%s)", exc)

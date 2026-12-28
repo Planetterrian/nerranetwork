@@ -241,10 +241,18 @@ def _distinct_stories(stories: Sequence[str], *, threshold: float = 0.6) -> List
 
 
 #: The drawing model knows Falcon 9 by name and not Mars Odyssey: told only
-#: "the orbiter", it drew a Space Shuttle over Mars (Dec 28 2026 rehearsal).
+#: "the orbiter", it drew a Space Shuttle over Mars (Dec 28 2026 rehearsal). It
+#: sees one picture's words and nothing else: "the car" in the third picture of
+#: a Tesla Short was a gold saloon of no make, "without a steering wheel" came
+#: back with one, and six satellites stood on the outside of their rocket.
 BY_ITS_LOOKS = (
-    "a machine, a spacecraft or a device is given with its looks (shape, size, "
-    "main parts) beside its name, because the artist may not know the name"
+    "each picture is painted by an artist who sees neither the story nor the "
+    "other pictures, so a vehicle, a machine, a spacecraft or a device is given "
+    "in full in every scene it is in, its maker and name together with its looks "
+    "(shape, colour, size, main parts), never as one met before; the scene is "
+    "only what a camera standing there would see, so what is shut inside a thing "
+    "is not seen, and what a thing lacks is never mentioned: say what is there "
+    "in its place"
 )
 #: And it cannot write: whatever has a word on it comes out as gibberish.
 NOTHING_TO_READ = (
