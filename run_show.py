@@ -3774,6 +3774,16 @@ def run(args: argparse.Namespace) -> None:
         if getattr(config, "deep_dive_claims_item", False) and not is_deep_dive:
             x_thread = _claim_deep_dive_item(x_thread, config, metrics)
 
+        # Dec 28 2026 (flagship depth review): item 1 once more, from every
+        # article on its story (engine/lead_writer.py, opt-in ``lead_writer``).
+        # Here because the digest is final and the script is not written yet:
+        # whatever regenerates or reorders the digest has already run.
+        if getattr(config, "lead_writer", False) and not is_deep_dive:
+            x_thread = _write_lead_item(
+                x_thread, config, metrics, articles=articles, story=_lead_story,
+                tokens=_lead_tokens, notes=_recurrence_notes, episode_date=today,
+                tracker=tracker)
+
         # Extract the daily hook (headline) from the digest
         hook = _extract_hook(x_thread)
         if hook:
@@ -8430,16 +8440,84 @@ def _claim_deep_dive_item(x_thread, config, metrics):
     return result.text
 
 
-def _dedupe_digest_sections(x_thread, config, metrics):
+def _write_lead_item(x_thread, config, metrics, *, articles, story, tokens, notes,
+                     episode_date, tracker=None):
+    """Item 1 written once more from every article on its story
+    (engine/lead_writer.py). The digest comes back unchanged when its script
+    is already written, when the run is short of time, or when the new item
+    is not a better one. Never raises."""
+    if not x_thread:
+        return x_thread
+    try:
+        from engine import claims as claims_mod
+        from engine import lead_writer as lw
+        from engine.generator import peek_combined_script
+        from engine.lead_story import measure_lead_item
+        from engine.tracking import record_llm_usage_from_meta
+
+        if peek_combined_script() is not None:
+            logger.info("Lead writer: the script came with the digest; item 1 stays")
+            return x_thread
+        if _pipeline_budget_remaining() < _STRUCTURAL_RETRY_RESERVE_S + lw.LEAD_DEADLINE_S:
+            logger.warning("Lead writer: the rest of the episode needs the time left; item 1 stays")
+            metrics.record("lead_writer_reason", "no time left")
+            return x_thread
+
+        def _call(prompt):
+            text, meta = _call_with_deadline(lambda: lw.ask(prompt), lw.LEAD_DEADLINE_S)
+            record_llm_usage_from_meta(tracker, "lead_writer", meta)
+            return text
+
+        told = (measure_lead_item(x_thread, story, tokens)
+                if story is not None and tokens is not None else {})
+        result = lw.rewrite_lead(
+            x_thread, show_name=config.name, episode_date=episode_date,
+            articles=articles, story=story if told.get("lead_item_is_lead") else None,
+            tokens=tokens, call=_call, fetch_more=lw.read_more,
+            notes={id(articles[i]): note for i, note in (notes or {}).items()
+                   if 0 <= i < len(articles)})
+    except Exception as exc:  # noqa: BLE001 — the item the digest wrote still ships
+        logger.warning("Lead writer failed (non-fatal): %s", exc)
+        metrics.record("lead_writer_reason", f"error: {type(exc).__name__}")
+        return x_thread
+    # Consumer: the register entry lead-writer-2026-12-28.
+    for key, value in result.metrics.items():
+        metrics.record(key, value)
+    metrics.record("lead_writer_rewritten", int(result.rewritten))
+    metrics.record("lead_writer_reason", result.reason or "rewritten")
+    m = result.metrics
+    logger.info(
+        "Lead writer: %s; %d sources, facts %d -> %d, words %d -> %d, %d outlet(s), "
+        "told %d of %d facts found, %d sentence(s) removed",
+        "item 1 rewritten" if result.rewritten else f"item 1 stays ({result.reason})",
+        m.get("lead_writer_sources", 0), m.get("lead_writer_facts_before", 0),
+        m.get("lead_writer_facts_after", 0), m.get("lead_writer_words_before", 0),
+        m.get("lead_writer_words_after", 0), m.get("lead_writer_outlets", 0),
+        m.get("lead_writer_facts_told", 0), m.get("lead_writer_facts_found", 0),
+        m.get("lead_writer_dropped", 0))
+    for text, why in (result.draft.dropped if result.draft else []):
+        logger.info("  removed (%s): %s", why, text[:240])
+    if not result.rewritten:
+        return x_thread
+    claims_mod.restore_stashed_claims(lw.merge_ledger(
+        claims_mod.peek_stashed_claims(), result.old_text, result.new_text, result.entries))
+    # The lead now tells what a later item may have told in part.
+    return _dedupe_digest_sections(
+        result.digest, config, metrics, also_exempt=lw.sections_of_one(result.digest))
+
+
+def _dedupe_digest_sections(x_thread, config, metrics, *, also_exempt=()):
     """Drop later digest items that repeat an earlier item (URL / headline /
-    body vocabulary); record the count and annotate. Never raises."""
+    body vocabulary); record the count and annotate. ``also_exempt`` names
+    more sections to leave alone. Never raises."""
     if not x_thread:
         return x_thread
     try:
         from engine.digest_overlap import dedupe_cross_section_items
         result = dedupe_cross_section_items(
             x_thread, show_name=config.name,
-            exempt_sections=getattr(config, "digest_overlap_exempt_sections", []) or [],
+            exempt_sections=(list(getattr(config, "digest_overlap_exempt_sections", []) or [])
+                             + list(also_exempt)),
             claiming_sections=getattr(config, "digest_overlap_claiming_sections", []) or [],
         )
     except Exception as exc:  # noqa: BLE001 — a guard must never break a run

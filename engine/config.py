@@ -1632,6 +1632,13 @@ class ShowConfig:
     # tells the model it may lead). 0 (default) = byte-identical.
     lead_story_outlets: int = 0
     lead_story_chars: int = 4000
+    # Dec 28 2026 (same review, engine/lead_writer.py): the digest's item 1
+    # is written once more by one small call that reads only the articles on
+    # that story, checked in code sentence by sentence against them, and kept
+    # only when it tells at least as many facts and still tells what the hook
+    # promises. A show whose script is written with its digest
+    # (``llm.combined_generation``) never runs it. False = byte-identical.
+    lead_writer: bool = False
     # Oct 19 2026: how many fetched articles the digest prompt lists after
     # the relevance sort (run_show's MAX_ARTICLES_FOR_LLM — a literal 40
     # since May 2026). The operator asked that sourced news be REPORTED
@@ -2005,6 +2012,7 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         fetch_full_text_chars=int(data.get("fetch_full_text_chars", 2500) or 2500),
         lead_story_outlets=int(data.get("lead_story_outlets", 0) or 0),
         lead_story_chars=int(data.get("lead_story_chars", 4000) or 4000),
+        lead_writer=bool(data.get("lead_writer", False)),
         max_prompt_articles=int(data.get("max_prompt_articles", 0) or 0),
         absence_sentence_filter=bool(data.get("absence_sentence_filter", False)),
         host_experience_filter=bool(data.get("host_experience_filter", False)),

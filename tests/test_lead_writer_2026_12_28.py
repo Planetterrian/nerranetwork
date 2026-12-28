@@ -1,0 +1,662 @@
+"""Dec 28 2026: the lead story, written once more from all of its articles.
+
+The depth review gave the digest call the day's lead from four outlets, and
+the rehearsals still told it from one to three, one fact twice. The step in
+``engine/lead_writer.py`` writes item 1 alone from its sources. These guards
+hold the part that makes it safe to publish: what replaces the item is checked
+against the sources word by word, and anything short of a better item leaves
+the digest untouched.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from engine import lead_writer as lw  # noqa: E402
+from engine.story_recurrence import annotation_for, live_annotation_for  # noqa: E402
+
+DAY = dt.date(2026, 12, 24)
+
+DIGEST = """# Orbit Daily
+
+> **Harbor caps rover speeds in Norland at 80 miles per hour, a letter to Senator Ana Ruiz says.**
+
+### Top News
+
+1. **Harbor caps rover speeds in Norland**
+   Harbor said it limits rovers in Norland to 80 miles per hour. The letter to Senator Ana Ruiz is dated December 22. Source: https://one.example/caps
+
+2. **Pier 4 crane passes its load test**
+   The crane lifted 410 tons on Wednesday. Source: https://two.example/crane
+
+### Deep Dive: How a speed cap works
+
+""" + "A rover reports its own speed to the network many times a second. " * 8 + "\n"
+
+FIRST = (
+    "Harbor confirmed on Wednesday that it caps rovers in Norland at 80 miles per hour to stop "
+    "them being fitted to unapproved drones. The limit applies to the Harborshield units bought "
+    "under a contract with the Coast Service. The admission came in a letter to Senator Ana Ruiz "
+    "dated December 22, which her office published. The cap was introduced in February after "
+    "Vostrian units were found on captured drones. Harbor said a unit above the limit loses its "
+    "link within four seconds. Fleet managers at 1,200 depots can ask for an exemption in writing. "
+    "Drivers in the north of the country had complained since the spring that their units went dark "
+    "on open roads, and a mechanics' union in Ostby collected the reports in a shared table that "
+    "ran to 600 lines by the autumn.")
+SECOND = (
+    "OSTBY (Wire) — Harbor said its speed restrictions in Norland are tied to drone use. The Coast "
+    "Service contract covers 3,486 units and is worth $23 million. “We were never told about "
+    "this,” said Mikael Dahl, Norland's defense minister. Pressed by reporters, Harbor's president "
+    "Joan Teller said the network “was never meant to be a weapon.” Lawmakers from both parties "
+    "asked the Coast Service's inspector general for a review on Tuesday. A hearing is planned for "
+    "January 14. Harbor launched its first rover link in 2019. The company employs 9,000 people. "
+    "Two rival makers told the committee they set no such limit, and a third declined to answer. "
+    "The Coast Service said its own engineers had tested the limit on a closed track in October and "
+    "found that it worked as the company described.")
+
+
+def _articles():
+    return [
+        {"title": "Harbor caps rover speeds in Norland over drone use", "source_name": "One",
+         "url": "https://one.example/caps", "published_date": "2026-12-24",
+         "full_text": FIRST, "full_text_source": "page"},
+        {"title": "Harbor says Norland rover speed caps are tied to drone use", "source_name": "Two",
+         "url": "https://two.example/norland", "published_date": "2026-12-23",
+         "full_text": SECOND, "full_text_source": "page"},
+        {"title": "Pier 4 crane passes its load test", "source_name": "Two",
+         "url": "https://two.example/crane", "published_date": "2026-12-24",
+         "description": "The crane lifted 410 tons."},
+    ]
+
+
+FACTS = [
+    (1, "event", 1, "caps rovers in Norland at 80 miles per hour to stop them being fitted to unapproved drones"),
+    (2, "event", 1, "in a letter to Senator Ana Ruiz dated December 22, which her office published"),
+    (3, "detail", 2, "The Coast Service contract covers 3,486 units and is worth $23 million"),
+    (4, "background", 1, "introduced in February after Vostrian units were found on captured drones"),
+    (5, "detail", 1, "a unit above the limit loses its link within four seconds"),
+    (6, "reaction", 2, "We were never told about this,” said Mikael Dahl, Norland's defense minister"),
+    (7, "next", 2, "A hearing is planned for January 14"),
+]
+STORY = [
+    ("Harbor confirmed on Wednesday that it caps its rovers in Norland at 80 miles per hour, to keep "
+     "them off unapproved drones.", [1]),
+    ("The admission came in a December 22 letter to Senator Ana Ruiz, which her office published.", [2]),
+    ("The units were bought under a $23 million Coast Service contract that covers 3,486 of them.", [3]),
+    ("The cap dates from February, after Vostrian units turned up on captured drones.", [4]),
+    ("Above the limit a unit loses its link within four seconds.", [5]),
+    ("“We were never told about this,” said Mikael Dahl, Norland's defense minister.", [6]),
+    ("A hearing is planned for January 14.", [7]),
+]
+
+
+def _answer(facts=FACTS, story=STORY, wrap="```json\n%s\n```"):
+    return wrap % json.dumps({
+        "facts": [{"n": n, "kind": k, "source": s, "quote": q} for n, k, s, q in facts],
+        "story": [{"text": t, "facts": f} for t, f in story]})
+
+
+def _story(arts):
+    from engine.lead_story import LeadStory
+    return LeadStory(seed=0, members=[0, 1], outlets=4, member_articles=arts[:2])
+
+
+def _rewrite(answer=None, digest=DIGEST, arts=None, **kw):
+    arts = arts if arts is not None else _articles()
+    calls = []
+
+    def _call(prompt):
+        calls.append(prompt)
+        return answer if answer is not None else _answer()
+
+    res = lw.rewrite_lead(digest, show_name="Orbit Daily", episode_date=DAY, articles=arts,
+                          story=kw.pop("story", _story(arts)), call=_call, **kw)
+    return res, calls
+
+
+def _sources():
+    return lw.lead_sources(_articles()[:2])
+
+
+# --- the new item ------------------------------------------------------------
+
+class TestTheRewrite:
+    def test_the_item_is_replaced_and_every_other_byte_stays(self):
+        res, calls = _rewrite()
+        assert res.rewritten, res.reason
+        assert len(calls) == 1
+        old, new = DIGEST.split("\n"), res.digest.split("\n")
+        at = old.index("1. **Harbor caps rover speeds in Norland**")
+        assert new[:at + 1] == old[:at + 1]
+        tail = old[old.index("2. **Pier 4 crane passes its load test**") - 1:]
+        assert new[-len(tail):] == tail
+        body = "\n".join(new[at + 1: len(new) - len(tail)])
+        for text, _ in STORY:
+            assert text in body
+        assert body.strip().split("\n")[-1].strip() == (
+            "Source: https://one.example/caps, https://two.example/norland")
+
+    def test_the_digest_still_parses_with_one_lead_item(self):
+        res, _ = _rewrite()
+        item = lw.find_lead_item(res.digest)
+        assert item.headline == "Harbor caps rover speeds in Norland"
+        assert item.urls == ["https://one.example/caps", "https://two.example/norland"]
+        assert item.body == " ".join(t for t, _ in STORY)
+
+    def test_every_sentence_leaves_a_ledger_entry_with_its_words(self):
+        res, _ = _rewrite()
+        spans = {e["episode_span"] for e in res.entries}
+        assert spans == {t for t, _ in STORY}
+        by_span = {e["episode_span"]: e for e in res.entries}
+        assert by_span[STORY[2][0]]["source_url"] == "https://two.example/norland"
+        assert by_span[STORY[2][0]]["supporting_quote"] == FACTS[2][3]
+        assert len({e["id"] for e in res.entries}) == len(res.entries)
+
+    def test_the_old_items_ledger_entries_leave_with_it(self):
+        old = [
+            {"id": "c1", "episode_span": "The letter to Senator Ana Ruiz is dated December 22."},
+            {"id": "c2", "episode_span": "The crane lifted 410 tons on Wednesday."},
+        ]
+        res, _ = _rewrite()
+        merged = lw.merge_ledger(old, res.old_text, res.new_text, res.entries)
+        assert [c["id"] for c in merged if c["id"].startswith("c")] == ["c2"]
+        assert len(merged) == 1 + len(res.entries)
+        assert lw.merge_ledger(None, res.old_text, res.new_text, res.entries) == res.entries
+
+    def test_the_readings_a_register_entry_needs(self):
+        m = _rewrite()[0].metrics
+        assert m["lead_writer_facts_after"] > m["lead_writer_facts_before"]
+        assert m["lead_writer_outlets"] == 2 and m["lead_writer_sentences"] == len(STORY)
+
+
+class TestTheOldItemStays:
+    def _kept(self, res, why):
+        assert not res.rewritten and res.digest == DIGEST and not res.entries
+        assert why in res.reason
+
+    def test_an_answer_that_is_not_json(self):
+        self._kept(_rewrite("I could not find the facts.")[0], "could not be read")
+
+    def test_too_few_sentences_hold_up(self):
+        self._kept(_rewrite(_answer(story=STORY[:3]))[0], "only 3 sentences")
+
+    def test_the_hooks_figure_or_name_went_missing(self):
+        res, _ = _rewrite(_answer(story=[STORY[i] for i in (0, 2, 3, 4, 5, 6)]))
+        self._kept(res, "Ruiz")
+
+    def test_fewer_facts_than_the_item_had(self):
+        plain = [("Harbor caps the speed of rovers there.", [1]),
+                 ("Senator Ana Ruiz has the letter at 80 miles per hour.", [2]),
+                 ("Unapproved drones were the reason for the limit.", [1]),
+                 ("Captured drones carried the units.", [4])]
+        rich = DIGEST.replace(
+            "The letter to Senator Ana Ruiz is dated December 22.",
+            "The letter to Senator Ana Ruiz is dated December 22. The contract is worth $23 million. "
+            "It covers 3,486 units. A hearing is set for January 14. The cap began in February 2026.")
+        res, _ = _rewrite(_answer(story=plain), digest=rich)
+        assert not res.rewritten and res.digest == rich
+        assert "facts against the item's" in res.reason
+
+    def test_a_story_that_left_its_headline(self):
+        # Bench, Nov 30: the item was one bank's upgrade; its articles told the merger.
+        digest = DIGEST.replace("1. **Harbor caps rover speeds in Norland**",
+                                "1. **Brokerage upgrades Harbor shares, lifts price target on depot sales**")
+        res, _ = _rewrite(digest=digest)
+        assert not res.rewritten and res.digest == digest
+        assert res.reason == "it no longer tells its headline"
+
+    def test_thin_reporting_makes_no_call(self):
+        arts = _articles()
+        arts[1].pop("full_text")
+        arts[0]["full_text"] = FIRST[:400]
+        res, calls = _rewrite(arts=arts)
+        assert not calls
+        self._kept(res, "characters of reporting")
+
+    def test_a_digest_without_a_numbered_list(self):
+        res, calls = _rewrite(digest="# Show\n\n### Lead\n\nA story in prose.\n")
+        assert not calls and not res.rewritten and "no numbered lead item" in res.reason
+
+
+class TestWhatIsRemoved:
+    @pytest.mark.parametrize("text, why", [
+        ("The limit cost Norland 40 percent of its patrols.", "figure"),
+        ("Regulators in Portugal have opened a case.", "name"),
+        ("Teller said Harbor was “sorry for the confusion.”", "quotation"),
+        ("Teller said “we were never told about this.”", "quotation"),
+        ("The letter reached the committee on December 19.", "day"),
+        ("Earlier coverage put the limit elsewhere.", "about the coverage"),
+        ("The reports do not give the number of drones.", "about the coverage"),
+        ("Harbor caps rovers in Norland at 80 miles per hour.", "said already"),
+        ("Observers everywhere fear quiet consequences beyond anything imagined.", "no source"),
+    ])
+    def test_a_sentence_no_source_supports(self, text, why):
+        # Each names a fact that checks out, so only its own words can fail it.
+        facts = [] if why == "no source" else [1]
+        res, _ = _rewrite(_answer(story=STORY + [(text, facts)]))
+        assert res.rewritten, res.reason
+        assert text not in res.digest
+        assert [r for t, r in res.draft.dropped if t == text][0].startswith(why)
+
+    def test_a_fact_whose_words_are_in_no_source_supports_nothing(self):
+        facts = FACTS + [(8, "detail", 2, "the fleet will be withdrawn by the end of the month")]
+        res, _ = _rewrite(_answer(facts=facts))
+        assert res.draft.unfounded == ["the fleet will be withdrawn by the end of the month"]
+        assert 8 not in {f.n for f in res.draft.facts}
+
+    def test_a_fact_filed_under_the_wrong_source_is_credited_to_the_right_one(self):
+        facts = [(n, k, 1, q) for n, k, _s, q in FACTS]
+        res, _ = _rewrite(_answer(facts=facts))
+        by_span = {e["episode_span"]: e["source_url"] for e in res.entries}
+        assert by_span[STORY[6][0]] == "https://two.example/norland"
+
+    def test_what_was_found_and_not_told_is_kept_for_the_bench(self):
+        res, _ = _rewrite(_answer(story=STORY[:6]))
+        assert [f.n for f in res.draft.untold] == [7]
+
+
+# --- the checks, one at a time ------------------------------------------------
+
+class TestAFigureInTheWrongPlace:
+    """Every number was in the sources; it belonged to something else."""
+
+    def _check(self, text, facts):
+        return lw.check_answer(
+            [{"n": n, "kind": k, "source": s, "quote": q} for n, k, s, q in FACTS],
+            [{"text": text, "facts": facts}], _sources(), headline="Harbor caps rover speeds",
+            hook="", episode_date=DAY)
+
+    def test_a_date_its_source_gives_for_another_event_is_removed(self):
+        draft = self._check("Harbor introduced the cap on January 14, after Vostrian units turned up "
+                            "on captured drones.", [4])
+        assert not draft.sentences
+        assert draft.dropped[0][1] == "out of place: January 14"
+
+    def test_a_month_its_source_gives_for_another_event_is_removed(self):
+        draft = self._check("Joan Teller said in October that the network “was never meant to be a weapon.”", [6])
+        assert draft.dropped[0][1] == "out of place: October"
+
+    def test_a_figure_beside_the_same_thing_brings_its_words_with_it(self):
+        draft = self._check("Fleet managers at 1,200 depots can write to Harbor for an exemption.", [1])
+        assert [f.quote for f in draft.sentences[0].facts][1:] == [
+            "Fleet managers at 1,200 depots can ask for an exemption in writing."]
+
+
+class TestFigures:
+    KNOWN = lw.figures(
+        "SpaceX won $2.29bn in May. It launched 24 satellites after twenty-two hours; the drop was "
+        "10.4%. Liftoff came at 6:18 a.m. EST. About 3,486 terminals. The sixteenth flight.")
+
+    @pytest.mark.parametrize("sentence", [
+        "The contract is worth $2.29 billion.", "It is a $2.3 billion contract.",
+        "Shares fell more than 10 percent.", "It carried two dozen satellites.",
+        "It launched at 6:18 a.m. Eastern.", "It covers about 3,500 terminals.",
+        "It was the 16th flight.", "Three people watched.", "It took 22 hours in 2026.",
+        "It happens on January 14.",
+    ])
+    def test_supported(self, sentence):
+        assert lw.unsupported_figures(sentence, self.KNOWN, [2025, 2026, 2027]) == []
+
+    @pytest.mark.parametrize("sentence", [
+        "It launched at 7:18 a.m. Eastern.", "It covers 3,500 terminals.", "It was the 17th flight.",
+        "It cost $3 billion.", "Twenty-five people watched.", "It took 22 hours in 2019.",
+        "It cost $2.29 million more than 24 trillion.",
+    ])
+    def test_not_supported(self, sentence):
+        assert lw.unsupported_figures(sentence, self.KNOWN, [2025, 2026, 2027])
+
+
+class TestNames:
+    SOURCE = (
+        "British lawmakers asked the FCC for a review. Sen. Ana Ruiz said the Air Force knew. "
+        "Starship flew from Cape Canaveral. Booster B1088 flew its 21st mission. The National "
+        "Highway Traffic Safety Administration opened a probe. Ukrainian units were cut off.")
+
+    @pytest.mark.parametrize("sentence", [
+        "The case began in Britain.", "Senator Ana Ruiz asked first.",
+        "The Federal Communications Commission has the request.", "A probe by NHTSA is open.",
+        "Booster B1088 is the oldest.", "Units in Ukraine lost their link on Tuesday.",
+        "The U.S. Air Force knew.", "Lawmakers asked for a review.",
+    ])
+    def test_known(self, sentence):
+        assert lw.unsupported_names(sentence, self.SOURCE) == []
+
+    @pytest.mark.parametrize("sentence, name", [
+        ("It flew from Starbase.", "Starbase"), ("Booster B1087 is the oldest.", "B1087"),
+        ("Senator Mark Warner asked first.", "Mark"), ("The request went to the FAA.", "FAA"),
+        ("In Portugal nobody knew.", "Portugal"),
+    ])
+    def test_unknown(self, sentence, name):
+        assert name in lw.unsupported_names(sentence, self.SOURCE)
+
+
+class TestQuotations:
+    @pytest.mark.parametrize("sentence, verdict", [
+        ("Teller said the network “was never meant to be a weapon.”", ""),
+        ("Harbor's president, Joan Teller, said the network “was never meant to be a weapon.”", ""),
+        ("“We were never told about this,” Dahl said.", ""),
+        ("Dahl said the network “was never meant to be a weapon.”", "speaker"),
+        ("Ruiz said “we were never told about this.”", "speaker"),
+        ("Teller said the network “was never supposed to be a weapon.”", "misquoted"),
+        ("Harbor calls the units a “weapon.”", ""),
+    ])
+    def test_the_words_and_the_speaker(self, sentence, verdict):
+        assert lw.bad_quotation(sentence, _sources()) == verdict
+
+
+    def test_a_speaker_named_after_the_quotation_with_a_title(self):
+        # Bench, Dec 8: the story's best quote was removed as misattributed.
+        text = ("The talks ended on Monday. “Agreeing on a price was always going to be hard,” Ivan "
+                "Feld, Tidewater Partners' chief investment officer, said. Shares fell.")
+        src = [lw.LeadSource(1, "One", "Talks end", "https://one.example/a", text, DAY)]
+        assert lw.bad_quotation("“Agreeing on a price was always going to be hard,” said Ivan Feld "
+                                "of Tidewater Partners.", src) == ""
+        assert lw.bad_quotation("“Agreeing on a price was always going to be hard,” said Joan "
+                                "Teller.", src) == "speaker"
+
+
+class TestSaidAlready:
+    KEPT = ["Before it can test without a safety driver, a company must drive 50,000 miles with one on board.",
+            "Ship 45 reached the stand on December 13 and began its tank tests a day later."]
+
+    def test_the_same_amount_in_other_words(self):
+        assert lw.restates("A company needs a minimum of 50,000 miles of testing with a driver before "
+                           "it applies for the permit.", self.KEPT)
+
+    @pytest.mark.parametrize("sentence", [
+        # The number of a ship is its name.
+        "Ship 45 would then fly the rocket's next mission from the stand to orbit, if the tank holds.",
+        # The same amount, and something new about it.
+        "Only Nuro and Zoox have driven the 50,000 miles with a safety driver on board.",
+    ])
+    def test_a_name_with_a_number_and_a_new_name_are_not_repeats(self, sentence):
+        assert not lw.restates(sentence, self.KEPT)
+
+    def test_a_sentence_that_leans_on_one_that_is_not_there(self):
+        draft = lw.check_answer(
+            [{"n": 1, "kind": "event", "source": 1, "quote": FACTS[0][3]}],
+            [{"text": "This complicated the talks between Harbor and the Coast Service.", "facts": [1]}],
+            _sources(), headline="", hook="", episode_date=DAY)
+        assert draft.dropped[0][1] == "points back"
+
+
+class TestTheCeiling:
+    def test_the_least_specific_detail_goes_and_the_ending_stays(self):
+        src = _sources()[0]
+
+        def _s(text, kind):
+            return lw.LeadSentence(text, [lw.LeadFact(1, kind, src, "q")])
+
+        plain = "The company has long said that it wants people to be able to use the thing it makes in many places"
+        draft = lw.LeadDraft(sentences=[
+            _s("Harbor capped its rovers on Wednesday.", "event"),
+            *[_s(f"{plain}, as {w} said.", "background") for w in "abcdefghijkl"],
+            _s("The cap is 80 miles per hour across Norland and Ostby.", "detail"),
+            _s("A hearing follows on January 14.", "next")])
+        lw.trim(draft)
+        kept = [s.text for s in draft.sentences]
+        assert sum(len(t.split()) for t in kept) <= lw.MAX_WORDS and len(kept) <= lw.MAX_SENTENCES
+        assert kept[0].startswith("Harbor capped") and kept[-1].startswith("A hearing follows")
+        assert "The cap is 80 miles per hour across Norland and Ostby." in kept
+        assert {why for _t, why in draft.dropped} == {"over the ceiling"}
+
+
+class TestDays:
+    def test_a_day_no_source_names_is_a_wrong_day(self):
+        s = _sources()
+        for ok in ("It came on Wednesday.", "The letter is dated December 22.",
+                   "Lawmakers asked on Tuesday.", "The hearing is on January 14."):
+            assert not lw.bad_day(ok, s, DAY), ok
+        for bad in ("It came on Saturday.", "The hearing is on January 15."):
+            assert lw.bad_day(bad, s, DAY), bad
+
+    def test_yesterday_is_the_day_its_source_meant(self):
+        assert lw.pin_day_words("The leak came yesterday.", dt.date(2026, 12, 23), DAY) == (
+            "The leak came on Tuesday.")
+        assert lw.pin_day_words("Yesterday it leaked.", dt.date(2026, 12, 23), DAY) == (
+            "On Tuesday it leaked.")
+        assert lw.pin_day_words("Today marks a first for the network.", dt.date(2026, 12, 22), DAY) == (
+            "Tuesday marks a first for the network.")
+        # How things are, not when something happened.
+        assert lw.pin_day_words("Today, Harbor holds a permit in Norland.", dt.date(2026, 12, 22), DAY) == (
+            "Harbor holds a permit in Norland.")
+        # A weekday more than six days back would be read as the last one.
+        assert lw.pin_day_words("It leaked yesterday.", dt.date(2026, 12, 10), DAY) == "It leaked on December 9."
+        # The speaker's own word.
+        assert lw.pin_day_words("“Today marks a first,” Teller wrote yesterday.", dt.date(2026, 12, 22), DAY) == (
+            "“Today marks a first,” Teller wrote on Monday.")
+        # Still true on the episode's own date.
+        assert lw.pin_day_words("It leaked today.", DAY, DAY) == "It leaked today."
+        assert lw.pin_day_words("It leaked today.", None, DAY) == "It leaked today."
+
+
+# --- what the call reads ------------------------------------------------------
+
+class TestTheSources:
+    def test_a_syndicated_copy_is_one_source_and_a_bare_teaser_none(self):
+        arts = _articles()[:2]
+        arts.append(dict(arts[0], url="https://three.example/copy", source_name="Three"))
+        arts.append({"title": "Harbor caps rover speeds in Norland", "source_name": "Four",
+                     "url": "https://four.example/x",
+                     "description": "Harbor caps rover speeds in Norland - Four"})
+        assert [s.outlet for s in lw.lead_sources(arts)] == ["One", "Two"]
+
+    def test_an_outlet_that_names_itself_by_its_address(self):
+        arts = _articles()[:2]
+        arts[0]["source_name"], arts[0]["url"] = "https://www.harbornews.example/", "https://www.harbornews.com/a"
+        arts[1]["source_name"] = "Ostby.com"
+        assert [s.outlet for s in lw.lead_sources(arts)] == ["Harbornews", "Ostby.com"]
+
+    def test_a_day_without_a_most_carried_story_finds_the_items_articles(self):
+        from engine.lead_story import StoryTokens
+        arts = _articles()
+        found = lw.lead_candidates(lw.find_lead_item(DIGEST), arts, None, StoryTokens())
+        assert [a["url"] for a in found] == ["https://one.example/caps", "https://two.example/norland"]
+
+    def test_what_the_show_said_before_is_read_from_the_running_story_notes(self):
+        match = {"date": "2026-12-22", "headline": "Harbor denies a cap", "times": 1}
+        said = "Harbor denied on Monday that any cap exists in Norland."
+        notes = [live_annotation_for(match, 6, said), annotation_for(match, said),
+                 annotation_for(match), ""]
+        assert lw.told_before(notes) == [f"Tuesday, December 22: {said}"]
+
+    def test_the_prompt_names_what_the_rest_of_the_episode_tells(self):
+        _res, calls = _rewrite(notes={})
+        assert "- Pier 4 crane passes its load test" in calls[0]
+        assert "How a speed cap works: A rover reports its own speed" in calls[0]
+        assert "WHAT THIS SHOW ALREADY TOLD" not in calls[0]
+        assert "(published by Two, Wednesday, December 23, 2026)" in calls[0]
+
+    def test_more_pages_are_read_before_the_call(self):
+        arts = _articles()
+        text = arts[1].pop("full_text")
+
+        def _read(candidates):
+            for a in candidates:
+                a.setdefault("full_text", text)
+
+        res, calls = _rewrite(arts=arts, fetch_more=_read)
+        assert res.rewritten and "Mikael Dahl" in calls[0]
+
+
+class TestTheItem:
+    def test_the_outlet_on_the_headline_line_stays(self):
+        digest = ("### Top 12 News Items\n\n1. **Cybercab reaches its first owner** — Tesla North\n"
+                  "   The car drove itself home. Source: https://a.example/x\n\n2. **Next**\n   Body.\n")
+        item = lw.find_lead_item(digest)
+        assert item.head == "1. **Cybercab reaches its first owner** — Tesla North"
+        assert item.body == "The car drove itself home."
+
+    def test_a_body_that_starts_on_the_headline_line_is_the_body(self):
+        digest = ("### Top News\n1. **Cybercab reaches its first owner** The car drove itself home "
+                  "in Austin. It took an hour. Source: https://a.example/x\n2. **Next** Body.\n")
+        item = lw.find_lead_item(digest)
+        assert item.head == "1. **Cybercab reaches its first owner**"
+        assert item.body.startswith("The car drove itself home in Austin.")
+
+
+class TestThePrompt:
+    def test_it_formats_and_shows_no_sentence_to_copy(self):
+        text = lw.PROMPT_PATH.read_text(encoding="utf-8")
+        prompt = lw.build_prompt(show_name="Orbit Daily", episode_date=DAY, headline="H", hook="",
+                                 sources=_sources())
+        assert "{" not in prompt.replace(
+            '{"facts": [{"n": 1, "kind": "", "source": 1, "quote": ""}], '
+            '"story": [{"text": "", "facts": [1]}]}', "")
+        assert "Thursday, December 24, 2026" in prompt
+        assert "“" not in text, "a quoted specimen becomes a line the model repeats"
+
+
+class TestTheCall:
+    def test_a_dropped_connection_is_asked_again(self, monkeypatch):
+        # Three of the first sixteen bench calls died on one.
+        import tenacity
+        from openai import APIConnectionError
+
+        import engine.generator as generator
+        httpx = generator.sdk_httpx()
+        tries = []
+
+        def _call(prompt, **kw):
+            tries.append(kw["model"])
+            if len(tries) < lw.LEAD_ATTEMPTS:
+                raise APIConnectionError(message="gone", request=httpx.Request("POST", "https://api.example"))
+            return "{}", {"model": kw["model"]}
+
+        monkeypatch.setattr(generator, "_call_grok", _call)
+        monkeypatch.setattr(tenacity.nap.time, "sleep", lambda s: None)
+        assert lw.ask("prompt") == ("{}", {"model": lw.LEAD_MODEL})
+        assert len(tries) == lw.LEAD_ATTEMPTS
+
+    def test_the_attempts_fit_in_the_deadline(self):
+        assert lw.LEAD_DEADLINE_S >= 2 * lw.LEAD_TIMEOUT_S
+
+
+class TestTheRun:
+    """``run_show._write_lead_item``: the step inside a show run."""
+
+    class _Metrics(dict):
+        def record(self, key, value):
+            self[key] = value
+
+    class _Config:
+        name = "Orbit Daily"
+        slug = "orbit"
+        digest_overlap_exempt_sections: list = []
+        digest_overlap_claiming_sections: list = []
+
+    @pytest.fixture
+    def run(self, monkeypatch):
+        import engine.generator as generator
+        import run_show
+        from engine import claims
+        from engine.lead_story import StoryTokens
+        old = {"id": "old", "claim": "x", "source_url": "https://one.example/caps",
+               "episode_span": "The letter to Senator Ana Ruiz is dated December 22."}
+        calls, stash = [], {"claims": [old]}
+
+        def _call(prompt, **kw):
+            calls.append(kw)
+            return _answer(), {"model": kw["model"], "usage": {"prompt_tokens": 10, "completion_tokens": 5}}
+
+        monkeypatch.setattr(generator, "_call_grok", _call)
+        monkeypatch.setattr(generator, "peek_combined_script", lambda: None)
+        monkeypatch.setattr(run_show, "_pipeline_budget_remaining", lambda: 3600.0)
+        monkeypatch.setattr(lw, "read_more", lambda candidates: 0)
+        monkeypatch.setattr(claims, "peek_stashed_claims", lambda: stash["claims"])
+        monkeypatch.setattr(claims, "restore_stashed_claims", lambda c: stash.update(claims=c))
+
+        def _run(digest=DIGEST, arts=None, story=True):
+            arts = arts if arts is not None else _articles()
+            metrics = self._Metrics()
+            out = run_show._write_lead_item(
+                digest, self._Config(), metrics, articles=arts,
+                story=_story(arts) if story else None, tokens=StoryTokens(), notes={0: "", 9: "gone"},
+                episode_date=DAY, tracker=None)
+            return out, metrics
+
+        return _run, calls, stash, monkeypatch
+
+    def test_the_new_item_ships_with_its_ledger_and_its_readings(self, run):
+        _run, calls, stash, _mp = run
+        out, metrics = _run()
+        assert STORY[5][0] in out and "A hearing is planned for January 14." in out
+        assert metrics["lead_writer_rewritten"] == 1
+        assert metrics["lead_writer_reason"] == "rewritten"
+        assert metrics["lead_writer_facts_after"] > metrics["lead_writer_facts_before"]
+        assert "old" not in {c.get("id") for c in stash["claims"]}
+        assert len(stash["claims"]) == len(STORY)
+        assert calls == [dict(model=lw.LEAD_MODEL, temperature=lw.LEAD_TEMPERATURE, stream=True,
+                              max_tokens=lw.LEAD_MAX_TOKENS, timeout=lw.LEAD_TIMEOUT_S,
+                              reasoning_effort=None)]
+
+    def test_a_script_that_came_with_the_digest_keeps_its_lead(self, run):
+        _run, calls, _stash, mp = run
+        import engine.generator as generator
+        mp.setattr(generator, "peek_combined_script", lambda: "a script")
+        assert _run()[0] == DIGEST and not calls
+
+    def test_the_rest_of_the_episode_comes_first(self, run):
+        _run, calls, _stash, mp = run
+        import run_show
+        mp.setattr(run_show, "_pipeline_budget_remaining", lambda: 2500.0)
+        out, metrics = _run()
+        assert out == DIGEST and not calls and metrics["lead_writer_reason"] == "no time left"
+
+    def test_a_failed_call_ships_the_item_the_digest_wrote(self, run):
+        _run, _calls, stash, mp = run
+        import engine.generator as generator
+
+        def _down(prompt, **kw):
+            raise RuntimeError("Service temporarily unavailable")
+
+        mp.setattr(generator, "_call_grok", _down)
+        before = list(stash["claims"])
+        out, metrics = _run()
+        assert out == DIGEST and metrics["lead_writer_reason"] == "error: RuntimeError"
+        assert stash["claims"] == before
+
+    def test_an_item_the_new_lead_now_tells_goes_and_a_feature_stays(self, run):
+        _run, _calls, _stash, _mp = run
+        second = ("2. **Coast Service contract for Harbor rovers is worth $23 million**\n"
+                  "   The Coast Service contract covers 3,486 units in Norland and is worth $23 million. "
+                  "Source: https://two.example/norland\n\n")
+        feature = ("### Short Spot\n\n**Norland's minister was never told about the rover cap**\n"
+                   "Mikael Dahl said Norland was never told that Harbor caps rovers. "
+                   "Source: https://two.example/norland\n\n### Deep Dive")
+        digest = DIGEST.replace("2. **Pier 4", second + "3. **Pier 4").replace("### Deep Dive", feature)
+        out, metrics = _run(digest=digest)
+        assert metrics["lead_writer_rewritten"] == 1
+        assert "is worth $23 million**" not in out
+        assert "2. **Pier 4 crane passes its load test**" in out
+        assert "Mikael Dahl said Norland was never told" in out
+
+    def test_the_flagships_opt_in_and_nobody_else(self):
+        from engine.config import ShowConfig, load_config
+        assert ShowConfig.__dataclass_fields__["lead_writer"].default is False
+        on = {p.stem for p in (ROOT / "shows").glob("*.yaml")
+              if not p.name.startswith("_") and "\nlead_writer: true" in p.read_text(encoding="utf-8")}
+        assert on == {"spacex", "tesla"}
+        for slug in on:
+            config = load_config(str(ROOT / "shows" / f"{slug}.yaml"))
+            assert config.lead_writer is True
+            # The script is written after the digest on these shows; one that
+            # comes with the digest would tell the item this step replaces.
+            assert config.llm.podcast_model and config.llm.podcast_model != config.llm.model
+
+    def test_it_runs_on_the_final_digest_before_the_hook_is_read(self):
+        src = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        at = src.index("x_thread = _write_lead_item(")
+        assert src.index("x_thread = _claim_deep_dive_item(x_thread, config, metrics)") < at
+        assert at < src.index("hook = _extract_hook(x_thread)\n        if hook:")
+        assert at < src.index("claims_mod.drain_stashed_claims()") if "claims_mod.drain_stashed_claims()" in src \
+            else at < src.index("drain_stashed_claims()")
+        gate = src.rfind("\n        if ", 0, at)
+        assert 'getattr(config, "lead_writer", False) and not is_deep_dive' in src[gate:at]
