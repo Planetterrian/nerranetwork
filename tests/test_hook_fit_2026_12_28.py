@@ -1,0 +1,177 @@
+"""An over-long hook is said again in fewer words; the digest stays.
+
+Flagship depth review, Dec 28 2026 (docs/reviews/flagship_depth_review_2026_12_28.md).
+A hook 13 characters over the spoken ceiling sent a whole SpaceX digest back,
+and the second one dropped the day's six-outlet lead for an old flight.
+"""
+from pathlib import Path
+
+import pytest
+
+from engine import hook_fit as hf
+from engine.titles import SPOKEN_HOOK_MAX_CHARS
+
+ROOT = Path(__file__).resolve().parent.parent
+
+HOOK = ("Tesla could file for a driverless testing permit in California by March, a step required "
+        "before nearly 1,200 unsupervised robotaxis can begin paid rides in the state.")
+DIGEST = f"""# Tesla Shorts Time
+**HOOK:** {HOOK}
+
+### Top News
+1. **Tesla Prepares a California Driverless Permit: Reuters**
+Tesla told the DMV it plans to seek the permit by March 31. It would cover up to 1,200 cars in
+Los Angeles and Oakland. Waymo and Zoox already hold one.
+Source: https://www.reuters.com/tesla-permit
+
+2. **{HOOK}**
+Another item.
+"""
+STORY = hf.lead_story_text(DIGEST)
+GOOD = "Tesla could file for a California driverless permit by March, a step nearly 1,200 robotaxis need."
+
+
+def misfit(line, hook=HOOK, story=STORY):
+    return hf.misfit(line, hook, story)
+
+
+class TestWhatAShorterLineMaySay:
+    def test_the_same_news_in_fewer_words(self):
+        assert len(HOOK) > SPOKEN_HOOK_MAX_CHARS
+        assert misfit(GOOD) == ""
+
+    def test_a_name_from_the_story_may_come_in(self):
+        assert misfit("Tesla could seek a driverless permit in California, which Waymo already holds.") == ""
+
+    @pytest.mark.parametrize("line, why", [
+        (HOOK, "characters"),
+        ("Tesla could file by March.", "not a sentence"),
+        ("**Tesla** could file for a driverless testing permit in California.", "not a sentence"),
+        ("Could Tesla file for a driverless testing permit in California by March?", "not one statement"),
+        ("Tesla could file for a California driverless permit by March. Robotaxis need it.",
+         "not one statement"),
+        ("Tesla could file for a California driverless permit covering 1,500 robotaxis.", "1,500"),
+        ("Tesla could file for the driverless permit Aurora holds in California.", "Aurora"),
+        ("Tesla could file for California's first driverless testing permit by March.", "first"),
+        ("California regulators could have approved a Tesla driverless testing permit.", "approv"),
+        ("Tesla could file for a California driverless permit for over 1,200 robotaxis.", "limits 1,200"),
+        ("Tesla could file for a California driverless permit for 1,200 robotaxis.", "limits 1,200"),
+        ("Tesla files for a driverless testing permit in California by March.", "certain"),
+        ("Rocket Lab could seek more launch slots after a busy season at sea.", "Rocket"),
+    ])
+    def test_what_is_refused(self, line, why):
+        assert why in misfit(line)
+
+    def test_a_refusal_stays_a_refusal(self):
+        hook = "Regulators in Norway did not extend the exemption for assisted driving on city streets."
+        assert "done" in misfit("Regulators in Norway extend the exemption for assisted driving.", hook, hook)
+        assert misfit("Norway's regulators did not extend the assisted driving exemption.", hook, hook) == ""
+
+    def test_a_clause_that_goes_takes_its_doubt_with_it(self):
+        hook = ("SpaceX recovered both Starship stages on Flight 16, a result that could cut the price of "
+                "every later mission for customers.")
+        assert misfit("SpaceX recovered both Starship stages on Flight 16.", hook, hook) == ""
+
+    def test_the_month_is_no_doubt(self):
+        hook = "Tesla opened a Model Y line in Berlin in May, adding a third shift to the plant."
+        assert misfit("Tesla opened a third Model Y shift at its Berlin plant.", hook, hook) == ""
+
+
+class TestTheCall:
+    def test_the_most_faithful_usable_line_is_used(self):
+        seen = {}
+
+        def call(prompt, **kwargs):
+            seen.update(kwargs, prompt=prompt)
+            return ("1. Tesla files for a driverless permit in California by March.\n"
+                    "2. Tesla could file for a California permit by March\n"
+                    f"3. **HOOK:** “{GOOD}”\n"), {"usage": {}, "model": "grok-4.3"}
+
+        assert hf.shorter_hook(DIGEST, HOOK, call=call) == GOOD
+        assert HOOK in seen["prompt"] and "Los Angeles and Oakland" in seen["prompt"]
+        assert "HOOK SHAPE" in seen["prompt"] and str(hf.HOOK_AIM_CHARS) in seen["prompt"]
+        assert seen["model"] == hf.HOOK_FIT_MODEL
+
+    @pytest.mark.parametrize("answer", ["", "Sorry, no.", HOOK])
+    def test_no_usable_line_is_none(self, answer):
+        assert hf.shorter_hook(DIGEST, HOOK, call=lambda *a, **k: (answer, {})) is None
+
+    def test_an_error_is_none(self):
+        def call(*a, **k):
+            raise RuntimeError("503")
+        assert hf.shorter_hook(DIGEST, HOOK, call=call) is None
+
+    def test_no_call_without_a_story_or_the_time(self):
+        def call(*a, **k):
+            raise AssertionError("asked")
+        assert hf.shorter_hook("**HOOK:** " + HOOK, HOOK, call=call) is None
+        assert hf.shorter_hook(DIGEST, HOOK, budget_left_s=hf.MIN_BUDGET_S - 1, call=call) is None
+
+
+class TestTheLineInTheDigest:
+    def test_only_the_hook_line_changes(self):
+        new = hf.with_hook(DIGEST, HOOK, GOOD)
+        assert new.splitlines()[1] == f"**HOOK:** {GOOD}"
+        assert new.replace(GOOD, HOOK) == DIGEST
+        assert f"2. **{HOOK}**" in new
+
+    def test_a_hook_that_is_not_there_changes_nothing(self):
+        assert hf.with_hook(DIGEST, "Another line.", GOOD) is None
+        assert hf.with_hook("### Top News\n" + HOOK, HOOK, GOOD) is None
+
+
+class _Metrics(dict):
+    def record(self, key, value):
+        self[key] = value
+
+
+class TestTheRun:
+    def _run(self, monkeypatch, line, script=None, digest=DIGEST):
+        import run_show
+        from engine import generator
+        monkeypatch.setattr(generator, "peek_combined_script", lambda: script)
+        monkeypatch.setattr(hf, "shorter_hook", lambda *a, **k: line)
+        metrics = _Metrics()
+        return run_show._shorten_hook(digest, HOOK, metrics), metrics
+
+    def test_the_digest_keeps_everything_but_the_line(self, monkeypatch):
+        (digest, hook), metrics = self._run(monkeypatch, GOOD)
+        assert hook == GOOD and digest == hf.with_hook(DIGEST, HOOK, GOOD)
+        assert metrics == {"digest_hook_shortened": 1}
+
+    @pytest.mark.parametrize("kwargs", [{"line": None}, {"line": GOOD, "script": "Hook. Script."}])
+    def test_without_a_line_it_is_as_before(self, monkeypatch, kwargs):
+        """No usable line, or a script that already opens on the old one."""
+        result, metrics = self._run(monkeypatch, **kwargs)
+        assert result == (DIGEST, HOOK) and metrics == {"digest_hook_shortened": 0}
+
+    def test_the_line_is_tried_before_the_digest_is_judged(self):
+        """The lints, the recurrence gate and the lead check read the new
+        hook; other shows keep the regeneration (byte-identical)."""
+        src = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        block = src[src.index('metrics.record("digest_hook_over_length"'):]
+        first = block.index("_shorten_hook(")
+        assert "if _lead_tokens is not None and not is_deep_dive:" in block[:first]
+        assert first < block.index("run_digest_lints(") < block.index("generate_digest_structural_retry")
+        assert "_hook_too_long = len(_hook_now) > _HOOK_MAX" in block[first:first + 200]
+
+    def test_a_retry_with_a_long_hook_is_shortened_too(self):
+        src = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        block = src[src.index("x_thread = _candidate\n"):]
+        assert "if _lead_tokens is not None and len(_retry_hook) > _HOOK_MAX:" in block[:400]
+
+
+class TestTheBench:
+    def test_past_long_hooks_are_found_newest_first(self, monkeypatch, tmp_path):
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import lead_bench
+        monkeypatch.setattr(lead_bench, "ROOT", tmp_path)
+        for show, name, hook in (
+                ("spacex", "SpaceX_Daily_Ep185_20261207", HOOK), ("spacex", "SpaceX_Daily_Ep186_20261208", GOOD),
+                ("tesla_shorts_time", "Tesla_Shorts_Time_Pod_Ep697_20261216", HOOK),
+                ("spacex", "SpaceX_Daily_Ep142_20261026", HOOK)):
+            folder = tmp_path / "digests" / show
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / f"{name}.md").write_text(DIGEST.replace(HOOK, hook), encoding="utf-8")
+        assert [p.stem[-8:] for p in lead_bench.long_hooks(2)] == ["20261216", "20261207"]

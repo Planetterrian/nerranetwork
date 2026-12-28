@@ -15,6 +15,12 @@ against the published item; the counts only say where to look.
     python scripts/lead_bench.py                              # the shipped writer
     python scripts/lead_bench.py --days spacex:2026-12-24 --writers grok-4.3+notes,grok-4.6:low/grok-4.3
 
+    python scripts/lead_bench.py --hooks 30                    # over-long opening lines
+
+``--hooks`` tries ``engine/hook_fit.py`` instead: the latest digests of the two
+shows whose opening line is over the spoken ceiling, each with the shorter
+versions the call wrote, what is wrong with each and the one a run would use.
+
 A writer is ``model`` or ``model:effort``; ``researcher/writer`` names both,
 and ``+notes`` at the end shows the writer the notes and none of the articles.
 Each is asked alone, without the stand-in a run has.
@@ -197,6 +203,42 @@ def report(day: dict, writers: List[str]) -> str:
     return "\n".join(out)
 
 
+def long_hooks(count: int) -> List[Path]:
+    """The latest *count* digests of the two shows with a hook over the ceiling."""
+    from engine.digest_lint import hook_line
+    from engine.titles import SPOKEN_HOOK_MAX_CHARS
+
+    found = [p for tracker in TRACKERS.values() for p in (ROOT / tracker).parent.glob("*_Ep*.md")
+             if len(hook_line(p.read_text(encoding="utf-8"))) > SPOKEN_HOOK_MAX_CHARS]
+    return sorted(found, key=lambda p: p.stem.rsplit("_", 1)[-1], reverse=True)[:count]
+
+
+def hook_report(path: Path) -> str:
+    from engine import hook_fit
+    from engine.digest_lint import hook_line
+    from engine.generator import _call_grok
+
+    digest = path.read_text(encoding="utf-8")
+    hook, story = hook_line(digest), hook_fit.lead_story_text(digest)
+    out = [f"\n=== {path.stem} | {len(hook)} characters: {hook}"]
+    kept: List[str] = []
+
+    def _call(prompt: str, **kwargs):
+        with CALLS_AT_ONCE:
+            t0 = time.time()
+            text, meta = _call_grok(prompt, **kwargs)
+        out.append(f"    ({time.time() - t0:.0f} s)")
+        kept.append(text)
+        return text, meta
+
+    line = hook_fit.shorter_hook(digest, hook, call=_call)
+    for text in kept:
+        out += [f"    {len(ln)}: {ln}" + (f"  REFUSED: {why}" if why else "")
+                for ln, why in hook_fit.read_answer(text, hook, story)]
+    out.append(f"--- used ({len(line)}): {line}" if line else "--- NONE USABLE")
+    return "\n".join(out)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--writers", default=os.getenv("LEAD_BENCH_WRITERS") or spec_of(lw.WRITER),
@@ -204,8 +246,15 @@ def main() -> int:
     ap.add_argument("--days", default=os.getenv("LEAD_BENCH_DAYS") or "",
                     help="show:date, comma separated (default: every day)")
     ap.add_argument("--workers", type=int, default=16, help="days at one time")
+    ap.add_argument("--hooks", type=int, default=0,
+                    help="shorten this many past over-long hooks instead")
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, stream=sys.stdout)
+    if args.hooks:
+        with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+            for text in pool.map(hook_report, long_hooks(args.hooks)):
+                print(text, flush=True)
+        return 0
     writers = [m.strip() for m in args.writers.split(",") if m.strip()]
     wanted = {d.strip() for d in args.days.split(",") if d.strip()}
     days = [d for d in json.loads(FIXTURE.read_text(encoding="utf-8"))["days"]

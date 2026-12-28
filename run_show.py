@@ -3434,6 +3434,15 @@ def run(args: argparse.Namespace) -> None:
         _hook_too_long = len(_hook_now) > _HOOK_MAX
         if _hook_too_long:
             metrics.record("digest_hook_over_length", len(_hook_now))
+            # Dec 28 2026 (flagship depth review, engine/hook_fit.py): sending
+            # the whole digest back for this one line cost a SpaceX rehearsal
+            # its six-outlet lead. On a lead-story show the line alone is
+            # written again first; only when that gives no usable line is
+            # the digest sent back, as on every other show.
+            if _lead_tokens is not None and not is_deep_dive:
+                x_thread, _hook_now = _shorten_hook(
+                    x_thread, _hook_now, metrics, tracker=tracker)
+                _hook_too_long = len(_hook_now) > _HOOK_MAX
         # Digest lints (Sep 23 2026, engine/digest_lint.py): the per-show
         # structural checks the launch-cohort review asked for — WYNTK opens
         # on the hook's story, a lead is never sourced only to X, a desk's
@@ -3698,6 +3707,9 @@ def run(args: argparse.Namespace) -> None:
                             )
                             x_thread = _candidate
                             _retry_accepted = True
+                            if _lead_tokens is not None and len(_retry_hook) > _HOOK_MAX:
+                                x_thread, _ = _shorten_hook(
+                                    x_thread, _retry_hook, metrics, tracker=tracker)
                             if _lint_names:
                                 _shipped_lints = ([f.lint for f in _after], dict(_after_m))
                     else:
@@ -8438,6 +8450,30 @@ def _claim_deep_dive_item(x_thread, config, metrics):
     for line in result.removed_lines:
         logger.info("  removed script line: %s", line[:200])
     return result.text
+
+
+def _shorten_hook(x_thread, hook, metrics, *, tracker=None):
+    """``(digest, hook)`` with an over-long hook said again in fewer words
+    (engine/hook_fit.py), or both as they were when no shorter line is usable
+    or the script already opens on the old one. Never raises."""
+    line = new = None
+    try:
+        from engine import hook_fit
+        from engine.generator import peek_combined_script
+
+        if peek_combined_script() is None:
+            line = _call_with_deadline(lambda: hook_fit.shorter_hook(
+                x_thread, hook, tracker=tracker,
+                budget_left_s=_pipeline_budget_remaining()), 120)
+            new = hook_fit.with_hook(x_thread, hook, line) if line else None
+    except Exception as exc:  # noqa: BLE001 — the digest is sent back, as before
+        logger.warning("Shorter hook failed (non-fatal): %s", exc)
+    done = bool(new) and _extract_hook(new) == line
+    # Consumer: the register entry lead-writer-2026-12-28.
+    metrics.record("digest_hook_shortened", int(done))
+    logger.info("Hook of %d characters %s (%s)", len(hook),
+                f"said again in {len(line)}: {line}" if done else "has no shorter line", hook)
+    return (new, line) if done else (x_thread, hook)
 
 
 def _write_lead_item(x_thread, config, metrics, *, articles, story, tokens, notes,

@@ -19,6 +19,7 @@ on:
     branches: ['claude/**']
     paths:
       - engine/lead_writer.py
+      - engine/hook_fit.py
       - shows/prompts/_shared/lead_research.txt
       - shows/prompts/_shared/lead_writer.txt
       - scripts/lead_bench.py
@@ -50,3 +51,8 @@ jobs:
           LEAD_BENCH_DAYS: ${{ inputs.days }}
           LEAD_BENCH_WRITERS: ${{ inputs.writers }}
         run: python scripts/lead_bench.py
+      - name: Shorten past opening lines
+        if: ${{ !inputs.days }}
+        env:
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+        run: python scripts/lead_bench.py --hooks 30
