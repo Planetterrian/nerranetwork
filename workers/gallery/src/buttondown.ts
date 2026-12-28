@@ -24,6 +24,8 @@
  * leaking the upstream error body.
  */
 
+import type { TagRules } from "./types";
+
 const BUTTONDOWN_BASE = "https://api.buttondown.email/v1";
 
 
@@ -57,6 +59,7 @@ export async function subscribe(
   email: string,
   tag: string | string[],
   metadata?: Record<string, string>,
+  rules: TagRules = {},
 ): Promise<SubscribeResult> {
   if (!apiKey) return { ok: false, alreadySubscribed: false, error: "no api key" };
   // July 2026: accepts multiple tags so one signup can carry both the
@@ -78,7 +81,7 @@ export async function subscribe(
   }
   const payload: Record<string, unknown> = {
     email_address: email,
-    tags,
+    tags: [...tags, ...(rules.onCreate ?? [])],
     type: "regular",
   };
   if (Object.keys(meta).length > 0) {
@@ -119,7 +122,7 @@ export async function subscribe(
     // never acquire `nerra-member`, a show tag, or a `src-*` source however
     // many times they resubmitted the form — which is why all five
     // subscribers read untagged and `capture.by_source` was empty.
-    const merged = await mergeTags(apiKey, email, tags);
+    const merged = await mergeTags(apiKey, email, tags, rules.drop);
     return {
       ok: true,
       alreadySubscribed: true,
@@ -197,7 +200,8 @@ export async function isSubscribed(
   return { ok: true, exists, status: 200 };
 }
 
-/** Add `wanted` to an existing subscriber's tags, keeping what they have.
+/** Add `wanted` to an existing subscriber's tags, keeping what they have
+ * except `unwanted` (the "no Nerra Daily" tag, when they now ask for it).
  *
  * Buttondown's PATCH REPLACES the tag array, so this reads the current tags
  * and sends the union. Sending `wanted` alone would silently strip a member's
@@ -212,8 +216,9 @@ async function mergeTags(
   apiKey: string,
   email: string,
   wanted: string[],
+  unwanted: string[] = [],
 ): Promise<string[] | null> {
-  if (!wanted.length) return [];
+  if (!wanted.length && !unwanted.length) return [];
   try {
     const lookup = await fetch(
       `${BUTTONDOWN_BASE}/subscribers?email=${encodeURIComponent(email)}`,
@@ -235,7 +240,9 @@ async function mergeTags(
       : [];
     const have = new Set(existing.map((t) => t.toLowerCase()));
     const added = wanted.filter((t) => !have.has(t.toLowerCase()));
-    if (!added.length) return [];
+    const out = new Set(unwanted.map((t) => t.toLowerCase()));
+    const kept = existing.filter((t) => !out.has(t.toLowerCase()));
+    if (!added.length && kept.length === existing.length) return [];
 
     const patch = await fetch(`${BUTTONDOWN_BASE}/subscribers/${id}`, {
       method: "PATCH",
@@ -244,7 +251,7 @@ async function mergeTags(
         "Content-Type": "application/json",
         Accept: "application/json",
       },
-      body: JSON.stringify({ tags: [...existing, ...added] }),
+      body: JSON.stringify({ tags: [...kept, ...added] }),
     });
     return patch.ok ? added : null;
   } catch {

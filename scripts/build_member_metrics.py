@@ -469,7 +469,9 @@ def derive_free_accounts(paid_active_total: int) -> Optional[Dict[str, Any]]:
     Stripe has no concept of a free account and the Worker's admin list
     returns paid records only, so this is the one source there is: every
     newsletter signup creates a Nerra account (``workers/gallery`` mints the
-    JWT on subscribe), and paid members are a subset of those.
+    JWT on subscribe), and paid members are a subset of those. An account
+    that left the email off is on the list too, so the count is
+    ``account_count`` (Dec 28 2026) and ``subscriber_count`` in an older file.
 
     Returns None when the Buttondown file is missing or unreadable — null is
     unmeasured, and a missing file must never render as "no free accounts".
@@ -479,17 +481,18 @@ def derive_free_accounts(paid_active_total: int) -> Optional[Dict[str, Any]]:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return None
-    total = data.get("subscriber_count")
-    if not isinstance(total, int):
+    readers = data.get("subscriber_count")
+    accounts = data.get("account_count", readers)
+    if not isinstance(accounts, int):
         return None
     return {
-        "free_accounts": max(0, total - max(0, paid_active_total)),
+        "free_accounts": max(0, accounts - max(0, paid_active_total)),
         "free_accounts_source": (
-            "derived: api/buttondown_stats.json subscriber_count minus "
+            "derived: api/buttondown_stats.json account_count minus "
             "paid_active_total — every newsletter signup creates a Nerra "
             "account and paid members are a subset of them"
         ),
-        "newsletter_subscribers": total,
+        "newsletter_subscribers": readers,
     }
 
 

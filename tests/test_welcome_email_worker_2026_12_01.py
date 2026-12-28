@@ -53,9 +53,10 @@ def test_the_worker_sends_only_when_switched_on_and_only_once():
     # The once-only key is claimed before the send.
     body = HANDLERS[HANDLERS.index("export async function sendWelcomeEmail"):]
     assert body.index("kv.put(key") < body.index("deps.resend.sendEmail")
-    # Only a brand-new subscriber.
+    # Only a brand-new subscriber, and never one who left the daily email off (Dec 28 2026).
     sub = HANDLERS[HANDLERS.index("export async function handleSubscribe"):]
-    assert re.search(r"if \(result\.alreadySubscribed !== true\) \{\s*const welcome", sub)
+    assert re.search(
+        r"if \(result\.alreadySubscribed !== true && !rules\?\.onCreate\) \{\s*const welcome", sub)
 
 
 def test_nothing_turns_it_on_in_the_repo():

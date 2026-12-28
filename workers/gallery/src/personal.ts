@@ -46,7 +46,13 @@ import {
   type MailOutcome,
   type PortalFlow,
 } from "./billing";
-import { applyEmailChange, EMAIL_SHOW_TAGS, readEmailState } from "./email";
+import {
+  applyEmailChange,
+  EMAIL_SHOW_TAGS,
+  isEmailFrequency,
+  readEmailState,
+  type EmailChange,
+} from "./email";
 import {
   AUDIO_FETCH_SINCE_KEY,
   audioFetchKey,
@@ -1307,7 +1313,7 @@ export async function handleAiConsent(request: Request, env: Env): Promise<Respo
 // GET/POST /api/account/email  (Nov 1 2026)
 //
 // My Nerra's "Your Nerra Daily email": which shows the one network email
-// carries and whether it comes daily or on Sundays only. The state IS the
+// carries and whether it comes daily, on Sundays only or never. The state IS the
 // subscriber's Buttondown tags (see email.ts). A verified session only:
 // these read and change what an address receives.
 // ---------------------------------------------------------------------------
@@ -1334,7 +1340,7 @@ export async function handleEmailPrefs(request: Request, env: Env): Promise<Resp
   } catch {
     return jsonResponse(request, 400, { ok: false, error: "invalid json" });
   }
-  const change: { shows?: string[]; frequency?: "daily" | "weekly" } = {};
+  const change: EmailChange = {};
   if (Array.isArray(body?.shows)) {
     change.shows = [];
     for (const s of body.shows.slice(0, 40)) {
@@ -1342,9 +1348,7 @@ export async function handleEmailPrefs(request: Request, env: Env): Promise<Resp
       if (EMAIL_SHOW_TAGS[slug] && !change.shows.includes(slug)) change.shows.push(slug);
     }
   }
-  if (body?.frequency === "daily" || body?.frequency === "weekly") {
-    change.frequency = body.frequency;
-  }
+  if (isEmailFrequency(body?.frequency)) change.frequency = body.frequency;
   const tags = await applyEmailChange(env, sess.email, change);
   if (!tags) {
     return jsonResponse(request, 502, {

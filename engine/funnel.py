@@ -106,6 +106,11 @@ SOURCE_THREADS = "threads"
 SOURCE_MASTODON = "mastodon"
 SOCIAL_SOURCES = frozenset({SOURCE_BLUESKY, SOURCE_THREADS, SOURCE_MASTODON})
 
+# A sign-up made INSIDE the iPhone and iPad app (Dec 28 2026). Never a
+# ``utm_source``, so it stays out of ``SOURCES`` and of the site's map: the
+# gallery Worker sets ``src-app`` itself, from the app's request header.
+SOURCE_APP = "app"
+
 SHARE_SOURCES = frozenset({
     SOURCE_X, SOURCE_FACEBOOK, SOURCE_LINKEDIN,
     SOURCE_WHATSAPP, SOURCE_TELEGRAM, SOURCE_EMAIL_SHARE,

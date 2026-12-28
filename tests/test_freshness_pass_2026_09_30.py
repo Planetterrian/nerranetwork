@@ -557,7 +557,9 @@ class TestStructuralRetryCannotIntroduceALintDefect:
     def test_run_show_keeps_the_original_when_the_retry_adds_a_defect(self):
         src = (ROOT / "run_show.py").read_text(encoding="utf-8")
         i = src.index("_new_lints = new_lint_names(_lint_findings, _after)")
-        block = src[i:i + 1600]
+        # Dec 28 2026: to the end of the retry branch, not a character count —
+        # the lead checks (lead_story_moved, hook_recurrence) sit in between.
+        block = src[i:src.index("Structural retry did not restore a usable HOOK", i)]
         assert 'metrics.record("digest_structural_retry_rejected_lints"' in block
         assert "x_thread = _candidate" in block
         # The candidate is assigned only on the no-new-lint branch.

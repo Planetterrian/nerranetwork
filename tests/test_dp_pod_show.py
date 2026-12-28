@@ -1186,6 +1186,14 @@ class TestSep4NaturalnessPass:
         assert "Review snapshot: dp_pod" in out
         assert "Digest heading integrity" in out
 
-    def test_api_duration_matches_the_ten_minute_promise(self):
-        src = (PROJECT_ROOT / "scripts" / "generate_api.py").read_text(encoding="utf-8")
-        assert '"dp_pod":' in src and "~12 min" in src.split('"dp_pod":', 1)[1][:80]
+    def test_api_length_is_the_one_the_show_page_prints(self):
+        """The API typed its own ("~12 min") until Dec 28 2026; it reads the registry's now."""
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "generate_api", PROJECT_ROOT / "scripts" / "generate_api.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        row = next(s for s in mod.SHOWS if s["id"] == "dp_pod")
+        assert row["duration"] == mod.NETWORK_SHOWS["dp_pod"]["episode_length"]
+        assert row["schedule"] == mod.NETWORK_SHOWS["dp_pod"]["schedule"]

@@ -903,6 +903,7 @@
                         <div class="me-seg" role="radiogroup" aria-labelledby="nn-email-freq-label">
                             <input type="radio" name="nn-email-freq" id="nn-email-daily" value="daily"><label for="nn-email-daily">Every morning</label>
                             <input type="radio" name="nn-email-freq" id="nn-email-weekly" value="weekly"><label for="nn-email-weekly">Sundays only</label>
+                            <input type="radio" name="nn-email-freq" id="nn-email-off" value="off"><label for="nn-email-off">Never</label>
                         </div>
                     </div>
                     <fieldset class="me-field me-email-shows">
@@ -911,7 +912,7 @@
                     </fieldset>
                     <button type="button" class="lt-btn" id="nn-email-save" onclick="NN.saveEmail()">Save email settings</button>
                     <p class="me-fine">With nothing ticked you get a few of our shows and a link back here.
-                       To stop every email, use the unsubscribe link at the bottom of any one; your account stays.</p>
+                       Choose Never to stop the email; your account stays, and so does your lineup.</p>
                 </div>
             </div>
         </section>
@@ -2282,7 +2283,8 @@ var NN = (function () {
   function showEmail(e) {
     if (!e) { return; }
     el('nn-email-form').hidden = false;
-    var freq = el(e.frequency === 'weekly' ? 'nn-email-weekly' : 'nn-email-daily');
+    // "off" since Dec 28 2026: an account made in the app may start with no email.
+    var freq = el('nn-email-' + e.frequency) || el('nn-email-daily');
     if (freq) { freq.checked = true; }
     var on = {};
     (e.shows || []).forEach(function (s) { on[s] = true; });
@@ -2836,7 +2838,9 @@ var NN = (function () {
         .then(function (r) { return r.json().then(function (d) { if (!r.ok) { throw d; } return d; }); })
         .then(function (d) {
           showEmail(d.email);
-          el('nn-email-status').textContent = 'Saved. The next email follows these settings.';
+          el('nn-email-status').textContent = d.email && d.email.frequency === 'off'
+            ? 'Saved. You get no Nerra Daily email. To start it again, choose how often here.'
+            : 'Saved. The next email follows these settings.';
           el('nn-email-status').hidden = false;
         })
         .catch(function (d) {

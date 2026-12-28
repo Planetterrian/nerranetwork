@@ -71,6 +71,10 @@ GALLERY_TAG = "gallery-subscriber"
 PAID_TAG = "personal-paid"
 #: Set from My Nerra: this reader wants the Sunday edition only.
 WEEKLY_ONLY_TAG = "nerra-daily-weekly"
+#: An account that gets no Nerra Daily (Dec 28 2026): made in the app with the
+#: email left off, or set to "Never" on My Nerra. The address stays on the
+#: list, because the list is the account.
+DAILY_OFF_TAG = "nerra-daily-off"
 
 #: Shows a reader who follows none of today's shows sees in full: the
 #: flagships and the breadth of the network, in this order.
@@ -1474,9 +1478,11 @@ def audience_filter(tag_ids: Dict[str, str], *, en_tags: Sequence[str],
     Who gets Nerra Daily: a free account (:data:`MEMBER_TAG`), a gallery
     signup (:data:`GALLERY_TAG`, whose form says "receive emails from Nerra
     Network") or anyone following an English show. Not: a reader whose only
-    shows are Russian (they have their own Russian email) and, Monday to
-    Saturday, a reader who chose the Sunday edition only. Tags Buttondown
-    has never seen are left out of the tree (no subscriber carries them).
+    shows are Russian (they have their own Russian email), an account that
+    left the email off (:data:`DAILY_OFF_TAG`, every day of the week) and,
+    Monday to Saturday, a reader who chose the Sunday edition only. Tags
+    Buttondown has never seen are left out of the tree (no subscriber carries
+    them).
     """
     def ids(names: Iterable[str]) -> List[str]:
         return [tag_ids[n] for n in names if n in tag_ids]
@@ -1498,10 +1504,9 @@ def audience_filter(tag_ids: Dict[str, str], *, en_tags: Sequence[str],
                         "groups": [], "predicate": "and"}],
             "predicate": "or",
         })
-    filters = []
-    weekly = tag_ids.get(WEEKLY_ONLY_TAG)
-    if weekly and not sunday:
-        filters.append({"field": "subscriber.tags", "operator": "not_contains", "value": weekly})
+    left_out = [DAILY_OFF_TAG] if sunday else [DAILY_OFF_TAG, WEEKLY_ONLY_TAG]
+    filters = [{"field": "subscriber.tags", "operator": "not_contains", "value": t}
+               for t in ids(left_out)]
     return {"filters": filters, "groups": groups, "predicate": "and"}
 
 

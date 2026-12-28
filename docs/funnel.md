@@ -273,7 +273,10 @@ python scripts/funnel_link.py parse "<any url>"      # what the funnel would rea
 The Worker allow-list (`workers/gallery/src/handlers.ts` `SOURCE_TAGS`)
 and the client map (`assets/js/footer-subscribe.js` `UTM_SOURCE_TAGS`)
 carry `src-google-ads`, so a signup that arrived from an ad is
-attributable. **Operator:** set each Google Ads final URL to the CLI's
+attributable. An account made in the iPhone or iPad app carries `src-app`
+(`engine.funnel.SOURCE_APP`, Dec 28 2026): the Worker sets it from the app's
+`X-Nerra-Client` header, no link ever carries it, and it is deliberately not in
+`SOURCES`, the vocabulary links are built from. **Operator:** set each Google Ads final URL to the CLI's
 URL (`wrangler deploy` in `workers/gallery` for the tag); read the
 campaign's placements for the spike days.
 

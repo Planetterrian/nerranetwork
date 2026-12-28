@@ -166,6 +166,8 @@ class _Config:
     app_today: Tuple[str, ...] = ()
     app_from: Optional[_dt.date] = None
     app_show_pages: bool = False
+    #: Brands with no card anywhere in the app, whatever their pairings say.
+    app_leave_out: frozenset = frozenset()
 
 
 def load_config(path: Optional[Path] = None) -> _Config:
@@ -237,6 +239,7 @@ def load_config(path: Optional[Path] = None) -> _Config:
         app_today=tuple(str(b) for b in (app.get("today") or ()) if str(b) in brands),
         app_from=_parse_date(app.get("from")),
         app_show_pages=bool(app.get("show_pages", False)),
+        app_leave_out=frozenset(str(b) for b in (app.get("leave_out") or ())),
     )
 
 
@@ -429,6 +432,8 @@ def app_house_ads(*, on: DateLike = None) -> dict:
                    until: Optional[_dt.date]) -> Optional[dict]:
             line = (copy.get("line") or "").strip()
             if not brand.enabled or not brand.campaign or not landing or not line:
+                return None
+            if brand.id in cfg.app_leave_out:
                 return None
             if start is None or start == _dt.date.max:
                 return None
