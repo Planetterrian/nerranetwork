@@ -129,32 +129,26 @@ def _check(api_key: str) -> int:
     Counts only, never an address: this repo's run logs are public.
     """
     people = [p for p in _list_all_subscribers(api_key) if p.get("email_address")]
-    kinds = Counter(str(p.get("type") or "unknown") for p in people)
-    print(f"{len(people)} on file: "
-          + ", ".join(f"{kind} {n}" for kind, n in sorted(kinds.items())))
-    print("fields:", ", ".join(sorted(people[0])) if people else "none")
-    for kind in sorted(kinds):
-        rows = [p for p in people if str(p.get("type") or "unknown") == kind]
-        for field in ("creation_date", "source"):
-            seen = Counter(str(p.get(field) or "none")[:7] for p in rows)
-            print(f"{kind} by {field}: {dict(sorted(seen.items()))}")
-        mine = Counter(t for p in rows for t in (p.get("tags") or [])
-                       if t in ("nerra-member", "gallery-subscriber", "personal-interest"))
-        print(f"{kind} lists: {dict(mine)}; no tag at all: "
-              f"{sum(1 for p in rows if not p.get('tags'))}")
-    print("addresses stored with a capital letter:",
-          sum(1 for p in people if p["email_address"] != p["email_address"].lower()))
-    for base in (BUTTONDOWN_API_BASE, WORKER_API_BASE):
-        for label, shape in (("as stored", str), ("upper case", str.upper)):
-            codes = Counter()
-            right = 0
-            for person in people[-CHECK_SAMPLE:]:
-                resp = requests.get(
-                    f"{base}/subscribers/{quote(shape(person['email_address']), safe='')}",
-                    headers={"Authorization": f"Token {api_key}"}, timeout=15)
-                codes[resp.status_code] += 1
-                right += resp.status_code == 200 and resp.json().get("id") == person.get("id")
-            print(f"{base} by path, {label}: {right} right {dict(codes)}")
+    groups = {
+        "blocked": [p for p in people if p.get("type") == "blocked"],
+        "unactivated": [p for p in people if p.get("type") == "unactivated"],
+        "regular, no tag": [p for p in people if p.get("type") == "regular" and not p.get("tags")],
+        "regular, tagged": [p for p in people if p.get("type") == "regular" and p.get("tags")],
+    }
+    for name, rows in groups.items():
+        print(f"{name}: {len(rows)}")
+        for label, read in (
+            ("month", lambda p: str(p.get("creation_date"))[:7]),
+            ("source", lambda p: p.get("source")),
+            ("came from", lambda p: str(p.get("referrer_url") or "").split("?")[0].split("#")[0]),
+            ("form", lambda p: bool(p.get("form_id"))),
+            ("utm", lambda p: p.get("utm_source")),
+            ("firewall", lambda p: str([r.get("code", "?") if isinstance(r, dict) else r
+                                        for r in (p.get("firewall_reasons") or [])])[:120]),
+            ("sent anything", lambda p: bool(p.get("delivered_count"))),
+            ("opened anything", lambda p: bool(p.get("open_count"))),
+        ):
+            print(f"  {label}: {dict(Counter(str(read(p)) for p in rows))}")
     return 0
 
 
