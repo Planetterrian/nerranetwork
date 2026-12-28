@@ -208,6 +208,9 @@ class TestTheMap:
         tail = spec[i_map:]
         assert "no count of items" in tail and "no promise language" in tail
         assert "never the lead story again" in tail
+        # Dec 28 2026: 64 of 90 segment names in two weeks of maps were never
+        # spoken again.
+        assert "a name the listener never hears again is left out" in tail
         # The body rule knows the map sits between the identity line and the lead.
         assert "identity line (and the map, below)" in spec
 

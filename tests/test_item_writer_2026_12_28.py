@@ -155,6 +155,21 @@ class TestWhichItems:
         digest = DIGEST.replace(whole, " ".join([whole] * 8))
         assert [i.headline[:5] for i in iw.short_items(digest, StoryTokens())] == ["Ferry"]
 
+    def test_a_second_numbered_list_is_read_like_the_first(self):
+        """SpaceX's AI & Compute and Community Buzz: only a numbered item under
+        a section has its page read, and the paragraphs those two sections
+        used to hold were never opened."""
+        listed = DIGEST.replace("### Also Today", (
+            "## Community Buzz\n1. **Dredger returns to the outer basin**\n"
+            "   The dredger is back. Source: https://five.example/dredger\n\n"
+            "### AI & Compute\n1. **Port opens a computing hall**\n"
+            "   The hall opened. Source: https://six.example/hall\n\n### Also Today"))
+        assert [i.headline.split()[0] for i in iw.short_items(listed, StoryTokens())] == [
+            "Pier", "Ferry", "Dredger", "Port"]
+        loose = listed.replace("1. **Port opens a computing hall**", "**Port opens a computing hall**")
+        assert "Port" not in [
+            i.headline.split()[0] for i in iw.short_items(loose, StoryTokens())]
+
     def test_of_two_items_on_one_story_the_first_is_told_whole(self):
         # Dec 28, Tesla's rehearsal: the UK household-power plan was two items.
         digest = DIGEST.replace(

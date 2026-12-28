@@ -532,6 +532,16 @@ class TestPrompts:
         assert "### Top News (the lead told whole, then up to seven more items)" in d
         assert "8–10 items" not in d
 
+    def test_spacex_gives_every_story_an_article_tells_a_page(self):
+        """The Dec 28 rehearsal numbered three stories and gave eleven one
+        line; only a numbered item has its page read (engine/item_writer.py)."""
+        d = _p("spacex_digest.txt")
+        assert "has an article behind it is a numbered Top News item until eight stand there" in d
+        assert "a one-fact story is one sentence, or goes to Also Today once eight items stand here" in d
+        for title in ("## Community Buzz\n", "\n### AI & Compute\n"):
+            block = d.split(title, 1)[1].split("━━", 1)[0]
+            assert "in the Top News format (numbered from 1, the headline in bold on that line" in block
+
     def test_tesla_counts_the_lead_then_nine_and_caps_also_today(self):
         d = _p("tesla_digest.txt")
         assert "### Top 12 News Items   (the lead told whole, then up to nine more items" in d
