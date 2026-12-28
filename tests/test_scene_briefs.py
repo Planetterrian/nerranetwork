@@ -380,6 +380,8 @@ class TestNothingToRead:
         "Three software boxes labeled Audacity and Zotero on a sunny picnic table",
         "Medium view of a printed plugin code page on a sunny kitchen table",
         "Small conference table with nameplates on a sunlit rooftop terrace at noon",
+        "Close-up of a printed workflow diagram on a bright wooden desk at noon",
+        "Wide shot of a code rebuild terminal on a laptop in strong sunlight outdoors",
     ])
     def test_a_scene_that_would_have_to_be_read_is_refused(self, scene):
         assert not sb._brief_ok(sb._clean_brief(scene))
@@ -394,6 +396,7 @@ class TestNothingToRead:
         "Engineer holding a printed circuit board under a bench lamp in a workshop",
         "Navigator unrolling a nautical chart on a wooden table in morning light",
         "Two road signs pointing left and right at a sunny crossroads on clean asphalt",
+        "Cars waiting at a container terminal gate under a bright morning sky, wide shot",
     ])
     def test_ordinary_things_stay(self, scene):
         assert sb._brief_ok(sb._clean_brief(scene))

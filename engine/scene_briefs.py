@@ -55,7 +55,8 @@ _TEXTY = re.compile(
     r"hand-?writ(?:ten|ing)|inscri(?:bed|ptions?)|labell?ed|equations?|"
     r"sparklines?|(?:bar|line|pie|stock|price|number|candlestick) (?:chart|graph)s?|"
     r"checklists?|spreadsheets?|receipts?|name ?(?:plate|tag)s?|flash ?cards?|"
-    r"log-?in (?:card|page|screen)s?|code (?:page|sheet|printout)s?)\b", re.I)
+    r"log-?in (?:card|page|screen)s?|code (?:page|sheet)s?|print-?outs?|diagrams?|"
+    r"dashboard mock-?ups?|code[\w ]{0,20} terminal)\b", re.I)
 _LABELED_THING = re.compile(r"\blabell?ed (?=[a-z])(?!(?:with|as|by|in|for|and)\b)")
 
 
