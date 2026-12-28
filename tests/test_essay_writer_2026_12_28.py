@@ -3,11 +3,12 @@
 Sixty essays closed the two flagships' episodes in the month to Dec 27: one was
 built on an article the run had read, and fifteen of the month's thirty-seven
 "Repetitive" findings quote one. ``engine/essay_writer.py`` finds the question
-an episode leaves open, searches for the pages that explain it and writes the
-essay with the lead writer's calls and checks (guarded in
+an episode leaves open, searches for the pages that explain it and has one
+writer read and explain them, under the lead writer's checks (guarded in
 ``tests/test_lead_writer_2026_12_28.py``). These guards hold what is new: which
-text is the essay, what counts as told, which pages are read, when the old
-essay stays, and that the rest of the digest stays byte for byte.
+text is the essay, what counts as told, which pages are read, what a sentence
+stands on, when the old essay stays, and that the rest of the digest stays byte
+for byte.
 """
 from __future__ import annotations
 
@@ -77,36 +78,28 @@ PAGE = (
     "Many ports now steer them from an office, and one operator there looks after two or three at once. The "
     "rails lie on a beam of concrete with piles under it, since the quay itself could not carry the weight.")
 
-#: (the page's words, the note, the essay's sentence).
+#: (the page's words, the essay's sentence, the step of the explanation).
 TOLD = [
     ("The load hangs far outside the frame, so its weight tries to turn the whole crane about the rail nearest the water",
-     "The load hangs well outside the crane's frame, so it tries to turn the crane about the waterside rail.",
-     "A harbor crane carries its load far out over the water, and that weight tries to turn the entire machine about its front rail."),
+     "A harbor crane carries its load far out over the water, and that weight tries to turn the entire machine about its front rail.", 1),
     ("A load of 60 tons at a reach of 50 meters pulls as hard as 3,000 tons at one meter",
-     "60 tons at a reach of 50 meters pull as hard as 3,000 tons at one meter.",
-     "At a reach of 50 meters, 60 tons pull as hard as 3,000 tons would at one meter."),
+     "At a reach of 50 meters, 60 tons pull as hard as 3,000 tons would at one meter.", 1),
     ("What holds the crane down is its own weight",
-     "The crane's own weight is what keeps it down.",
-     "The machine's own weight is what keeps it standing."),
+     "The machine's own weight is what keeps it standing.", 2),
     ("A typical crane weighs 1,400 tons, and most of that sits behind the waterside rail",
-     "A typical crane weighs 1,400 tons, most of it behind the waterside rail.",
-     "A typical one weighs 1,400 tons, and most of that stands behind the front rail."),
+     "A typical one weighs 1,400 tons, and most of that stands behind the front rail.", 2),
     ("Builders add a counterweight of concrete blocks at the landward end of the boom",
-     "Builders put a counterweight of concrete blocks on the landward end of the boom.",
-     "Its builders also hang concrete blocks on the landward end of the boom as a counterweight."),
+     "Its builders also hang concrete blocks on the landward end of the boom as a counterweight.", 2),
     ("the forces holding the crane down must be 1.5 times the forces tipping it",
-     "The forces that hold the crane down must be 1.5 times the forces that tip it.",
-     "By the usual rule, whatever holds the crane down has to be 1.5 times whatever tips it."),
+     "By the usual rule, whatever holds the crane down has to be 1.5 times whatever tips it.", 3),
     ("Wind matters more than the load on a stormy day, because the boom is 60 meters above the quay",
-     "On a stormy day wind matters more than the load, because the boom is 60 meters above the quay.",
-     "On a stormy day the wind is a bigger danger than the load, because the boom stands 60 meters above the quay."),
+     "On a stormy day the wind is a bigger danger than the load, because the boom stands 60 meters above the quay.", 3),
     ("Cranes are therefore pinned to the quay with steel tie-downs when the wind passes 72 kilometers per hour",
-     "Cranes are pinned to the quay with steel tie-downs once the wind passes 72 kilometers per hour.",
-     "Once the wind passes 72 kilometers per hour, crews pin the crane to the quay with steel tie-downs."),
+     "Once the wind passes 72 kilometers per hour, crews pin the crane to the quay with steel tie-downs.", 3),
 ]
 
 
-#: What the researcher answers the question with.
+#: The question answered in a line, which the writer gives before it explains.
 ANSWER = "The crane outweighs what tips it, and its weight sits on the landward side."
 
 
@@ -133,32 +126,28 @@ def _read(pages):
             a.update(lead_text=a["page"], full_text=a["page"], full_text_source="page")
 
 
-def _facts(told, answer=ANSWER):
-    return json.dumps({"other_story": [], "facts": [
-        {"n": n, "kind": "detail", "source": 1, "quote": q, "note": note, "weight": 3}
-        for n, (q, note, _s) in enumerate(told, 1)], "answer": answer})
+def _explains(told=TOLD, answer=ANSWER):
+    """The writer's answer, a sentence for each of *told*."""
+    return json.dumps({"answer": answer, "steps": ["what tips it", "what holds it", "how much is enough"],
+                       "story": [{"step": step, "text": text, "source": 1, "quote": quote}
+                                 for quote, text, step in told] if answer else []})
 
 
-def _run(digest=DIGEST, told=TOLD, questions=(QUESTION,), found=None, answers=(ANSWER,), check=None,
-         prompts=None, recent=(), plan=None):
-    read = iter(answers)
+def _run(digest=DIGEST, told=TOLD, questions=(QUESTION,), found=None, written=None, check=None,
+         prompts=None, recent=()):
+    written = iter(written or [])
 
     def _research(prompt):
         if prompts is not None:
             prompts.append(prompt)
-        if prompt.startswith("You plan the closing analysis"):
-            return json.dumps({"questions": [{"question": q, "search": "harbor crane counterweight load"}
-                                             for q in questions]})
-        return _facts(told, next(read))
+        assert prompt.startswith("You plan the closing analysis"), "nobody takes notes"
+        return json.dumps({"questions": [{"question": q, "search": "harbor crane counterweight load"}
+                                         for q in questions]})
 
     def _write(prompt):
         if prompts is not None:
             prompts.append(prompt)
-        return json.dumps({
-            "plan": plan if plan is not None else [
-                {"asks": "what tips it", "notes": [1, 2]}, {"asks": "what holds it", "notes": [3, 4, 5]},
-                {"asks": "how much is enough", "notes": [6, 7, 8]}],
-            "story": [{"text": s, "facts": [n]} for n, (_q, _n, s) in enumerate(told, 1)]})
+        return next(written, _explains(told))
 
     return ew.rewrite_essay(
         digest, show_name="Orbit Daily", episode_date=DAY, articles=_listed(), tokens=StoryTokens(),
@@ -224,7 +213,7 @@ class TestALongPage:
     FILLER = "\n".join(f"Paragraph {n} is about tides, boats and the weather over the bay. " * 6 for n in range(40))
     LONG = f"{PAGE[:300]}\n{FILLER}\n{PAGE[300:]}\n{FILLER}"
 
-    def test_the_part_about_the_question_is_what_the_researcher_reads(self):
+    def test_the_part_about_the_question_is_what_the_writer_reads(self):
         kept = ew.passage(self.LONG, QUESTION)
         assert len(self.LONG) > 25_000 and len(kept) <= lw.SOURCE_CHARS
         assert kept.startswith("A ship-to-shore crane is a steel frame on rails")
@@ -265,9 +254,9 @@ class TestTheQuestions:
 
     def test_pages_that_explain_something_near_it_do_not_answer_it(self):
         prompts = []
-        res = _run(questions=(self.OTHER, QUESTION), answers=("", ANSWER), prompts=prompts)
+        res = _run(questions=(self.OTHER, QUESTION), written=[_explains(answer="")], prompts=prompts)
         assert res.rewritten and res.tried == [(self.OTHER, "the pages explain something near it")]
-        assert ANSWER in prompts[-1] and self.OTHER not in prompts[-1], "the writer has the answered question"
+        assert res.answer == ANSWER and self.OTHER in prompts[1] and self.OTHER not in prompts[2]
 
     def test_a_search_that_fails_is_a_question_unanswered(self):
         def _search(question, _words):
@@ -300,17 +289,30 @@ class TestTheRewrite:
         assert len(res.entries) == len(TOLD)
         assert {e["source_url"] for e in res.entries} == {"https://harbor.example/cranes"}
 
-    def test_a_fact_two_pages_give_is_one_note(self):
-        prompts: list = []
-        again = ("the forces holding the crane down must be 1.5 times the forces tipping it",
-                 "What holds the crane down has to be 1.5 times the forces that tip it.", "")
-        res = _run(told=[*TOLD, again], prompts=prompts)
-        assert res.rewritten and res.metrics["essay_writer_facts_found"] == len(TOLD)
-        assert again[1] not in prompts[-1]
+    def test_the_second_sentence_on_the_same_words_has_to_say_something_new(self):
+        quote = TOLD[5][0]
+        res = _run(told=[*TOLD, (quote, "Whatever holds the crane down is 1.5 times whatever tips it.", 3)])
+        assert res.rewritten and len(res.draft.sentences) == len(TOLD)
+        assert res.draft.dropped[-1][1] == "said already"
 
-    def test_too_few_facts_leave_the_old_essay(self):
+    def test_a_sentence_no_page_bears_out_goes(self):
+        res = _run(told=[*TOLD, ("Cranes are made of recycled ships", "Every harbor crane is built from recycled ships.", 3)])
+        assert res.rewritten and "recycled" not in res.digest
+
+    def test_too_short_an_explanation_leaves_the_old_essay(self):
         res = _run(told=TOLD[:5])
-        assert not res.rewritten and res.digest == DIGEST and res.reason == "only 5 facts that explain it"
+        assert not res.rewritten and res.digest == DIGEST and res.reason == "only 5 sentences held up"
+
+    def test_the_writer_sees_what_was_refused_once(self):
+        prompts: list = []
+        wrong = ("What holds the crane down is its own weight", "The crane weighs 9,000 tons.", 2)
+        res = _run(written=[_explains([*TOLD, wrong])], prompts=prompts)
+        assert res.rewritten and len(prompts) == 3
+        assert "REFUSED: no article gives the figure 9,000" in prompts[2] and "9,000" not in res.digest
+
+    def test_an_answer_that_cannot_be_read_is_no_answer(self):
+        res = _run(written=["I would rather not."])
+        assert not res.rewritten and res.digest == DIGEST
 
     def test_a_draft_that_comes_apart_is_not_used(self):
         res = _run(check=lambda _p: json.dumps({"wrong": [
@@ -356,11 +358,8 @@ class TestTheRun:
             asked.append((kw["reasoning_effort"], prompt))
             if prompt.startswith("You plan the closing analysis"):
                 text = json.dumps({"questions": [{"question": QUESTION, "search": "harbor crane counterweight"}]})
-            elif prompt.startswith("You are the researcher"):
-                text = _facts(TOLD)
-            elif prompt.startswith("You write the closing analysis"):
-                text = json.dumps({"plan": [], "story": [
-                    {"text": told, "facts": [n]} for n, (_q, _n, told) in enumerate(TOLD, 1)]})
+            elif prompt.startswith("You explain ONE thing"):
+                text = _explains()
             else:
                 text = '{"wrong": []}'
             return text, {"model": kw["model"], "usage": {"prompt_tokens": 10, "completion_tokens": 5}}
@@ -390,12 +389,11 @@ class TestTheRun:
     def test_the_essay_ships_with_its_ledger_and_its_pages(self, run):
         _run_it, asked, stash, _mp = run
         digest, pages, metrics = _run_it()
-        assert TOLD[0][2] in digest and "Cranes convert" not in digest
+        assert TOLD[0][1] in digest and "Cranes convert" not in digest
         assert metrics["essay_writer_rewritten"] == 1 and metrics["essay_writer_reason"] == "rewritten"
         assert {c["id"] for c in stash["claims"]} >= {"lead"} and "old" not in {c["id"] for c in stash["claims"]}
         assert len(stash["claims"]) == 1 + len(TOLD)
-        assert len(asked) == 4 and metrics["essay_research_model"] == lw.RESEARCHER[0]
-        assert [effort for effort, _p in asked] == [lw.RESEARCHER[1], lw.RESEARCHER[1], ew.WRITER[1], lw.CHECKER[1]]
+        assert len(asked) == 3 and metrics["essay_writer_model"] == lw.WRITER[0]
         assert "- Harbor piers rest" in asked[0][1], "what the show explained lately"
         assert "- Cranes convert electrical" not in asked[0][1], "today's draft is no essay of the past"
         from engine.claims import build_local_texts, normalize_source_url

@@ -8506,12 +8506,12 @@ def _shorten_hook(x_thread, hook, metrics, *, tracker=None):
     return (new, line) if done else (x_thread, hook)
 
 
-def _story_askers(metrics, tracker, seconds, step, writer=None):
+def _story_askers(metrics, tracker, seconds, step):
     """The researcher's, the writer's and the checker's calls of one step
-    (engine/lead_writer.py), by the names ``rewrite_item`` takes them; *writer*
-    stands in for the lead's own. Together they end within *seconds*, and each
-    is on the episode's bill as ``<step>_research`` / ``_writer`` / ``_check``.
-    Several items may ask at once."""
+    (engine/lead_writer.py), by the names ``rewrite_item`` takes them. Together
+    they end within *seconds*, and each is on the episode's bill as
+    ``<step>_research`` / ``_writer`` / ``_check``. Several items may ask at
+    once."""
     import threading
 
     from engine import lead_writer as lw
@@ -8531,7 +8531,7 @@ def _story_askers(metrics, tracker, seconds, step, writer=None):
         return _call
 
     return {"research": _asker(lw.ask_researcher, f"{step}_research"),
-            "write": _asker(writer or lw.ask_writer, f"{step}_writer"),
+            "write": _asker(lw.ask_writer, f"{step}_writer"),
             "check": _asker(lw.ask_checker, f"{step}_check")}
 
 
@@ -8700,8 +8700,7 @@ def _write_essay(x_thread, config, metrics, *, articles, tokens, content_tracker
                 max_items=ew.RECENT, before=episode_date.isoformat()),
             search=lambda question, words: _call_with_deadline(
                 lambda: ew.search_pages(question, words), ew.SEARCH_DEADLINE_S),
-            read=ew.read_pages,
-            **_story_askers(metrics, tracker, ew.ESSAY_DEADLINE_S, "essay", ew.ask_writer))
+            read=ew.read_pages, **_story_askers(metrics, tracker, ew.ESSAY_DEADLINE_S, "essay"))
     except Exception as exc:  # noqa: BLE001 — the essay the digest wrote still ships
         logger.warning("Essay writer failed (non-fatal): %s", exc)
         metrics.record("essay_writer_reason", f"error: {type(exc).__name__}")
@@ -8713,12 +8712,11 @@ def _write_essay(x_thread, config, metrics, *, articles, tokens, content_tracker
     metrics.record("essay_writer_reason", result.reason or "rewritten")
     m = result.metrics
     logger.info(
-        "Essay writer: %s; %s %d sources, words %d -> %d, facts %d -> %d, told %d of %d facts found",
+        "Essay writer: %s; %s %d sources, words %d -> %d, facts %d -> %d",
         "written again" if result.rewritten else f"the essay stays ({result.reason})",
         result.question or "no question", m.get("essay_writer_sources", 0),
         m.get("essay_writer_words_before", 0), m.get("essay_writer_words_after", 0),
-        m.get("essay_writer_facts_before", 0), m.get("essay_writer_facts_after", 0),
-        m.get("essay_writer_facts_told", 0), m.get("essay_writer_facts_found", 0))
+        m.get("essay_writer_facts_before", 0), m.get("essay_writer_facts_after", 0))
     for question, why in result.tried:
         logger.info("  not answered (%s): %s", why, question)
     for source in result.sources:

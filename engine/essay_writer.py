@@ -13,10 +13,15 @@ This step runs last, after the lead's (``engine/lead_writer.py``) and the short
 items' (``engine/item_writer.py``), when it is known what the episode tells. One
 call finds three questions a listener is left with. For the first of them a web
 search finds the pages that explain it, at any date, and the listed articles
-nearest to it join them; a researcher reads them and says whether they answer
-it. When they do not, the next question is looked up. Then the lead's writer
-and checker with a prompt of their own, and the lead's code checks on every
-sentence. The old essay stays whenever that does not work out.
+nearest to it join them; the writer reads them and explains the answer, or says
+that they do not hold it. When they do not, the next question is looked up. The
+lead's checker and its code checks read every sentence. The old essay stays
+whenever that does not work out.
+
+A news item is written from a researcher's notes; an explanation is not. On the
+bench (Dec 28 2026) the writer read twenty notes out one after another, every
+unit of the trade among them, because each was true and each had its place. The
+one who explains has to have understood the pages and leaves most of them out.
 
 Opt-in per show (``essay_writer: true``); off is byte-identical. Like the two
 steps before it, it needs a script that is written after the digest. ⚠️ AUDIO:
@@ -42,23 +47,17 @@ logger = logging.getLogger(__name__)
 
 QUESTION_PROMPT_PATH = lw._PROMPTS / "essay_question.txt"
 SEARCH_PROMPT_PATH = lw._PROMPTS / "essay_search.txt"
-RESEARCH_PROMPT_PATH = lw._PROMPTS / "essay_research.txt"
 PROMPT_PATH = lw._PROMPTS / "essay_writer.txt"
 
-#: About a minute and a half of the episode.
-ESSAY = lw.Depth(role="the closing analysis", pages=6, sources=6, min_chars=2000, max_facts=20,
-                 min_sentences=6, max_sentences=14, max_words=240, parts="three or four",
+#: About a minute and a quarter of the episode. No researcher, so no notes.
+ESSAY = lw.Depth(role="the closing explanation", pages=6, sources=6, min_chars=2000, max_facts=0,
+                 min_sentences=6, max_sentences=13, max_words=200, parts="three or four",
                  quotes="At most one direct quote, when it explains better than you can")
-#: The writer's model and effort. An explanation takes more thought than a news
-#: item: at the lead writer's effort one essay in three said a thing twice.
-WRITER: lw.Who = ("grok-4.6", "medium")
 #: Characters read of one page. A page that explains things holds its answer
-#: far below what a news article holds; the researcher gets the part of it that
-#: is about the question (``lead_writer.SOURCE_CHARS``), after its first lines.
+#: far below what a news article holds; the writer gets the part of it that is
+#: about the question (``lead_writer.SOURCE_CHARS``), after its first lines.
 PAGE_CHARS = 60_000
 PAGE_BEGINS = 800
-#: Facts that help to answer the question; with fewer there is no explanation.
-MIN_FACTS = 6
 #: Questions looked up until one is answered.
 MAX_QUESTIONS = 3
 #: Pages asked of one search, and listed articles that may join them.
@@ -81,6 +80,8 @@ _SIGN_OFF_RE = re.compile(r"^\W*sign[- ]?off\b", re.IGNORECASE)
 class EssayRewrite(lw.LeadRewrite):
     question: str = ""
     answer: str = ""
+    #: The writer's own way to the answer, for the bench to read.
+    steps: List[str] = field(default_factory=list)
     #: The questions the pages did not answer, each with why.
     tried: List[Tuple[str, str]] = field(default_factory=list)
     #: The pages the run read: the claims gate's copies.
@@ -140,27 +141,14 @@ def question_prompt(*, show_name: str, episode_date: _dt.date, stories: Sequence
         "recent": _bullets([" ".join(r.split())[:200] for r in recent][:RECENT])})
 
 
-def research_prompt(*, show_name: str, episode_date: _dt.date, question: str,
-                    told: Sequence[str], sources: Sequence[lw.LeadSource]) -> str:
-    return RESEARCH_PROMPT_PATH.read_text(encoding="utf-8").format_map({
-        "show_name": show_name, "episode_date": lw._date_label(episode_date),
-        "question": question, "told": _bullets(told), "sources": lw._source_blocks(sources),
-        "max_facts": ESSAY.max_facts})
-
-
-def writer_prompt(*, show_name: str, episode_date: _dt.date, question: str, answer: str,
-                  told: Sequence[str], facts: Sequence[lw.LeadFact], sources: Sequence[lw.LeadSource],
-                  returned: str = "") -> str:
+def writer_prompt(*, show_name: str, episode_date: _dt.date, question: str, told: Sequence[str],
+                  sources: Sequence[lw.LeadSource], returned: str = "") -> str:
     return PROMPT_PATH.read_text(encoding="utf-8").format_map({
         "show_name": show_name, "episode_date": lw._date_label(episode_date),
-        "question": question, "answer": answer, "told": _bullets(told),
-        "notes": "\n".join(f"[{f.n}] {f.kind}; {f.weight}; {f.source.outlet}: {f.note}" for f in facts),
-        "articles": lw._source_blocks(sources),
+        "question": question, "told": _bullets(told), "articles": lw._source_blocks(sources),
         "returned": f"\n{returned}\n" if returned else "",
-        "held": "in the notes or on the pages",
-        "role": ESSAY.role, "parts": ESSAY.parts, "quotes": ESSAY.quotes,
-        "min_sentences": ESSAY.min_sentences, "max_sentences": ESSAY.max_sentences,
-        "max_words": ESSAY.max_words})
+        "parts": ESSAY.parts, "quotes": ESSAY.quotes, "min_sentences": ESSAY.min_sentences,
+        "max_sentences": ESSAY.max_sentences, "max_words": ESSAY.max_words})
 
 
 def questions(answer: str) -> List[Tuple[str, str]]:
@@ -191,10 +179,6 @@ def search_pages(question: str, words: str) -> List[dict]:
     if not out:
         logger.warning("Essay writer: the search for %r found no page: %s", words, (text or "")[:300])
     return out[:SEARCH_RESULTS]
-
-
-def ask_writer(prompt: str, who: Optional[lw.Who] = None) -> Tuple[str, dict]:
-    return lw._ask(prompt, WRITER, who, lw.WRITER_TEMPERATURE)
 
 
 def passage(text: str, about: str, limit: int = lw.SOURCE_CHARS) -> str:
@@ -253,18 +237,28 @@ def candidates(question: str, words: str, articles: Sequence[dict], found: Seque
     return out + [a for a in listed if lw._norm_url(str(a.get("url") or "")) not in have]
 
 
-def paragraphs(draft: lw.LeadDraft, plan: Sequence[dict]) -> List[str]:
-    """The essay's sentences, a new paragraph where the plan takes its next step."""
-    step_of: Dict[int, int] = {}
-    for step, part in enumerate(plan):
-        for n in part.get("notes") or []:
-            step_of.setdefault(lw._int(n), step)
+def evidence(story: Sequence[dict], sources: Sequence[lw.LeadSource]) -> Tuple[List[dict], List[lw.LeadFact]]:
+    """``(sentences, facts)`` as the lead's checks take them: the words of a
+    page that a sentence quotes for itself are the fact it stands on. A second
+    sentence on the same words has no fact of its own."""
+    sentences: List[dict] = []
+    facts: Dict[str, lw.LeadFact] = {}
+    for n, entry in enumerate(story, 1):
+        quote = lw._quoted(entry)
+        host = lw._host(quote, lw._int(entry.get("source")), sources)
+        if host is not None:
+            facts.setdefault(quote, lw.LeadFact(n=n, kind="detail", source=host, quote=quote, note=quote))
+        sentences.append({"text": entry.get("text"), "facts": [facts[quote].n] if quote in facts else []})
+    return sentences, list(facts.values())
+
+
+def paragraphs(draft: lw.LeadDraft, story: Sequence[dict]) -> List[str]:
+    """The essay's sentences, a new paragraph where the writer takes the next step."""
     out: List[List[str]] = [[]]
-    at: Optional[int] = None
+    at = 0
     for i, s in enumerate(draft.sentences):
-        step = next((step_of[f.n] for f in s.facts if f.n in step_of), at)
-        if (at is not None and step != at and len(out[-1]) >= MIN_PARAGRAPH
-                and len(draft.sentences) - i >= MIN_PARAGRAPH):
+        step = max([at] + [lw._int(story[f.n - 1].get("step")) for f in s.facts if f.n])
+        if at and step != at and len(out[-1]) >= MIN_PARAGRAPH and len(draft.sentences) - i >= MIN_PARAGRAPH:
             out.append([])
         at = step
         out[-1].append(s.text)
@@ -283,38 +277,6 @@ def _why_not(draft: lw.LeadDraft, question: str) -> str:
     return ""
 
 
-def _answered(out: EssayRewrite, question: str, pages: List[dict], *, research: Callable[[str], str],
-              told: Sequence[str], show_name: str, episode_date: _dt.date) -> Tuple[List[lw.LeadFact], List[str], str]:
-    """``(facts, unfounded quotes, why not)``: what the *pages* say that
-    answers *question*, or why they do not."""
-    def _too_little() -> str:
-        total = sum(len(s.text) for s in out.sources)
-        return f"only {total} characters that explain it" if total < ESSAY.min_chars else ""
-
-    out.question, out.answer, out.aside = question, "", []
-    out.sources = lw.lead_sources(pages, most=ESSAY.sources)
-    if _too_little():
-        return [], [], _too_little()
-    found = research(research_prompt(show_name=show_name, episode_date=episode_date,
-                                     question=question, told=told, sources=out.sources))
-    out.aside = lw.set_aside(found, out.sources)
-    out.sources = [s for s in out.sources if s not in out.aside]
-    if out.aside and _too_little():
-        return [], [], _too_little()
-    gone = {s.number for s in out.aside}
-    listed, unfounded = lw.check_facts(
-        [f for f in lw.parse_answer(found, "facts") if lw._int(f.get("source")) not in gone],
-        out.sources, headline=question, episode_date=episode_date)
-    facts: List[lw.LeadFact] = []
-    for fact in listed:  # two pages explain one thing, and the writer tells both
-        if not lw.restates(fact.note, [f.note for f in facts]):
-            facts.append(fact)
-    out.answer = " ".join(str(lw._read_object(found).get("answer") or "").split())
-    if len(facts) < MIN_FACTS:
-        return facts, unfounded, f"only {len(facts)} facts that explain it"
-    return facts, unfounded, "" if out.answer else "the pages explain something near it"
-
-
 def rewrite_essay(
     digest: str,
     *,
@@ -330,8 +292,9 @@ def rewrite_essay(
     recent: Sequence[str] = (),
 ) -> EssayRewrite:
     """The closing analysis of *digest* written from pages that explain its
-    subject. *research*, *write* and *check* take a prompt and return the
-    answer's text; *search* takes the question and the words to look up and
+    subject. *research* finds the questions, *write* explains the answer and
+    *check* reads it beside the pages; each takes a prompt and returns the
+    answer's text. *search* takes the question and the words to look up and
     returns articles, which *read* opens in place; *recent* are the show's
     latest essays."""
     out = EssayRewrite(digest=digest)
@@ -341,8 +304,8 @@ def rewrite_essay(
         return out
     out.old_text, out.headline = essay.body, essay.section
     told = told_stories(digest, essay)
-    facts: List[lw.LeadFact] = []
-    unfounded: List[str] = []
+    taken = [line for told_story in told for line in lw._lines(told_story)]
+    story: List[dict] = []
     out.reason = "no question"
     for question, words in questions(research(question_prompt(
             show_name=show_name, episode_date=episode_date, stories=told, draft=essay.body, recent=recent))):
@@ -354,22 +317,50 @@ def rewrite_essay(
         pages = candidates(question, words, articles, found, tokens)
         read(pages, question, words)
         out.pages += pages
-        facts, unfounded, out.reason = _answered(
-            out, question, pages, research=research, told=told, show_name=show_name, episode_date=episode_date)
+        out.question, out.sources = question, lw.lead_sources(pages, most=ESSAY.sources)
+        story, out.reason = _explained(out, told=told, taken=taken, show_name=show_name,
+                                       episode_date=episode_date, write=write, check=check)
         if not out.reason:
             break
         out.tried.append((question, out.reason))
     out.metrics.update({"essay_writer_questions": len(out.tried) + (not out.reason),
-                        "essay_writer_sources": len(out.sources), "essay_writer_facts_found": len(facts)})
-    if out.reason:
+                        "essay_writer_sources": len(out.sources),
+                        "essay_writer_misread": len(out.misread)})
+    if out.reason or out.draft is None:
         return out
-    sources = out.sources
-    taken = [line for story in told for line in lw._lines(story)]
+    out.new_text = out.draft.text
+    out.metrics.update({
+        "essay_writer_words_before": len(essay.body.split()),
+        "essay_writer_words_after": len(out.new_text.split()),
+        "essay_writer_facts_before": lw._facts_in(essay.body),
+        "essay_writer_facts_after": lw._facts_in(out.new_text),
+        "essay_writer_outlets": len({lw._domain(f.source.url) for s in out.draft.sentences for f in s.facts} - {""}),
+    })
+    lines = digest.split("\n")
+    block = "\n\n".join(paragraphs(out.draft, story)).split("\n")
+    urls = list(dict.fromkeys(f.source.url for s in out.draft.sentences for f in s.facts if f.source.url))
+    if urls:
+        block.append("Source: " + ", ".join(urls))
+    out.digest = "\n".join(lines[:essay.start] + block + lines[essay.end:])
+    out.entries = lw.ledger_entries(out.draft.sentences, "essay")
+    out.rewritten = True
+    return out
+
+
+def _explained(out: EssayRewrite, *, told: Sequence[str], taken: Sequence[str], show_name: str,
+               episode_date: _dt.date, write: Callable[[str], str],
+               check: Callable[[str], str]) -> Tuple[List[dict], str]:
+    """``(the writer's sentences, why not)``: ``out.question`` answered from
+    ``out.sources``, with the better of two drafts in ``out.draft``."""
+    out.draft, out.answer, out.steps = None, "", []
+    total = sum(len(s.text) for s in out.sources)
+    if total < ESSAY.min_chars:
+        return [], f"only {total} characters that explain it"
     sound: set = set()  # sentences the checker has read and let stand
 
-    def _checked(raw: List[dict]) -> lw.LeadDraft:
-        hold = partial(lw.check_story, raw, facts, sources, headline=out.question, hook="",
-                       episode_date=episode_date, taken=taken, depth=ESSAY)
+    def _checked(story: List[dict]) -> lw.LeadDraft:
+        hold = partial(lw.check_story, *evidence(story, out.sources), out.sources, headline=out.question,
+                       hook="", episode_date=episode_date, taken=taken, depth=ESSAY)
         whole = hold(trimmed=False)
         wrong: Dict[str, str] = {}
         if whole.sentences:
@@ -387,46 +378,26 @@ def rewrite_essay(
     returned = ""
     for _ in range(lw.MAX_DRAFTS):
         try:
-            answer = write(writer_prompt(
-                show_name=show_name, episode_date=episode_date, question=out.question, answer=out.answer,
-                told=told, facts=facts, sources=sources, returned=returned))
+            text = write(writer_prompt(show_name=show_name, episode_date=episode_date, question=out.question,
+                                       told=told, sources=out.sources, returned=returned))
         except Exception as exc:  # noqa: BLE001 - the first draft is on hand
             if not drafts:
                 raise
             logger.warning("Essay writer: no second draft (%s); the first one is used", exc)
             break
-        raw = lw.parse_answer(answer, "story")
-        if not raw:
-            continue
-        draft = _checked(raw)
-        draft.unfounded = unfounded
-        drafts.append((draft, _why_not(draft, out.question), lw.parse_answer(answer, "plan")))
+        answer, story = lw._read_object(text), lw.parse_answer(text, "story")
+        if not drafts:
+            out.answer = " ".join(str(answer.get("answer") or "").split())
+            out.steps = [str(step) for step in answer.get("steps") or []]
+        if not story or not (drafts or out.answer):
+            break
+        draft = _checked(story)
+        drafts.append((draft, _why_not(draft, out.question), story))
         returned = lw.editors_note(*drafts[-1][:2], ESSAY)
         if not returned:
             break
     if not drafts:
-        out.reason = "the answer could not be read"
-        return out
-    draft, out.reason, plan = max(drafts, key=lambda d: (
+        return [], "the pages explain something near it"
+    out.draft, why_not, story = max(drafts, key=lambda d: (
         not d[1], not d[0].opening_lost, lw._told_weight(d[0])))
-    out.draft, out.new_text = draft, draft.text
-    out.metrics.update({
-        "essay_writer_words_before": len(essay.body.split()),
-        "essay_writer_words_after": len(draft.text.split()),
-        "essay_writer_facts_before": lw._facts_in(essay.body),
-        "essay_writer_facts_after": lw._facts_in(draft.text),
-        "essay_writer_facts_told": len(draft.facts) - len(draft.untold),
-        "essay_writer_outlets": len({lw._domain(f.source.url) for s in draft.sentences for f in s.facts} - {""}),
-        "essay_writer_misread": len(out.misread),
-    })
-    if out.reason:
-        return out
-    lines = digest.split("\n")
-    block = "\n\n".join(paragraphs(draft, plan)).split("\n")
-    urls = list(dict.fromkeys(f.source.url for s in draft.sentences for f in s.facts if f.source.url))
-    if urls:
-        block.append("Source: " + ", ".join(urls))
-    out.digest = "\n".join(lines[:essay.start] + block + lines[essay.end:])
-    out.entries = lw.ledger_entries(draft.sentences, "essay")
-    out.rewritten = True
-    return out
+    return story, why_not
