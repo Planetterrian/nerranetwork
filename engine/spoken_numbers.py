@@ -61,7 +61,7 @@ def _number_words() -> Dict[str, Tuple[int, bool]]:
 
 _WORDS = _number_words()
 _THOUSAND = re.compile(r"тысяч(?:а|и|у|е|ей|ью|ам|ами|ах)?")
-_WHOLE_PART = re.compile(r"цел(?:ых|ая|ую|ой|ыми)")
+_WHOLE_PART = re.compile(r"цел(?:ых|ые|ая|ую|ой|ыми)")
 _PARTS = [(1, re.compile(r"десят(?:ых|ая|ую|ой|ыми)")), (2, re.compile(r"сот(?:ых|ая|ую|ой|ыми)")),
           (3, re.compile(r"тысячн(?:ых|ая|ую|ой|ыми)")),
           (4, re.compile(r"десятитысячн(?:ых|ая|ую|ой|ыми)"))]

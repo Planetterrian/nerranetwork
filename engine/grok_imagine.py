@@ -46,6 +46,7 @@ from tenacity import (
     wait_exponential,
 )
 
+from engine.picture_looks import with_looks
 from engine.picture_people import anonymise
 
 # Re-export Scene / SceneSet so the runner can hold a single result type
@@ -634,7 +635,7 @@ def _request_one_image(
     """
     payload = {
         "model": model,
-        "prompt": prompt,
+        "prompt": with_looks(prompt),  # the stored prompt stays the scene's own words
         "n": 1,
         "response_format": "b64_json",
     }

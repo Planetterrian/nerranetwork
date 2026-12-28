@@ -1,0 +1,77 @@
+"""What the machines look like that the image model has never seen.
+
+Dec 28 2026. It knows a Model Y, a Semi, a Supercharger, a Falcon 9 and a
+Dragon. A Cybercab, which one in seven of December's Tesla pictures names,
+came out as a grey, a black and a gold four-door saloon inside one Short; a
+Powerwall as a black television; Optimus as a chrome skeleton; a Starlink
+terminal as a round dish on a mast and, told only that it is rectangular, as a
+billboard in a field. So a picture that names one of these is asked for with a
+sentence on how it looks.
+
+One table for the whole network: what a machine looks like is a fact, not a
+show's taste. Each sentence says what is THERE and never what is missing,
+because a thing named as absent is painted (``engine.scene_briefs``). Look the
+machine up before adding one, and look at the pictures after.
+
+The sentence goes to the image model alone. The stored prompt stays the scene's
+own words: the chapter matcher, the gallery search, the front page and the
+retention report all read that as words about the story.
+
+Pure text, no model call, never raises.
+"""
+
+from __future__ import annotations
+
+import re
+
+_CABIN = r"(?:interiors?|cabins?|dashboards?|seats?)"
+#: Inside the car, not inside a factory that builds it.
+_IN_THE_CABIN = re.compile(
+    rf"\b(?:{_CABIN} (?:\w+ ){{0,4}}|inside (?:\w+ ){{0,3}})Cybercabs?\b"
+    rf"|\bCybercabs?(?:['’]s)? (?:\w+ )?{_CABIN}\b", re.I)
+
+#: A name in a scene, and what the image model is told about it.
+LOOKS = (
+    # The production car: https://teslanorth.com/2026/04/24/glossy-gold-tesla-cybercab-production-units-spotted-at-giga-texas/
+    # Its shape and its cabin: https://builtin.com/articles/tesla-cybercab
+    (re.compile(r"\bCybercabs?\b", re.I),
+     "A Cybercab is a small, low two-seat coupe in glossy gold, with one long door on each "
+     "side, a roof that slopes down to a short tail, big flat discs covering its wheels and "
+     "one thin light bar across its nose"),
+    # 1105 x 609 x 193 mm behind a glass cover:
+    # https://energylibrary.tesla.com/docs/Public/EnergyStorage/Powerwall/3/InstallManual/BackupSwitch/en-us/GUID-EC527BC7-4750-4425-BBC4-DB8C000339B3.html
+    (re.compile(r"\bPowerwalls?\b", re.I),
+     "A Powerwall is a slim, plain white cabinet with a smooth front, about waist-high, "
+     "fixed upright against a wall"),
+    (re.compile(r"\bMegapacks?\b", re.I),
+     "A Megapack is a white steel cabinet the size of a shipping container, with a row of "
+     "tall doors along its side"),
+    # The robot, not "Optimus gears" or "the Optimus line".
+    (re.compile(r"\bOptimus(?: humanoid)?(?: robots?)?\b"
+                r"(?! (?:\w+ )?(?:gears?|parts?|actuators?|components?|motors?|lines?|hands?"
+                r"|factory|plant|production))", re.I),
+     "An Optimus is a slim robot the height of a person, with smooth closed panels over its "
+     "body and limbs and a plain glossy black face"),
+    # 23.4 x 15.1 inches on a kickstand: https://www.slashgear.com/1760912/every-starlink-dish-explained/
+    (re.compile(r"\bStarlink(?: \w+)? (?:terminal|dish(?=es\b|\b)|antenna|receiver)(?:e?s)?\b", re.I),
+     "A Starlink terminal is a thin, flat white rectangle the size of a large tray, set low "
+     "and tilted up at the sky"),
+)
+_INSIDE_A_CYBERCAB = (
+    "The cabin of a Cybercab has two wide seats side by side, facing a bare, low dashboard "
+    "with one large screen in its middle")
+#: A dish is drawn round, whatever is said about it afterwards.
+_ROUND_WORD = re.compile(r"\b(Starlink)(?: satellite)? dish(es)?\b", re.I)
+
+
+def with_looks(prompt: str) -> str:
+    """*prompt*, and what each machine it names looks like. A prompt that names
+    none is returned as it is."""
+    prompt = prompt or ""
+    said = [look for name, look in LOOKS if name.search(prompt)]
+    if not said:
+        return prompt
+    if said[0].startswith("A Cybercab") and _IN_THE_CABIN.search(prompt):
+        said[0] = _INSIDE_A_CYBERCAB
+    prompt = _ROUND_WORD.sub(lambda m: f"{m.group(1)} terminal{'s' if m.group(2) else ''}", prompt)
+    return f"{prompt.rstrip(' .')}. {'. '.join(said)}."
