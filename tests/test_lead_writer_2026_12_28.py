@@ -217,6 +217,23 @@ class TestTheOldItemStays:
         res, _ = _rewrite(_answer(story=[STORY[i] for i in (0, 2, 3, 4, 5, 6)]))
         self._kept(res, "Ruiz")
 
+    def test_a_promise_none_of_its_articles_holds_keeps_the_old_sentence(self):
+        # Bench 7, Dec 16: the hook's 79 percent came from a post outside the lead's articles, and no
+        # draft could tell it.
+        old = "Tests on 214 roads showed 79 percent fewer lost links than with last year's rovers."
+        digest = DIGEST.replace("Ana Ruiz says.**", "Ana Ruiz says, with 79 percent fewer lost links.**").replace(
+            "is dated December 22. Source", f"is dated December 22. {old} Source")
+        res, calls = _rewrite(digest=digest)
+        assert res.rewritten and len(calls) == 2, "a second draft could not tell it either"
+        assert res.draft.carried == [old] and res.new_text.count(old) == 1
+        assert not res.new_text.startswith(old) and STORY[0][0] in res.new_text
+        assert "https://one.example/caps" in res.digest
+        entry = {"id": "c1", "claim": old, "episode_span": old, "source_url": "https://post.example/1"}
+        assert entry in lw.merge_ledger([entry], res.old_text, res.new_text, res.entries)
+        # What the articles do hold is the writer's to tell.
+        res, _ = _rewrite(_answer(story=[STORY[i] for i in (0, 2, 3, 4, 5, 6)]), digest=digest)
+        assert not res.rewritten and res.reason.endswith("Ruiz went missing")
+
     def test_fewer_facts_than_the_item_had(self):
         plain = [("Harbor caps the speed of rovers there.", [1]),
                  ("Senator Ana Ruiz has the letter at 80 miles per hour.", [2]),
@@ -690,6 +707,18 @@ class TestSaidAlready:
     def test_a_sentence_that_leans_on_one_that_is_not_there(self):
         draft = _checked(("This complicated the talks between Harbor and the Coast Service.", [1]))
         assert draft.dropped[0][1] == "points back"
+        # Bench 7, Dec 7: "those terms" stayed when the sentence with the terms went.
+        gone = ("The limit cost Norland 40 percent of its patrols, said Joan Teller.", [5])
+        draft = _checked(gone, ("She spoke in Norland after lawmakers asked for a review.", [6]),
+                         ("She also named a hearing planned for January 14.", [7]), STORY[0])
+        assert [why for _, why in draft.dropped[1:]] == ["leans on what went"] * 2
+        assert draft.text == STORY[0][0]
+        assert lw.leans_on("Ukraine violated those terms in October.",
+                           "Starlink's commercial terms rule out weapons.", ["Starlink is a network."])
+        assert not lw.leans_on("Ukraine violated those terms in October.",
+                               "The commercial terms rule out weapons.", ["Its terms rule out weapons."])
+        assert not lw.leans_on("He also asked for a review.", "He said the network was safe.")
+        assert not lw.leans_on("Harbor said that units go dark.", "Drivers complained in the spring.")
 
 
 class TestTheCeiling:
@@ -702,6 +731,17 @@ class TestTheCeiling:
             for i, w in enumerate(weights)])
         lw.trim(draft)
         assert [s.facts[0].weight for s in draft.sentences] == [3, 2, 3, 2]
+
+    def test_a_sentence_the_next_one_leans_on_stays(self):
+        src = _sources()[0]
+        filler = " ".join(["word"] * 60)
+        told = [("Harbor caps rovers.", 3), ("Teller runs Harbor.", 1), ("She called it safe.", 3),
+                ("Dahl asked for a review.", 2), ("A hearing is planned.", 3)]
+        draft = lw.LeadDraft(sentences=[
+            lw.LeadSentence(f"{t} {filler}.", [lw.LeadFact(i, "detail", src, "q", weight=w)])
+            for i, (t, w) in enumerate(told)])
+        lw.trim(draft)
+        assert [s.text.split(" word")[0] for s in draft.sentences] == [t for t, _ in told if "Dahl" not in t]
 
     def test_the_least_specific_detail_goes_and_the_ending_stays(self):
         src = _sources()[0]

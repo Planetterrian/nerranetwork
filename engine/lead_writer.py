@@ -24,7 +24,8 @@ Code checks both answers before a word replaces the item:
   writer once, sentence by sentence with the editor's marks, and the draft
   that tells more is used;
 * the new item ships only when it carries at least as many facts as the old
-  one and still tells its headline and what the hook promises. Anything else
+  one and still tells its headline and what the hook promises (a promise that
+  none of its articles holds keeps the old item's sentence). Anything else
   keeps the item the digest call wrote, with the reason logged.
 
 Every shipped sentence leaves a claims-ledger entry with its source and its
@@ -1405,6 +1406,11 @@ _POINTS_BACK_RE = re.compile(
     r"shows|showed|adds|added|brings|brought|reflects|reflected|requires|required|happened|prompted|"
     r"caused|includes|included|would|could|will|has|had)\b")
 
+#: "He added", "those terms": words that take their meaning from the sentence
+#: before.
+_PRONOUN_OPENS_RE = re.compile(r"^(he|she|they|it|his|her|their|its)\b", re.IGNORECASE)
+_THOSE_RE = re.compile(r"\b(?:those|these|such|that|this)\s+([a-z][\w’'-]{2,})")
+
 #: Share of a sentence's content words an earlier sentence, or all of them
 #: together, already said when it brings no new figure, name or quotation.
 RESTATED_BY_ONE = 0.65
@@ -1467,6 +1473,17 @@ def _amounts(text: str) -> Set[float]:
         if f.value >= SMALL_COUNT and not named and not text[:f.start].endswith("-"):
             out.add(f.value)
     return out
+
+
+def leans_on(text: str, gone: str, kept: Sequence[str] = ()) -> bool:
+    """True when *text* is not understood without *gone*, the sentence that
+    stood before it: it opens on a pronoun for someone or something named
+    there, or on that sentence's noun ("those terms")."""
+    plain = _QUOTE_RE.sub(" ", text).strip()
+    if _PRONOUN_OPENS_RE.match(plain) and not _PRONOUN_OPENS_RE.match(gone):
+        return True
+    only_there = _content(gone).difference(*map(_content, kept))
+    return any(_content(noun) & only_there for noun in _THOSE_RE.findall(plain))
 
 
 def restates(sentence: str, kept: Sequence[str], *, own_fact: bool = False,
@@ -1557,6 +1574,8 @@ class LeadDraft:
     opening_lost: bool = False
     #: The numbers of the facts a refused sentence told.
     refused_facts: Set[int] = field(default_factory=set)
+    #: Sentences of the old item that stay (``carry_over``).
+    carried: List[str] = field(default_factory=list)
 
     @property
     def text(self) -> str:
@@ -1673,8 +1692,9 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
     years = range(episode_date.year - 1, episode_date.year + 2)
     kept: List[str] = []
     told: Set[int] = set()
+    gone = ""  # what was refused since the last sentence that was kept
     for i, entry in enumerate(raw):
-        text = " ".join(str(entry.get("text") or "").replace("**", "").split())
+        text = " ".join(str(entry.get("text") or "").replace("**", "").replace("US$", "$").split())
         if len(text.split()) < 3:
             continue
         numbers = entry.get("facts")
@@ -1692,6 +1712,8 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
         text = drop_year(mark_quotations(unmark(text, sources, notes), sources), episode_date)
 
         def _refuse(sentence: str, why: str) -> None:
+            nonlocal gone
+            gone = f"{gone} {sentence}".strip()
             draft.written.append(sentence)
             draft.dropped.append((sentence, why))
             draft.refused_facts.update(own)
@@ -1725,6 +1747,8 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
             reason = "wording no source uses"
         elif _POINTS_BACK_RE.match(text):
             reason = "points back"
+        elif gone and leans_on(text, gone, kept):
+            reason = "leans on what went"
         elif restates(text, kept, own_fact=bool(own - told), outlets=outlets):
             reason = "said already"
         elif copied_run(text, sources) > MAX_COPIED_WORDS:
@@ -1737,6 +1761,7 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
         if reason:
             _refuse(text, reason)
             continue
+        gone = ""
         if text[-1] not in ".!?”\"":
             text += "."
         kept.append(text)
@@ -1755,6 +1780,7 @@ _WHY = {
     "about the coverage": "it is about the coverage, not about the event",
     "someone else's words": "these are a person's spoken words, told as if they were ours",
     "points back": "it opens on This or That for something said before it",
+    "leans on what went": "it is not understood without the sentence before it, which was refused",
     "counted from something else": "the length of time is counted from another event in the articles",
     "day": "no article puts anything on that day",
     "quotation: misquoted": "no article prints the words between the marks",
@@ -1783,7 +1809,7 @@ def _weight(sentence: LeadSentence) -> Tuple[int, int, float]:
     fills_in = {f.kind for f in sentence.facts} <= {"detail", "background"}
     words = sentence.text.split()
     names = [w for w in words[1:] if w[:1].isupper()]
-    return (max(f.weight for f in sentence.facts), 0 if fills_in else 1,
+    return (max((f.weight for f in sentence.facts), default=3), 0 if fills_in else 1,
             (len(figures(sentence.text)) + len(names)) / len(words))
 
 
@@ -1793,7 +1819,11 @@ def trim(draft: LeadDraft) -> None:
     while len(draft.sentences) > MIN_SENTENCES and (
             len(draft.sentences) > MAX_SENTENCES
             or sum(len(s.text.split()) for s in draft.sentences) > MAX_WORDS):
-        least = min(draft.sentences[1:], key=_weight)
+        rest = draft.sentences[1:]
+        free = [s for s, after in zip(rest, [*rest[1:], None])
+                if after is None or not leans_on(after.text, s.text, [
+                    x.text for x in draft.sentences if x is not s and x is not after])]
+        least = min(free or rest, key=_weight)
         draft.sentences.remove(least)
         draft.dropped.append((least.text, "over the ceiling"))
 
@@ -1929,6 +1959,29 @@ def _verdict(draft: LeadDraft, item: LeadItem, hook: str) -> str:
     return ""
 
 
+def carry_over(draft: LeadDraft, item: LeadItem, hook: str, sources: Sequence[LeadSource]) -> None:
+    """The opening line can promise what none of these articles holds (the
+    digest call read it in an entry of its own). No draft can tell that, so
+    the old item's sentence stays, beside the one it has most in common with;
+    its claims entry stays with it."""
+    from engine.digest_lint import figure_matches, figures_in
+
+    def _tells(text: str, thing: str) -> bool:
+        if thing[:1].isdigit():
+            return figure_matches(thing, figures_in(text) + [f"{f.written:g}" for f in figures(text)])
+        return thing.lower().rstrip("s") in text.lower()
+
+    known = " ".join(f"{s.title} {s.text}" for s in sources)
+    for lost in _hook_losses(hook, item.body, f"{item.headline} {draft.text}"):
+        told = [s.text for s in draft.sentences]
+        line = next((x for x in _lines(item.body) if _tells(x, lost)), "")
+        if _tells(known, lost) or not line or not told or line in told or restates(line, told):
+            continue
+        at = max(range(len(told)), key=lambda i: _in_common(line, told[i]))
+        draft.sentences.insert(at + 1, LeadSentence(text=line))
+        draft.carried.append(line)
+
+
 def _told_weight(draft: LeadDraft) -> int:
     """What the draft tells, each fact at the weight the researcher gave it."""
     return sum({(f.n, f.quote): f.weight for s in draft.sentences for f in s.facts}.values())
@@ -2057,6 +2110,7 @@ def rewrite_lead(
         draft = check_story(raw_story, facts, sources, headline=item.headline, hook=hook,
                             episode_date=episode_date, before=before)
         draft.unfounded = unfounded
+        carry_over(draft, item, hook, sources)
         drafts.append((draft, _verdict(draft, item, hook)))
         returned = editors_note(*drafts[-1])
         if not returned:
