@@ -1067,6 +1067,15 @@ class TestASecondDraft:
             f.weight = 1 if f.n in untold else f.weight
         assert lw.editors_note(draft, "") == "", "what only completes the record is not asked for"
 
+    def test_a_story_that_left_its_headline_is_asked_for_once_more(self):
+        # Bench 12, Dec 16: eleven good sentences on Europe's vote never said "city lane changes",
+        # and the old item stood without the writer hearing why.
+        draft = _checked(*STORY)
+        note = lw.editors_note(draft, lw.HEADLINE_LOST).splitlines()
+        assert note[1] == f"1. {STORY[0][0]} [stands]"
+        assert any(line.startswith("Missing: what the item's headline says happened") for line in note)
+        assert lw.editors_note(draft, "") == ""
+
     def test_the_better_draft_is_used(self):
         half = STORY[:2] + [("The limit cost Norland 40 percent of its patrols.", [3])] + STORY[3:]
         res, prompts = self._drafts(half, STORY[:3])

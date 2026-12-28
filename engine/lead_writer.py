@@ -2019,6 +2019,9 @@ def splice(digest: str, item: LeadItem, sentences: Sequence[LeadSentence]) -> st
     return "\n".join(lines[:item.start] + block + lines[item.end:])
 
 
+HEADLINE_LOST = "it no longer tells its headline"
+
+
 def _verdict(draft: LeadDraft, item: LeadItem, hook: str) -> str:
     """Why the old item is the better one, or ""."""
     text = draft.text
@@ -2032,7 +2035,7 @@ def _verdict(draft: LeadDraft, item: LeadItem, hook: str) -> str:
     if lost:
         return "the hook's " + ", ".join(lost) + " went missing"
     if headline_told(item.headline, text) < MIN_HEADLINE_TOLD:
-        return "it no longer tells its headline"
+        return HEADLINE_LOST
     if draft.opening_lost and headline_told(
             item.headline, draft.sentences[0].text) < MIN_OPENING_TOLD:
         return "its opening did not hold up"
@@ -2092,6 +2095,9 @@ def editors_note(draft: LeadDraft, verdict: str) -> str:
     if verdict.startswith("the hook's "):
         marked += 1
         lines.append(f"Missing: {verdict}, and the opening line promises it")
+    elif verdict == HEADLINE_LOST:
+        marked += 1
+        lines.append("Missing: what the item's headline says happened, which a listener hears only from you")
     room = MAX_WORDS - len(draft.text.split())
     untold = [str(f.n) for f in draft.untold if f.weight >= 2 and f.n not in draft.refused_facts]
     if room >= ROOM_WORDS and len(untold) >= 3 and len(draft.sentences) < MAX_SENTENCES:

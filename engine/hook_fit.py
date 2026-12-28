@@ -6,8 +6,9 @@ WHOLE digest back for that one line, and the flagship depth review
 (``docs/reviews/flagship_depth_review_2026_12_28.md``) showed the price: a hook
 13 characters too long, on the day's six-outlet story told first, came back as
 another digest that led on a five-day-old flight and gave the story one line in
-Also Today. SpaceX Ep185 and Ep199 and Tesla Ep697 and Ep698 paid for the
-second digest and still shipped the long line.
+Also Today. A digest sent back for another reason could return with a line
+over the ceiling, unchecked: SpaceX Ep185 and Ep199 and Tesla Ep697 and Ep698
+aired one.
 
 :func:`shorter_hook` makes ONE small call that says the same news in fewer
 words, and :func:`with_hook` puts the answer on the hook's own line. An answer
