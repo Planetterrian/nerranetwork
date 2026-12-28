@@ -56,11 +56,13 @@ _PROMPTS = _REPO_ROOT / "shows" / "prompts" / "_shared"
 RESEARCH_PROMPT_PATH = _PROMPTS / "lead_research.txt"
 PROMPT_PATH = _PROMPTS / "lead_writer.txt"
 
-#: The two calls. The bench (``scripts/lead_bench.py``) reads other writers
-#: beside the shipped one.
-RESEARCH_MODEL = "grok-4.3"
-WRITER_MODEL = "grok-4.3"
-WRITER_EFFORT: Optional[str] = None
+#: Who makes the two calls, each a model and its reasoning effort. The bench
+#: (``scripts/lead_bench.py``) reads others beside them.
+Who = Tuple[str, Optional[str]]
+RESEARCHER: Who = ("grok-4.3", None)
+WRITER: Who = ("grok-4.6", "low")
+#: Asked when either gives no answer.
+STAND_IN: Who = ("grok-4.3", None)
 #: Whether the writer sees the articles beside the notes, and how many drafts
 #: it may write.
 WRITER_READS_ARTICLES = True
@@ -68,8 +70,9 @@ MAX_DRAFTS = 2
 RESEARCH_TEMPERATURE = 0.2
 WRITER_TEMPERATURE = 0.5
 LEAD_MAX_TOKENS = 8000
-#: Three of the first sixteen bench calls died on a dropped connection, so
-#: each call is made up to three times.
+#: Three of the first sixteen bench calls died on a dropped connection, so a
+#: call that breaks off is made up to three times. One that runs out of time
+#: would only do so again: the stand-in is asked instead.
 LEAD_TIMEOUT_S = 90.0
 LEAD_ATTEMPTS = 3
 #: Seconds both calls, their attempts and their rate-limit waits may take
@@ -496,16 +499,20 @@ def writer_prompt(*, show_name: str, episode_date: _dt.date, headline: str, hook
     })
 
 
-def _ask(prompt: str, *, model: str, temperature: float,
-         effort: Optional[str] = None) -> Tuple[str, dict]:
-    """``(answer, meta)`` from the model. The run and the bench both ask here."""
-    from openai import APIConnectionError, InternalServerError
-    from tenacity import Retrying, retry_if_exception_type, stop_after_attempt, wait_fixed
+def _broke_off(exc: BaseException) -> bool:
+    from openai import APIConnectionError, APITimeoutError, InternalServerError
+    return (isinstance(exc, (APIConnectionError, InternalServerError))
+            and not isinstance(exc, APITimeoutError))
+
+
+def _answer(prompt: str, who: Who, temperature: float) -> Tuple[str, dict]:
+    """``(answer, meta)`` from one model."""
+    from tenacity import Retrying, retry_if_exception, stop_after_attempt, wait_fixed
 
     from engine.generator import _call_grok
-    for attempt in Retrying(
-            stop=stop_after_attempt(LEAD_ATTEMPTS), wait=wait_fixed(5), reraise=True,
-            retry=retry_if_exception_type((APIConnectionError, InternalServerError))):
+    model, effort = who
+    for attempt in Retrying(stop=stop_after_attempt(LEAD_ATTEMPTS), wait=wait_fixed(5),
+                            reraise=True, retry=retry_if_exception(_broke_off)):
         with attempt:
             return _call_grok(
                 prompt, model=model, temperature=temperature, max_tokens=LEAD_MAX_TOKENS,
@@ -513,14 +520,24 @@ def _ask(prompt: str, *, model: str, temperature: float,
     raise RuntimeError("unreachable")  # pragma: no cover - Retrying re-raises
 
 
-def ask_researcher(prompt: str, *, model: str = RESEARCH_MODEL,
-                   effort: Optional[str] = None) -> Tuple[str, dict]:
-    return _ask(prompt, model=model, temperature=RESEARCH_TEMPERATURE, effort=effort)
+def _ask(prompt: str, who: Who, named: Optional[Who], temperature: float) -> Tuple[str, dict]:
+    """*who*, and the stand-in when no answer comes. A caller that *named* one
+    (the bench) hears from that one alone."""
+    if named is not None:
+        return _answer(prompt, named, temperature)
+    try:
+        return _answer(prompt, who, temperature)
+    except Exception as exc:  # noqa: BLE001 - whatever it was, the other may answer
+        logger.warning("Lead writer: no answer from %s (%s); asking %s", who[0], exc, STAND_IN[0])
+    return _answer(prompt, STAND_IN, temperature)
 
 
-def ask_writer(prompt: str, *, model: str = WRITER_MODEL,
-               effort: Optional[str] = WRITER_EFFORT) -> Tuple[str, dict]:
-    return _ask(prompt, model=model, temperature=WRITER_TEMPERATURE, effort=effort)
+def ask_researcher(prompt: str, who: Optional[Who] = None) -> Tuple[str, dict]:
+    return _ask(prompt, RESEARCHER, who, RESEARCH_TEMPERATURE)
+
+
+def ask_writer(prompt: str, who: Optional[Who] = None) -> Tuple[str, dict]:
+    return _ask(prompt, WRITER, who, WRITER_TEMPERATURE)
 
 
 # ---------------------------------------------------------------------------
@@ -564,18 +581,29 @@ _DIGIT_FIGURE_RE = re.compile(
     re.IGNORECASE)
 _WORD_FIGURE_RE = re.compile(
     r"\b(?:(?:" + "|".join([*_UNITS, *_TENS, *_ORDINALS, "hundred", "thousand", "million",
-                            "billion", "trillion", "dozen", "dozens", "half", "quarter"])
+                            "billion", "trillion", "dozen", "dozens", "half", "quarter",
+                            r"point(?=[\s-]+(?:" + "|".join(list(_UNITS)[:10]) + r")\b)"])
     + r")(?:[\s-]+(?:and\s+(?:a\s+)?|a\s+)?|\b))+", re.IGNORECASE)
 _CLOCK_RE = re.compile(r"\b(\d{1,2})(?::(\d{2})(?!\d)|\.(\d{2})(?=\s*[ap]\.?m\b))", re.IGNORECASE)
 
 
 def _word_value(phrase: str) -> Optional[float]:
     """The value of a spelled-out number ("two dozen" 24, "eight and a half"
-    8.5, "one hundred twenty" 120), or None."""
-    total, current, seen = 0.0, 0.0, False
+    8.5, "two point two nine billion" 2.29e9, "twenty twenty-seven" 2027), or
+    None."""
+    total, current, seen, places = 0.0, 0.0, False, 0
     toks = [t for t in re.split(r"[\s-]+", phrase.lower()) if t and t not in ("and", "a")]
+    if len(toks) in (2, 3) and toks[0] in ("nineteen", "twenty") and (
+            toks[1] in _TENS or _UNITS.get(toks[1], 0) >= 10):
+        year = _word_value(" ".join(toks[1:]))
+        return (1900 if toks[0] == "nineteen" else 2000) + (year or 0)
     for t in toks:
-        if t in _UNITS or t in _TENS or t in _ORDINALS:
+        if t == "point":
+            places = 1
+        elif places and t in _UNITS and _UNITS[t] < 10:
+            current += _UNITS[t] / 10 ** places
+            places += 1
+        elif t in _UNITS or t in _TENS or t in _ORDINALS:
             current += _UNITS.get(t, _TENS.get(t, _ORDINALS.get(t, 0)))
             seen = True
         elif t in ("dozen", "dozens"):
@@ -592,7 +620,7 @@ def _word_value(phrase: str) -> Optional[float]:
             seen = True
         elif t in _SCALES:
             total += (current or 1) * _SCALES[t]
-            current, seen = 0.0, True
+            current, seen, places = 0.0, True, 0
     return total + current if seen else None
 
 
@@ -712,7 +740,12 @@ _OPENERS = frozenset(
     "also only both all some many most more several each every no none not one two three four "
     "five six seven eight nine ten first second third its his her their our this that these "
     "those there here it he she they we you once still just nearly almost instead earlier later "
-    "last next inside outside across within without between against according".split())
+    "last next inside outside across within without between against according besides beyond "
+    "despite among along alongside amid through throughout together unlike like except given "
+    "even another other such few fewer neither either whether whose who what which how why "
+    "again already always never often now today soon later recently currently separately "
+    "elsewhere overall above below behind beneath beside toward towards per plus once twice "
+    "i my me us".split())
 #: One name written two ways that share too few letters to match by stem.
 _SAME_NAME = {
     "senator": ("sen", "sens"), "senators": ("sen", "sens"), "representative": ("rep", "reps"),
@@ -824,7 +857,7 @@ def _speakers(text: str) -> Set[str]:
     out: Set[str] = set()
     for pattern in _SPEAKER_RES:
         for name in pattern.findall(text or ""):
-            words = [w for w in _name_words(name) if w.lower() not in _CALENDAR]
+            words = [w for w in _name_words(name) if w.lower() not in _CALENDAR | _OPENERS]
             if words:
                 out.add(words[-1].lower())
     return out
@@ -846,15 +879,25 @@ def _speech(source: LeadSource) -> List[str]:
             + ([source.text] if source.post else []))
 
 
-def unmark(text: str, sources: Sequence[LeadSource]) -> str:
+#: 'said, “' and 'confirmed: “': without its marks the sentence falls apart.
+_INTRODUCED_RE = re.compile(r"\b[a-z]+[,:]\s*$")
+
+
+def unmark(text: str, sources: Sequence[LeadSource], notes: Sequence[str] = ()) -> str:
     """The marks taken off words that no source prints as anyone's speech:
-    they are the reporter's, and nobody said them."""
+    they are the reporter's, or our researcher's in *notes*, and nobody said
+    them."""
     def _sub(m: re.Match) -> str:
         words = _flat(m.group(1))
-        if (_FIRST_PERSON_RE.search(m.group(1))
+        if (_FIRST_PERSON_RE.search(m.group(1)) or _INTRODUCED_RE.search(text[:m.start()])
                 or any(words in _flat(said) for s in sources for said in _speech(s))):
             return m.group(0)
-        if any(words in _flat(_QUOTE_RE.sub(" ", f"{s.title}. {s.text}")) for s in sources):
+        told = [f"{s.title}. {s.text}" for s in sources] + list(notes)
+        if any(words in _flat(_QUOTE_RE.sub(" ", t)) for t in told):
+            first = m.group(1).split()[0]
+            name = re.search(r"[a-z,] " + re.escape(first) + r"\b", " ".join(told))
+            if m.start() and not name and first[1:].islower():
+                return first.lower() + m.group(1)[len(first):]
             return m.group(1)
         return m.group(0)
 
@@ -1175,16 +1218,29 @@ def _around(quote: str, source: LeadSource) -> str:
     return " ".join([quote] + lines[max(0, at - 1):at + 2])
 
 
+def _counts_the_same(text: str, f: Figure, note: str) -> bool:
+    """Whether *note* counts by the figure what *text* counts by it ("27-country"
+    and "all 27 countries"). A unit vouches for nothing: three months are three
+    months of anything."""
+    m = re.match(r"[\s-]+([a-z]{3,})", text[f.start + len(f.raw):])
+    if m is None or re.fullmatch(_UNIT_WORDS + r"|percent|dollars?|euros?|pounds?|miles?|"
+                                 r"kilomet(?:er|re)s?|met(?:er|re)s?|feet|mph", m.group(1)):
+        return False
+    return any(_same_stem(m.group(1), noun) for noun in re.findall(
+        rf" {re.escape(_flat(f.raw))} (\w+)", f" {_flat(note)} "))
+
+
 def out_of_place(text: str, support: List["LeadFact"], sources: Sequence[LeadSource], *,
-                 given: str, episode_date: _dt.date, years: Iterable[int] = ()) -> str:
+                 given: str, episode_date: _dt.date, years: Iterable[int] = (),
+                 notes: Sequence[str] = ()) -> str:
     """The figure or date in *text* that its sources give for something else,
     or "".
 
     A number that is somewhere in an article can still be the wrong number
     for this sentence (the month one thing began, printed on another). Each
-    figure and date must stand in or beside the words the sentence rests on;
-    failing that, in a source sentence about the same thing, which then joins
-    *support*."""
+    figure and date must stand in or beside the words the sentence rests on,
+    or count in one of the *notes* what it counts here; failing that, it must
+    be in a source sentence about the same thing, which then joins *support*."""
     near = [(_around(f.quote, f.source), f.source) for f in support]
     known = known_figures(" ".join([given] + [t for t, _s in near]))
     words = _content(text)
@@ -1202,6 +1258,8 @@ def out_of_place(text: str, support: List["LeadFact"], sources: Sequence[LeadSou
         return True
 
     for f in _missing_figures(text, known, years):
+        if any(_counts_the_same(text, f, n) for n in notes):
+            continue
         slack = max(f.slack, 0.02 * f.value if _APPROX_RE.search(text[:f.start]) else 0.0)
         if not _joins(lambda line, _s: _gives(known_figures(line), f.value, slack)):
             return f.raw
@@ -1244,7 +1302,7 @@ def stray_names(text: str, facts: Sequence["LeadFact"], support: List["LeadFact"
         for s in sources:
             for line in _lines(s.text):
                 shared = len(words & _content(line))
-                if shared >= best[0] and not unsupported_names(name, line):
+                if shared >= best[0] and not unsupported_names(f"at {name}", line):
                     best = (shared + 0.5, LeadFact(n=0, kind="detail", source=s, quote=line))
         if best[1] is None:
             out.append(name)
@@ -1329,7 +1387,10 @@ _META_RE = re.compile(
     r"\bthe (?:sources?|articles?|reports?|outlets?|coverage) (?:do(?:es)? not|did not|"
     r"don['’]t|doesn['’]t|give no|gives no|offers? no|leaves?|says? nothing)\b|"
     r"\bno (?:further|additional|other) details\b|"
-    r"\b(?:sources?|articles?|outlets?) (?:differ|disagree|vary)\b", re.IGNORECASE)
+    r"\b(?:sources?|articles?|outlets?) (?:differ|disagree|vary)\b|"
+    r"^(?:media |press |news )?report(?:s|ing) (?:ties?|tied|links?|linked|says?|said|suggests?|"
+    r"suggested|indicates?|indicated|shows?|showed|describes?|described)\b|"
+    r"\baccording to (?:media |press |news )?reports\b", re.IGNORECASE)
 
 #: "This complicated the talks": what This stands for was a sentence of the
 #: source, not one of ours.
@@ -1343,6 +1404,9 @@ _POINTS_BACK_RE = re.compile(
 #: together, already said when it brings no new figure, name or quotation.
 RESTATED_BY_ONE = 0.65
 RESTATED_BY_ALL = 0.75
+#: The same for a sentence that tells a fact of its own: naming the subject
+#: again is not telling it again.
+RESTATED_OWN_FACT = 0.8
 #: Content words two sentences share when they tell one amount twice.
 SAME_AMOUNT_WORDS = 3
 #: Share of a sentence's content words its sources must use.
@@ -1414,14 +1478,15 @@ def restates(sentence: str, kept: Sequence[str], *, own_fact: bool = False,
         return False
     earlier = [_content(k) for k in kept]
     sums = _sums(sentence)
-    if any(sums & _sums(k) and len(words & e) > SAME_AMOUNT_WORDS for k, e in zip(kept, earlier)):
+    if any(sums & _sums(k) and len(words & e) >= SAME_AMOUNT_WORDS for k, e in zip(kept, earlier)):
         return True
     if _new_facts(sentence, " ".join([*kept, *outlets])):
         return False
-    if max(len(words & e) for e in earlier) >= RESTATED_BY_ONE * len(words):
-        return True
+    share = max(len(words & e) for e in earlier) / len(words)
     if own_fact:
-        return False
+        return share >= RESTATED_OWN_FACT
+    if share >= RESTATED_BY_ONE:
+        return True
     if len(words & set().union(*earlier)) >= RESTATED_BY_ALL * len(words):
         return True
     amounts = _amounts(sentence)
@@ -1565,6 +1630,12 @@ def check_facts(raw: Sequence[dict], sources: Sequence[LeadSource], *, headline:
     return facts, unfounded
 
 
+def _in_common(a: str, b: str) -> int:
+    """The content words and the figures two texts share."""
+    return len(_content(a) & _content(b)) + len(
+        {f.value for f in figures(a)} & {f.value for f in figures(b)})
+
+
 def _found_support(sentence: str, sources: Sequence[LeadSource]) -> Optional[LeadFact]:
     """The source sentence that says most of what *sentence* says, for a
     sentence whose own facts did not check out."""
@@ -1588,8 +1659,9 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
     by_n = {f.n: f for f in facts}
     given = " ".join([headline, hook, *before])
     outlets = [s.outlet for s in sources]
+    notes = [f.note for f in facts]
     known = " ".join([f"{s.outlet} {s.title} {s.text}" for s in sources] + [given])
-    known_words = _content(known) | _content(" ".join(f.note for f in facts))
+    known_words = _content(known) | _content(" ".join(notes))
     given_figures = known_figures(known)
     years = range(episode_date.year - 1, episode_date.year + 2)
     kept: List[str] = []
@@ -1610,7 +1682,7 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
             support = [found] if found else []
         if support:
             text = pin_day_words(text, support[0].source.published, episode_date)
-        text = drop_year(mark_quotations(unmark(text, sources), sources), episode_date)
+        text = drop_year(mark_quotations(unmark(text, sources, notes), sources), episode_date)
 
         def _refuse(sentence: str, why: str) -> None:
             draft.dropped.append((sentence, why))
@@ -1640,7 +1712,8 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
             reason = "quotation: " + bad_quotation(text, sources, kept[-1] if kept else "")
         elif bad_day(text, sources, episode_date):
             reason = "day"
-        elif words and len(words & known_words) < MIN_VOCABULARY * len(words):
+        elif words and len(words & known_words) < MIN_VOCABULARY * len(words) and not any(
+                _in_common(text, f"{f.note} {f.quote}") >= SAME_THING_WORDS for f in support):
             reason = "wording no source uses"
         elif _POINTS_BACK_RE.match(text):
             reason = "points back"
@@ -1650,7 +1723,7 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
             reason = f"copied: {copied_run(text, sources)} words"
         else:
             stray = (out_of_place(text, support, sources, given=given, episode_date=episode_date,
-                                  years=years)
+                                  years=years, notes=notes)
                      or ", ".join(stray_names(text, facts, support, sources, given=given)))
             reason = f"out of place: {stray}" if stray else ""
         if reason:
@@ -1741,6 +1814,12 @@ def _facts_in(text: str) -> int:
     return sum(1 for s in fact_states(fact_sentences(text)) if s)
 
 
+def _specifics(text: str) -> int:
+    """The distinct figures and names in *text*: what two texts of unlike
+    sentences are compared by."""
+    return len({f.value for f in figures(text)}) + len(_named_in(text))
+
+
 def _hook_losses(hook: str, old: str, new: str) -> List[str]:
     """What the hook promises, the old item told and the new one does not."""
     from engine.digest_lint import figure_matches, figures_in, hook_figures, hook_names
@@ -1829,7 +1908,7 @@ def _verdict(draft: LeadDraft, item: LeadItem, hook: str) -> str:
     lost = _hook_losses(hook, item.body, f"{item.headline} {text}")
     if len(draft.sentences) < MIN_SENTENCES:
         return f"only {len(draft.sentences)} sentences held up"
-    if new_facts < old_facts:
+    if new_facts < old_facts and _specifics(text) < _specifics(item.body):
         return f"{new_facts} facts against the item's {old_facts}"
     if lost:
         return "the hook's " + ", ".join(lost) + " went missing"

@@ -13,10 +13,11 @@ why, and the facts not told. Read the sentences against those facts and
 against the published item; the counts only say where to look.
 
     python scripts/lead_bench.py                              # the shipped writer
-    python scripts/lead_bench.py --days spacex:2026-12-24 --writers grok-4.3+notes,grok-4.6:low
+    python scripts/lead_bench.py --days spacex:2026-12-24 --writers grok-4.3+notes,grok-4.6:low/grok-4.3
 
-A writer is ``model``, ``model:effort`` or either with ``+notes`` (it sees the
-notes and none of the articles).
+A writer is ``model`` or ``model:effort``; ``researcher/writer`` names both,
+and ``+notes`` at the end shows the writer the notes and none of the articles.
+Each is asked alone, without the stand-in a run has.
 
 Prints to the log only and writes nothing. Needs GROK_API_KEY and open
 network (Actions "Lead writer bench"). A page a publisher has taken down or
@@ -32,10 +33,11 @@ import json
 import logging
 import os
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -49,6 +51,8 @@ TRACKERS = {
     "tesla": "digests/tesla_shorts_time/tesla_content_tracker.json",
 }
 WINDOW_EPISODES = 45
+#: Model calls at one time, over every day and writer.
+CALLS_AT_ONCE = threading.Semaphore(24)
 
 
 def window_headlines(show: str, date: str) -> List[str]:
@@ -67,24 +71,37 @@ def story_of(day: dict) -> LeadStory:
                      member_articles=arts)
 
 
-def writer_of(spec: str) -> Tuple[str, Optional[str], bool]:
-    """``grok-4.6:low+notes``: the model, its reasoning effort, and whether
-    it reads the articles beside the notes."""
-    spec, _, mode = spec.partition("+")
+def spec_of(who: lw.Who) -> str:
+    return ":".join(part for part in who if part)
+
+
+def who_of(spec: str) -> lw.Who:
     model, _, effort = spec.partition(":")
-    return model, effort or None, mode != "notes"
+    return model, effort or None
 
 
-def caller(ask: Callable, model: str, effort: Optional[str], spent: Dict[str, float]):
+def pair_of(spec: str) -> Tuple[lw.Who, lw.Who, bool]:
+    """``grok-4.3/grok-4.6:low+notes``: the researcher (the shipped one when
+    none is named), the writer, and whether the writer reads the articles
+    beside the notes."""
+    spec, _, mode = spec.partition("+")
+    first, named, second = spec.partition("/")
+    if not named:
+        return lw.RESEARCHER, who_of(first), mode != "notes"
+    return who_of(first), who_of(second), mode != "notes"
+
+
+def caller(ask: Callable, who: lw.Who, spent: Dict[str, float]):
     from engine.tracking import _estimate_grok_cost
 
     def _call(prompt: str) -> str:
-        t0 = time.time()
-        text, meta = ask(prompt, model=model, effort=effort)
+        with CALLS_AT_ONCE:
+            t0 = time.time()
+            text, meta = ask(prompt, who)
         usage = meta.get("usage") or {}
         used = {"prompt": int(usage.get("prompt_tokens") or 0),
                 "completion": int(usage.get("completion_tokens") or 0)}
-        used["cost"] = _estimate_grok_cost(model, used["prompt"], used["completion"])
+        used["cost"] = _estimate_grok_cost(who[0], used["prompt"], used["completion"])
         used.update(seconds=time.time() - t0, calls=1)
         for key, value in used.items():
             spent[key] = spent.get(key, 0) + value
@@ -112,37 +129,52 @@ def report(day: dict, writers: List[str]) -> str:
     out.append(f"--- published: {item.headline}")
     out.append(f"    ({len(item.body.split())} words, {lw._facts_in(item.body)} facts, "
                f"{len(item.urls)} links) {item.body}")
-    looked: Dict[str, float] = {}
-    answers: List[str] = []
+    # One reading per researcher: its writers tell the same facts.
+    researchers = list(dict.fromkeys(pair_of(w)[0] for w in writers))
+    looked: Dict[lw.Who, Dict[str, float]] = {r: {} for r in researchers}
+    asking = {r: threading.Lock() for r in researchers}
+    answers: Dict[lw.Who, str] = {}
 
-    def _research(prompt: str) -> str:
-        # Every writer tells the same facts.
-        if not answers:
-            answers.append(caller(lw.ask_researcher, lw.RESEARCH_MODEL, None, looked)(prompt))
-        return answers[0]
-
-    for writer in writers:
-        model, effort, reads = writer_of(writer)
+    def _write(spec: str):
+        researcher, writer, reads = pair_of(spec)
         spent: Dict[str, float] = {}
+
+        def _research(prompt: str) -> str:
+            with asking[researcher]:
+                if researcher not in answers:
+                    answers[researcher] = caller(
+                        lw.ask_researcher, researcher, looked[researcher])(prompt)
+            return answers[researcher]
+
         try:
-            res = lw.rewrite_lead(
+            return spent, lw.rewrite_lead(
                 digest, show_name=day["show_name"], episode_date=dt.date.fromisoformat(date),
                 articles=day["articles"], story=story_of(day), tokens=tokens, reads_articles=reads,
-                research=_research, write=caller(lw.ask_writer, model, effort, spent))
+                research=_research, write=caller(lw.ask_writer, writer, spent))
         except Exception as exc:  # noqa: BLE001 - a bench reports, never raises
-            out.append(f"--- {writer}: FAILED {type(exc).__name__}: {str(exc)[:300]}")
+            return spent, exc
+
+    with ThreadPoolExecutor(max_workers=len(writers)) as pool:
+        results = list(pool.map(_write, writers))
+    drafted = {pair_of(w)[0]: r for w, (_, r) in reversed(list(zip(writers, results)))
+               if not isinstance(r, Exception) and r.draft}
+    for s in next(iter(drafted.values())).sources if drafted else ():
+        out.append(f"    [{s.number}] {s.outlet} | {s.published} | {len(s.text)} characters"
+                   f"{' | post' if s.post else ''} | {s.title[:90]}")
+    for researcher in researchers:
+        out.append(f"--- facts by {spec_of(researcher)}: {_spent(looked[researcher])}")
+        if researcher not in drafted:
             continue
-        if writer == writers[0]:
-            for s in res.sources:
-                out.append(f"    [{s.number}] {s.outlet} | {s.published} | {len(s.text)} characters"
-                           f"{' | post' if s.post else ''} | {s.title[:90]}")
-            out.append(f"--- facts by {lw.RESEARCH_MODEL}: {_spent(looked)}")
-            for f in (res.draft.facts if res.draft else []):
-                out.append(f"    [{f.n}] {f.kind} {f.weight} | {f.source.outlet} | {f.note}")
-                if f.note != f.quote:
-                    out.append(f"         “{f.quote}”")
-            for quote in (res.draft.unfounded if res.draft else []):
-                out.append(f"    quote in no source: {quote}")
+        for f in drafted[researcher].draft.facts:
+            out.append(f"    [{f.n}] {f.kind} {f.weight} | {f.source.outlet} | {f.note}")
+            if f.note != f.quote:
+                out.append(f"         “{f.quote}”")
+        for quote in drafted[researcher].draft.unfounded:
+            out.append(f"    quote in no source: {quote}")
+    for writer, (spent, res) in zip(writers, results):
+        if isinstance(res, Exception):
+            out.append(f"--- {writer}: FAILED {type(res).__name__}: {str(res)[:300]}")
+            continue
         m = res.metrics
         verdict = "WRITTEN" if res.rewritten else f"KEPT THE OLD ITEM ({res.reason})"
         out.append(
@@ -167,12 +199,11 @@ def report(day: dict, writers: List[str]) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    shipped = lw.WRITER_MODEL + (f":{lw.WRITER_EFFORT}" if lw.WRITER_EFFORT else "")
-    ap.add_argument("--writers", default=os.getenv("LEAD_BENCH_WRITERS") or shipped,
-                    help="writers side by side: model, model:effort, either with +notes")
+    ap.add_argument("--writers", default=os.getenv("LEAD_BENCH_WRITERS") or spec_of(lw.WRITER),
+                    help="side by side: model, model:effort, researcher/writer, any with +notes")
     ap.add_argument("--days", default=os.getenv("LEAD_BENCH_DAYS") or "",
                     help="show:date, comma separated (default: every day)")
-    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--workers", type=int, default=16, help="days at one time")
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, stream=sys.stdout)
     writers = [m.strip() for m in args.writers.split(",") if m.strip()]

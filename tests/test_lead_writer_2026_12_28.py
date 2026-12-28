@@ -230,6 +230,24 @@ class TestTheOldItemStays:
         assert not res.rewritten and res.digest == rich
         assert "facts against the item's" in res.reason
 
+    def test_fewer_and_fuller_sentences_are_not_fewer_facts(self):
+        # Bench 4, Dec 14: eight sentences lost to nine that told less.
+        src = _sources()[0]
+        old = lw.LeadItem(0, 0, "1. **H**", "Harbor caps rovers", (
+            "Harbor caps rovers at 80 miles per hour. The cap began in February. It covers 3,486 units. "
+            "The contract is worth $23 million. A hearing is set for January 14."))
+        told = ["Harbor caps rovers in Norland at 80 miles per hour under a $23 million contract for 3,486 units.",
+                "The cap began in February after Vostrian units turned up on drones.",
+                "Mikael Dahl and Ana Ruiz asked for a review by the Coast Service.",
+                "A hearing is set for January 14."]
+
+        def _of(texts):
+            return lw.LeadDraft(sentences=[lw.LeadSentence(t, [lw.LeadFact(1, "event", src, "q")]) for t in texts])
+
+        assert lw._verdict(_of(told), old, "") == ""
+        assert "facts against the item's 5" in lw._verdict(
+            _of(["Harbor caps rovers there.", *told[1:2], "They were on drones.", told[3]]), old, "")
+
     def test_a_story_that_left_its_headline(self):
         # Bench, Nov 30: the item was one bank's upgrade; its articles told the merger.
         digest = DIGEST.replace("1. **Harbor caps rover speeds in Norland**",
@@ -343,6 +361,20 @@ class TestAFigureInTheWrongPlace:
             "Fleet managers at 1,200 depots can ask for an exemption in writing."]
 
 
+    def test_a_figure_a_note_counts_the_same_thing_by_is_in_place(self):
+        # Bench 4, Dec 16: "the 27-country bloc" was refused beside a note that says it.
+        src = _sources()
+
+        def _stray(text, *notes):
+            return lw.out_of_place(text, _facts()[:1], src, given="", episode_date=DAY, notes=notes)
+
+        bloc = "The cap reaches a 1,200-depot network."
+        assert _stray(bloc) == "1,200"
+        assert _stray(bloc, "A strike lasted 1,200 hours.") == "1,200"
+        assert _stray(bloc, "All 1,200 depots are in it.") == ""
+        assert _stray("The cap comes after 600 days.", "A strike lasted 600 days.") == "600"
+
+
 class TestFigures:
     KNOWN = lw.figures(
         "SpaceX won $2.29bn in May. It launched 24 satellites after twenty-two hours; the drop was "
@@ -366,6 +398,14 @@ class TestFigures:
     def test_not_supported(self, sentence):
         assert lw.unsupported_figures(sentence, self.KNOWN, [2025, 2026, 2027])
 
+    @pytest.mark.parametrize("said, value", [
+        ("two point two nine billion", 2.29e9), ("twenty twenty-seven", 2027), ("nineteen ninety", 1990),
+        ("twenty sixteen", 2016), ("six hundred ninety", 690), ("eight and a half", 8.5),
+    ])
+    def test_a_figure_in_words(self, said, value):
+        # Bench 4, Dec 16: a contract written out was a figure no article gives.
+        assert [f.value for f in lw.figures(f"It is {said} dollars.")] == [value]
+
 
 class TestNames:
     SOURCE = (
@@ -378,6 +418,7 @@ class TestNames:
         "The Federal Communications Commission has the request.", "A probe by NHTSA is open.",
         "Booster B1088 is the oldest.", "Units in Ukraine lost their link on Tuesday.",
         "The U.S. Air Force knew.", "Lawmakers asked for a review.",
+        "Besides Starship nothing flew.", "Who asked first is not known.", "Beyond Britain nobody asked.",
     ])
     def test_known(self, sentence):
         assert lw.unsupported_names(sentence, self.SOURCE) == []
@@ -447,8 +488,100 @@ class TestQuotations:
             "“We went from a request for a proposal to the first launch in six months,” said Erich "
             "Hernandez-Baquero.")
         for ours in ("The rocket was recovered in its entirety for the first time.",
+                     # Bench 3, Dec 7: reported speech got marks round half a clause.
+                     "Musk said Tuesday marks the first time in history that an orbital rocket has been recovered.",
                      "Isaacman called it “an extraordinary threshold crossed in space exploration.”"):
             assert lw.mark_quotations(ours, self.SPACE) == ours
+
+    def test_marks_round_words_no_one_said_come_off(self):
+        # Bench 3, Dec 21: the paper's own summary became a quotation of Musk's.
+        assert lw.unmark("Elon Musk was “jubilant” and Isaacman saw “an extraordinary threshold crossed.”",
+                         self.SPACE) == (
+            "Elon Musk was jubilant and Isaacman saw “an extraordinary threshold crossed.”")
+        single = [lw.LeadSource(1, "Paper", "Delay", "https://p.example/a",
+                                "Musk said it was 'prudent to push the date,' and SpaceX's crew agreed.")]
+        for text in ("Musk said it was “prudent to push the date.”", "Teller said “we never saw it.”"):
+            assert lw.unmark(text, single) == text
+
+    def test_a_comma_the_writer_left_out_is_no_misquotation(self):
+        said = [lw.LeadSource(1, "Wire", "Vote", "https://w.example/a",
+                              "“In the end, support from shareholders is needed,” Musk said.")]
+        assert lw.bad_quotation("Musk said “in the end support from shareholders is needed.”", said) == ""
+        assert lw.bad_quotation("Musk said “in the end support from regulators is needed.”", said) == "misquoted"
+
+    def test_a_he_said_in_the_source_names_no_one(self):
+        # Bench 4, Nov 30: Musk's own words were refused because "He said" introduced them.
+        said = [lw.LeadSource(1, "Wire", "Vote", "https://w.example/a",
+                              "Joan Teller took questions in October. He said, “In the end, support from "
+                              "shareholders is needed.”")]
+        assert lw.bad_quotation("Teller said “in the end, support from shareholders is needed.”", said) == ""
+
+    def test_marks_round_a_notes_own_words_come_off_and_an_introduced_quotation_keeps_them(self):
+        src = [lw.LeadSource(1, "Paper", "Recovery", "https://p.example/a",
+                             "Full recovery of the rocket came on Tuesday.")]
+        note = ["The catch was a hard thing to repeat."]
+        assert lw.unmark("Teller praised “Full recovery of the rocket” and “a hard thing to repeat.”", src, note) == (
+            "Teller praised full recovery of the rocket and a hard thing to repeat.")
+        said = "Harbor confirmed, “Full recovery of the rocket,” at noon."
+        assert lw.unmark(said, src) == said
+
+    def test_a_post_is_its_authors_words(self):
+        post = [lw.LeadSource(1, "SpaceX (X)", "SpaceX on X", "https://x.com/spacex/status/1",
+                              "This evening we had a small fire at the test site that was unrelated to the vehicle.",
+                              post=True)]
+        assert lw.bad_quotation("SpaceX said “we had a small fire at the test site.”", post) == ""
+        assert lw.bad_quotation("Elon Musk said “we had a small fire at the test site.”", post) == "speaker"
+
+    def test_someones_words_told_as_ours_are_refused(self):
+        draft = _checked(("We went to the committee because the units had failed.", [6]))
+        assert draft.dropped[0][1] == "someone else's words"
+
+
+class TestTheYear:
+    @pytest.mark.parametrize("text, out", [
+        ("Harbor confirmed it on Tuesday, December 22, 2026.", "Harbor confirmed it on Tuesday, December 22."),
+        ("On December 5, 2026, Harbor won it.", "On December 5, Harbor won it."),
+        ("The vote on 15 December 2026 passed.", "The vote on 15 December passed."),
+        ("Harbor won the contract in May 2026.", "Harbor won the contract in May."),
+        ("The hearing is due in January 2027.", "The hearing is due in January."),
+        # A year a listener would need.
+        ("The network began in May 2024.", "The network began in May 2024."),
+        ("It was denied in January 2026.", "It was denied in January 2026."),
+        ("Delivery is due in September 2027.", "Delivery is due in September 2027."),
+        ("Teller said “we knew in May 2026.”", "Teller said “we knew in May 2026.”"),
+    ])
+    def test_it_is_said_only_where_it_is_news(self, text, out):
+        assert lw.drop_year(text, DAY) == out
+
+
+class TestANameInTheWrongPlace:
+    """Bench 3, Dec 21: a launch abandoned in Texas was told at Florida's Pad 39A,
+    which the articles name for something else."""
+
+    SPACE = [lw.LeadSource(
+        1, "Space", "SpaceX calls off Starship launch", "https://space.example/a",
+        "SpaceX called off the launch of Starship on Sunday because of a propellant leak at the pad. "
+        "Crews at Starbase drained the rocket. The company has also begun tests at Pad 39A in Florida. "
+        "A second attempt at Starbase, on the coast of Texas, is planned for Monday.",
+        dt.date(2026, 12, 20))]
+    FACTS = [lw.LeadFact(1, "event", SPACE[0], "SpaceX called off the launch of Starship on Sunday "
+                         "because of a propellant leak at the pad", "SpaceX called off the launch on Sunday")]
+
+    def test_a_place_from_another_sentence_is_out_of_place(self):
+        assert lw.stray_names("SpaceX called off its Starship launch at Florida's Pad 39A after a propellant leak.",
+                              self.FACTS, list(self.FACTS), self.SPACE, given="") == ["Florida"]
+
+    def test_a_place_beside_the_fact_is_fine(self):
+        support = list(self.FACTS)
+        assert lw.stray_names("SpaceX called off its Starship launch at Starbase after a leak.",
+                              self.FACTS, support, self.SPACE, given="") == []
+        assert len(support) == 1
+
+    def test_a_sentence_about_the_same_event_vouches_and_joins_the_support(self):
+        support = list(self.FACTS)
+        assert lw.stray_names("A second attempt is planned for Monday on the coast of Texas.",
+                              self.FACTS, support, self.SPACE, given="") == []
+        assert support[-1].quote.startswith("A second attempt at Starbase")
 
 
 class TestALengthOfTime:
@@ -494,6 +627,14 @@ class TestAnotherOutletsWords:
         assert draft.dropped[0][1].startswith("copied: ")
 
 
+    def test_a_fact_in_the_writers_own_words_is_not_refused_for_them(self):
+        # Bench 4: three plain retellings went as wording no source uses.
+        told = "Harbor slowed its Norland rovers so that nobody could bolt them onto flying bombs."
+        assert _checked((told, [1])).sentences
+        assert _checked((told, [7])).dropped[0][1] == "wording no source uses"
+        assert _checked(("Norland machines travel no quicker than 80.", [1])).sentences
+
+
 class TestSaidAlready:
     KEPT = ["Before it can test without a safety driver, a company must drive 50,000 miles with one on board.",
             "Ship 45 reached the stand on December 13 and began its tank tests a day later."]
@@ -515,6 +656,22 @@ class TestSaidAlready:
         first = "The rocket launched from Vandenberg on Saturday at 1:00 p.m. with the office's satellites."
         assert lw.restates("The rocket launched with the office's satellites at 4 p.m. Eastern.", [first])
         assert not lw.restates("The rocket launched with the office's satellites at 4:20 p.m.", [first])
+
+    def test_a_fact_of_its_own_is_held_only_against_what_it_repeats(self):
+        # Bench 3, Dec 24: that the limit was lifted went as said already.
+        kept = ["SpaceX set a default 80 mph speed limit on all Starlink lines in Ukraine.",
+                "The limit stayed on in the Russian-controlled territory."]
+        lifted = "SpaceX lifted the 80 mph limit on lines in Ukrainian territory."
+        assert lw.restates(lifted, kept)
+        assert not lw.restates(lifted, kept, own_fact=True)
+        assert lw.restates("SpaceX set the default speed limit of 80 mph on Starlink lines.", kept, own_fact=True)
+
+    def test_one_contract_under_two_dates_is_one_contract(self):
+        # Bench 3, Dec 14: two outlets dated it May and June, and it was told twice.
+        kept = ["In May SpaceX was awarded a $4.16 billion contract to build the tracking satellites."]
+        assert lw.restates("Orbit News said that in June SpaceX received a $4.16 billion contract to deploy "
+                           "the tracking network by 2028.", kept, own_fact=True)
+        assert not lw.restates("A $1.6 billion order in July covers 18 launches.", kept)
 
     def test_a_first_is_a_fact(self):
         # Bench, Dec 23: "the first time both were caught" went as a repeat.
@@ -680,6 +837,78 @@ class TestTheSources:
         assert "Paragraph 100 " in next(iter(build_local_texts([art]).values()))
 
 
+class TestASecondDraft:
+    """The writer hears once what was wrong; the better draft is used."""
+
+    LOST = [("We were never told that Harbor caps its rovers at 80 miles per hour.", [1])] + STORY[1:]
+
+    def _drafts(self, *stories, weight=3):
+        arts = _articles()
+        facts = json.dumps({"facts": [
+            {"n": n, "kind": k, "source": s, "quote": q, "weight": weight} for n, k, s, q in FACTS]})
+        prompts = []
+
+        def _write(prompt):
+            prompts.append(prompt)
+            answer = stories[len(prompts) - 1]
+            if isinstance(answer, Exception):
+                raise answer
+            return json.dumps({"story": [{"text": t, "facts": f} for t, f in answer]})
+
+        res = lw.rewrite_lead(DIGEST, show_name="Orbit Daily", episode_date=DAY, articles=arts,
+                              story=_story(arts), research=lambda p: facts, write=_write)
+        return res, prompts
+
+    def test_an_opening_that_was_refused_is_written_again(self):
+        res, prompts = self._drafts(self.LOST, STORY)
+        assert res.rewritten and res.new_text.startswith(STORY[0][0])
+        assert len(prompts) == 2 and res.metrics["lead_writer_drafts"] == 2
+        assert "refused" not in prompts[0]
+        assert self.LOST[0][0] in prompts[1] and "a person's spoken words" in prompts[1]
+
+    def test_a_story_that_stands_is_not_asked_for_twice(self):
+        res, prompts = self._drafts(STORY)
+        assert res.rewritten and len(prompts) == 1
+        # Nor is one that lost a detail.
+        res, prompts = self._drafts(STORY + [("The limit cost Norland 40 percent of its patrols.", [5])], weight=2)
+        assert res.rewritten and len(prompts) == 1
+
+    def test_the_better_draft_is_used(self):
+        half = STORY[:2] + [("The limit cost Norland 40 percent of its patrols.", [3])] + STORY[3:]
+        res, prompts = self._drafts(half, STORY[:3])
+        assert len(prompts) == 2 and res.rewritten
+        assert len(res.draft.sentences) == len(half) - 1
+
+    def test_a_second_call_that_fails_leaves_the_first_draft(self):
+        half = STORY[:2] + [("The limit cost Norland 40 percent of its patrols.", [3])] + STORY[3:]
+        res, prompts = self._drafts(half, TimeoutError("no time left"))
+        assert len(prompts) == 2 and res.rewritten
+
+    def test_the_hook_line_is_told_only_when_it_opens_on_this_story(self):
+        from engine.lead_story import StoryTokens
+        tokens = StoryTokens([])
+        _res, calls = _rewrite(tokens=tokens)
+        assert "THE EPISODE'S OPENING LINE" in calls[1]
+        other = DIGEST.replace("> **Harbor caps rover speeds in Norland at 80 miles per hour, a letter to "
+                               "Senator Ana Ruiz says.**", "> **The Pier 4 crane passes its load test.**")
+        _res, calls = _rewrite(tokens=tokens, digest=other)
+        assert "THE EPISODE'S OPENING LINE" not in calls[1] and "Pier 4 crane passes its load test.**" not in calls[1]
+
+    def test_what_the_headline_says_is_told(self):
+        # Bench 3, Dec 12 and 14: the headline named the mission, the text did not.
+        assert lw._verdict(_checked(*STORY[:5]), lw.LeadItem(0, 0, "", "Harbor caps rover speeds for Ruiz",
+                                                             "Harbor told Senator Ana Ruiz."),
+                           "Harbor caps rover speeds, a letter to Ana Ruiz says.") == ""
+
+    def test_a_fact_only_an_article_holds_brings_its_own_words(self):
+        own = {"text": "Drivers in the north had filled a shared table of 600 lines by the autumn.",
+               "facts": [], "source": 1,
+               "quote": "collected the reports in a shared table that ran to 600 lines by the autumn"}
+        draft = lw.check_story([own], _facts(), _sources(), headline="Harbor caps rover speeds in Norland",
+                               hook="", episode_date=DAY)
+        assert draft.sentences[0].facts[0].quote == own["quote"], draft.dropped
+
+
 class TestTheItem:
     def test_the_outlet_on_the_headline_line_stays(self):
         digest = ("### Top 12 News Items\n\n1. **Cybercab reaches its first owner** — Tesla North\n"
@@ -730,11 +959,40 @@ class TestTheCall:
 
         monkeypatch.setattr(generator, "_call_grok", _call)
         monkeypatch.setattr(tenacity.nap.time, "sleep", lambda s: None)
-        assert lw.ask_researcher("prompt") == ("{}", {"model": lw.RESEARCH_MODEL})
+        assert lw.ask_researcher("prompt") == ("{}", {"model": lw.RESEARCHER[0]})
         assert len(tries) == lw.LEAD_ATTEMPTS
+
+    def test_a_writer_that_runs_out_of_time_hands_over(self, monkeypatch):
+        # Bench 4: one setting ran out of time on all sixteen days; asking it again costs another 90 s.
+        from openai import APITimeoutError
+
+        import engine.generator as generator
+        httpx = generator.sdk_httpx()
+        tries = []
+
+        def _call(prompt, **kw):
+            tries.append((kw["model"], kw["reasoning_effort"]))
+            if tries[-1] == slow:
+                raise APITimeoutError(request=httpx.Request("POST", "https://api.example"))
+            return "{}", {"model": kw["model"]}
+
+        monkeypatch.setattr(generator, "_call_grok", _call)
+        slow = ("grok-slow", "low")
+        monkeypatch.setattr(lw, "WRITER", slow)
+        assert lw.ask_writer("prompt")[1] == {"model": lw.STAND_IN[0]}
+        assert tries == [slow, lw.STAND_IN]
+        with pytest.raises(APITimeoutError):  # the bench hears from the one it named
+            lw.ask_writer("prompt", slow)
+        assert tries[2:] == [slow]
 
     def test_the_attempts_fit_in_the_deadline(self):
         assert lw.LEAD_DEADLINE_S >= 2 * lw.LEAD_TIMEOUT_S
+
+    def test_the_bench_names_the_two_who_write(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import lead_bench
+        assert lead_bench.pair_of("grok-4.6:low") == (lw.RESEARCHER, ("grok-4.6", "low"), True)
+        assert lead_bench.pair_of("grok-4.6:low/grok-4.3+notes") == (("grok-4.6", "low"), ("grok-4.3", None), False)
 
 
 class TestTheRun:
@@ -793,11 +1051,12 @@ class TestTheRun:
         assert metrics["lead_writer_facts_after"] > metrics["lead_writer_facts_before"]
         assert "old" not in {c.get("id") for c in stash["claims"]}
         assert len(stash["claims"]) == len(STORY)
+        assert metrics["lead_research_model"] == lw.RESEARCHER[0]
+        assert metrics["lead_writer_model"] == lw.WRITER[0]
         same = dict(stream=True, max_tokens=lw.LEAD_MAX_TOKENS, timeout=lw.LEAD_TIMEOUT_S)
         assert calls == [
-            dict(model=lw.RESEARCH_MODEL, temperature=lw.RESEARCH_TEMPERATURE, reasoning_effort=None, **same),
-            dict(model=lw.WRITER_MODEL, temperature=lw.WRITER_TEMPERATURE,
-                 reasoning_effort=lw.WRITER_EFFORT, **same)]
+            dict(model=who[0], reasoning_effort=who[1], temperature=t, **same)
+            for who, t in ((lw.RESEARCHER, lw.RESEARCH_TEMPERATURE), (lw.WRITER, lw.WRITER_TEMPERATURE))]
 
     def test_a_script_that_came_with_the_digest_keeps_its_lead(self, run):
         _run, calls, _stash, mp = run

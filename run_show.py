@@ -8470,6 +8470,7 @@ def _write_lead_item(x_thread, config, metrics, *, articles, story, tokens, note
                 text, meta = _call_with_deadline(
                     lambda: ask(prompt), max(1.0, deadline - time.monotonic()))
                 record_llm_usage_from_meta(tracker, stage, meta)
+                metrics.record(f"{stage}_model", str((meta or {}).get("model") or ""))
                 return text
             return _call
 
@@ -8522,8 +8523,7 @@ def _dedupe_digest_sections(x_thread, config, metrics, *, also_exempt=()):
         from engine.digest_overlap import dedupe_cross_section_items
         result = dedupe_cross_section_items(
             x_thread, show_name=config.name,
-            exempt_sections=(list(getattr(config, "digest_overlap_exempt_sections", []) or [])
-                             + list(also_exempt)),
+            exempt_sections=getattr(config, "digest_overlap_exempt_sections", []) + [*also_exempt],
             claiming_sections=getattr(config, "digest_overlap_claiming_sections", []) or [],
         )
     except Exception as exc:  # noqa: BLE001 — a guard must never break a run
