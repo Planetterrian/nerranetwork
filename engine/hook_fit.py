@@ -37,13 +37,16 @@ HOOK_FIT_MODEL = "grok-4.3"
 HOOK_FIT_TIMEOUT_S = 45.0
 #: Seconds the rest of the episode must still have for the call to be made.
 MIN_BUDGET_S = 600.0
-#: What the flagship briefs ask of the line. The ceiling is engine.titles'.
-HOOK_AIM_CHARS = 120
+#: The length asked for. The ceiling is engine.titles'; asked for "at most 120"
+#: the first bench got lines of 70, with the news cut out of them.
+HOOK_AIM_CHARS = (90, 140)
 #: Characters of the lead story the call reads.
 STORY_CHARS = 2400
 MIN_HOOK_WORDS = 6
-#: Content words a clause, or the whole line, shares with another telling of it.
-SAME_NEWS_WORDS = 2
+#: Share of the line's content words the old line must have, or it tells
+#: something else of the story; and how many show that it tells a clause.
+SAME_NEWS_SHARE = 0.5
+SAME_CLAUSE_WORDS = 2
 
 #: The words that limit the figure after them, by what they say about it.
 _LIMITS = {
@@ -64,13 +67,15 @@ _OPEN_RE = re.compile(
     r"potential(?:ly)?|consider(?:s|ing)|weigh(?:s|ing)|prepar(?:es|ing)|estimates?|forecasts?|wants?|"
     r"intends?|if|says?|said|claims?|claimed|according|(?:set|due|ready|scheduled|moves?|moving) to)\b")
 _NOT_RE = re.compile(
-    r"\b(?:not|no|never|nor|without|cannot|fail(?:s|ed)?|den(?:y|ies|ied)|refus(?:es|ed)|"
+    r"\b(?:not|no|never|nor|cannot|fail(?:s|ed)?|den(?:y|ies|ied)|refus(?:es|ed)|"
     r"reject(?:s|ed)?|block(?:s|ed)?|halt(?:s|ed)?|delay(?:s|ed)?)\b|n['’]t\b", re.IGNORECASE)
 #: An outcome: news only when the hook or its story reports it.
 _DONE_RE = re.compile(
     r"\b(?:(approv|grant|launch|land|clear|sign|complet|acquir|recall|crash|kill|settl|bann|clos|"
     r"deliver|recover|destroy|explod)(?:es|s|ed)|(won|bought|sold|caught|sued|fined|died|hit))\b",
     re.IGNORECASE)
+#: A spoken sentence has small words in it; a headline does without.
+_SPOKEN_RE = re.compile(r"\b(?:an?|the|its?|their|his|her|this|that)\b", re.IGNORECASE)
 _CLAUSE_RE = re.compile(
     r"[,;:—–]|\b(?:while|as|which|that|and|but|so|yet|because|after|before|when)\b", re.IGNORECASE)
 
@@ -109,10 +114,10 @@ def misfit(line: str, hook: str, story: str) -> str:
         if (now not in was) if was else (now and now not in _limits_of(story, f.value)):
             return f"changes the word that limits {f.raw}"
     words = _content(line)
-    if len(words & _content(hook)) < SAME_NEWS_WORDS:
-        return "another story"
+    if len(words & _content(hook)) < SAME_NEWS_SHARE * len(words):
+        return "tells something else"
     for clause in _CLAUSE_RE.split(hook):
-        if len(words & _content(clause)) < SAME_NEWS_WORDS:
+        if len(words & _content(clause)) < SAME_CLAUSE_WORDS:
             continue
         for kept, what in ((_OPEN_RE, "certain"), (_NOT_RE, "done")):
             if kept.search(clause) and not kept.search(line):
@@ -142,23 +147,28 @@ def lead_story_text(digest: str) -> str:
 
 
 def build_prompt(hook: str, story: str) -> str:
+    low, high = HOOK_AIM_CHARS
     return (
-        "Below are the opening line of today's episode and the story it opens on. The line is "
-        f"{len(hook)} characters long, too long to say in one breath. Say the same news in fewer "
-        "words.\n\nThe rules for the line:\n" + _RULE_PATH.read_text(encoding="utf-8").strip()
-        + "\n\nKeep the subject, the one figure that matters most with every word that limits it, and "
-        "what the news changes. Let the rest go. A plan stays a plan and a claim stays a claim. Use "
-        "only what the line and the story say.\n\n"
-        f"The line:\n{hook}\n\nThe story:\n{story}\n\n"
-        "Answer with three versions, one on each line and nothing else. Each is a full sentence of "
-        f"at most {HOOK_AIM_CHARS} characters."
+        f"The line below opens today's episode. It is read aloud first, and at {len(hook)} characters "
+        f"it is too long to say in one breath. Say the same thing in {low} to {high} characters. The "
+        "line decides what the sentence is about; the story under it is only there to check a fact "
+        "against.\n\n"
+        "Keep the line's subject, its own words where they are plain, the one figure that matters "
+        "most with every word that limits it, and what the news changes. Cut the rest: a second "
+        "fact, a description, a closing clause. Write it the way a person says it, with every "
+        "article and small word in place, never the way a headline is written. A plan stays a plan "
+        "and a claim stays a claim.\n\n"
+        "The rules for the line:\n" + _RULE_PATH.read_text(encoding="utf-8").strip()
+        + f"\n\nThe line:\n{hook}\n\nThe story:\n{story}\n\n"
+        "Answer with three versions, one on each line and nothing else."
     )
 
 
 def shorter_hook(digest: str, hook: str, *, tracker: Optional[dict] = None,
                  budget_left_s: Optional[float] = None, call: Any = None) -> Optional[str]:
     """The same news in a line that fits, or ``None``. Of the versions that
-    pass, the one that keeps most of the old line's words."""
+    pass, a spoken one before a headline, then the one that keeps most of the
+    old line's words."""
     story = lead_story_text(digest)
     if not hook or not story:
         return None
@@ -180,7 +190,8 @@ def shorter_hook(digest: str, hook: str, *, tracker: Optional[dict] = None,
         if wrong:
             logger.info("Shorter hook refused (%s): %s", wrong, line)
     usable = [line for line, wrong in answers if not wrong]
-    return max(usable, key=lambda ln: len(_content(ln) & _content(hook)), default=None)
+    return max(usable, default=None, key=lambda line: (
+        bool(_SPOKEN_RE.search(line)), len(_content(line) & _content(hook))))
 
 
 def with_hook(digest: str, hook: str, line: str) -> Optional[str]:

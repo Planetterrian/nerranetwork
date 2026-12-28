@@ -41,7 +41,7 @@ class TestWhatAShorterLineMaySay:
         assert misfit(GOOD) == ""
 
     def test_a_name_from_the_story_may_come_in(self):
-        assert misfit("Tesla could seek a driverless permit in California, which Waymo already holds.") == ""
+        assert misfit("Tesla could file for the driverless permit in California that Waymo already holds.") == ""
 
     @pytest.mark.parametrize("line, why", [
         (HOOK, "characters"),
@@ -57,7 +57,8 @@ class TestWhatAShorterLineMaySay:
         ("Tesla could file for a California driverless permit for over 1,200 robotaxis.", "limits 1,200"),
         ("Tesla could file for a California driverless permit for 1,200 robotaxis.", "limits 1,200"),
         ("Tesla files for a driverless testing permit in California by March.", "certain"),
-        ("Rocket Lab could seek more launch slots after a busy season at sea.", "Rocket"),
+        ("Tesla could join Waymo and Zoox, which hold a DMV permit for Los Angeles and Oakland.",
+         "something else"),
     ])
     def test_what_is_refused(self, line, why):
         assert why in misfit(line)
@@ -66,6 +67,11 @@ class TestWhatAShorterLineMaySay:
         hook = "Regulators in Norway did not extend the exemption for assisted driving on city streets."
         assert "done" in misfit("Regulators in Norway extend the exemption for assisted driving.", hook, hook)
         assert misfit("Norway's regulators did not extend the assisted driving exemption.", hook, hook) == ""
+
+    def test_a_clause_told_without_its_without_is_no_reversal(self):
+        hook = ("The satellites will test whether solar arrays can run the racks in orbit without any "
+                "ties to the grid on the ground.")
+        assert misfit("The satellites will test whether solar arrays can run the racks in orbit.", hook, "") == ""
 
     def test_a_clause_that_goes_takes_its_doubt_with_it(self):
         hook = ("SpaceX recovered both Starship stages on Flight 16, a result that could cut the price of "
@@ -89,8 +95,15 @@ class TestTheCall:
 
         assert hf.shorter_hook(DIGEST, HOOK, call=call) == GOOD
         assert HOOK in seen["prompt"] and "Los Angeles and Oakland" in seen["prompt"]
-        assert "HOOK SHAPE" in seen["prompt"] and str(hf.HOOK_AIM_CHARS) in seen["prompt"]
+        assert "HOOK SHAPE" in seen["prompt"] and "90 to 140 characters" in seen["prompt"]
         assert seen["model"] == hf.HOOK_FIT_MODEL
+
+    def test_a_spoken_line_goes_before_a_headline(self):
+        headline = "Tesla could file for California driverless testing permit by March, before robotaxis begin rides."
+        spoken = "Tesla could file for a driverless testing permit in California by March."
+        assert misfit(headline) == misfit(spoken) == ""
+        for answer in (f"{headline}\n{spoken}", f"{spoken}\n{headline}"):
+            assert hf.shorter_hook(DIGEST, HOOK, call=lambda *a, answer=answer, **k: (answer, {})) == spoken
 
     @pytest.mark.parametrize("answer", ["", "Sorry, no.", HOOK])
     def test_no_usable_line_is_none(self, answer):
