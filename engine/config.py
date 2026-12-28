@@ -1694,6 +1694,12 @@ class ShowConfig:
     # same way, each from its own article, in about a hundred words.
     # 0 = byte-identical.
     item_writer: int = 0
+    # Dec 28 2026 (same review, engine/essay_writer.py): last the closing
+    # analysis (a DEEP_DIVE_DISTINCT_SECTIONS section), written from pages one
+    # web search finds to explain a question the day's stories leave open. The
+    # digest's own essay stays when that does not work out. False =
+    # byte-identical.
+    essay_writer: bool = False
     # Oct 19 2026: how many fetched articles the digest prompt lists after
     # the relevance sort (run_show's MAX_ARTICLES_FOR_LLM — a literal 40
     # since May 2026). The operator asked that sourced news be REPORTED
@@ -2069,6 +2075,7 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         lead_story_chars=int(data.get("lead_story_chars", 4000) or 4000),
         lead_writer=bool(data.get("lead_writer", False)),
         item_writer=int(data.get("item_writer", 0) or 0),
+        essay_writer=bool(data.get("essay_writer", False)),
         max_prompt_articles=int(data.get("max_prompt_articles", 0) or 0),
         absence_sentence_filter=bool(data.get("absence_sentence_filter", False)),
         host_experience_filter=bool(data.get("host_experience_filter", False)),

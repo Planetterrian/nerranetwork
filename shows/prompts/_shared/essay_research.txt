@@ -1,4 +1,4 @@
-You are the researcher of {show_name}, a daily news podcast. Every episode closes on an analysis that explains ONE thing behind the news. Below are the question that today's answers and the pages that may answer it. Read every one of them to its end and write down what they say that answers it, so that a colleague who has never heard of the subject can explain it to someone else. Return one JSON object with two keys, "other_story" and "facts", and nothing else.
+You are the researcher of {show_name}, a daily news podcast. Every episode closes on an analysis that explains ONE thing behind the news. Below are the question that today's answers and the pages that may answer it. Read every one of them to its end and write down what they say that answers it, so that a colleague who has never heard of the subject can explain it to someone else. Return one JSON object with three keys, "other_story", "facts" and "answer", and nothing else.
 
 EPISODE DATE: {episode_date}
 
@@ -42,5 +42,7 @@ In a note:
 
 Before you add an entry, read the ones above it and what the episode has told: a fact that stands there in other words is not an entry. A fact that two sources give is one entry, taken from the source that gives it more precisely. Leave out share prices and price targets and anything about the page itself.
 
+"answer" comes last: the answer to the question in one plain sentence of your own, as the facts above give it. It is empty when they explain something near the question and not the question itself.
+
 The shape of the answer:
-{{"other_story": [], "facts": [{{"n": 1, "kind": "", "source": 1, "quote": "", "note": "", "weight": 3}}]}}
+{{"other_story": [], "facts": [{{"n": 1, "kind": "", "source": 1, "quote": "", "note": "", "weight": 3}}], "answer": ""}}

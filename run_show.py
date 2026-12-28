@@ -3802,6 +3802,15 @@ def run(args: argparse.Namespace) -> None:
                 x_thread, config, metrics, articles=articles, story=_lead_story,
                 tokens=_lead_tokens, notes=_recurrence_notes, episode_date=today,
                 tracker=tracker)
+        # Last the closing analysis, from pages that explain its subject
+        # (engine/essay_writer.py, opt-in ``essay_writer``): now it is known
+        # what the episode has told. The claims gate below reads its pages from
+        # the run's own copy, like those of the grounded deep-dive leads.
+        if getattr(config, "essay_writer", False) and not is_deep_dive:
+            x_thread, _essay_pages = _write_essay(
+                x_thread, config, metrics, articles=articles, tokens=_lead_tokens,
+                content_tracker=content_tracker, episode_date=today, tracker=tracker)
+            _grok_lead_sources = _grok_lead_sources + _essay_pages
 
         # Extract the daily hook (headline) from the digest
         hook = _extract_hook(x_thread)
@@ -8623,6 +8632,63 @@ def _write_short_items(x_thread, config, metrics, *, articles, story, tokens, no
     claims_mod.restore_stashed_claims(claims)
     return _dedupe_digest_sections(
         result.digest, config, metrics, also_exempt=lw.sections_of_one(result.digest))
+
+
+def _write_essay(x_thread, config, metrics, *, articles, tokens, content_tracker, episode_date,
+                 tracker=None):
+    """``(digest, pages)``: the closing analysis written once more from pages
+    that explain its subject (engine/essay_writer.py), and the pages the run
+    read for it. The essay the digest wrote stays when that does not work out.
+    Never raises."""
+    if not x_thread or tokens is None:
+        return x_thread, []
+    try:
+        from functools import partial
+
+        from engine import claims as claims_mod
+        from engine import essay_writer as ew
+        from engine import lead_writer as lw
+
+        no = _why_not_rewritten(ew.ESSAY_DEADLINE_S)
+        if no:
+            logger.warning("Essay writer: the essay stays (%s)", no)
+            metrics.record("essay_writer_reason", no)
+            return x_thread, []
+        result = ew.rewrite_essay(
+            x_thread, show_name=config.name, episode_date=episode_date, articles=articles,
+            tokens=tokens, recent=content_tracker.get_recent_deep_dive_topics(
+                max_items=ew.RECENT, before=episode_date.isoformat()),
+            search=lambda question, words: _call_with_deadline(
+                lambda: ew.search_pages(question, words), ew.SEARCH_DEADLINE_S),
+            fetch_more=partial(lw.read_more, pages=ew.ESSAY.pages),
+            **_story_askers(metrics, tracker, ew.ESSAY_DEADLINE_S, "essay"))
+    except Exception as exc:  # noqa: BLE001 — the essay the digest wrote still ships
+        logger.warning("Essay writer failed (non-fatal): %s", exc)
+        metrics.record("essay_writer_reason", f"error: {type(exc).__name__}")
+        return x_thread, []
+    # Consumer: the register entry essay-writer-2026-12-28.
+    for key, value in result.metrics.items():
+        metrics.record(key, value)
+    metrics.record("essay_writer_rewritten", int(result.rewritten))
+    metrics.record("essay_writer_reason", result.reason or "rewritten")
+    m = result.metrics
+    logger.info(
+        "Essay writer: %s; %s %d sources, words %d -> %d, facts %d -> %d, told %d of %d facts found",
+        "written again" if result.rewritten else f"the essay stays ({result.reason})",
+        result.question or "no question", m.get("essay_writer_sources", 0),
+        m.get("essay_writer_words_before", 0), m.get("essay_writer_words_after", 0),
+        m.get("essay_writer_facts_before", 0), m.get("essay_writer_facts_after", 0),
+        m.get("essay_writer_facts_told", 0), m.get("essay_writer_facts_found", 0))
+    for question, why in result.tried:
+        logger.info("  not answered (%s): %s", why, question)
+    for source in result.sources:
+        logger.info("  read: %s | %s | %s", source.outlet, source.published or "no date", source.url)
+    _log_rewrite(result)
+    if not result.rewritten:
+        return x_thread, []
+    claims_mod.restore_stashed_claims(lw.merge_ledger(
+        claims_mod.peek_stashed_claims(), result.old_text, result.new_text, result.entries))
+    return result.digest, result.pages
 
 
 def _if_item_one_tells(story, x_thread, tokens):

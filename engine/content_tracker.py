@@ -956,14 +956,18 @@ class ContentTracker:
                 break
         return items
 
-    def get_recent_deep_dive_topics(self, max_items: int = 14) -> List[str]:
+    def get_recent_deep_dive_topics(self, max_items: int = 14, before: str = "") -> List[str]:
         """Return deep dive topics from recent episodes for freshness enforcement.
 
         Looks for a ``deep_dive_topic`` field on each episode record (set by
-        ``record_episode`` when a deep-dive section pattern matches).
+        ``record_episode`` when a deep-dive section pattern matches). *before*
+        (an ISO date) leaves out the episodes from that day on: a run records
+        its own draft before the later steps read this list.
         """
         topics: List[str] = []
         for ep in reversed(self.data["episodes"]):
+            if before and str(ep.get("date") or "") >= before:
+                continue
             # Records from before a topic could be read carry the section.
             topic = ep.get("deep_dive_topic") or next(filter(None, (
                 _extract_deep_dive_topic(body) for key, body in (ep.get("sections") or {}).items()

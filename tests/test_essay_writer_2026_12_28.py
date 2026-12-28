@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from engine import essay_writer as ew  # noqa: E402
+from engine import lead_writer as lw  # noqa: E402
 from engine.content_tracker import SHOW_SECTION_PATTERNS, ContentTracker  # noqa: E402
 from engine.lead_story import StoryTokens  # noqa: E402
 
@@ -105,13 +106,15 @@ TOLD = [
 ]
 
 
+#: What the researcher answers the question with.
+ANSWER = "The crane outweighs what tips it, and its weight sits on the landward side."
+
+
 def _found():
     return [
         {"title": "How ship-to-shore cranes stay upright", "source_name": "Harbor Engineering",
-         "url": "https://harbor.example/cranes", "published_date": "2021-03-02", "source_kind": "research",
-         "description": "The page says that cranes are made of cheese.", "page": PAGE},
-        {"title": "A page behind a wall", "source_name": "Closed", "url": "https://closed.example/a",
-         "published_date": "", "source_kind": "research", "description": "Counterweights weigh 900 tons."},
+         "url": "https://harbor.example/cranes", "page": PAGE},
+        {"title": "A page behind a wall", "source_name": "Closed", "url": "https://closed.example/a"},
     ]
 
 
@@ -127,21 +130,26 @@ def _listed():
 def _read(pages):
     for a in pages:
         if a.get("page"):
-            a["lead_text"] = a["full_text"] = a["page"]
+            a.update(lead_text=a["page"], full_text=a["page"], full_text_source="page")
 
 
-def _run(digest=DIGEST, told=TOLD, question=QUESTION, found=None, check=None, prompts=None, recent=(), plan=None):
-    asked = {"n": 0}
+def _facts(told, answer=ANSWER):
+    return json.dumps({"other_story": [], "facts": [
+        {"n": n, "kind": "detail", "source": 1, "quote": q, "note": note, "weight": 3}
+        for n, (q, note, _s) in enumerate(told, 1)], "answer": answer})
+
+
+def _run(digest=DIGEST, told=TOLD, questions=(QUESTION,), found=None, answers=(ANSWER,), check=None,
+         prompts=None, recent=(), plan=None):
+    read = iter(answers)
 
     def _research(prompt):
-        asked["n"] += 1
         if prompts is not None:
             prompts.append(prompt)
-        if asked["n"] == 1:
-            return json.dumps({"candidates": [question], "question": question, "search": "harbor crane counterweight load"})
-        return json.dumps({"other_story": [], "facts": [
-            {"n": n, "kind": "detail", "source": 1, "quote": q, "note": note, "weight": 3}
-            for n, (q, note, _s) in enumerate(told, 1)]})
+        if prompt.startswith("You plan the closing analysis"):
+            return json.dumps({"questions": [{"question": q, "search": "harbor crane counterweight load"}
+                                             for q in questions]})
+        return _facts(told, next(read))
 
     def _write(prompt):
         if prompts is not None:
@@ -155,7 +163,7 @@ def _run(digest=DIGEST, told=TOLD, question=QUESTION, found=None, check=None, pr
     return ew.rewrite_essay(
         digest, show_name="Orbit Daily", episode_date=DAY, articles=_listed(), tokens=StoryTokens(),
         research=_research, write=_write, check=check or (lambda _p: '{"wrong": []}'),
-        search=lambda q, w: _found() if found is None else found, fetch_more=_read, recent=recent)
+        search=found or (lambda _q, _w: _found()), fetch_more=_read, recent=recent)
 
 
 class TestTheEssay:
@@ -180,15 +188,68 @@ class TestTheEssay:
 
 
 class TestThePages:
-    def test_a_search_summary_is_never_a_pages_text(self):
+    @staticmethod
+    def _searched(monkeypatch, text):
+        import digests.xai_grok as grok
+        asked = []
+        monkeypatch.setattr(grok, "grok_generate_text", lambda **kw: (asked.append(kw), (text, {}))[1])
+        return ew.search_pages(QUESTION, "harbor crane load"), asked[0]
+
+    def test_a_page_brings_its_address_and_nothing_the_search_says_of_it(self, monkeypatch):
+        pages, asked = self._searched(monkeypatch, "Here they are:\n" + json.dumps({"pages": [
+            {"title": "How cranes stay upright", "url": "https://harbor.example/cranes", "publisher": "Harbor",
+             "published": "2026-12-24", "summary": "Cranes are made of cheese."},
+            {"title": "A paper", "url": "https://harbor.example/paper.PDF", "publisher": "Harbor"},
+            {"title": "Somewhere", "url": "not found", "publisher": ""}]}))
+        assert pages == [{"title": "How cranes stay upright", "url": "https://harbor.example/cranes",
+                          "source_name": "Harbor"}]
+        assert asked["enable_web_search"] and QUESTION in asked["prompt"] and "harbor crane load" in asked["prompt"]
+
+    def test_an_answer_in_words_is_no_page(self, monkeypatch):
+        assert self._searched(monkeypatch, "I could not find any page about this.")[0] == []
+
+    def test_the_listed_articles_on_the_subject_join_them(self):
         pages = ew.candidates(QUESTION, "harbor crane load", _listed(), _found(), StoryTokens())
         assert [p["url"] for p in pages] == ["https://harbor.example/cranes", "https://closed.example/a",
                                              "https://two.example/crane"]
-        assert not any(p.get("description") for p in pages)
 
     def test_nothing_readable_leaves_the_old_essay(self):
-        res = _run(found=[dict(a, page="") for a in _found()])
+        res = _run(found=lambda _q, _w: [dict(a, page="") for a in _found()])
         assert not res.rewritten and res.digest == DIGEST and "characters that explain it" in res.reason
+
+
+class TestTheQuestions:
+    OTHER = "Why do ports paint their cranes in such bright colors?"
+
+    def test_the_next_one_is_looked_up_when_no_page_answers_the_first(self):
+        asked = []
+
+        def _search(question, _words):
+            asked.append(question)
+            return _found() if question == QUESTION else []
+
+        res = _run(questions=(self.OTHER, QUESTION), found=_search)
+        assert res.rewritten and res.question == QUESTION and asked == [self.OTHER, QUESTION]
+        assert res.tried == [(self.OTHER, "only 0 characters that explain it")]
+        assert res.metrics["essay_writer_questions"] == 2
+
+    def test_pages_that_explain_something_near_it_do_not_answer_it(self):
+        prompts = []
+        res = _run(questions=(self.OTHER, QUESTION), answers=("", ANSWER), prompts=prompts)
+        assert res.rewritten and res.tried == [(self.OTHER, "the pages explain something near it")]
+        assert ANSWER in prompts[-1] and self.OTHER not in prompts[-1], "the writer has the answered question"
+
+    def test_a_search_that_fails_is_a_question_unanswered(self):
+        def _search(question, _words):
+            if question == self.OTHER:
+                raise TimeoutError("75s")
+            return _found()
+
+        assert _run(questions=(self.OTHER, QUESTION), found=_search).question == QUESTION
+
+    def test_three_at_most_and_the_old_essay_after_them(self):
+        res = _run(questions=(self.OTHER,) * 5, found=lambda _q, _w: [])
+        assert not res.rewritten and res.digest == DIGEST and len(res.tried) == ew.MAX_QUESTIONS == 3
 
 
 class TestTheRewrite:
@@ -198,8 +259,11 @@ class TestTheRewrite:
         before, after = DIGEST.split(OLD)
         assert res.digest.startswith(before) and res.digest.endswith(after)
         essay = res.digest[len(before):len(res.digest) - len(after)]
-        assert essay.endswith("Source: https://harbor.example/cranes")
-        assert essay.count("\n\n") == 1 and "cheese" not in essay
+        assert essay.endswith("Source: https://harbor.example/cranes") and essay.count("\n\n") == 1
+
+    def test_the_old_essays_page_is_not_a_source_of_the_new_one(self):
+        res = _run(DIGEST.replace("economics of unloading.", "economics of unloading. Source: https://old.example/a"))
+        assert res.rewritten and "https://old.example/a" not in res.digest
 
     def test_every_sentence_has_its_words_in_the_ledger(self):
         res = _run()
@@ -223,8 +287,113 @@ class TestTheRewrite:
         assert "Pier 4 crane passes its load test" in prompts[0] and OLD.split("\n")[0] in prompts[0]
 
     def test_no_question_no_search(self):
-        res = _run(question="", found=pytest.fail)
+        res = _run(questions=("",), found=pytest.fail)
         assert not res.rewritten and res.reason == "no question"
+
+
+class TestTheRun:
+    """``run_show._write_essay``: the episode never depends on it."""
+
+    class _Metrics(dict):
+        def record(self, key, value):
+            self[key] = value
+
+    class _Config:
+        name = "Orbit Daily"
+        slug = "orbit"
+
+    @pytest.fixture
+    def run(self, monkeypatch, tmp_path):
+        import engine.generator as generator
+        import run_show
+        from engine import claims
+        stash = {"claims": [
+            {"id": "old", "claim": "x", "source_url": "https://one.example/a",
+             "episode_span": "The Pier 4 crane shows how a port can handle heavier loads."},
+            {"id": "lead", "claim": "y", "source_url": "https://two.example/crane",
+             "episode_span": "The new crane lifted 410 tons on Tuesday and held the load for ten minutes."}]}
+        asked: list = []
+
+        def _call(prompt, **kw):
+            asked.append((kw["model"], prompt))
+            if prompt.startswith("You plan the closing analysis"):
+                text = json.dumps({"questions": [{"question": QUESTION, "search": "harbor crane counterweight"}]})
+            elif prompt.startswith("You are the researcher"):
+                text = _facts(TOLD)
+            elif prompt.startswith("You write the closing analysis"):
+                text = json.dumps({"plan": [], "story": [
+                    {"text": told, "facts": [n]} for n, (_q, _n, told) in enumerate(TOLD, 1)]})
+            else:
+                text = '{"wrong": []}'
+            return text, {"model": kw["model"], "usage": {"prompt_tokens": 10, "completion_tokens": 5}}
+
+        monkeypatch.setattr(generator, "_call_grok", _call)
+        monkeypatch.setattr(generator, "peek_combined_script", lambda: None)
+        monkeypatch.setattr(run_show, "_pipeline_budget_remaining", lambda: 3600.0)
+        monkeypatch.setattr(ew, "search_pages", lambda q, w: _found())
+        monkeypatch.setattr(lw, "read_more", lambda found, **_k: _read(found))
+        monkeypatch.setattr(claims, "peek_stashed_claims", lambda: stash["claims"])
+        monkeypatch.setattr(claims, "restore_stashed_claims", lambda c: stash.update(claims=c))
+
+        remembered = ContentTracker("spacex", tmp_path)
+        remembered.data["episodes"] = [
+            {"date": "2026-12-23", "deep_dive_topic": "Harbor piers rest on piles that reach bedrock."},
+            {"date": DAY.isoformat(), "deep_dive_topic": "Cranes convert electrical energy into lifting work."}]
+
+        def _run():
+            metrics = self._Metrics()
+            digest, pages = run_show._write_essay(
+                DIGEST, self._Config(), metrics, articles=_listed(), tokens=StoryTokens(),
+                content_tracker=remembered, episode_date=DAY)
+            return digest, pages, metrics
+
+        return _run, asked, stash, monkeypatch
+
+    def test_the_essay_ships_with_its_ledger_and_its_pages(self, run):
+        _run_it, asked, stash, _mp = run
+        digest, pages, metrics = _run_it()
+        assert TOLD[0][2] in digest and "Cranes convert" not in digest
+        assert metrics["essay_writer_rewritten"] == 1 and metrics["essay_writer_reason"] == "rewritten"
+        assert {c["id"] for c in stash["claims"]} >= {"lead"} and "old" not in {c["id"] for c in stash["claims"]}
+        assert len(stash["claims"]) == 1 + len(TOLD)
+        assert len(asked) == 4 and metrics["essay_research_model"] == lw.RESEARCHER[0]
+        assert "- Harbor piers rest" in asked[0][1], "what the show explained lately"
+        assert "- Cranes convert electrical" not in asked[0][1], "today's draft is no essay of the past"
+        from engine.claims import build_local_texts, normalize_source_url
+        copy = build_local_texts(pages)[normalize_source_url("https://harbor.example/cranes")]
+        assert TOLD[-1][0] in copy, "the claims gate reads the page the run read"
+
+    @pytest.mark.parametrize("failing, reason", [
+        ("the search", "only 0 characters that explain it"), ("the calls", "error: RuntimeError"),
+        ("the time", "no time left"), ("the script", "the script came with the digest")])
+    def test_the_old_essay_ships_whatever_fails(self, run, failing, reason):
+        import engine.generator as generator
+        import run_show
+        _run_it, asked, stash, mp = run
+
+        def _down(*_a, **_k):
+            raise RuntimeError("Service temporarily unavailable")
+
+        before = list(stash["claims"])
+        if failing == "the search":
+            mp.setattr(ew, "search_pages", _down)
+        elif failing == "the calls":
+            mp.setattr(generator, "_call_grok", _down)
+        elif failing == "the time":
+            mp.setattr(run_show, "_pipeline_budget_remaining", lambda: 2500.0)
+        else:
+            mp.setattr(generator, "peek_combined_script", lambda: "a script")
+        digest, pages, metrics = _run_it()
+        assert digest == DIGEST and pages == [] and stash["claims"] == before
+        assert metrics["essay_writer_reason"] == reason
+
+    def test_it_runs_last_and_before_the_claims_gate(self):
+        code = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        at = code.index("x_thread, _essay_pages = _write_essay(")
+        assert code.index("x_thread = _write_short_items(") < at < code.index("drain_stashed_claims()")
+        assert 'getattr(config, "essay_writer", False) and not is_deep_dive' in code[code.rfind("\n        if ", 0, at):at]
+        assert at < code.index("_grok_lead_sources = _grok_lead_sources + _essay_pages") < code.index(
+            "_si_local_texts = _si_mod.build_local_texts(")
 
 
 class TestTheShowRemembersItsEssays:

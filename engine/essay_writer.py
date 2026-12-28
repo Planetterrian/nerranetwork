@@ -11,11 +11,11 @@ did, and tells it from memory.
 
 This step runs last, after the lead's (``engine/lead_writer.py``) and the short
 items' (``engine/item_writer.py``), when it is known what the episode tells. One
-call finds the question a listener is left with, the colleague's draft and the
-day's stories before it. One web search finds the pages that explain it, at any
-date (``engine.fetcher.fetch_topic_research_articles``, the narrative shows'
-own search), and the listed articles nearest to it join them. Then the lead's
-three calls with prompts of their own, and the lead's code checks on every
+call finds three questions a listener is left with. For the first of them a web
+search finds the pages that explain it, at any date, and the listed articles
+nearest to it join them; a researcher reads them and says whether they answer
+it. When they do not, the next question is looked up. Then the lead's writer
+and checker with a prompt of their own, and the lead's code checks on every
 sentence. The old essay stays whenever that does not work out.
 
 Opt-in per show (``essay_writer: true``); off is byte-identical. Like the two
@@ -38,6 +38,7 @@ from engine.lead_story import STRONG_SHARED, StoryTokens
 logger = logging.getLogger(__name__)
 
 QUESTION_PROMPT_PATH = lw._PROMPTS / "essay_question.txt"
+SEARCH_PROMPT_PATH = lw._PROMPTS / "essay_search.txt"
 RESEARCH_PROMPT_PATH = lw._PROMPTS / "essay_research.txt"
 PROMPT_PATH = lw._PROMPTS / "essay_writer.txt"
 
@@ -46,23 +47,21 @@ ESSAY = lw.Depth(role="the closing analysis", pages=6, sources=6, min_chars=2000
                  min_sentences=6, max_sentences=14, max_words=240, parts="three or four",
                  quotes="At most one direct quote, when it explains better than you can")
 #: Facts that help to answer the question; with fewer there is no explanation.
-MIN_FACTS = 7
-#: Pages asked of the search, and listed articles that may join them.
-SEARCH_RESULTS = 6
+MIN_FACTS = 6
+#: Questions looked up until one is answered.
+MAX_QUESTIONS = 3
+#: Pages asked of one search, and listed articles that may join them.
+SEARCH_RESULTS = 8
 MOST_LISTED = 3
-SEARCH_FOCUS = (
-    "pages that EXPLAIN it, with figures: how it works, what it has to withstand or achieve, why "
-    "it is done this way and what the usual way costs or gives up. A page that only reports that "
-    "something happened is not one of them")
-#: Seconds the search may take, and all calls together.
-SEARCH_DEADLINE_S = 90.0
+#: Seconds one search may take, and all calls together.
+SEARCH_DEADLINE_S = 75.0
 ESSAY_DEADLINE_S = 300.0
 #: Sentences a paragraph has at least.
 MIN_PARAGRAPH = 3
 #: A section without numbered items counts as told from this many words on.
 MIN_TOLD_WORDS = 25
 #: The latest essays of the show, handed over so that the subject changes.
-RECENT = 10
+RECENT = 30
 
 _SIGN_OFF_RE = re.compile(r"^\W*sign[- ]?off\b", re.IGNORECASE)
 
@@ -70,7 +69,10 @@ _SIGN_OFF_RE = re.compile(r"^\W*sign[- ]?off\b", re.IGNORECASE)
 @dataclass
 class EssayRewrite(lw.LeadRewrite):
     question: str = ""
-    #: The pages the search found and the run read: the claims gate's copies.
+    answer: str = ""
+    #: The questions the pages did not answer, each with why.
+    tried: List[Tuple[str, str]] = field(default_factory=list)
+    #: The pages the run read: the claims gate's copies.
     pages: List[dict] = field(default_factory=list)
 
 
@@ -135,12 +137,12 @@ def research_prompt(*, show_name: str, episode_date: _dt.date, question: str,
         "max_facts": ESSAY.max_facts})
 
 
-def writer_prompt(*, show_name: str, episode_date: _dt.date, question: str, told: Sequence[str],
-                  facts: Sequence[lw.LeadFact], sources: Sequence[lw.LeadSource],
+def writer_prompt(*, show_name: str, episode_date: _dt.date, question: str, answer: str,
+                  told: Sequence[str], facts: Sequence[lw.LeadFact], sources: Sequence[lw.LeadSource],
                   returned: str = "") -> str:
     return PROMPT_PATH.read_text(encoding="utf-8").format_map({
         "show_name": show_name, "episode_date": lw._date_label(episode_date),
-        "question": question, "told": _bullets(told),
+        "question": question, "answer": answer, "told": _bullets(told),
         "notes": "\n".join(f"[{f.n}] {f.kind}; {f.weight}; {f.source.outlet}: {f.note}" for f in facts),
         "articles": lw._source_blocks(sources),
         "returned": f"\n{returned}\n" if returned else "",
@@ -150,33 +152,45 @@ def writer_prompt(*, show_name: str, episode_date: _dt.date, question: str, told
         "max_words": ESSAY.max_words})
 
 
-def asked(answer: str) -> Tuple[str, str]:
-    """``(question, search words)`` of the first call, or two empty strings."""
-    found = lw._read_object(answer)
-    question, words = (" ".join(str(found.get(k) or "").split()) for k in ("question", "search"))
-    return (question, words or question) if len(question.split()) >= 4 else ("", "")
+def questions(answer: str) -> List[Tuple[str, str]]:
+    """``(question, words to look up)`` of the first call, best first."""
+    out: List[Tuple[str, str]] = []
+    for entry in lw.parse_answer(answer, "questions"):
+        question, words = (" ".join(str(entry.get(k) or "").split()) for k in ("question", "search"))
+        if len(question.split()) >= 4:
+            out.append((question, words or question))
+    return out[:MAX_QUESTIONS]
 
 
 def search_pages(question: str, words: str) -> List[dict]:
-    """The pages one web search finds to explain *question*, at any date."""
-    from engine.fetcher import fetch_topic_research_articles
+    """The pages one web search finds to explain *question*, at any date. The
+    date of a page is the one it carries itself, never the search model's."""
+    from digests.xai_grok import grok_generate_text
 
-    found = fetch_topic_research_articles(question, words, max_results=SEARCH_RESULTS, focus=SEARCH_FOCUS)
-    for a in found:
-        a["source_name"] = re.sub(r"\s*\(research\)$", "", str(a.get("source_name") or ""))
-    return found
+    text, _meta = grok_generate_text(
+        prompt=SEARCH_PROMPT_PATH.read_text(encoding="utf-8").format_map(
+            {"question": question, "search": words, "most": SEARCH_RESULTS}),
+        enable_web_search=True, cache_key="nerra-essay-search")
+    out: List[dict] = []
+    for page in lw.parse_answer(text, "pages"):
+        url = str(page.get("url") or "").strip()
+        if re.match(r"https?://[^\s/]+\.[^\s/]+", url) and not url.lower().endswith(".pdf"):
+            out.append({"title": " ".join(str(page.get("title") or "").split()), "url": url,
+                        "source_name": " ".join(str(page.get("publisher") or "").split())})
+    if not out:
+        logger.warning("Essay writer: the search for %r found no page: %s", words, (text or "")[:300])
+    return out[:SEARCH_RESULTS]
 
 
 def candidates(question: str, words: str, articles: Sequence[dict], found: Sequence[dict],
                tokens: StoryTokens) -> List[dict]:
     """The pages the search found, then the listed articles whose headline
-    shares three story words with the question. A search model's summary of a
-    page is never its text, so it is taken off."""
+    shares three story words with the question."""
     wanted = tokens.tokens(f"{question} {words}")
     near = sorted(((-len(tokens.tokens(str(a.get("title") or "")) & wanted), i)
                    for i, a in enumerate(articles) if not lw._is_post(a)))
     listed = [articles[i] for shared, i in near if -shared >= STRONG_SHARED][:MOST_LISTED]
-    out: List[dict] = [{**a, "description": "", "summary": ""} for a in found if not lw._is_post(a)]
+    out = [a for a in found if not lw._is_post(a)]
     have = {lw._norm_url(str(a.get("url") or "")) for a in out}
     return out + [a for a in listed if lw._norm_url(str(a.get("url") or "")) not in have]
 
@@ -211,6 +225,34 @@ def _why_not(draft: lw.LeadDraft, question: str) -> str:
     return ""
 
 
+def _answered(out: EssayRewrite, question: str, pages: List[dict], *, research: Callable[[str], str],
+              told: Sequence[str], show_name: str, episode_date: _dt.date) -> Tuple[List[lw.LeadFact], List[str], str]:
+    """``(facts, unfounded quotes, why not)``: what the *pages* say that
+    answers *question*, or why they do not."""
+    def _too_little() -> str:
+        total = sum(len(s.text) for s in out.sources)
+        return f"only {total} characters that explain it" if total < ESSAY.min_chars else ""
+
+    out.question, out.answer, out.aside = question, "", []
+    out.sources = lw.lead_sources(pages, most=ESSAY.sources)
+    if _too_little():
+        return [], [], _too_little()
+    found = research(research_prompt(show_name=show_name, episode_date=episode_date,
+                                     question=question, told=told, sources=out.sources))
+    out.aside = lw.set_aside(found, out.sources)
+    out.sources = [s for s in out.sources if s not in out.aside]
+    if out.aside and _too_little():
+        return [], [], _too_little()
+    gone = {s.number for s in out.aside}
+    facts, unfounded = lw.check_facts(
+        [f for f in lw.parse_answer(found, "facts") if lw._int(f.get("source")) not in gone],
+        out.sources, headline=question, episode_date=episode_date)
+    out.answer = " ".join(str(lw._read_object(found).get("answer") or "").split())
+    if len(facts) < MIN_FACTS:
+        return facts, unfounded, f"only {len(facts)} facts that explain it"
+    return facts, unfounded, "" if out.answer else "the pages explain something near it"
+
+
 def rewrite_essay(
     digest: str,
     *,
@@ -227,7 +269,7 @@ def rewrite_essay(
 ) -> EssayRewrite:
     """The closing analysis of *digest* written from pages that explain its
     subject. *research*, *write* and *check* take a prompt and return the
-    answer's text; *search* takes the question and the words to look for and
+    answer's text; *search* takes the question and the words to look up and
     returns articles, which *fetch_more* reads in place; *recent* are the
     show's latest essays."""
     out = EssayRewrite(digest=digest)
@@ -237,38 +279,29 @@ def rewrite_essay(
         return out
     out.old_text, out.headline = essay.body, essay.section
     told = told_stories(digest, essay)
-    out.question, words = asked(research(question_prompt(
-        show_name=show_name, episode_date=episode_date, stories=told, draft=essay.body, recent=recent)))
-    if not out.question:
-        out.reason = "no question"
+    facts: List[lw.LeadFact] = []
+    unfounded: List[str] = []
+    out.reason = "no question"
+    for question, words in questions(research(question_prompt(
+            show_name=show_name, episode_date=episode_date, stories=told, draft=essay.body, recent=recent))):
+        try:
+            found = search(question, words)
+        except Exception as exc:  # noqa: BLE001 - the next question has a search of its own
+            logger.warning("Essay writer: the search for %r failed: %s", words, exc)
+            found = []
+        pages = candidates(question, words, articles, found, tokens)
+        fetch_more(pages)
+        out.pages += pages
+        facts, unfounded, out.reason = _answered(
+            out, question, pages, research=research, told=told, show_name=show_name, episode_date=episode_date)
+        if not out.reason:
+            break
+        out.tried.append((question, out.reason))
+    out.metrics.update({"essay_writer_questions": len(out.tried) + (not out.reason),
+                        "essay_writer_sources": len(out.sources), "essay_writer_facts_found": len(facts)})
+    if out.reason:
         return out
-    out.pages = candidates(out.question, words, articles, search(out.question, words), tokens)
-    fetch_more(out.pages)
-    out.sources = lw.lead_sources(out.pages, most=ESSAY.sources)
-    out.metrics["essay_writer_sources"] = len(out.sources)
-
-    def _too_little() -> bool:
-        total = sum(len(s.text) for s in out.sources)
-        if total < ESSAY.min_chars:
-            out.reason = f"only {total} characters that explain it"
-        return total < ESSAY.min_chars
-
-    if _too_little():
-        return out
-    found = research(research_prompt(show_name=show_name, episode_date=episode_date,
-                                     question=out.question, told=told, sources=out.sources))
-    out.aside = lw.set_aside(found, out.sources)
-    out.sources = sources = [s for s in out.sources if s not in out.aside]
-    if out.aside and _too_little():
-        return out
-    gone = {s.number for s in out.aside}
-    facts, unfounded = lw.check_facts(
-        [f for f in lw.parse_answer(found, "facts") if lw._int(f.get("source")) not in gone],
-        sources, headline=out.question, episode_date=episode_date)
-    out.metrics["essay_writer_facts_found"] = len(facts)
-    if len(facts) < MIN_FACTS:
-        out.reason = f"only {len(facts)} facts that explain it"
-        return out
+    sources = out.sources
     taken = [line for story in told for line in lw._lines(story)]
     sound: set = set()  # sentences the checker has read and let stand
 
@@ -293,8 +326,8 @@ def rewrite_essay(
     for _ in range(lw.MAX_DRAFTS):
         try:
             answer = write(writer_prompt(
-                show_name=show_name, episode_date=episode_date, question=out.question, told=told,
-                facts=facts, sources=sources, returned=returned))
+                show_name=show_name, episode_date=episode_date, question=out.question, answer=out.answer,
+                told=told, facts=facts, sources=sources, returned=returned))
         except Exception as exc:  # noqa: BLE001 - the first draft is on hand
             if not drafts:
                 raise
@@ -328,7 +361,7 @@ def rewrite_essay(
         return out
     lines = digest.split("\n")
     block = "\n\n".join(paragraphs(draft, plan)).split("\n")
-    urls = lw._source_urls(essay, draft.sentences)
+    urls = list(dict.fromkeys(f.source.url for s in draft.sentences for f in s.facts if f.source.url))
     if urls:
         block.append("Source: " + ", ".join(urls))
     out.digest = "\n".join(lines[:essay.start] + block + lines[essay.end:])

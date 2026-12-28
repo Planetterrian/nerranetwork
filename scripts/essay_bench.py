@@ -5,10 +5,10 @@
 that explain its subject. This bench runs the step on twelve past days of
 SpaceX Daily and Tesla Shorts Time (Dec 16 - 27 2026,
 ``tests/fixtures/essay_bench_2026_12.json``) and prints, for each: the
-published essay, the questions the first call weighed and the one it chose,
-the pages the search found, the facts, the new essay sentence by sentence with
-the facts each stands on, what the checks removed and why, and the essay as
-the digest would carry it. Read the question first: an essay on the wrong one
+published essay, the questions the first call asked and which of them was
+answered, the pages the search found, the facts, the new essay sentence by
+sentence with the facts each stands on, what the checks removed and why, and
+the essay as the digest would carry it. Read the question first: an essay on the wrong one
 is well made for nothing. Then read each sentence against its facts.
 
     python scripts/essay_bench.py
@@ -49,8 +49,7 @@ def recent_essays(show: str, date: str) -> List[str]:
     path = ROOT / TRACKERS[show]
     tracker = ContentTracker(show, path.parent)
     tracker.data = json.loads(path.read_text(encoding="utf-8"))
-    tracker.data["episodes"] = [e for e in tracker.data["episodes"] if str(e.get("date") or "") < date]
-    return tracker.get_recent_deep_dive_topics(max_items=ew.RECENT)
+    return tracker.get_recent_deep_dive_topics(max_items=ew.RECENT, before=date)
 
 
 def report(day: dict) -> str:
@@ -92,12 +91,14 @@ def report(day: dict) -> str:
                f"{m.get('essay_writer_outlets', 0)} outlet(s)")
     out.append(f"--- published: {res.old_text}")
     out += [f"    recent: {line[:140]}" for line in recent[:5]]
-    for question in lw._read_object(answers[0]).get("candidates") or [] if answers else []:
-        out.append(f"    weighed: {question}")
+    for question, words in ew.questions(answers[0]) if answers else []:
+        out.append(f"    a question: {question} ({words})")
+    out += [f"    not answered ({why}): {question}" for question, why in res.tried]
     out.append(f"--- THE QUESTION: {res.question}")
+    out.append(f"    the answer: {res.answer}")
     out += [f"    search: {line}" for line in searched]
     for page in res.pages:
-        out.append(f"    page: {page.get('source_name')} | {page.get('published_date') or 'no date'} | "
+        out.append(f"    page: {page.get('source_name')} | {lw._article_date(page) or 'no date'} | "
                    f"{len(lw._article_text(page))} characters | {page.get('url')}")
     for s in sorted(res.sources + res.aside, key=lambda s: s.number):
         aside = " | SET ASIDE" if s in res.aside else ""
