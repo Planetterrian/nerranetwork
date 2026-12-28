@@ -34,7 +34,7 @@ import logging
 import re
 from urllib.parse import urlsplit
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import Callable, Dict, Iterable, List, Optional, Tuple
+from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -382,6 +382,12 @@ def enrich_articles_with_full_text(
     gained = 0
     rest: List[Dict] = []
     for art in articles:
+        if art.get("lead_full_text"):
+            # Dec 28 2026: read already, at the lead story's longer clip
+            # (enrich_lead_story); it takes no slot here and is not clipped
+            # again. Nothing else sets the flag, so every other run is
+            # unchanged.
+            continue
         body = (art.get("content_text") or "").strip()
         if art.get("source_kind") == "hook" and body:
             art["full_text"] = clip_text(body, max_chars)
@@ -458,6 +464,87 @@ def enrich_articles_with_full_text(
         gained, len(chosen), sum(1 for a in chosen if a.get("full_text_source") == "feed"),
     )
     return gained
+
+
+#: A page shorter than this is a teaser or a paywall's first paragraph, not
+#: the article, and the lead story moves on to its next outlet.
+LEAD_MIN_CHARS = 600
+#: Pages tried for the lead story, at most, per outlet it should read.
+LEAD_ATTEMPTS_PER_OUTLET = 3
+
+
+def enrich_lead_story(
+    members: Sequence[Dict],
+    *,
+    outlets: int,
+    max_chars: int = 4000,
+    min_chars: int = LEAD_MIN_CHARS,
+    fetch: Optional[Callable[[str], Tuple[int, str]]] = None,
+    workers: int = 4,
+) -> int:
+    """Read the day's lead story from up to *outlets* outlets, in place.
+
+    Dec 28 2026 (flagship depth review): the general fetch above reads one
+    article per story at best, so the month's biggest stories were written
+    from one outlet's text while the listing carried them from nine to
+    fifteen. *members* comes best first, one per outlet
+    (``engine.lead_story.LeadStory.member_articles_by_outlet``). A feed body or a
+    description long enough to be the article serves with no HTTP; the rest
+    are fetched in rounds, and a page that fails or comes back shorter than
+    *min_chars* (a paywall, a teaser) is replaced by the next outlet, so the
+    lead is read from *outlets* outlets whenever that many pages open. X
+    posts are skipped: their whole text is already in the listing. Each read
+    article carries ``lead_full_text`` and the usual ``full_text_source``.
+    Returns how many members carry text. Never raises.
+    """
+    if not members or outlets <= 0:
+        return 0
+    queue = [a for a in members if a.get("source_kind") != "x_post"]
+    budget = outlets * LEAD_ATTEMPTS_PER_OUTLET
+    got = 0
+    while queue and got < outlets and budget > 0:
+        batch: List[Dict] = []
+        while queue and len(batch) < outlets - got and budget > 0:
+            art = queue.pop(0)
+            budget -= 1
+            body = (art.get("content_text") or "").strip()
+            desc = (art.get("description") or "").strip()
+            if len(body) >= min_chars:
+                art["full_text"] = clip_text(body, max_chars)
+                art["full_text_source"] = "feed"
+                art["lead_full_text"] = True
+                got += 1
+            elif len(desc) >= _DESCRIPTION_IS_A_BODY_CHARS:
+                art["full_text"] = clip_text(desc, max_chars)
+                art["full_text_source"] = "description"
+                art["lead_full_text"] = True
+                got += 1
+            elif art.get("url"):
+                batch.append(art)
+        if not batch:
+            continue
+        with ThreadPoolExecutor(max_workers=max(1, min(workers, len(batch)))) as pool:
+            futures = {
+                pool.submit(fetch_article, a["url"], fetch=fetch, max_chars=max_chars): a
+                for a in batch
+            }
+            for fut in as_completed(futures):
+                art = futures[fut]
+                try:
+                    text, published = fut.result()
+                except Exception as exc:  # noqa: BLE001
+                    logger.info("Lead-story full-text worker failed: %s", exc)
+                    text, published = "", None
+                if published is not None:
+                    art["page_published_date"] = published.isoformat()
+                if text and len(text) >= min_chars:
+                    art["full_text"] = text
+                    art["full_text_source"] = "page"
+                    art["lead_full_text"] = True
+                    got += 1
+    logger.info("Lead story full text: %d of %d outlets read (%d members)",
+                got, outlets, len(members))
+    return got
 
 
 def render_full_text_block(article: Dict, indent: str = "   ") -> str:

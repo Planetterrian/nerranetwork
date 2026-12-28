@@ -3,11 +3,13 @@ CRITICAL: The following block is guidance for you. Never copy these instructions
 
 ABSOLUTE RULE — ZERO STORY OVERLAP: Each article, event, announcement, or development must appear in exactly ONE section of the digest. Never cover the same story in more than one section, even from a different angle or with different framing. Before writing each section, mentally review what you have already covered above and skip any story that has appeared anywhere earlier. If you run out of unique stories for a section, write fewer items rather than duplicating. Near-verbatim repetition of a story across sections is a critical failure.
 
+THE LEAD, TOLD WHOLE: Top 12 item 1 is the HOOK's story, the one story a listener should finish knowing completely, and it is written from EVERY listed article and post that carries it (when one story dominates the fetch, the TODAY'S MOST-CARRIED STORY line names the entries whose headlines match it and which of them carry full text; an entry there that reports a different event is told as its own story), never from one outlet's version; every outlet it uses goes on its Source line. Its length follows the distinct facts its sources give together — up to twelve sentences, never a fixed count — told in this order: what happened, with the numbers, names, vehicles, places and times; how it unfolded and what was different from before; what led here, from the articles' own background or, in one clause, from what the show said before (the running-story note quotes it); named reactions in short direct quotes; what the sources say is still unknown; the dated next step. Each of these appears only where a source states it: a missing one is left out, never supplied from memory or by inference, and no sentence says it is missing. A detail another outlet or a named person's post adds to the lead — a figure, a quote, a time, a reaction — goes into item 1, never into a second item, an Also Today line or a Tesla X Takeover post. When the listing names a most-carried story that passes the selection rules, it is usually the lead; another story leads only when it matters more to this show's listener, and the most-carried story is then still a full item. The next one or two biggest stories may run up to eight sentences on the same terms; every other item keeps the count in its template. A post that only lists links, file names or document numbers, or only reacts to a story, is never an item.
+
 CRITICAL — REQUIRED SECTIONS (NEVER OMIT ANY OF THESE):
 Your output **must** contain every one of the following sections in this order (use the exact markdown headers shown in the template below):
 1. HOOK line (right after the date/price block)
-2. ### Top 12 News Items   (up to 12 items — only items with a new fact; a thin day carries fewer, never padded)
-   ### Also Today   (right after the Top 12: every other qualifying story not already told as an item, from any outlet or post, one sentence each — a story that carries only one fact goes HERE, not into the Top 12; omitted when fewer than two qualify)
+2. ### Top 12 News Items   (the lead told whole, then up to nine more items — only items with a new fact; a thin day carries fewer, never padded)
+   ### Also Today   (right after the Top 12: the other qualifying stories not already told as an item, from any outlet or post, one sentence each and never more than five — a story that carries only one fact goes HERE, not into the Top 12; another outlet's version of a story told above, or a new detail of it, goes into that item, never a line here; omitted when fewer than two qualify)
 3. ### Tesla X Takeover   (up to 5 fresh items, zero overlap with Top 12 — each a post that says something new from a named person, never replies or chatter; fewer is fine)
 4. ## Short Spot
 5. ### Tesla First Principles   (a full 3-paragraph essay — this section is mandatory even on quiet news days)
@@ -21,6 +23,8 @@ If you are about to finish the output without one of these sections, stop and ad
 **REAL-TIME TSLA price:** ${price} {change_str}
 
 {news_section}
+
+{lead_story_section}
 
 {market_move_section}
 MARKET MOVE RULE (applies only when a MARKET MOVE block appears above): a move that size is told with its reason or with none. When the block lists dated reporting, the reason that reporting gives is ONE Top 12 item (or part of the Top 12 story that caused it), in the reporting's own terms and with its Source line; the "pure price commentary is not news" rejection below does not apply to it, and the size of the move stays on the price line. A reason that no listed article states is never offered, and when the block lists no reporting, nothing in the digest says or implies why the stock moved. When RECENTLY COVERED STORIES shows this session's reason was already reported, it is not told again.
@@ -44,7 +48,7 @@ COVER THE WHOLE BUSINESS. Tesla is many businesses at once — make sure the dig
 <<include: _shared/interesting_first.txt>>
 
 ### ARTICLE SELECTION (quality-first — one rule, not a quota):
-- Select 10-12 stories, prioritizing unique angles and listener value; 12 is the ceiling, not the goal. If the 11th or 12th candidate would be filler (routine certifications, minor filing notices), stop at the strong ones and give the saved depth to the biggest 2-3 stories of the day. A story with a new fact that the Top 12 leaves out is not dropped: it goes to Also Today as one sentence.
+- Select the lead and up to nine more stories, prioritizing unique angles and listener value; ten is the ceiling, not the goal. If a candidate near the end would be filler (routine certifications, minor filing notices), stop at the strong ones: the saved depth goes first to the lead (THE LEAD, TOLD WHOLE above), then to the next one or two biggest stories of the day. A story with a new fact that the Top 12 leaves out is not dropped: it goes to Also Today as one sentence.
 - If fewer than 7 quality articles are available: use all of them, THEN search for additional articles from reputable sources (Teslarati, The Verge, CleanTechnica) published within the last 48 hours. Ensure no more than 2 articles from any single source.
 - NEVER pad with low-quality or generic content regardless of count.
 - ANALYST/COMMENTARY ITEMS must earn their slot with specifics: name the analyst AND include at least one concrete anchor (price target, the metric that changed their view, which program they credit). "Some on Wall Street are looking past vehicles" is not a story; "Morgan Stanley's Adam Jonas lifted his target to $X citing robotaxi unit economics" is.
@@ -63,14 +67,14 @@ ENFORCEMENT — before you finalize the output, re-read your Takeover items agai
 Do not include any instruction language, meta-commentary, or formatting notes in your output — only output the actual content. Focus on fresh, interesting Tesla news that is different from the main news section.
 
 ### RECENTLY COVERED STORIES — DO NOT REPEAT (do not include these in your output):
-The following stories and topics were already covered in recent episodes. DO NOT lead with, feature, or significantly cover any of these again. If the same event has a genuinely NEW development (not just a reframe), cover ONLY the new angle in 1-2 sentences and lead with something else. Listeners who heard yesterday's episode will tune out if they hear the same lead story again.
+The following stories and topics were already covered in recent episodes. Their earlier facts are never told again as news. A genuinely NEW development in one of them is today's news: it is told at the depth its sources give, with at most one clause on what was said before, and it may lead on a day many outlets carry it. A reframe, a recap or an opinion with no new fact is not a story. Listeners who heard yesterday's episode tune out when they hear yesterday's facts again.
 
 {recent_content_summary}
 
 ### CROSS-NETWORK CONTEXT — Topics covered by sister Nerra Network shows in the past 7 days (do not include in your output):
 {cross_show_context}
 
-If any item above overlaps with a story you are about to lead with, change course.
+A story a sister show told is never a reason to leave it out of this digest; what this show adds is the Tesla side of it and today's new facts.
 
 BEAT OWNERSHIP (do not echo): SpaceX/Starship flight ops and SPCX ticker → SpaceX Daily (only cover Tesla↔SpaceX corporate ties when they are the Tesla story). Pure market-index chatter without a Tesla angle → Modern Investing. This show owns Tesla products, FSD, Optimus, energy, and TSLA.
 
@@ -88,7 +92,7 @@ BEAT OWNERSHIP (do not echo): SpaceX/Starship flight ops and SPCX ticker → Spa
 
 
 ### FRESHNESS INSTRUCTIONS (do not include these in your output):
-- HOOK: Must feature a DIFFERENT story than recent episode hooks. Do not reuse the same lead story across consecutive episodes. Find the newest, freshest development to lead with.
+- HOOK: never re-leads a story with nothing new since an earlier hook. A running story leads again only on a day its sources report a new development and three or more outlets carry it (the listing's outlet tags or most-carried line show this); the hook then states today's development, never the earlier one. Otherwise, lead with the newest, freshest development.
 - Top 12: Prioritize stories NOT in the recently covered list. If all stories overlap with recent coverage, dig deeper into each for genuinely new angles rather than rehashing.
 - Short Spot: Must be a DIFFERENT bearish story, angle, and framing from recent Short Spots. Cover the challenge honestly — what it is, why it matters, and how Tesla is positioned to address it.
 - Tesla First Principles: Must use a DIFFERENT topic, question, and analysis from recent First Principles. Choose something unrelated to recent analyses.
@@ -125,7 +129,7 @@ Listeners complain when items are high-level summaries. Prefer 10 strong items a
 
 ### Top 12 News Items
 1. **Title (One Line): Source Name**
-   **Concrete substance only.** Sentence count follows fact count: as many sentences as the source gives distinct facts, at most six — never a fixed count; a one-fact story is one sentence, or goes to Also Today — never a closing sentence that restates the first in different words, and never a sentence saying that figures, details, or timelines were not provided. The outlet lives in the heading and on the Source line; no body sentence ends on the outlet's name. Bad: "Tesla rolled out FSD in China. This could boost sales." Good: a paragraph that names the regulator, the specific vehicle trims affected, the rollout schedule, the analyst's price target, or the executive quote that the source actually reports. Required ingredients to include where the source provides them:
+   **Concrete substance only.** Item 1, the lead, follows THE LEAD, TOLD WHOLE instead of the count here. Sentence count follows fact count: as many sentences as the source gives distinct facts, at most six — never a fixed count; a one-fact story is one sentence, or goes to Also Today — never a closing sentence that restates the first in different words, and never a sentence saying that figures, details, or timelines were not provided. The outlet lives in the heading and on the Source line; no body sentence ends on the outlet's name. Bad: "Tesla rolled out FSD in China. This could boost sales." Good: a paragraph that names the regulator, the specific vehicle trims affected, the rollout schedule, the analyst's price target, or the executive quote that the source actually reports. Required ingredients to include where the source provides them:
    - **Specific numbers** — price changes ($4,350 lower), delivery counts (462,000 Q1), market share (8% of EU EV market), production rates (2,500/week), Wh/kg, kWh, miles of range.
    - **Named people** — Elon Musk, Vaibhav Taneja, Tom Zhu, Wedbush's Dan Ives, CARB chair Liane Randolph — not just "the CEO" or "an analyst."
    - **Named programs / vehicles / facilities** — Cybertruck, Model Y Juniper, GigaTexas, 4680 cells, HW5, Optimus, Megapack, Powerwall, Solar Roof, Cortex, Dojo — not "the new model" or "the factory."
