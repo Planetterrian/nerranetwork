@@ -12133,6 +12133,10 @@ experiments:
       600 words on a 796-word digest and the episode skipped. Ceilings and
       the per-show soft floors are unchanged. Guards
       tests/test_repetition_length_anchor_2026_12_21.py. ⚠️ AUDIO.
+      Dec 28: flagship-lead-depth-2026-12-28 lands inside this window on SpaceX
+      (a lead item of up to twelve sentences and a repeat-hook gate that stands
+      down for a story three outlets carry today): read SpaceX's rows with that
+      in mind, and lead_item_words beside any Repetitive flag on the lead.
   - id: app-house-ads-and-purchases-2026-12-21
     title: "The app: studio promotions, and Nerra Personal bought in the app (both ship off)"
     area: funnel
@@ -12205,6 +12209,10 @@ experiments:
       in both this entry and repetition-length-anchor-2026-12-21; MIT and
       Beginners too. Guards tests/test_retry_fits_digest_2026_12_22.py.
       ⚠️ AUDIO: thin days ship shorter.
+      Dec 28: flagship-lead-depth-2026-12-28 lands inside this window on SpaceX
+      and Tesla (longer lead items; Tesla's Also Today back to five, which can
+      leave a Tesla digest under its 1,000-word floor more often): count those
+      two shows' retried episodes separately.
   - id: stock-news-not-prices-2026-12-25
     title: "Members' stocks: news every day, week or month, and no share prices"
     area: personal
@@ -12460,3 +12468,64 @@ experiments:
       out on purpose: first-person maps ("We'll run ..."), one-word items in
       lower case, openings with no map. Render only; no audio, script or
       prompt changes. Guards tests/test_rundown_card_coverage_2026_12_27.py.
+  - id: flagship-lead-depth-2026-12-28
+    title: "SpaceX and Tesla: the day's most-carried story is read from several outlets and told whole"
+    area: shows
+    shipped: 2026-12-28
+    readout: 2027-01-11
+    status: reading
+    metric: null
+    criteria: >
+      Read over the 14 days from the first slate on this change, on the days
+      a run recorded lead_story_outlets of 4 or more. HIT when, on both shows,
+      lead_item_is_lead is 1 on at least 70% of those days AND
+      lead_item_outlets_cited has a median of 3 or more AND lead_item_words
+      has a median of at least 160, with no episode lost to the publish floor
+      or the spoken-text gate, Tesla's digest_also_today_items at 5 or under on
+      every episode, and the daily audit's REPETITIVE critical no higher than
+      Dec 14-27 (SpaceX 10 of 14, Tesla 6 of 14). MISS when
+      lead_item_outlets_cited still has a median of 1 on either show, or
+      REPETITIVE rises by three or more episodes on either show, or an
+      episode is lost to this change. Else INCONCLUSIVE.
+    baseline: >
+      The same matcher replayed on the story catalog's prompt listings, Nov
+      28 - Dec 27 (headlines only, no URLs, so the is-lead share is a floor):
+      a lead story on 23 of 30 SpaceX days and 16 of 30 Tesla days. On those
+      days item 1 was the lead on 11 of 23 and 7 of 16; it cited a median of
+      2 outlets on SpaceX and 1 on Tesla (three or more on 4 of 23 and 1 of
+      16); it ran a median of 111 and 94 prose words. Tesla's Also Today ran
+      13, 41 and 32 items on Ep680, Ep698 and Ep706 (the shared cap is five).
+    readout_plan: >
+      lead_story_outlets, lead_story_full_text, lead_item_is_lead,
+      lead_told_at, lead_item_outlets_cited, lead_item_words,
+      hook_recurrence_days, hook_recurrence_live_outlets,
+      digest_also_today_items and digest_expansion_fired from
+      digests/spacex/metrics_ep*.json and
+      digests/tesla_shorts_time/metrics_ep*.json; REPETITIVE from
+      api/editorial_score_history.json rows for spacex and tesla; lost days
+      from digests/<dir>/.skip_*.json and the RSS pubDates. Listen to the
+      lead of two episodes per show against its digest item.
+    notes: >
+      Review docs/reviews/flagship_depth_review_2026_12_28.md. engine/lead_story.py
+      finds the story the most outlets carry in the listing (a seed-centred
+      match on story tokens after the show's furniture and its frequent
+      two-word names are folded; at least four outlets), raises its members'
+      outlet count, and names it in one fact line ({lead_story_section});
+      engine.article_text.enrich_lead_story reads it from up to
+      lead_story_outlets outlets at lead_story_chars, replacing a failed or
+      paywalled page with the next outlet. The repeat-hook gate stands down
+      when three or more outlets carry the hook's story today (it sent the
+      Flight 16 hooks back on Dec 21-23). Both briefs: item 1 is the hook's
+      story told whole from every outlet, up to twelve sentences, elements in
+      a described order, each only where a source states it; the next one or
+      two stories up to eight; every other item keeps the six. SpaceX counts
+      the lead and up to seven more (was 8-10), Tesla the lead and up to nine
+      (was up to 12), Tesla's Also Today returns to five and stops taking a
+      second outlet's version of a told story; Tesla no longer tells a new
+      development of a covered story in 1-2 sentences under another lead.
+      Both scripts tell the lead at the item's depth (the one exception to
+      the six-sentence count). SpaceX takes hook_item_first. Ceilings (1,700
+      and 1,900 spoken words) and floors are unchanged. Two open SpaceX
+      readouts (repetition-length-anchor-2026-12-21,
+      retry-asks-what-the-digest-holds-2026-12-22) overlap this window.
+      Guards tests/test_flagship_lead_depth_2026_12_28.py. ⚠️ AUDIO.

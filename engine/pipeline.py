@@ -952,6 +952,7 @@ def run_generation_phase(
         template_vars.update(extra_context)
         # Provide safe fallbacks for keys that many prompts reference
         template_vars.setdefault("news_section", "")
+        template_vars.setdefault("lead_story_section", "")
         template_vars.setdefault("sections_json", "")
         template_vars.setdefault("recent_content_summary", "")
         template_vars.setdefault("recent_leads", "")

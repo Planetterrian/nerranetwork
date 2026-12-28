@@ -13,6 +13,17 @@ fetch_full_text: 12
 # deal aired on this network as today's news, every one behind an
 # undated URL. A/B-listen the first post-merge episode (digest input).
 stale_article_days: 3
+# Dec 28 2026 (flagship depth review, docs/reviews/flagship_depth_review_2026_12_28.md):
+# the month's biggest stories were told from one outlet in four or five
+# sentences while ten to eighteen outlets in the listing carried them.
+# engine/lead_story.py finds the story the most outlets carry today, the
+# prompt gets a one-line fact block naming its entries, and up to four of
+# its outlets are read in full (4,000 characters each; a failed or
+# paywalled page is replaced by the next outlet). A hook whose story three
+# or more outlets carry today is never sent back by the repeat-hook gate.
+# Changes what is spoken: rehearsed before merging. 0 turns it off.
+lead_story_outlets: 4
+lead_story_chars: 4000
 # Sep 30 2026 (network review): rotation memory for sentence frames — the
 # openers the last six scripts leaned on are banned for today's script
 # (engine/frame_memory.py). Prompt context: A/B-listen the first episode.

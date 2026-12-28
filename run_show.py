@@ -2330,6 +2330,42 @@ def run(args: argparse.Namespace) -> None:
         # not reordered by an internal score the model doesn't see.
         articles.sort(key=lambda a: a.get("published_date", ""), reverse=True)
 
+        # Dec 28 2026 (flagship depth review, engine/lead_story.py): the
+        # story the most outlets carry in this listing, found with a looser,
+        # seed-centred match than story_breadth's (Starship's first double
+        # catch was 14 outlets here on Dec 23; the tight match split it into
+        # six stories, the largest eight outlets, and the item cited three). Its
+        # members carry its real outlet count, so the listing label and the
+        # running-story note read it; the full-text fetch below reads up to
+        # ``lead_story_outlets`` of its outlets; the digest prompt names it
+        # in one fact line. Opt-in; 0 is byte-identical.
+        _lead_story = None
+        _lead_tokens = None
+        _lead_n = int(getattr(config, "lead_story_outlets", 0) or 0)
+        if _lead_n and articles:
+            try:
+                from engine.lead_story import (
+                    StoryTokens, find_lead_story, mark_lead_story)
+                _lead_tokens = StoryTokens([
+                    h for ep in (content_tracker.data.get("episodes", []) or [])[-45:]
+                    for h in (ep.get("headlines") or [])
+                ])
+                _lead_story = find_lead_story(articles, _lead_tokens)
+                mark_lead_story(articles, _lead_story)
+                # Consumer: the register entry flagship-lead-depth-2026-12-28
+                # (the lead's size against what the digest's first item cited).
+                metrics.record("lead_story_outlets",
+                               _lead_story.outlets if _lead_story else 0)
+                if _lead_story is not None:
+                    logger.info(
+                        "Lead story: %d outlets carry %r (%d listed articles)",
+                        _lead_story.outlets,
+                        (articles[_lead_story.seed].get("title") or "")[:90],
+                        len(_lead_story.members))
+            except Exception as _ls_exc:  # noqa: BLE001 — never block a run
+                logger.warning("Lead-story marking failed (non-fatal): %s", _ls_exc)
+                _lead_story = None
+
         # 6. Build template vars for digest prompt
         # Regex to strip dateline suffixes that RSS sources (e.g. Teslarati)
         # embed in article titles — e.g. "Tesla Model 2 Rises April 12, 2026,
@@ -2449,6 +2485,24 @@ def run(args: argparse.Namespace) -> None:
         # the unopened Sept 2 post said it was heading back to Europe).
         # Opt-in per show via ``fetch_full_text: N``; 0 = byte-identical
         # listing for every other show. Best-effort: never blocks a run.
+        # Dec 28 2026: the lead story first, from up to ``lead_story_outlets``
+        # of its outlets at the longer clip; a failed or paywalled page is
+        # replaced by the next outlet. The general pass below skips what this
+        # read (engine.article_text.enrich_lead_story).
+        if _lead_story is not None:
+            try:
+                from engine.article_text import enrich_lead_story
+                _n_lead_text = enrich_lead_story(
+                    _lead_story.member_articles_by_outlet(),
+                    outlets=_lead_n,
+                    max_chars=int(getattr(config, "lead_story_chars", 4000) or 4000),
+                )
+                # Consumer: flagship-lead-depth-2026-12-28 (outlets read for
+                # the lead vs. sources its digest item cites).
+                metrics.record("lead_story_full_text", _n_lead_text)
+            except Exception as _lt_exc:  # noqa: BLE001 — never block a run
+                logger.warning("Lead-story full text failed (non-fatal): %s", _lt_exc)
+
         _full_text_n = int(getattr(config, "fetch_full_text", 0) or 0)
         if _full_text_n and articles:
             try:
@@ -2591,6 +2645,17 @@ def run(args: argparse.Namespace) -> None:
                    if (i - 1) in _cluster_notes else "")
             )
         news_section = "\n\n".join(news_lines)
+        # Dec 28 2026: one fact line naming today's most-carried story and
+        # where its entries (and their full text) sit in the listing above
+        # ({lead_story_section}; "" on every show that does not opt in).
+        _lead_block = ""
+        if _lead_story is not None:
+            try:
+                from engine.lead_story import render_lead_story_block
+                _lead_block = render_lead_story_block(
+                    _lead_story, {id(a): i for i, a in enumerate(articles, 1)})
+            except Exception as _lb_exc:  # noqa: BLE001 — never block a run
+                logger.warning("Lead-story block failed (non-fatal): %s", _lb_exc)
 
         # Get content tracker summary for the LLM to avoid cross-episode repetition
         content_tracker_summary = content_tracker.get_summary_for_prompt()
@@ -2641,6 +2706,7 @@ def run(args: argparse.Namespace) -> None:
             "recent_content_summary": content_tracker_summary,
             "recent_deep_dive_topics": deep_dive_topics_text,
             "campaign_freshness": _campaign_freshness,
+            "lead_story_section": _lead_block,
         }
         # Topic-driven runs (narrative-mode shows + deep-dive episodes) feed a
         # single curated topic into the digest prompt instead of news articles.
@@ -3384,6 +3450,26 @@ def run(args: argparse.Namespace) -> None:
                 _hr_match = _recurrence_index.hook_match(_hr_hook) if _hr_hook else None
                 if _hr_match and int(_hr_match.get("times", 1)) >= HOOK_RECURRENCE_MIN_DAYS:
                     _hook_recurrence = _hr_match
+                # Dec 28 2026 (flagship depth review): a story several outlets
+                # report TODAY is a development, and the running-story note
+                # under its articles already told the model it may lead. The
+                # gate sent it back anyway on SpaceX Dec 21-23 — the scrub, the
+                # first V3 booster catch, the first double catch — and the
+                # episodes led on a Crew Dragon port move. On a show with
+                # lead-story marking, a hook whose story LIVE_MIN_OUTLETS
+                # outlets carry in today's listing is exempt; a retold story
+                # nobody reports today is still sent back.
+                if _hook_recurrence and _lead_tokens is not None:
+                    from engine.lead_story import hook_outlets_today
+                    from engine.story_recurrence import LIVE_MIN_OUTLETS
+                    _hr_live = hook_outlets_today(_hr_hook, articles, _lead_tokens)
+                    metrics.record("hook_recurrence_live_outlets", _hr_live)
+                    if _hr_live >= LIVE_MIN_OUTLETS:
+                        logger.info(
+                            "Hook recurrence: %d outlets carry the hook's story "
+                            "today — a development, not a retelling; the gate "
+                            "stands down", _hr_live)
+                        _hook_recurrence = None
                 metrics.record("hook_recurrence_days",
                                int(_hr_match.get("times", 0)) if _hr_match else 0)
             except Exception as _hr_exc:  # noqa: BLE001 — never block a run
@@ -3859,6 +3945,18 @@ def run(args: argparse.Namespace) -> None:
                                round(100.0 * _shipped / _in_prompt, 1))
         except Exception as _ati_exc:  # noqa: BLE001 — metrics only
             logger.debug("Also Today metrics skipped: %s", _ati_exc)
+
+        # Dec 28 2026: how the digest told the day's most-carried story —
+        # whether it is item 1, how many outlets item 1 cites, how long it
+        # runs. Consumer: the register entry flagship-lead-depth-2026-12-28.
+        if _lead_story is not None and _lead_tokens is not None:
+            try:
+                from engine.lead_story import measure_lead_item
+                for _lk, _lv in measure_lead_item(
+                        x_thread, _lead_story, _lead_tokens).items():
+                    metrics.record(_lk, _lv)
+            except Exception as _lm_exc:  # noqa: BLE001 — metrics only
+                logger.debug("Lead-item metrics skipped: %s", _lm_exc)
 
         # --- Source-integrity gate (Aug 2026, engine/claims.py) ---
         # The generation stage emitted a claim ledger alongside the prose

@@ -1621,6 +1621,17 @@ class ShowConfig:
     # description only, exactly as before.
     fetch_full_text: int = 0
     fetch_full_text_chars: int = 2500
+    # Dec 28 2026 (flagship depth review, engine/lead_story.py): the story
+    # the most outlets carry in today's listing is found with a looser,
+    # seed-centred match; its members carry its real outlet count, the
+    # digest prompt gets a one-line fact block naming it, and up to N of its
+    # outlets are read in full at ``lead_story_chars`` (failed or paywalled
+    # pages are replaced by the next outlet). On a show that opts in, a HOOK
+    # whose story at least LIVE_MIN_OUTLETS outlets carry today is never
+    # sent back by the repeat-hook gate (the running-story note already
+    # tells the model it may lead). 0 (default) = byte-identical.
+    lead_story_outlets: int = 0
+    lead_story_chars: int = 4000
     # Oct 19 2026: how many fetched articles the digest prompt lists after
     # the relevance sort (run_show's MAX_ARTICLES_FOR_LLM — a literal 40
     # since May 2026). The operator asked that sourced news be REPORTED
@@ -1992,6 +2003,8 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         web_search_always=bool(data.get("web_search_always", False)),
         fetch_full_text=int(data.get("fetch_full_text", 0) or 0),
         fetch_full_text_chars=int(data.get("fetch_full_text_chars", 2500) or 2500),
+        lead_story_outlets=int(data.get("lead_story_outlets", 0) or 0),
+        lead_story_chars=int(data.get("lead_story_chars", 4000) or 4000),
         max_prompt_articles=int(data.get("max_prompt_articles", 0) or 0),
         absence_sentence_filter=bool(data.get("absence_sentence_filter", False)),
         host_experience_filter=bool(data.get("host_experience_filter", False)),
