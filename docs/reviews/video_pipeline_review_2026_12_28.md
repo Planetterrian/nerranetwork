@@ -406,6 +406,11 @@ both had been there all year.
   smaller model beating a bigger one is a light aircraft leading a heavy one.
   Five tries on the scene bench: Models & Agents 1%, MAG 7 5% on a table and
   14% screens.
+- *Empty streets.* Omni View's direction had asked for places and allowed
+  people, and half of the 72 scenes on the first bench were empty, quiet,
+  closed or shuttered. It asks for the life in a place now, people at work or
+  going about their day at a distance or from behind, and an empty street only
+  when that is the news: 36 of 178.
 - *A factory behind every car.* The one style line that still named things
   ("real vehicles, factories, roads and charging", Tesla) put a smoking plant
   and a row of chargers on the horizon of all 41 pictures of Dec 28, a family's
