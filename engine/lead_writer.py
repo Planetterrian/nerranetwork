@@ -98,14 +98,16 @@ MIN_TOTAL_CHARS = 1500
 
 MAX_FACTS = 24
 MIN_SENTENCES = 4
-MAX_SENTENCES = 12
+#: The words are the ceiling. Held to twelve sentences as well, a story with
+#: fifteen notes to tell put three of them in one sentence of fifty words.
+MAX_SENTENCES = 15
 #: The item's length at most, as the writer is told it, and the share by which
 #: a draft may run over before a sentence goes: nine words too many are no
 #: reason to lose a fact.
 MAX_WORDS = 260
 WORDS_SLACK = 1.1
 #: Past this a sentence is no longer followed by ear.
-LONG_SENTENCE = 40
+LONG_SENTENCE = 35
 #: A story this many words under its ceiling has room for the notes it left out.
 ROOM_WORDS = 60
 #: URLs on the item's Source line.
@@ -759,6 +761,7 @@ _SAME_NAME = {
     "polish": ("poland",), "denmark": ("danish",), "danish": ("denmark",),
     "netherlands": ("dutch",), "dutch": ("netherlands",), "switzerland": ("swiss",),
     "swiss": ("switzerland",), "kyiv": ("kiev",), "european": ("eu",), "europe": ("eu",),
+    "union": ("eu",), "kingdom": ("uk", "u.k"), "nations": ("un", "u.n"),
 }
 
 
@@ -1123,6 +1126,15 @@ _PAST_RE = re.compile(
     r"broke|grew|drew|paid|kept|built|caught|found|\w{3,}ed)\b", re.IGNORECASE)
 
 
+def _unquoted(text: str, change: Callable[[str], str]) -> str:
+    """*text* with *change* made to everything but its quotations."""
+    out, at = [], 0
+    for q in _QUOTE_RE.finditer(text):
+        out += [change(text[at:q.start()]), q.group(0)]
+        at = q.end()
+    return "".join(out + [change(text[at:])])
+
+
 def pin_day_words(sentence: str, published: Optional[_dt.date],
                   episode_date: _dt.date) -> str:
     """"yesterday" as the day it meant when its source was published: its
@@ -1149,11 +1161,7 @@ def pin_day_words(sentence: str, published: Optional[_dt.date],
             return gone
         return f"{'On' if word[0].isupper() else 'on'} {day}"
 
-    out, at = [], 0
-    for q in _QUOTE_RE.finditer(sentence):
-        out += [_RELATIVE_RE.sub(_sub, sentence[at:q.start()]), q.group(0)]
-        at = q.end()
-    text = "".join(out + [_RELATIVE_RE.sub(_sub, sentence[at:])])
+    text = _unquoted(sentence, lambda part: _RELATIVE_RE.sub(_sub, part))
     if gone in text:
         text = re.sub(r"^\s*" + gone + r",?\s*|,?\s*" + gone + r"(?=\s*[.,;:!?])", "", text)
         text = " ".join(text.replace(gone, " ").split())
@@ -1181,11 +1189,37 @@ def drop_year(text: str, episode_date: _dt.date) -> str:
         back = (episode_date - meant).days
         return m.group(1) if -YEAR_UNSAID_AHEAD <= back <= YEAR_UNSAID_BACK else m.group(0)
 
-    out, at = [], 0
-    for q in _QUOTE_RE.finditer(text or ""):
-        out += [_YEAR_AFTER_RE.sub(_sub, text[at:q.start()]), q.group(0)]
-        at = q.end()
-    return "".join(out + [_YEAR_AFTER_RE.sub(_sub, (text or "")[at:])])
+    return _unquoted(text or "", lambda part: _YEAR_AFTER_RE.sub(_sub, part))
+
+
+#: "Thursday, December 4", "Thursday, 4 December 2026".
+_WEEKDAY_DATE_RE = re.compile(
+    r"\b(" + "|".join(_DAYS) + r")(,?\s+(?:the\s+)?(?:(" + "|".join(_MONTHS) + r")\s+(\d{1,2})|"
+    r"(\d{1,2})(?:st|nd|rd|th)?\s+(" + "|".join(_MONTHS) + r"))(?:st|nd|rd|th)?\b(?:,?\s+(20\d\d)\b)?)")
+#: "Tuesday through Friday, December 8 to 12": the date is the first day's.
+_DAY_RANGE_RE = re.compile(r"\b(?:" + "|".join(_DAYS) + r")\s*(?:to|through|until|and|or|[-–])\s*$")
+
+
+def right_weekday(text: str, episode_date: _dt.date) -> str:
+    """The weekday beside a date as the calendar has it. The date is the
+    source's and the weekday the researcher's own count, which was one day
+    out for the same Friday in five tests of eight ("Thursday, December 4")."""
+    def _sub(m: re.Match) -> str:
+        if _DAY_RANGE_RE.search(m.string[:m.start()]):
+            return m.group(0)
+        month = _MONTH_NUM[(m.group(3) or m.group(6)).lower()]
+        day = int(m.group(4) or m.group(5))
+        years = [int(m.group(7))] if m.group(7) else range(episode_date.year - 1, episode_date.year + 2)
+        for year in years:
+            try:
+                meant = _dt.date(year, month, day)
+            except ValueError:
+                continue
+            if m.group(7) or -YEAR_UNSAID_AHEAD <= (episode_date - meant).days <= YEAR_UNSAID_BACK:
+                return _DAYS[meant.weekday()] + m.group(2)
+        return m.group(0)
+
+    return _unquoted(text or "", lambda part: _WEEKDAY_DATE_RE.sub(_sub, part))
 
 
 # --- a figure or a date beside what it belongs to ----------------------------
@@ -1412,7 +1446,7 @@ _POINTS_BACK_RE = re.compile(
 #: "He added", "those terms": words that take their meaning from the sentence
 #: before.
 _PRONOUN_OPENS_RE = re.compile(r"^(he|she|they|it|his|her|their|its)\b", re.IGNORECASE)
-_THOSE_RE = re.compile(r"\b(?:those|these|such|that|this)\s+([a-z][\w’'-]{2,})")
+_THOSE_RE = re.compile(r"\b(?:those|these|such|that|this)\s+(?:[A-Z]{2,5}\s+)?([a-z][\w’'-]{2,})")
 
 #: Share of a sentence's content words an earlier sentence, or all of them
 #: together, already said when it brings no new figure, name or quotation.
@@ -1607,7 +1641,8 @@ def _note_of(raw: str, quote: str, source: LeadSource, sources: Sequence[LeadSou
              known: str, given: Sequence[Figure], episode_date: _dt.date) -> str:
     """The researcher's note when every figure, name, day and quotation in it
     is in the sources; otherwise the quoted words, their day words pinned."""
-    note = drop_year(unmark(" ".join((raw or "").split()), sources), episode_date)
+    note = right_weekday(unmark(" ".join((raw or "").split()), sources), episode_date)
+    note = drop_year(note, episode_date)
     years = range(episode_date.year - 1, episode_date.year + 2)
     if (len(note.split()) >= 3
             and not unsupported_figures(note, given, years)
@@ -1687,6 +1722,27 @@ def _found_support(sentence: str, sources: Sequence[LeadSource]) -> Optional[Lea
     return best[1] if best[0] >= 0.5 else None
 
 
+#: Fewer words than this beside a semicolon are an entry in a list.
+MIN_CLAUSE_WORDS = 5
+
+
+def _one_each(raw: Sequence[dict]) -> List[dict]:
+    """The story's entries, each of them one sentence: two that a semicolon
+    joins are two to a listener."""
+    out: List[dict] = []
+    for entry in raw:
+        text = " ".join(str(entry.get("text") or "").replace("**", "").replace("US$", "$").split())
+        parts = [x.strip() for x in _unquoted(
+            text, lambda part: part.replace("; ", "\x00")).split("\x00")]
+        if ":" in parts[0] or min(len(x.split()) for x in parts) < MIN_CLAUSE_WORDS:
+            parts = [text]
+        parts = parts[:1] + [re.sub(r"^and\s+", "", x) for x in parts[1:]]
+        for x in parts[:-1]:
+            out.append({**entry, "text": f"{x[:1].upper()}{x[1:]}."})
+        out.append({**entry, "text": parts[-1][:1].upper() + parts[-1][1:] if parts[1:] else text})
+    return out
+
+
 def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequence[LeadSource],
                 *, headline: str, hook: str, episode_date: _dt.date,
                 before: Sequence[str] = ()) -> LeadDraft:
@@ -1703,8 +1759,8 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
     kept: List[str] = []
     told: Set[int] = set()
     gone = ""  # what was refused since the last sentence that was kept
-    for i, entry in enumerate(raw):
-        text = " ".join(str(entry.get("text") or "").replace("**", "").replace("US$", "$").split())
+    for i, entry in enumerate(_one_each(raw)):
+        text = str(entry.get("text") or "")
         if len(text.split()) < 3:
             continue
         numbers = entry.get("facts")
@@ -1719,7 +1775,8 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
             support = [found] if found else []
         if support:
             text = pin_day_words(text, support[0].source.published, episode_date)
-        text = drop_year(mark_quotations(unmark(text, sources, notes), sources), episode_date)
+        text = mark_quotations(unmark(text, sources, notes), sources)
+        text = drop_year(right_weekday(text, episode_date), episode_date)
 
         def _refuse(sentence: str, why: str) -> None:
             nonlocal gone
@@ -1812,11 +1869,20 @@ def _why(reason: str) -> str:
     }.get(kind, "")
 
 
+def _taken_in(sentence: LeadSentence) -> List[LeadFact]:
+    """The facts a listener takes from it. Three notes packed into one
+    sentence of fifty words are heard as one at most."""
+    facts = list({(f.n, f.quote): f for f in sentence.facts}.values())
+    if facts and len(sentence.text.split()) > LONG_SENTENCE:
+        return [max(facts, key=lambda f: f.weight)]
+    return facts
+
+
 def _weight(sentence: LeadSentence) -> Tuple[bool, int, bool, float]:
     """What a listener loses with it: a fact the story cannot be told without,
     then what its facts weigh together, then whether it does more than fill in
     (detail and background), then how much of it is figures and names."""
-    facts = {(f.n, f.quote): f for f in sentence.facts}.values()
+    facts = _taken_in(sentence)
     words = sentence.text.split()
     names = [w for w in words[1:] if w[:1].isupper()]
     return (any(f.weight >= 3 for f in facts), sum(f.weight for f in facts if f.n) or 2,
@@ -1997,8 +2063,9 @@ def carry_over(draft: LeadDraft, item: LeadItem, hook: str, sources: Sequence[Le
 
 
 def _told_weight(draft: LeadDraft) -> int:
-    """What the draft tells, each fact at the weight the researcher gave it."""
-    return sum({(f.n, f.quote): f.weight for s in draft.sentences for f in s.facts}.values())
+    """What a listener takes from the draft, each fact at the weight the
+    researcher gave it."""
+    return sum({(f.n, f.quote): f.weight for s in draft.sentences for f in _taken_in(s)}.values())
 
 
 def editors_note(draft: LeadDraft, verdict: str) -> str:

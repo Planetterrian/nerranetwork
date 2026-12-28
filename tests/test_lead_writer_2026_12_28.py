@@ -458,6 +458,15 @@ class TestNames:
     def test_known(self, sentence):
         assert lw.unsupported_names(sentence, self.SOURCE) == []
 
+    def test_a_two_letter_short_form_written_out(self):
+        # Bench 9, Dec 16: "European Union member states voted" was refused
+        # over "Union", and the story opened on "that EU approval".
+        source = "EU member states backed the system. The U.K. abstained and the UN took no view."
+        for sentence in ("European Union member states backed it.", "It was backed by the European Union.",
+                         "The United Kingdom abstained.", "The United Nations took no view."):
+            assert lw.unsupported_names(sentence, source) == [], sentence
+        assert lw.unsupported_names("The United Nations took no view.", "The panel took no view.") == ["Nations"]
+
     @pytest.mark.parametrize("sentence, name", [
         ("It flew from Starbase.", "Starbase"), ("Booster B1087 is the oldest.", "B1087"),
         ("Senator Mark Warner asked first.", "Mark"), ("The request went to the FAA.", "FAA"),
@@ -678,6 +687,26 @@ class TestAnotherOutletsWords:
         assert _checked(("Norland machines travel no quicker than 80.", [1])).sentences
 
 
+class TestOneSentenceEach:
+    def test_two_that_a_semicolon_joins_are_two(self):
+        # Bench 9, Dec 23: 37 words in one breath.
+        draft = _checked(
+            ("The Coast Service contract covers 3,486 units; the cap dates from February, after Vostrian "
+             "units turned up on captured drones.", [3, 4]))
+        assert [s.text for s in draft.sentences] == [
+            "The Coast Service contract covers 3,486 units.",
+            "The cap dates from February, after Vostrian units turned up on captured drones."]
+        assert all([f.n for f in s.facts] == [3, 4] for s in draft.sentences)
+
+    @pytest.mark.parametrize("text", [
+        "Harbor makes three things: rovers for the coast; links; and a table of faults.",
+        "“We were never told about this; nobody was asked,” said Mikael Dahl.",
+        "The cap dates from February.",
+    ])
+    def test_a_list_and_a_quotation_stay_whole(self, text):
+        assert [e["text"] for e in lw._one_each([{"text": text, "facts": [1]}])] == [text]
+
+
 class TestSaidAlready:
     KEPT = ["Before it can test without a safety driver, a company must drive 50,000 miles with one on board.",
             "Ship 45 reached the stand on December 13 and began its tank tests a day later."]
@@ -737,6 +766,9 @@ class TestSaidAlready:
                                "The commercial terms rule out weapons.", ["Its terms rule out weapons."])
         assert not lw.leans_on("He also asked for a review.", "He said the network was safe.")
         assert not lw.leans_on("Harbor said that units go dark.", "Drivers complained in the spring.")
+        # Bench 9, Dec 16: the first sentence left standing.
+        assert lw.leans_on("Harbor is the first maker to win that EU approval.",
+                           "The EU gave its approval to hands-free driving on any road.")
 
 
 class TestTheCeiling:
@@ -761,22 +793,29 @@ class TestTheCeiling:
         lw.trim(draft)
         assert len(draft.sentences) == 5 and not draft.dropped
 
-    def test_two_facts_weigh_more_than_one(self):
+    @staticmethod
+    def _told(words, *sentences):
         src = _sources()[0]
-        filler = " ".join(["word"] * 60)
+        return lw.LeadDraft(sentences=[
+            lw.LeadSentence(f"{name} {' '.join(['word'] * words)}.", [
+                lw.LeadFact(n, "detail", src, f"q{n}", weight=w) for n, w in told])
+            for name, *told in sentences])
 
-        def _s(name, *told):
-            return lw.LeadSentence(f"{name} {filler}.", [
-                lw.LeadFact(n, kind, src, f"q{n}", weight=w) for n, kind, w in told])
-
-        draft = lw.LeadDraft(sentences=[
-            _s("Opening", (1, "event", 3)),
-            _s("Contract", (2, "background", 2), (3, "background", 2)),
-            _s("Speech", (4, "reaction", 2)),
-            _s("Heart", (5, "cause", 3)),
-            _s("Next", (6, "next", 2), (7, "next", 1))])
+    def test_two_facts_weigh_more_than_one(self):
+        rest = [(f"Heart{n}", (n, 3)) for n in range(10, 16)]
+        draft = self._told(30, ("Opening", (1, 3)), ("Contract", (2, 2), (3, 2)), ("Speech", (4, 2)),
+                           *rest, ("Next", (6, 2), (7, 1)))
         lw.trim(draft)
-        assert [s.text.split()[0] for s in draft.sentences] == ["Opening", "Contract", "Heart", "Next"]
+        assert [why for _t, why in draft.dropped] == ["over the ceiling"]
+        assert draft.dropped[0][0].startswith("Speech")
+
+    def test_three_facts_in_fifty_words_are_heard_as_one(self):
+        # Bench 9: a sentence of fifty words with three minor facts stayed,
+        # and three that told one good fact each went.
+        packed = self._told(lw.LONG_SENTENCE + 10, ("Packed", (1, 2), (2, 2), (3, 1)))
+        plain = self._told(20, ("One", (1, 2)), ("Two", (2, 2)))
+        assert lw._told_weight(packed) == 2 < lw._told_weight(plain) == 4
+        assert lw._weight(packed.sentences[0])[:2] == (False, 2)
 
     def test_a_sentence_the_next_one_leans_on_stays(self):
         src = _sources()[0]
@@ -841,6 +880,35 @@ class TestDays:
         # Still true on the episode's own date.
         assert lw.pin_day_words("It leaked today.", DAY, DAY) == "It leaked today."
         assert lw.pin_day_words("It leaked today.", None, DAY) == "It leaked today."
+
+
+    @pytest.mark.parametrize("said, right", [
+        ("On Thursday, December 4, the case was closed.", "On Friday, December 4, the case was closed."),
+        ("On Thursday, 4 December 2026, it closed.", "On Friday, 4 December 2026, it closed."),
+        ("It closed on Thursday December 4th.", "It closed on Friday December 4th."),
+        # The year it prints, and the nearest one when it prints none.
+        ("It opened on Friday, May 12, 2023.", "It opened on Friday, May 12, 2023."),
+        ("It flies on Monday, January 5.", "It flies on Tuesday, January 5."),
+        # A range's date is its first day's, and a date a year away is left alone.
+        ("Lanes close Tuesday through Friday, December 8 to 12.",
+         "Lanes close Tuesday through Friday, December 8 to 12."),
+        ("It opens on Friday, March 9.", "It opens on Monday, March 9."),
+        ("“We close on Thursday, December 4,” Teller said.", "“We close on Thursday, December 4,” Teller said."),
+        ("It closed on Thursday.", "It closed on Thursday."),
+    ])
+    def test_the_weekday_beside_a_date_is_the_calendars(self, said, right):
+        # Bench 9, Dec 6: the researcher made Friday, December 4 a Thursday,
+        # as in four tests before it, and the story opened on "On Thursday".
+        assert lw.right_weekday(said, DAY) == right
+
+    def test_the_writer_never_sees_the_wrong_weekday(self):
+        src = [lw.LeadSource(1, "One", "Harbor case closed", "https://one.example/a",
+                             "The office denied and closed the case on December 4, 2026. Drivers had asked for a "
+                             "recall of Harbor rovers in May.", dt.date(2026, 12, 5))]
+        raw = [{"n": 1, "kind": "event", "source": 1, "quote": "denied and closed the case on December 4, 2026",
+                "note": "On Thursday, December 4, 2026, the office denied and closed the case."}]
+        facts, _ = lw.check_facts(raw, src, episode_date=dt.date(2026, 12, 6))
+        assert facts[0].note == "On Friday, December 4, the office denied and closed the case."
 
 
 # --- what the call reads ------------------------------------------------------
