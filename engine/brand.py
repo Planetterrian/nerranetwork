@@ -1458,3 +1458,17 @@ AI_DATA_CONSENT_DECLINE = "Don't allow"
 
 NERRA_APP_LIVE = False
 NERRA_APP_SHOWNOTES_LINE = "Listen in the Nerra app for iPhone and iPad"
+
+
+# ---------------------------------------------------------------------------
+# Nerra Personal trial (Dec 28 2026, subscriptions review)
+# ---------------------------------------------------------------------------
+
+#: Whether starting the free trial asks for a card. Since Dec 17 2026 the two
+#: Payment Links collect one only when a charge is due today
+#: (``payment_method_collection = if_required``, set and checked by
+#: ``scripts/stripe_personal_trial.py``), so a trial starts without one and
+#: ends, uncharged, if none is added. The join page said nothing about it,
+#: and "no card needed" is the line a trial is chosen on. If the links ever
+#: ask for a card again, set this True and every surface drops the claim.
+PERSONAL_TRIAL_NEEDS_CARD = False

@@ -11,6 +11,9 @@ mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
 END = "subscription_data[trial_settings][end_behavior][missing_payment_method]"
+# Dec 28 2026: every fixture link already returns to the thank-you page.
+JOINED = {"type": "redirect",
+          "redirect": {"url": "https://nerranetwork.com/account.html?joined=1"}}
 
 
 def test_a_trial_without_a_card_cancels_never_pauses():
@@ -25,12 +28,14 @@ def test_only_changed_parameters_are_sent():
     link = {"payment_method_collection": "always",
             "allow_promotion_codes": True,
             "subscription_data": {"trial_settings": {
-                "end_behavior": {"missing_payment_method": "cancel"}}}}
+                "end_behavior": {"missing_payment_method": "cancel"}}},
+            "after_completion": JOINED}
     assert mod.changes_for(link) == {"payment_method_collection": "if_required"}
     done = {"payment_method_collection": "if_required",
             "allow_promotion_codes": True,
             "subscription_data": {"trial_settings": {
-                "end_behavior": {"missing_payment_method": "cancel"}}}}
+                "end_behavior": {"missing_payment_method": "cancel"}}},
+            "after_completion": JOINED}
     assert mod.changes_for(done) == {}
 
 
@@ -40,7 +45,8 @@ def test_promotion_codes_get_switched_on():
     live = {"payment_method_collection": "if_required",
             "allow_promotion_codes": False,
             "subscription_data": {"trial_settings": {
-                "end_behavior": {"missing_payment_method": "cancel"}}}}
+                "end_behavior": {"missing_payment_method": "cancel"}}},
+            "after_completion": JOINED}
     assert mod.changes_for(live) == {"allow_promotion_codes": "true"}
 
 
@@ -62,3 +68,71 @@ def test_the_links_are_the_ones_the_site_sells():
     join = (ROOT / "join.html").read_text(errors="ignore")
     for url in mod.PERSONAL_LINK_URLS:
         assert url in join, url
+
+
+# Dec 28 2026 (subscriptions review): the read-only billing setup report.
+
+def test_the_report_names_every_event_the_worker_acts_on():
+    worker = (ROOT / "workers/gallery/src/personal.ts").read_text()
+    body = worker.split("export async function handleStripeWebhook")[1]
+    for ev in mod.REQUIRED_EVENTS:
+        assert f'"{ev}"' in body, ev
+
+
+def test_missing_events_reads_the_endpoint():
+    assert mod.missing_events({"enabled_events": ["*"]}) == []
+    have = {"enabled_events": ["checkout.session.completed",
+                               "customer.subscription.deleted"]}
+    assert mod.missing_events(have) == [
+        "customer.subscription.updated",
+        "customer.subscription.trial_will_end",
+    ]
+
+
+def test_portal_gaps_name_a_trial_that_cannot_convert():
+    full = {"features": {"payment_method_update": {"enabled": True},
+                         "subscription_cancel": {"enabled": True},
+                         "subscription_update": {"enabled": True}}}
+    assert mod.portal_gaps(full) == []
+    gaps = mod.portal_gaps({"features": {}})
+    assert any("no-card trial" in g for g in gaps)
+
+
+def test_links_return_payers_to_the_thank_you_page():
+    # The links returned to the bare account page, which never said the
+    # payment worked; account.html acts on ?joined=1.
+    old = {"payment_method_collection": "if_required",
+           "allow_promotion_codes": True,
+           "subscription_data": {"trial_settings": {
+               "end_behavior": {"missing_payment_method": "cancel"}}},
+           "after_completion": {"type": "redirect", "redirect": {
+               "url": "https://nerranetwork.com/account.html"}}}
+    assert mod.changes_for(old) == {
+        "after_completion[redirect][url]":
+            "https://nerranetwork.com/account.html?joined=1"}
+    page = (ROOT / "templates/account_page.html.j2").read_text()
+    assert "joined=1" in page and "nn-joined-guest" in page
+    assert "nn-joined-guest" in (ROOT / "account.html").read_text()
+
+
+def test_adding_events_resends_the_whole_list():
+    sent = {}
+
+    class S:
+        def post(self, url, data, timeout):
+            sent["url"], sent["data"] = url, data
+
+            class R:
+                status_code = 200
+                content = b"{}"
+
+                def json(self):
+                    return {"enabled_events": [v for _, v in data]}
+            return R()
+
+    ep = {"id": "we_1", "enabled_events": ["checkout.session.completed",
+                                           "customer.subscription.deleted",
+                                           "customer.subscription.updated"]}
+    assert mod.add_missing_events(S(), ep)
+    assert sent["url"].endswith("/webhook_endpoints/we_1")
+    assert sorted(v for _, v in sent["data"]) == sorted(mod.REQUIRED_EVENTS)

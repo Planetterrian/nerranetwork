@@ -18,10 +18,23 @@ What it sets on each link, and nothing else:
 * ``allow_promotion_codes = true`` (Dec 17): checkout shows the "Add
   promotion code" box. Without it the advent code ADVENTNERRA has nowhere
   to go, so it "fails" at checkout even though the code itself is live.
+* ``after_completion`` redirect to ``/account.html?joined=1`` (Dec 28): the
+  links returned to the bare account page, which never said the payment
+  worked (signed out, it only asked the payer to sign in). The page now
+  thanks them and waits for the webhook when it sees ``joined=1``.
 
 It also reads the advent promotion code and its coupon and prints whether
 they would apply to these links (active, expiry, restrictions, which
 products the coupon covers). That part never writes anything.
+
+Dec 28 2026 (subscriptions review): it also prints, read only, the rest of
+the billing setup a membership depends on and that no repo file records:
+which events the Worker's webhook endpoint receives (``REQUIRED_EVENTS``;
+the operator checklist once listed only two, so a plan switch, a
+cancel-at-period-end and the trial reminder could all be going unseen),
+what the customer portal lets a member do (add a card, cancel, switch),
+where each link sends a payer afterwards, and how many trials are running
+with and without a card (counts only, never a customer).
 
 Dry run by default: it reads the links and prints what it would change.
 The Stripe account is shared with another business, so links are matched
@@ -51,7 +64,19 @@ WANTED = {
     "payment_method_collection": "if_required",
     "subscription_data[trial_settings][end_behavior][missing_payment_method]": "cancel",
     "allow_promotion_codes": "true",
+    "after_completion[type]": "redirect",
+    "after_completion[redirect][url]": "https://nerranetwork.com/account.html?joined=1",
 }
+
+# The Worker endpoint every membership event must reach, and the events it
+# acts on (workers/gallery/src/personal.ts handleStripeWebhook).
+WEBHOOK_URL = "https://api.nerranetwork.com/api/stripe/webhook"
+REQUIRED_EVENTS = (
+    "checkout.session.completed",
+    "customer.subscription.deleted",
+    "customer.subscription.updated",
+    "customer.subscription.trial_will_end",
+)
 
 # The advent offer's code on this account (Dec 16 door). Read only.
 ADVENT_CODE = "ADVENTNERRA"
@@ -65,13 +90,16 @@ def _form(value) -> object:
 
 
 def current_state(link: dict) -> dict:
-    """The two settings this script owns, as the API reports them."""
+    """The settings this script owns, as the API reports them."""
     trial = ((link.get("subscription_data") or {}).get("trial_settings") or {})
     end = (trial.get("end_behavior") or {}).get("missing_payment_method")
     return {
         "payment_method_collection": link.get("payment_method_collection"),
         "subscription_data[trial_settings][end_behavior][missing_payment_method]": end,
         "allow_promotion_codes": _form(link.get("allow_promotion_codes")),
+        "after_completion[type]": (link.get("after_completion") or {}).get("type"),
+        "after_completion[redirect][url]": (
+            ((link.get("after_completion") or {}).get("redirect") or {}).get("url")),
     }
 
 
@@ -168,6 +196,98 @@ def report_advent_code(session: requests.Session, links: list[dict]) -> None:
                  else "code itself looks usable on these links")
 
 
+def missing_events(endpoint: dict) -> list[str]:
+    """The required events this endpoint does not receive ("*" is all)."""
+    enabled = set(endpoint.get("enabled_events") or [])
+    if "*" in enabled:
+        return []
+    return [e for e in REQUIRED_EVENTS if e not in enabled]
+
+
+def portal_gaps(config: dict) -> list[str]:
+    """What a member could not do in the default customer portal."""
+    feats = config.get("features") or {}
+    gaps = []
+    if not (feats.get("payment_method_update") or {}).get("enabled"):
+        gaps.append("cannot add or change a card (a no-card trial then "
+                    "cannot convert)")
+    if not (feats.get("subscription_cancel") or {}).get("enabled"):
+        gaps.append("cannot cancel")
+    if not (feats.get("subscription_update") or {}).get("enabled"):
+        gaps.append("cannot switch Personal <-> Personal News Network")
+    return gaps
+
+
+def add_missing_events(session: requests.Session, endpoint: dict) -> bool:
+    """With --apply: subscribe the Worker's endpoint to the events it acts
+    on. Stripe replaces the whole list, so every event it has is resent."""
+    miss = missing_events(endpoint)
+    if not miss:
+        return True
+    events = sorted(set(endpoint.get("enabled_events") or []) | set(miss))
+    r = session.post(f"{API}/webhook_endpoints/{endpoint['id']}",
+                     data=[("enabled_events[]", e) for e in events], timeout=30)
+    if r.status_code >= 400:
+        err = (r.json().get("error") or {}) if r.content else {}
+        log.error("  webhook update refused (%s): %s", r.status_code,
+                  err.get("message") or r.text[:300])
+        return False
+    log.info("  webhook now receives %s", sorted(r.json().get("enabled_events") or []))
+    return True
+
+
+def report_billing_setup(session: requests.Session, links: list[dict],
+                         apply: bool = False) -> bool:
+    """Read-only unless ``apply``: webhook events, portal features, link
+    redirects, trials. With ``apply`` it also adds missing webhook events.
+    Returns False when an update was refused."""
+    ok = True
+    eps = _get(session, "/webhook_endpoints", {"limit": 100})
+    if eps is not None:
+        ours = [e for e in eps.get("data") or [] if e.get("url") == WEBHOOK_URL]
+        if not ours:
+            log.warning("webhook: no endpoint for %s on this account", WEBHOOK_URL)
+        for ep in ours:
+            miss = missing_events(ep)
+            log.info("webhook %s: status=%s api_version=%s events=%s",
+                     ep.get("id"), ep.get("status"), ep.get("api_version"),
+                     sorted(ep.get("enabled_events") or []))
+            log.info("  %s", "MISSING " + ", ".join(miss) if miss
+                     else "receives every event the Worker acts on")
+            if miss and apply:
+                ok = add_missing_events(session, ep) and ok
+            elif miss:
+                log.info("  DRY RUN, would add %s", ", ".join(miss))
+    confs = _get(session, "/billing_portal/configurations",
+                 {"is_default": "true", "limit": 3})
+    for conf in (confs or {}).get("data") or []:
+        feats = conf.get("features") or {}
+        log.info("portal %s: payment_method_update=%s cancel=%s (mode %s) "
+                 "update=%s", conf.get("id"),
+                 (feats.get("payment_method_update") or {}).get("enabled"),
+                 (feats.get("subscription_cancel") or {}).get("enabled"),
+                 (feats.get("subscription_cancel") or {}).get("mode"),
+                 (feats.get("subscription_update") or {}).get("enabled"))
+        gaps = portal_gaps(conf)
+        log.info("  %s", "a member " + "; ".join(gaps) if gaps
+                 else "a member can add a card, cancel and switch plans")
+    for link in links:
+        after = link.get("after_completion") or {}
+        trial = (link.get("subscription_data") or {}).get("trial_period_days")
+        dest = ((after.get("redirect") or {}).get("url")
+                or after.get("type"))
+        log.info("link %s: trial_period_days=%s after_completion=%s",
+                 link.get("id"), trial, dest)
+    trials = _get(session, "/subscriptions",
+                  {"status": "trialing", "limit": 100})
+    if trials is not None:
+        rows = trials.get("data") or []
+        with_card = sum(1 for s in rows if s.get("default_payment_method"))
+        log.info("trials running: %d (%d with a card, %d without)",
+                 len(rows), with_card, len(rows) - with_card)
+    return ok
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--apply", action="store_true",
@@ -212,6 +332,9 @@ def main(argv: list[str] | None = None) -> int:
             continue
         log.info("  updated: now %s", current_state(r.json()))
     report_advent_code(session, [by_url[u] for u in PERSONAL_LINK_URLS])
+    if not report_billing_setup(session, [by_url[u] for u in PERSONAL_LINK_URLS],
+                                apply=args.apply):
+        failed += 1
     return 1 if failed else 0
 
 

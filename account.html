@@ -2113,6 +2113,9 @@ body.lt-player-open { overflow: hidden; }
         </header>
         <div class="me-guest-grid">
             <div class="me-card me-signin" id="nn-signin">
+                <p class="me-p me-joined" id="nn-joined-guest" role="status" hidden><strong>Thank you for joining.</strong>
+                   Your private feed and a sign-in link are on their way to the email you paid with
+                   (check spam if it is not there in a minute). Or send yourself a link below.</p>
                 <h3>Sign in</h3><p class="me-p" id="nn-verify-note" hidden>To keep your account private, it
                    opens only from a link we email you. Send one to the address below and
                    open it on this device.</p>
@@ -2267,7 +2270,7 @@ body.lt-player-open { overflow: hidden; }
                                    podcast app every morning.</p>
                                 
                                 <div class="me-ed-actions me-cta-stack">
-                                    <a href="https://buy.stripe.com/8x26oI4Ho7Lc6Qa1VB0Ba00" data-nn-tier="personal" data-checkout class="lt-btn me-btn-grad">Start 7 days free · then $4.99/mo</a>
+                                    <a href="https://buy.stripe.com/8x26oI4Ho7Lc6Qa1VB0Ba00" data-nn-tier="personal" data-checkout class="lt-btn me-btn-grad">Start 7 days free · no card needed</a>
                                     
                                     <a href="https://buy.stripe.com/dRm6oI7TAfdEgqK9o30Ba01" data-nn-tier="personal_local" data-checkout class="lt-btn">Personal News Network · $8.99/mo</a>
                                     
@@ -4041,6 +4044,51 @@ var NN = (function () {
       });
   }
 
+  // Dec 28 2026: the subscriptions review. A payer came back from Stripe to a
+  // page that never said the payment worked: signed out, it asked them to
+  // sign in; signed in, it could still show the upsell until the webhook
+  // landed. JOINED says they just paid.
+  var JOINED = /[?&]joined=1(&|$)/.test(window.location.search);
+  var joinedTries = 0;
+  function niceDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m) { return iso; }
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12));
+    return d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', timeZone: 'UTC' });
+  }
+  function dropJoined() {
+    try { history.replaceState(null, '', window.location.pathname + window.location.hash); } catch (e) {}
+  }
+  function joinedFollowUp(active) {
+    var s = el('nn-status');
+    if (active) {
+      dropJoined();
+      s.hidden = false;
+      s.textContent = 'You’re in. Thank you for joining Nerra Personal: your private feed is below, and the same link is in your email.';
+      return;
+    }
+    s.hidden = false;
+    if (joinedTries >= 20) {
+      dropJoined();
+      s.textContent = 'Thanks for joining. Your membership is still being set up; your private feed and a sign-in link are on their way to the email you paid with. If that is a different address from this account, sign in with that one.';
+      return;
+    }
+    s.textContent = 'Thanks for joining. Setting up your membership, this takes a few seconds…';
+    joinedTries += 1;
+    setTimeout(function () {
+      fetch(API + '/api/account', { credentials: 'include' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (d && d.member && d.member.status === 'active') {
+            window.location.replace(window.location.pathname + '?joined=1');
+            return;
+          }
+          joinedFollowUp(false);
+        })
+        .catch(function () { joinedFollowUp(false); });
+    }, 3000);
+  }
+
   function load() {
     el('nn-guest-date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
     // Oct 29 2026: the first load reads the base template's one account
@@ -4058,6 +4106,7 @@ var NN = (function () {
           el('nn-verify-note').hidden = false;
           el('nn-signin-lede').hidden = true;
           if (data.email) { el('nn-account-email').value = data.email; }
+          if (JOINED) { el('nn-joined-guest').hidden = false; }
           if (document.documentElement.classList.contains('nn-standalone')) { el('nn-code-form').hidden = false; }
           loadFront(renderGuestFront);
           return;
@@ -4086,6 +4135,9 @@ var NN = (function () {
         var cancelled = status === 'cancelled';
         state.tier = tier; state.status = status; state.active = status === 'active'; state.feedUrl = feedUrl || '';
         state.today = (data.member && data.member.today) || null;
+        // Dec 28 2026: back from Stripe (the Payment Links return to
+        // ?joined=1). The webhook can land a few seconds after the payer.
+        if (JOINED) { joinedFollowUp(state.active); }
         el('nn-email').textContent = data.email || '';
         renderLists(prefs);
         renderPodcasts();
@@ -4161,12 +4213,18 @@ var NN = (function () {
         var trialEnds = data.member && data.member.trial_ends_at;
         el('nn-ends-note').hidden = !(endsAt || trialEnds);
         if (endsAt) {
-          el('nn-ends-note').textContent = 'Your subscription is set to end on ' + endsAt
+          el('nn-ends-note').textContent = 'Your subscription is set to end on ' + niceDate(endsAt)
             + '. Your feed keeps building until then; resume any time from Manage plan & billing.';
+        } else if (trialEnds && data.member.trial_card === false) {
+          // Dec 28 2026: since Dec 17 a trial starts without a card, and one
+          // that ends with none simply stops: there is no "first charge".
+          el('nn-ends-note').textContent = 'You’re on the free trial until ' + niceDate(trialEnds)
+            + '. There’s no card on it, so your feed stops that day and nothing is charged. To keep it, add a card from Manage plan & billing ('
+            + (tier === 'personal_local' ? '$8.99' : '$4.99') + '/mo from ' + niceDate(trialEnds) + ').';
         } else if (trialEnds) {
           // Free trial (Sep 17 2026): say plainly when the first charge is.
           el('nn-ends-note').textContent = 'You’re on the free trial. The first charge ('
-            + (tier === 'personal_local' ? '$8.99' : '$4.99') + '/mo) is on ' + trialEnds
+            + (tier === 'personal_local' ? '$8.99' : '$4.99') + '/mo) is on ' + niceDate(trialEnds)
             + '; cancel before then from Manage plan & billing and you pay nothing.';
         }
         el('nn-pnn-card').hidden = !(status === 'active' && tier === 'personal');
@@ -4215,6 +4273,7 @@ var NN = (function () {
       .catch(function () {
         el('nn-status').textContent = ''; el('nn-status').hidden = true;
         el('nn-guest').hidden = false;
+        if (JOINED) { el('nn-joined-guest').hidden = false; }
         // In the installed app an emailed link opens the browser, not the
         // app: the code box is there from the start.
         if (document.documentElement.classList.contains('nn-standalone')) { el('nn-code-form').hidden = false; }

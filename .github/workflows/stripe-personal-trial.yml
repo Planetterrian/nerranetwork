@@ -4,7 +4,9 @@ name: "Stripe: Personal trial without a card"
 # without a card, to cancel a trial that ends with none, and (Dec 17) to
 # accept promotion codes so the advent code ADVENTNERRA can be entered
 # (scripts/stripe_personal_trial.py). It also prints a read-only check of
-# that code. The links were created through the
+# that code, and (Dec 28) the webhook events, portal and trial counts; with
+# `apply` it also adds any webhook event the Worker acts on but does not
+# receive and returns payers to account.html?joined=1. The links were created through the
 # API, so the Dashboard cannot edit them. Dry run unless `apply` is ticked.
 
 on:
