@@ -468,10 +468,11 @@ def _numbers(places: Sequence[Tuple[int, int]]) -> str:
 #: Dec 28 2026: with a picture for every passage, two pictures in three of a
 #: Models & Agents video were things lying on a desk, a table or a windowsill.
 SOMETHING_HAPPENS = (
-    "Show something happening, or somewhere to look into: people at work or out "
-    "in the world, a machine running, a vehicle, a building, a landscape. Things "
-    "laid out on a desk, a table or a shelf are the last resort, one picture in "
-    "ten at the most."
+    "Show it happening: the people who make it, use it or feel it, where they do; "
+    "the machine at work; the place itself. A scene that would suit any other "
+    "story is no picture of this one. What the house style rules out is never the "
+    "picture, whatever the passage names, and things laid out on a desk, a table "
+    "or a shelf are the last resort, one picture in ten at the most."
 )
 
 
