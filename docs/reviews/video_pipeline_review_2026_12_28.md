@@ -226,6 +226,11 @@ cut read no difference, Dec 15).
 
 ## Built from the plan
 
+PR #2076, merged on Dec 28 at 09:19 UTC, in the middle of that morning's slate:
+Unintended Consequences and First Principles of Dec 28 were made without it,
+the shows after them with it. Dec 29 is the first whole day, and every readout
+below counts from there.
+
 **Rows 2, 4, 5, 9 and 10** (registers `shorts-storyboard-2026-12-28`, readout
 Jan 14, and `hook-short-full-motion-2026-12-28`, readout Jan 25; guards
 `tests/test_shorts_storyboard_2026_12_28.py`).
@@ -298,6 +303,14 @@ on Unintended Consequences and First Principles every day).
   text call writes every picture from its own words, told what the machine or
   the place looks like, because the picture model draws a made-up craft for a
   name it does not know.
+- **One answer in twenty was mostly missing.** In a rehearsal of Fascinating
+  Frontiers the call sent ten scenes for 22 places; ten was under half, so all
+  of them were thrown away and the video was drawn from its headlines. Scenes
+  are now asked for and read by the number of the passage they belong to, what
+  was written always stays, and the missing numbers are asked for once more.
+  Actions "Scene bench" (`scripts/scene_bench.py`) runs that call on the last
+  two episodes of ten shows in two minutes for about 20 cents: 554 scenes for
+  554 places, 15 of them (all SpaceX Ep204) only on the second asking.
 - **First Principles had never had its own long pictures.** An episode is one
   story, and the video job threw a plan away unless two stories had pictures,
   so its long videos ran on pictures from earlier episodes. Fixed.

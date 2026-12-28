@@ -601,12 +601,10 @@ def storyboard_shift(reach: Optional[dict], start: str = STORYBOARD_START,
                 or v.get("variant") == "full_motion"
                 or _at_age(v, "views_by_age", age) is None):
             continue
-        if pub < start:
-            side = "before"
-        elif v.get("pictures") == "story":
-            side = "after"
-        else:
-            continue
+        told = v.get("pictures") == "story"
+        if told == (pub < start):
+            continue        # Dec 28 went live in the middle of that day's slate
+        side = "after" if told else "before"
         cell = "{}_{}".format(v.get("channel") or "en",
                               "hook" if v.get("window") == "hook_open" else "other")
         cells.setdefault(cell, {}).setdefault(v["show"], {}).setdefault(side, []).append(v)
