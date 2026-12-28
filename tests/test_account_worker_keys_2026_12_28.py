@@ -80,14 +80,14 @@ def world(monkeypatch):
 
 
 def test_a_worker_without_its_keys_gets_them_once(world, capsys):
-    # A value once saved as a name by mistake: the log of this repo is public.
-    world.settings["whsec_pasted_in_the_wrong_box"] = "x"
+    # This repo's logs are public: no name but this script's own is printed.
+    world.settings["ANOTHER_SETTING"] = "x"
     assert mod.main([]) == 0
     assert world.settings["STRIPE_SECRET_KEY"] == "stripe-value"
     assert world.settings["GITHUB_DISPATCH_TOKEN"] == "gh-value"
     assert world.settings["STRIPE_PORTAL_CONFIG"] == "bpc_nerra"
     log = capsys.readouterr().out
-    assert "whsec" not in log and "JWT_SECRET" not in log
+    assert "ANOTHER_SETTING" not in log and "JWT_SECRET" not in log
     assert not any(v in log for v in ENV.values())
     assert "billing_page yes, first_edition yes" in log
 

@@ -312,6 +312,14 @@ jobs:
           PERSONAL_DEMAND_TOKEN: ${{ secrets.PERSONAL_DEMAND_TOKEN }}
         run: python scripts/sync_email_tags.py || echo "::warning::email tag sync failed (non-fatal)"
 
+      # Dec 28 2026: whoever subscribes on Buttondown's own page (every
+      # archived email has a form) gets no tag, and Nerra Daily goes to tags,
+      # so nothing ever reached them. Counts only.
+      - name: Send Nerra Daily to readers who are on no list
+        env:
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+        run: python scripts/buttondown_tag_subscriber.py --adopt-untagged || echo "::warning::readers with no tag were not put on the list (non-fatal)"
+
       # Dec 8 2026: GA4 never sees a first visit that did not accept
       # cookies, so the email ask's clicks read 0. The Worker counts tagged
       # and spoken landings and new signups by campaign with no identifier;

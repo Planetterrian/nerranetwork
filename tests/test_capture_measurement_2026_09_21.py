@@ -179,7 +179,7 @@ class TestTagsReachAnExistingSubscriber:
         assert "[...kept, ...added]" in src, (
             "tags must be merged with what the subscriber already has"
         )
-        assert "const kept = existing.filter((t) => !out.has(t.toLowerCase()));" in src
+        assert "const kept = sub.tags.filter((t) => !out.has(t.toLowerCase()));" in src
 
     def test_merge_failure_never_fails_the_signup(self):
         src = (ROOT / "workers" / "gallery" / "src" / "buttondown.ts").read_text()
@@ -236,7 +236,7 @@ class TestTheTagParseSaysWhichFailureItIs:
         src = (ROOT / "scripts" / "fetch_buttondown_stats.py").read_text()
         block = src.split("ZERO tags.")[1][:1200]
         assert "NOT the suspect" in block
-        assert "list-all" in block, (
+        assert "buttondown-tag-subscriber.yml in check" in block, (
             "the warning should name the read-only way to tell the two "
             "causes apart"
         )

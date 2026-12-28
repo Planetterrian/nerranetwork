@@ -606,8 +606,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "a /tags response without subscriber_count, which looks "
                 "identical from here (see the INCOMPLETE warning above). To "
                 "tell them apart read-only, dispatch "
-                ".github/workflows/buttondown-tag-subscriber.yml in list-all "
-                "mode: it prints each subscriber's real tags array.", count,
+                ".github/workflows/buttondown-tag-subscriber.yml in check "
+                "mode: it counts the readers who carry no tag.", count,
             )
             stats["attribution_warning"] = (
                 "subscribers exist but no tags were returned — captures cannot "
