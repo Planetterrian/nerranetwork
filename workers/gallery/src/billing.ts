@@ -263,7 +263,8 @@ export type MailOutcome = "sent" | "already_sent" | "retry" | "skipped";
 
 const planName = (m: MemberRecord) =>
   m.tier === "personal_local" ? "Personal News Network" : "Nerra Personal";
-const planPrice = (m: MemberRecord) => (m.tier === "personal_local" ? "$8.99" : "$4.99");
+/** The plan's price as it is set. Stripe can charge it in another currency. */
+const planPrice = (m: MemberRecord) => (m.tier === "personal_local" ? "US$8.99" : "US$4.99");
 
 /** Send one billing email once. "retry" is a failure that another try can
  *  fix (rate limit, outage): the webhook answers 500 to it, so Stripe sends

@@ -2634,6 +2634,7 @@ body.lt-player-open { overflow: hidden; }
                         <label class="me-email-show"><input type="checkbox" name="nn-email-show" value="tesla"> Tesla Shorts Time</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="omni_view"> Omni View</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="fascinating_frontiers"> Fascinating Frontiers</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="planetterrian"> Planetterrian Daily</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="env_intel"> Environmental Intelligence</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="models_agents"> Models &amp; Agents</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="models_agents_beginners"> Models &amp; Agents for Beginners</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="modern_investing"> Modern Investing Techniques</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="unintended_consequences"> Unintended Consequences</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="first_principles"> First Principles Daily</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="dp_pod"> The DP Pod: The Do Positive Podcast</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="spacex"> SpaceX Daily</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="age_of_ai"> The Age of AI</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="nerra_voices"> Nerra Voices</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="offshore_north"> Offshore North</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="ai_chips"> AI Chips &amp; Data Centres Daily</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="mag7"> MAG 7 Daily</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="prediction_markets"> Prediction Markets Daily</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="peptides"> Peptides Weekly</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="longevity"> Longevity Weekly</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="vancouver"> Vancouver Daily News</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="collingwood"> Collingwood Weekly</label><label class="me-email-show"><input type="checkbox" name="nn-email-show" value="omni_view_world"> Omni View Top World News</label>
                     </fieldset>
                     <button type="button" class="lt-btn" id="nn-email-save" onclick="NN.saveEmail()">Save email settings</button>
+                    <p class="me-help" id="nn-email-saved" role="status" hidden></p>
                     <p class="me-fine">With nothing ticked you get a few of our shows and a link back here.
                        Choose Never to stop the email; your account stays, and so does your lineup.</p>
                 </div>
@@ -4085,7 +4086,7 @@ var NN = (function () {
   var FROM_BILLING = /[?&]billing=1(&|$)/.test(window.location.search);
   function renderBilling(m, status, tier) {
     var active = status === 'active', apple = m.billing === 'apple', portal = active && !apple && !!m.billing_portal;
-    var price = tier === 'personal_local' ? '$8.99' : '$4.99';
+    var price = tier === 'personal_local' ? 'US$8.99' : 'US$4.99';
     var trial = niceDate(m.trial_ends_at), ends = niceDate(m.ends_at);
     var promo = m.trial_discount ? 'your promotion code comes off the first payment' : '';
     var alertText = '', btn = '', flow = 'home', note = '';
@@ -4577,12 +4578,15 @@ var NN = (function () {
         .then(function () { window.location.href = 'login.html'; });
     },
     saveEmail: function () {
-      var btn = el('nn-email-save');
+      // The answer goes under the button: the list of shows is taller than a
+      // phone, so a line above it was out of sight (Dec 28 2026).
+      var btn = el('nn-email-save'), said = el('nn-email-saved');
+      function say(text) { said.textContent = text; said.hidden = false; }
       var freq = document.querySelector('input[name="nn-email-freq"]:checked');
       var shows = [].map.call(document.querySelectorAll('input[name="nn-email-show"]:checked'),
         function (i) { return i.value; });
       var often = freq ? freq.value : 'daily';
-      btn.disabled = true; btn.textContent = 'Saving…';
+      btn.disabled = true; btn.textContent = 'Saving…'; said.hidden = true;
       fetch(API + '/api/account/email', {
         method: 'POST', credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -4592,17 +4596,11 @@ var NN = (function () {
         .then(function (d) {
           var e = d.email;
           showEmail(e);
-          if (!e || !e.stopped) {
-            el('nn-email-status').textContent = e && (e.frequency === 'off' || !e.subscribed)
-              ? 'Saved. You get no Nerra Daily email. To start it again, choose how often here.'
-              : 'Saved. The next email follows these settings.';
-          }
-          el('nn-email-status').hidden = false;
+          say(e && (e.frequency === 'off' || !e.subscribed)
+            ? 'Saved. You get no Nerra Daily email. To start it again, choose how often here.'
+            : 'Saved. The next email follows these settings.');
         })
-        .catch(function (d) {
-          el('nn-email-status').textContent = (d && d.message) || 'Not saved. Try again in a minute.';
-          el('nn-email-status').hidden = false;
-        })
+        .catch(function (d) { say((d && d.message) || 'Not saved. Try again in a minute.'); })
         .then(function () { btn.disabled = false; btn.textContent = 'Save email settings'; });
     },
     // `flow`: 'card' and 'cancel' open Stripe's billing page at that step.

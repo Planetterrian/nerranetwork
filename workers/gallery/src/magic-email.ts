@@ -221,7 +221,7 @@ function plainMail(opts: {
 export function buildTrialEndingEmail(opts: {
   firstName: string;
   endsOn: string;      // ISO date
-  price: string;       // "$4.99"
+  price: string;       // "US$4.99"
   plan: string;        // "Nerra Personal"
   card: boolean | null;
   discounted: boolean;

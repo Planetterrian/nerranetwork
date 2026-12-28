@@ -122,4 +122,4 @@ class TestMyNerra:
         html = _read("templates/account_page.html.j2")
         for choice in ("daily", "weekly", "off"):
             assert f'name="nn-email-freq" id="nn-email-{choice}" value="{choice}"' in html
-        assert "el('nn-email-' + e.frequency)" in html
+        assert "e.subscribed ? e.frequency : 'off'" in html
