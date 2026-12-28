@@ -101,7 +101,10 @@ def _fresh_manifest_path(dest_dir: Path, *,
     except ValueError:
         return manifest_path  # non-repo path (tests) — nothing to refresh
     try:
-        subprocess.run(["git", "fetch", "origin", "main"],
+        # A job's clone is one commit deep, and there a plain fetch can mean the
+        # whole history (scripts/rebase_on_main.sh), which the timeout ends.
+        depth = ["--depth=1"] if (PROJECT_ROOT / ".git" / "shallow").exists() else []
+        subprocess.run(["git", "fetch", *depth, "origin", "main"],
                        cwd=PROJECT_ROOT, capture_output=True,
                        timeout=60, check=False)
         show = subprocess.run(["git", "show", f"origin/main:{rel}"],
