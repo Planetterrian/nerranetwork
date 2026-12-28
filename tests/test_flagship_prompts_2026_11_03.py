@@ -187,6 +187,11 @@ class TestTheItemSpecs:
         if name in ("fascinating_frontiers_digest.txt", "planetterrian_digest.txt"):
             assert "as many sentences as the source gives distinct facts, at most nine" in d
             assert "a story with fewer than three facts goes to Also Today" in d
+        elif name == "spacex_digest.txt":
+            # Dec 28 2026: the digest lists the stories, their pages tell them
+            # (engine/item_writer.py).
+            assert "Every other item is one or two sentences:" in d
+            assert "A one-fact story is one sentence." in d
         else:
             assert "as many sentences as the source gives distinct facts, at most six" in d
             assert "a one-fact story is one sentence, or goes to Also Today" in d

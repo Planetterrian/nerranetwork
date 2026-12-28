@@ -514,9 +514,12 @@ class TestPrompts:
         assert "never supplied from memory or by inference" in d
         assert "an entry there that reports a different event is told as its own story" in d
         assert "passes the selection rules, it is usually the lead" in d
-        # Every other item keeps the pinned count.
-        assert "as many sentences as the source gives distinct facts, at most six" in d
-        assert "Item 1, the lead, follows THE LEAD, TOLD WHOLE instead of the count here." in d
+        assert "Item 1, the lead, follows THE LEAD, TOLD WHOLE" in d
+
+    def test_every_other_item_has_a_count_of_its_own(self):
+        assert "as many sentences as the source gives distinct facts, at most six" in _p("tesla_digest.txt")
+        # SpaceX lists the stories; their pages are read afterwards.
+        assert "Every other item is one or two sentences:" in _p("spacex_digest.txt")
 
     @pytest.mark.parametrize("name", ["spacex_podcast.txt", "tesla_podcast.txt"])
     def test_the_script_tells_the_lead_whole(self, name):
@@ -534,10 +537,15 @@ class TestPrompts:
 
     def test_spacex_gives_every_story_an_article_tells_a_page(self):
         """The Dec 28 rehearsal numbered three stories and gave eleven one
-        line; only a numbered item has its page read (engine/item_writer.py)."""
+        line; only a numbered item has its page read (engine/item_writer.py).
+        Asked for every story as an item at full length, the digest call told
+        six stories and dropped eight: it lists them, and the pages tell them."""
         d = _p("spacex_digest.txt")
-        assert "has an article behind it is a numbered Top News item until eight stand there" in d
-        assert "a one-fact story is one sentence, or goes to Also Today once eight items stand here" in d
+        assert "is a numbered item, up to eight in Top News and the xAI, Grok, X and Cursor ones" in d
+        assert "a story that you leave out of the list is lost to the listener" in d
+        assert "an item is never lengthened here" in d
+        for asks_for_length in ("over 10 thin ones", "Extract every concrete fact", "may run up to eight sentences"):
+            assert asks_for_length not in d
         for title in ("## Community Buzz\n", "\n### AI & Compute\n"):
             block = d.split(title, 1)[1].split("━━", 1)[0]
             assert "in the Top News format (numbered from 1, the headline in bold on that line" in block

@@ -417,7 +417,7 @@ class TestThePass:
         assert on == {"spacex", "tesla"}
         for slug in on:
             config = load_config(str(ROOT / "shows" / f"{slug}.yaml"))
-            assert config.item_writer == 8
+            assert config.item_writer == {"spacex": 12, "tesla": 8}[slug]
             # The script is written after the digest on these shows; one that
             # came with it would tell the items this step replaces.
             assert config.llm.podcast_model and config.llm.podcast_model != config.llm.model
