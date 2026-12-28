@@ -44,7 +44,7 @@ import os
 import re
 import unicodedata
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 import yaml
 from tenacity import retry, stop_after_attempt, wait_exponential
@@ -334,6 +334,15 @@ DUB_SHOW_NAMES: Dict[str, Dict[str, str]] = {
         "Models and Agents": "Models and Agents",
         "Environmental Intelligence": "Environmental Intelligence",
     },
+}
+
+#: The show names a dub's voice is given sounded out, as a caption writes them
+#: (``engine.caption_text.as_read``).
+DUB_SHOW_NAMES_ON_SCREEN: Dict[str, str] = {
+    "Тесла Шортс Тайм": "Tesla Shorts Time",
+    "Спейс-Экс Дейли": "SpaceX Daily",
+    "Планеттерриан Дейли": "Planetterrian Daily",
+    "Space X Daily": "SpaceX Daily",
 }
 
 _EN_UNITS = {
@@ -847,6 +856,7 @@ def headline_from_excerpt(
     max_chars: int = 70,
     model: str = _TRANSLATION_MODEL,
     written: str = "",
+    strangers: Sequence[str] = (),
 ) -> str:
     """Turn a mid-sentence transcript excerpt into a complete headline.
 
@@ -881,6 +891,12 @@ def headline_from_excerpt(
         "and acronyms out for the voice; write numbers in digits and "
         f"acronyms and brands in their usual letters):\n\n\"{written}\"\n\n"
     ) if written else ""
+    if strangers:
+        source_note += (
+            f"An earlier headline said {', '.join(strangers)}, which the "
+            "written script never says: the machine misheard it. Name people, "
+            "places and products only as the written script does, or leave "
+            "them out.\n\n")
     prompt = (
         f"This is an excerpt from a {name} podcast transcript; it may begin "
         f"mid-sentence:\n\n\"{excerpt[:400]}\"\n\n{source_note}"
@@ -1001,6 +1017,7 @@ _BRAND_RESTORES: list[tuple[re.Pattern, str]] = [
     (re.compile(r"\b[Сс]тарлинг\b"), "Starlink"),
     (re.compile(r"\b[Кк]юрсор\b"), "Cursor"),
     (re.compile(r"\bСпейс[\s-]?[Ээ]кс\b"), "SpaceX"),
+    (re.compile(r"\bБИД\b"), "BYD"),   # so sounded for the voice; in a title, Dec 28 2026
     (re.compile(r"\bCloud Fable\b"), "Claude Fable"),
     (re.compile(r"\bGlobal ?Star\b"), "Globalstar"),
 ]

@@ -472,6 +472,15 @@ def record_youtube_outcomes(
             if youtube_urls.get("hook_short_motion_clips"):
                 metrics.record("hook_short_motion_clips",
                                int(youtube_urls["hook_short_motion_clips"]))
+        # Dec 28 2026 — the long-form's opening clip, the same way: the arm
+        # that shipped and what it cost (engine/long_form_motion.py).
+        if youtube_urls.get("long_form_motion"):
+            metrics.record("long_form_motion", str(youtube_urls["long_form_motion"]))
+            metrics.record("long_form_motion_cost_usd",
+                           float(youtube_urls.get("long_form_motion_cost_usd") or 0.0))
+            for key in ("long_form_motion_reason", "long_form_motion_model"):
+                if youtube_urls.get(key):
+                    metrics.record(key, str(youtube_urls[key]))
         # Dec 28 2026 — the hook Short's storyboard (engine/short_storyboard):
         # beats planned, pictures that arrived, and the shots cut from them.
         # Beats with no shots = planned, and shipped the old way.

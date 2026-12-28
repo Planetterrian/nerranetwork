@@ -54,15 +54,30 @@ _TEXTY = re.compile(
     r"typography|infographic|chart with numbers|watermark|lettering|"
     r"hand-?writ(?:ten|ing)|inscri(?:bed|ptions?)|labell?ed|equations?|"
     r"sparklines?|(?:bar|line|pie|stock|price|number|candlestick) (?:chart|graph)s?|"
-    r"checklists?|spreadsheets?|receipts?|name ?(?:plate|tag)s?|flash ?cards?|"
+    r"checklists?|spreadsheets?|receipts?|name ?(?:plate|tag)s?|"
+    r"(?:flash|answer|prompt|cue|index|score|quiz|question|report) ?cards?|"
     r"log-?in (?:card|page|screen)s?|code (?:page|sheet)s?|print-?outs?|diagrams?|"
-    r"dashboard mock-?ups?|code[\w ]{0,20} terminal)\b", re.I)
+    r"dashboard mock-?ups?|code[\w ]{0,20} terminal|calendar pages?|crossed[- ]out|"
+    r"printed (?:pages?|papers?|sheets?|documents?|reports?|text)|sign areas?|signage|"
+    r"(?:software|app|web|user) interfaces?)\b", re.I)
+_CALLED_POSTER = re.compile(r"^(?:the )?(?:video |opening )?poster(?: shot| picture)?\s*[:,–-]\s*", re.I)
+_IN_BRACKETS = re.compile(r"\s*\([^()]*\)")
+#: What is not there is painted all the same ("no wires visible"), and a
+#: "wheelless" Cybercab, which has no steering wheel, comes out without wheels.
+#: Cut where it ends its clause; anywhere else the rest of the scene hangs on it.
+_ABSENT = re.compile(
+    r"(?:,\s*(?:and |but )?|\s+(?:and |but )?)(?:with(?: no|out)|(?<=, )no|lacking|minus)"
+    r"(?:\s+(?!(?:on|in|at|under|along|beside|above|near|through|across|over|against|behind"
+    r"|between|from|into|toward|holding|parked|standing)\b)[\w'’-]+){1,6}(?=\s*[,;.]|\s*$)"
+    r"|\b(?:steering[- ])?wheel-?less\b\s*(?=[A-Z])", re.I)
 _LABELED_THING = re.compile(r"\blabell?ed (?=[a-z])(?!(?:with|as|by|in|for|and)\b)")
 
 
 def _clean_brief(raw: str) -> str:
     t = re.sub(r"\s+", " ", str(raw or "")).strip().strip('"“”').strip()
-    t = t.rstrip(".;,")
+    t = _CALLED_POSTER.sub("", t.rstrip(".;,"))
+    t = _IN_BRACKETS.sub("", t)        # "three tokens (yes, no, score)": the tokens
+    t = _ABSENT.sub("", t).strip(" ,")
     return _LABELED_THING.sub("", t)   # "three labeled garments": the garments
 
 
@@ -236,9 +251,20 @@ def _distinct_stories(stories: Sequence[str], *, threshold: float = 0.6) -> List
 
 #: The drawing model knows Falcon 9 by name and not Mars Odyssey: told only
 #: "the orbiter", it drew a Space Shuttle over Mars (Dec 28 2026 rehearsal).
+#: And six satellites stood on the outside of the rocket that carried them.
 BY_ITS_LOOKS = (
-    "a machine, a spacecraft or a device is given with its looks (shape, size, "
-    "main parts) beside its name, because the artist may not know the name"
+    "a vehicle, a machine, a spacecraft or a device carries its maker, its name "
+    "and its looks (shape, colour, size, main parts) in every scene it is in, "
+    "because the artist may not know the name; a scene holds only what a camera "
+    "standing there would see: what is shut inside a thing is not seen from "
+    "outside, and what is absent is never mentioned, only what is there instead"
+)
+#: Said last, where it is heeded: from its second picture on a Tesla Short
+#: spoke of "the car", and got a gold saloon of no make (Dec 28 2026).
+EACH_ALONE = (
+    "Every string is painted by an artist who is given that string alone, "
+    "neither the story nor the others: it stands by itself and names what it "
+    "shows in full, also when an earlier one has shown it."
 )
 #: And it cannot write: whatever has a word on it comes out as gibberish.
 NOTHING_TO_READ = (

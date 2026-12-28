@@ -1234,7 +1234,8 @@ _VIRTUAL_COST_SLUGS = ("nerra_daily", "_review")
 #: sidecar (``credit_usage_*_multilingual.json``, which carries ONLY
 #: ``services.multilingual`` and no file-level total — summed as $0 and
 #: counted as an episode until 2026-10-02, ~$58/30d invisible); ``motion``
-#: is the hook-Short clip (``services.motion_api``); ``review`` is the
+#: is the clips of the hook Short and, since Dec 28 2026, of the long-form's
+#: opening (``services.motion_api``); ``review`` is the
 #: daily-audit reviewer. ``voice_agent`` (Nov 3 2026) is Mira's Voice Agent
 #: minutes on an interview room's file (``credit_usage_*_room_<id8>.json``,
 #: ``services.voice_agent``); ``rehearsal`` is the whole total of a
@@ -1420,7 +1421,7 @@ def aggregate_costs(root: Path, shows: List[Dict[str, Any]]) -> Dict[str, Any]:
             "note": (
                 "Weekly projection = actual last-7d spend across every credit "
                 f"file ({network_7.get('files', 0)} files: Grok + TTS + images + "
-                "search + multilingual dub tracks + hook-Short motion clips + "
+                "search + multilingual dub tracks + motion clips + "
                 "the daily-audit reviewer + Mira's Voice Agent rooms and "
                 f"rehearsals). avg is per EPISODE ({episodes_7} "
                 "episode files and published rooms; dub sidecars, reviewer "

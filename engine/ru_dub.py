@@ -537,7 +537,9 @@ def _window_short_headline(excerpt: str, opening_text: str, lang: str,
 
     Dec 26 2026: *script* is the written dub script. The helper is given the
     sentences the window was read from, and a result naming someone the
-    script never names (a name only Whisper heard) is refused.
+    script never names (a name only Whisper heard) is refused. Dec 28: it is
+    asked for once more, told which name, before the caller's fallback, which
+    is another story's headline.
     """
     from engine.caption_text import unknown_names, written_passage
     from engine.titles import is_fragment_title
@@ -546,17 +548,23 @@ def _window_short_headline(excerpt: str, opening_text: str, lang: str,
     try:
         from engine.translate import headline_from_excerpt
         written = written_passage(source, script)
-        body = headline_from_excerpt(
-            source, lang, max_chars=limit,
-            **({"written": written} if written else {}))
+        extra = {"written": written} if written else {}
+        body = headline_from_excerpt(source, lang, max_chars=limit, **extra)
+        strangers = unknown_names(body, script, written) if body else []
+        if strangers:
+            logger.warning("dub Short title refused, not in the script: %s (%s)",
+                           body, ", ".join(strangers))
+            body = headline_from_excerpt(source, lang, max_chars=limit, **extra,
+                                         strangers=strangers) if written else ""
+            strangers = unknown_names(body, script, written, by_sound=True) if body else []
+            if strangers:
+                logger.warning("dub Short title refused again: %s (%s)",
+                               body, ", ".join(strangers))
+                body = ""
     except Exception:  # noqa: BLE001 — title-only metadata, best-effort
         body = ""
     if body:
         body = _clause_trim(body, limit, lang)
-    if body and unknown_names(body, script):
-        logger.warning("dub Short title refused, not in the script: %s (%s)",
-                       body, ", ".join(unknown_names(body, script)))
-        body = ""
     if body and not is_fragment_title(body):
         return body
     raw = _clause_trim((opening_text or "").rstrip("…").rstrip(), limit, lang)

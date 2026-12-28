@@ -28,9 +28,9 @@ HOOK = "Something large happened in the news this morning and it matters."
 STORY = "The agency published the figures on Tuesday morning. They cover the last four quarters."
 
 
-def _script(*opening, show="Omni View", episode="264"):
+def _script(*opening, show="Omni View", episode="264", later=()):
     return "\n\n".join([HOOK, f"This is {show}, episode {episode}.", *opening, STORY,
-                        "That is the first story told."])
+                        *later, "That is the last story told."])
 
 
 def _transcript(script):
@@ -47,8 +47,8 @@ def _transcript(script):
     return {"segments": segments}
 
 
-def _card(*opening):
-    script = _script(*opening)
+def _card(*opening, later=()):
+    script = _script(*opening, later=later)
     card = lfc.rundown_card(script, script, _transcript(script))
     return [t for _, t in card.items] if card else None
 
@@ -141,15 +141,26 @@ class TestWordsThatAreNotStories:
                       "Microsoft are trying to put agents into daily operations.") is None
 
 
-#: Maps the shared detector does not find.
+#: Maps with no sequencing word, or with a "reported" in them, and the lines
+#: that told two of their stories later in the same episode.
 UNCUED = [
-    "Vandenberg flies a classified payload, a Starlink satellite is falling, and the "
-    "engineering angle on Falcon 9 recovery versus Super Heavy catch.",
-    "China's coming flight slate, Europe's crew vehicle, and an air-breathing thruster sit next.",
-    "After the rack, an open coding model, a reported federal stake, and a factory plan, then "
-    "the case against orbit, a deskside cluster built around a Meta model, and the calendar.",
-    "Both Starship stages are in the refurb bays, Falcon 9 returns at Vandenberg, and Starlink "
-    "Mobile reaches Seychelles, then Counterpoint.",
+    ("Vandenberg flies a classified payload, a Starlink satellite is falling, and the "
+     "engineering angle on Falcon 9 recovery versus Super Heavy catch.",
+     ("A Falcon 9 lifted a classified payload from Vandenberg before dawn.",
+      "The Starlink satellite is falling out of orbit on its own.")),
+    ("China's coming flight slate, Europe's crew vehicle, and an air-breathing thruster sit next.",
+     ()),
+    ("After the rack, an open coding model, a reported federal stake, and a factory plan, then "
+     "the case against orbit, a deskside cluster built around a Meta model, and the calendar.",
+     ()),
+    ("Both Starship stages are in the refurb bays, Falcon 9 returns at Vandenberg, and Starlink "
+     "Mobile reaches Seychelles, then Counterpoint.",
+     ()),
+    ("Hubble is tracing hydrogen flowing from a planet toward its star, the Artemis III stack is "
+     "rolling toward the pad, and rings around other worlds can outshine their planets.",
+     ("Hubble watched hydrogen flow from the planet to its star for eleven hours.",
+      "The Artemis III stack left the assembly building on Friday.",
+      "Rings can outshine the planets they circle.")),
 ]
 #: First story lines with commas in them, from openings with no map.
 NOT_MAPS = [
@@ -161,30 +172,59 @@ NOT_MAPS = [
     "the act on Thursday, and the Financial Times says the measure, backed by the mayor, will "
     "require delivery operators to hold a license.",
     "El Gordo, as the cluster is nicknamed, contains two colliding regions that are still merging.",
+    # Three whole items and an "and", and nothing in the episode tells them
+    # again: Beginners Ep195, Vancouver Ep024.
+    "GPT 4 is a chat program from the company OpenAI that writes, answers questions, and helps "
+    "with schoolwork.",
+    "David Eby spent Thursday in Surrey, his fifth stop there this campaign, and Global News "
+    "carried the transit pledge.",
 ]
 
 
 class TestMapsTheSharedDetectorMisses:
-    @pytest.mark.parametrize("line", UNCUED)
-    def test_the_card_finds_it_and_the_short_is_cut_as_before(self, line):
-        assert len(_card(line) or ()) >= 3
-        # The hook Short's splice reads this one: what is cut from its audio
-        # does not change.
-        assert sf.map_line_range(_script(line)) is None
+    @pytest.mark.parametrize("line,later", UNCUED)
+    def test_the_card_and_the_hook_short_both_find_it(self, line, later):
+        """Until Dec 28 2026 the card alone did, and the Short read the day's
+        other stories before its own (Fascinating Frontiers Ep297, a tenth of
+        December's news episodes)."""
+        assert len(_card(line, later=later) or ()) >= 3
+        assert sf.map_line_range(_script(line, later=later)) == (2, 3)
 
     @pytest.mark.parametrize("line", NOT_MAPS)
     def test_a_story_is_not_a_map(self, line):
         assert _card(line) is None
+        assert sf.map_line_range(_script(line)) is None
 
-    def test_a_range_that_ran_into_the_story_uses_the_map_line(self):
+    def test_a_list_nobody_tells_again_is_not_a_map(self):
+        line, later = UNCUED[-1]
+        assert sf.map_line_range(_script(line)) is None
+        assert sf.map_line_range(_script(line, later=later[:1])) is None
+
+    def test_the_leads_own_list_is_not_a_map(self):
+        """The line shares more with the hook than the line after it does, so
+        it is the lead story, told in a sentence with commas."""
+        lead = ("Voters in Tamil Nadu chose five new members, West Bengal chose one more, and "
+                "Assam chose its seat in the Lok Sabha.")
+        later = ("In Tamil Nadu five new members won.", "West Bengal chose one from the Congress.")
+        hook = "Voters in Tamil Nadu, West Bengal and Assam chose new members on Friday."
+        script = _script(lead, later=later)
+        assert sf.map_line_range(script) == (2, 3)
+        assert sf.map_line_range(script.replace(HOOK, hook)) is None
+
+    def test_the_map_is_one_line_and_the_story_after_it_stays(self):
+        """Of 868 maps since Oct 20 the search ran on into the next line five
+        times; four of those were the lead's own first lines (Planetterrian
+        Ep281, Beginners Ep271)."""
         line = ("MIT particles in dystrophic muscle, cardiovascular risk after breast cancer, and "
                 "LDL lowering in young adults, with Spotlight and a Science Deep Dive.")
         story = ("Researchers, in Nature Aging, constructed three weighted scores from samples "
                  "taken in midlife and late life, then checked those scores in a held-out group.")
-        assert sf.map_line_range(_script(line, story)) == (2, 4)
+        assert sf.map_line_range(_script(line, story)) == (2, 3)
         assert _card(line, story) == [
             "MIT particles in dystrophic muscle", "Cardiovascular risk after breast cancer",
             "LDL lowering in young adults", "Spotlight and a Science Deep Dive"]
+        # A short "Then ..." line still finishes the map.
+        assert sf.map_line_range(_script(line, "Then the deep dive.")) == (2, 4)
 
 
 class TestAMissingCardSaysWhy:
@@ -203,7 +243,7 @@ class TestAMissingCardSaysWhy:
         assert why(self._files(tmp_path, _script(
             "We'll run the upgrade filter, a simulated hold, and the supply calendar, then "
             "Portfolio Performance."))) == "map_not_listable"
-        assert why(self._files(tmp_path, _script(UNCUED[0]),
+        assert why(self._files(tmp_path, _script(UNCUED[1][0]),
                                _transcript("Nothing here matches."))) == "map_not_timed"
         assert why(tmp_path / "gone_transcript.json") == "no_script"
         assert why(None) == "no_script"
@@ -219,7 +259,7 @@ class TestAMissingCardSaysWhy:
     def test_the_render_records_it(self, tmp_path):
         got = self._run(self._files(tmp_path, _script()), {})
         assert got == {"long_form_rundown_items": 0, "long_form_rundown_absent": "no_map"}
-        got = self._run(self._files(tmp_path, _script(UNCUED[0])), {})
+        got = self._run(self._files(tmp_path, _script(UNCUED[1][0])), {})
         assert got == {"long_form_rundown_items": 3}
         # The map-cut arm took the map out of the video on purpose.
         got = self._run(self._files(tmp_path, _script()), {"long_form_map_cut_s": 8.2})

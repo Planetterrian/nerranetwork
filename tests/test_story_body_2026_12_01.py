@@ -5,8 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from engine import story_body as sb
-from engine.scene_briefs import NOTHING_TO_READ
+from engine.scene_briefs import EACH_ALONE, NOTHING_TO_READ
 from engine.titles import ELLIPSIS, STORY_LABEL_MAX
 
 CHAPTERS = {"chapters": [
@@ -207,6 +209,7 @@ class TestBriefsFallback:
         assert "each of the numbers 1.2, 1.3, 2.2:" in asked[1]
         assert f"1.1 {s[0]}" in asked[1] and "its panel" in asked[1]
         assert NOTHING_TO_READ in asked[0] and "something in it to read" in asked[1]
+        assert all(prompt.endswith(EACH_ALONE) for prompt in asked)
 
     def test_what_was_written_survives_a_second_call_that_fails(self, monkeypatch):
         import json
@@ -271,6 +274,25 @@ class TestUcFpdAlwaysOn:
         from scripts.build_youtube_growth import STORY_ARMS
         assert sb.VARIANT_ON not in STORY_ARMS
         assert set(STORY_ARMS) == {sb.VARIANT_STORY, sb.VARIANT_CONTROL}
+
+
+class TestSomethingHappens:
+    """Dec 28 2026: with a picture for every passage, 54% of Models & Agents'
+    pictures and 47% of MAG 7's were things lying on a desk or a table, and a
+    third of MAG 7's were screens."""
+
+    def test_both_ways_of_asking_say_it(self):
+        assert sb.SOMETHING_HAPPENS in sb._several_shots([("Mars rover", 3)])
+        assert "last resort" in sb.SOMETHING_HAPPENS
+
+    @pytest.mark.parametrize("slug", ["mag7", "models_agents"])
+    def test_a_story_with_nothing_to_see_gets_one_world_of_its_own(self, slug):
+        from engine.config import load_config
+
+        path = Path(__file__).resolve().parent.parent / "shows" / f"{slug}.yaml"
+        direction = load_config(path).youtube.picture_direction
+        assert "one bold physical comparison" in direction
+        assert "Stay in that one world through all of the story's pictures" in direction
 
 
 class TestRender:
@@ -563,6 +585,7 @@ class TestThePictureFollowsTheWords:
         out, prompt = self._plan(monkeypatch, answer, chapters=CHAPTERS, words=self.WORDS)
         assert out.active and out.model_written
         assert "w0 w1 " in prompt and "(no words)" not in prompt
+        assert sb.SOMETHING_HAPPENS in prompt
         # The one that broke a rule is its neighbour from another place; the
         # ones after it did not move up.
         assert out.briefs[1].startswith(out.briefs[0] + ", ")

@@ -465,6 +465,17 @@ def _numbers(places: Sequence[Tuple[int, int]]) -> str:
     return ", ".join(f"{i + 1}.{k + 1}" for i, k in places)
 
 
+#: Dec 28 2026: with a picture for every passage, two pictures in three of a
+#: Models & Agents video were things lying on a desk, a table or a windowsill.
+SOMETHING_HAPPENS = (
+    "Show it happening: the people who make it, use it or feel it, where they do; "
+    "the machine at work; the place itself. A scene that would suit any other "
+    "story is no picture of this one. What the house style rules out is never the "
+    "picture, whatever the passage names, and things laid out on a desk, a table "
+    "or a shelf are the last resort, one picture in ten at the most."
+)
+
+
 def _told_in_pictures(stories: Sequence[Tuple[str, int]],
                       passages: Sequence[Sequence[str]], one_story: str,
                       language: str) -> str:
@@ -487,7 +498,7 @@ def _told_in_pictures(stories: Sequence[Tuple[str, int]],
         "above it or is about something the house style does not name, and the "
         "time and the place are the narration's own. Where a "
         "passage says only a rule, a figure or an opinion, show the thing it is "
-        "about. Where it greets the listener, names the show, its host or the "
+        f"about. {SOMETHING_HAPPENS} Where it greets the listener, names the show, its host or the "
         "date, or lists what is still to come, leave those words out and stay "
         "with the story. The very first "
         "picture is the video's poster: the story's most striking subject, large "
@@ -512,6 +523,7 @@ def _several_shots(stories: Sequence[Tuple[str, int]]) -> str:
         "or object, the people at work, a telling detail) and the distance "
         "(wide, medium, close), and give each a setting, a light and a camera "
         "angle. Each picture is one literal, photographable scene of 6-32 words. "
+        f"{SOMETHING_HAPPENS} "
     )
 
 
@@ -546,7 +558,7 @@ def generate_shot_briefs(
     equals the input. Never raises.
     """
     from engine.picture_people import RULE as _NO_REAL_PEOPLE
-    from engine.scene_briefs import BY_ITS_LOOKS, NOTHING_TO_READ
+    from engine.scene_briefs import BY_ITS_LOOKS, EACH_ALONE, NOTHING_TO_READ
 
     said = [list(p or []) for p in passages or []]
     said += [[]] * (len(stories) - len(said))
@@ -584,7 +596,7 @@ def generate_shot_briefs(
         text, meta = _call_grok(
             prompt + already + f"Return ONLY a JSON object with exactly {len(wanted)} "
             f"entries, one for each of the numbers {_numbers(wanted)}: the number is "
-            "the key and its picture, one string, is the value.",
+            f"the key and its picture, one string, is the value. {EACH_ALONE}",
             model=model, temperature=0.6, max_tokens=90 * len(wanted) + 300)
         record_llm_usage_from_meta(tracker, "story_shot_briefs", meta)
         answer = _by_number(text, counts)
