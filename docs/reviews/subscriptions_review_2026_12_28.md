@@ -65,8 +65,8 @@ on the join page.
 6. *Sign-ups.* Exact look-ups; a way back for an address that had unsubscribed
    (Buttondown asks it to confirm); readers from Buttondown's own page are
    adopted every night; The DP Pod's form is ours now, not Buttondown's.
-7. *No workflow exports the email list.* One uploaded it as an artifact of a
-   public repository.
+7. *No workflow exports the email list.* One could upload it as a file on a
+   public repository. None of its files is left there.
 
 ## The numbers
 
