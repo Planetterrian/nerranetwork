@@ -21,7 +21,7 @@ line on a page.
 
 | What a listener was told | What happened | Since |
 |---|---|---|
-| "Manage plan & billing" on My Nerra | It never worked. The account Worker had no Stripe key; the operator list said it had | September |
+| "Manage plan & billing" on My Nerra | It never worked. The account Worker had no Stripe key; the operator list said it had. A member could change or cancel at link.com, where Stripe sells the plan, but My Nerra did not say so | September |
 | "Build your edition minutes after joining" | It never did. The Worker had no token to start a build, so the first edition came with the next scheduled one | September |
 | Nothing, when a payment failed | A renewal had failed for one of the two members. Nothing we send said so, to them or to us | always |
 | "Your first one arrives Sunday morning" (the free edition) | Made for nobody. It needs an address a sign-in link has reached, and no free reader had ever opened one | Dec 15 |
@@ -93,9 +93,11 @@ where that lands. It is outside this pass.
 
 - The deploy step, the nightly billing check and the billing page have run
   against test doubles only. What the key may do was checked live: open the
-  billing page, read a membership and its card, cancel, and make the page. The
-  first deploy after the merge is the first real run, and its last line says
-  what the Worker has.
+  billing page, read a membership and its card, cancel, and make the page.
+  Stripe's documentation says its billing page serves plans sold the way ours
+  are (Managed Payments); nobody has switched plans on it yet. The first deploy
+  after the merge is the first real run, and its last line says what the Worker
+  has.
 - Buttondown's "ask to confirm" and "subscribe again" are written from its
   documentation and have not been tried on a live address.
 - Whether Stripe also emails a member about a failed payment, and what it does
