@@ -409,14 +409,25 @@ describe("what the Worker is set up for", () => {
   });
 
   it("is in the feed-health answer, with the payments that are failing", async () => {
-    const env = envWith({ PERSONAL_BUCKET: { get: async () => null, head: async () => null } });
+    const env = envWith({ PERSONAL_BUCKET: { get: async () => null, head: async () => null },
+      PERSONAL_DEMAND_TOKEN: "counts-token" });
+    const health = async () => (await (await handleFeedHealth(new Request("https://api.example.com/x",
+      { headers: { Authorization: "Bearer counts-token" } }), env)).json()) as any;
     seed(env, { past_due_since: "2026-12-20" });
-    const body = await (await handleFeedHealth(new Request("https://api.example.com/x",
-      { headers: { Authorization: "Bearer admin-token" } }), env)).json() as any;
-    expect(body.members_past_due).toBe(1);
-    expect(body.past_due_since).toBe("2026-12-20");
+    let body = await health();
+    expect(body).toMatchObject({ members_past_due: 1, members_past_due_long: 0, billing_check: null });
     expect(body.settings.billing_page).toBe(true);
-    expect(JSON.stringify(body)).not.toMatch(/rk_test|whsec_|example\.com/);
+    // The answer lands in a public file: a count, never the day it failed.
+    expect(JSON.stringify(body)).not.toMatch(/rk_test|whsec_|example\.com|2026-12-20/);
+    seed(env, { past_due_since: "2026-12-01" });
+    expect((await health()).members_past_due_long).toBe(1);
+    // What the nightly check could read, kept for the next morning.
+    stripe(401);
+    await handleReconcileBilling(new Request("https://api.example.com/api/admin/reconcile-billing",
+      { method: "POST", headers: { Authorization: "Bearer counts-token" } }), env);
+    body = await health();
+    expect(body.billing_check).toMatchObject({ members: 1, unreadable: 1 });
+    expect(member(env).status).toBe("active");
   });
 });
 

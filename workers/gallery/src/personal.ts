@@ -77,6 +77,16 @@ function bearerEquals(a: string, b: string): boolean {
   return diff === 0;
 }
 
+/** The admin token, or PERSONAL_DEMAND_TOKEN: the one the public repo's
+ *  workflows hold, for routes that answer in counts only. Two of them also
+ *  act (the billing and email-tag checks), and both only make a record
+ *  match what Stripe already says; the caller chooses nothing. */
+function countsBearerOk(request: Request, env: Env): boolean {
+  const auth = request.headers.get("Authorization") || "";
+  return [env.PERSONAL_DEMAND_TOKEN, env.PERSONAL_ADMIN_TOKEN]
+    .some((t) => !!t && bearerEquals(auth, `Bearer ${t}`));
+}
+
 // Closed show vocabulary — mirrors engine.personal_edition.PERSONAL_SHOW_SLUGS
 // (the EN edition lineup). Keep the two in sync; an unknown slug is dropped
 // server-side, never stored.
@@ -1786,9 +1796,13 @@ async function currentSubscription(env: Env, copy: any): Promise<{ sub: any; liv
 // Every membership Stripe bills, read back from Stripe once a night: what an
 // event missed is put right, and the two billing emails go out if they have
 // not. Counts only in the response: no address, name or id leaves the Worker.
+// Accepts PERSONAL_DEMAND_TOKEN or the full admin token, like show-demand.
 // ---------------------------------------------------------------------------
 
 const RECONCILE_MAX = 400;
+/** The last run's counts, for the daily health read: a Stripe key that
+ *  stops working shows as "none of them could be read". */
+const RECONCILE_KEY = "billing:last-check";
 
 export async function handleReconcileBilling(
   request: Request,
@@ -1796,11 +1810,11 @@ export async function handleReconcileBilling(
   deps?: HandlerDeps,
   now = new Date(),
 ): Promise<Response> {
-  if (!env.RATE_LIMIT_KV || !env.PERSONAL_ADMIN_TOKEN || !env.STRIPE_SECRET_KEY) {
+  if (!env.RATE_LIMIT_KV || !env.STRIPE_SECRET_KEY
+      || !(env.PERSONAL_DEMAND_TOKEN || env.PERSONAL_ADMIN_TOKEN)) {
     return notConfigured(request);
   }
-  const auth = request.headers.get("Authorization") || "";
-  if (!bearerEquals(auth, `Bearer ${env.PERSONAL_ADMIN_TOKEN}`)) {
+  if (!countsBearerOk(request, env)) {
     return jsonResponse(request, 401, { ok: false, error: "auth required" });
   }
   const counts = { members: 0, unreadable: 0, changed: 0, ended: 0, trialing: 0,
@@ -1836,6 +1850,7 @@ export async function handleReconcileBilling(
     }
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
+  await env.RATE_LIMIT_KV.put(RECONCILE_KEY, JSON.stringify({ at: now.toISOString(), ...counts }));
   return jsonResponse(request, 200, { ok: true, ...counts });
 }
 
@@ -2076,17 +2091,25 @@ export async function handleAdminSpecs(
 // record's lineup shows to the email; the nightly run never does, because a
 // member may have taken a lineup show out of the email on purpose.
 // Counts only in the response: no address leaves the Worker.
+//
+// Dec 28 2026: also accepts PERSONAL_DEMAND_TOKEN, except for the backfill.
+// The nightly run had skipped itself every night since Nov 1: the public
+// repo has never held the admin token.
 // ---------------------------------------------------------------------------
 
 export async function handleEmailSync(request: Request, env: Env): Promise<Response> {
-  if (!env.RATE_LIMIT_KV || !env.PERSONAL_ADMIN_TOKEN || !env.BUTTONDOWN_API_KEY) {
+  if (!env.RATE_LIMIT_KV || !env.BUTTONDOWN_API_KEY
+      || !(env.PERSONAL_DEMAND_TOKEN || env.PERSONAL_ADMIN_TOKEN)) {
     return notConfigured(request);
   }
+  const withLineups = new URL(request.url).searchParams.get("lineups") === "1";
   const auth = request.headers.get("Authorization") || "";
-  if (!bearerEquals(auth, `Bearer ${env.PERSONAL_ADMIN_TOKEN}`)) {
+  const allowed = withLineups
+    ? !!env.PERSONAL_ADMIN_TOKEN && bearerEquals(auth, `Bearer ${env.PERSONAL_ADMIN_TOKEN}`)
+    : countsBearerOk(request, env);
+  if (!allowed) {
     return jsonResponse(request, 401, { ok: false, error: "auth required" });
   }
-  const withLineups = new URL(request.url).searchParams.get("lineups") === "1";
   const counts = { members: 0, paid: 0, updated: 0, not_on_list: 0 };
   let cursor: string | undefined;
   do {
@@ -2180,11 +2203,7 @@ export async function handleShowDemand(
   if (!env.RATE_LIMIT_KV || !(env.PERSONAL_DEMAND_TOKEN || env.PERSONAL_ADMIN_TOKEN)) {
     return notConfigured(request);
   }
-  const auth = request.headers.get("Authorization") || "";
-  const allowed = [env.PERSONAL_DEMAND_TOKEN, env.PERSONAL_ADMIN_TOKEN]
-    .filter((t): t is string => !!t)
-    .map((t) => `Bearer ${t}`);
-  if (!allowed.some((exp) => bearerEquals(auth, exp))) {
+  if (!countsBearerOk(request, env)) {
     return jsonResponse(request, 401, { ok: false, error: "auth required" });
   }
   const records: MemberRecord[] = [];
@@ -2229,16 +2248,14 @@ export async function handleFeedHealth(
       || !(env.PERSONAL_DEMAND_TOKEN || env.PERSONAL_ADMIN_TOKEN)) {
     return notConfigured(request);
   }
-  const auth = request.headers.get("Authorization") || "";
-  const allowed = [env.PERSONAL_DEMAND_TOKEN, env.PERSONAL_ADMIN_TOKEN]
-    .filter((t): t is string => !!t)
-    .map((t) => `Bearer ${t}`);
-  if (!allowed.some((exp) => bearerEquals(auth, exp))) {
+  if (!countsBearerOk(request, env)) {
     return jsonResponse(request, 401, { ok: false, error: "auth required" });
   }
   const latest: (string | null)[] = [];
   const fetched: (string | null)[] = [];
-  const pastDue: string[] = [];
+  let pastDue = 0;
+  let pastDueLong = 0;
+  const longAgo = new Date(now.getTime() - PAST_DUE_LONG_DAYS * 86400_000).toISOString().slice(0, 10);
   let cursor: string | undefined;
   do {
     const page = await env.RATE_LIMIT_KV.list({ prefix: "member:", cursor });
@@ -2252,7 +2269,8 @@ export async function handleFeedHealth(
         continue;
       }
       if (rec.status !== "active" || !rec.feed_token) continue;
-      if (rec.past_due_since) pastDue.push(rec.past_due_since);
+      if (rec.past_due_since) pastDue += 1;
+      if (rec.past_due_since && rec.past_due_since <= longAgo) pastDueLong += 1;
       latest.push(await readLatestEditionDate(env, rec.feed_token));
       fetched.push(await env.RATE_LIMIT_KV.get(audioFetchKey(rec.feed_token)));
     }
@@ -2263,11 +2281,16 @@ export async function handleFeedHealth(
     ...summariseAudioFetches(fetched, todayIso(now)),
     audio_counter_since: await env.RATE_LIMIT_KV.get(AUDIO_FETCH_SINCE_KEY),
     // Dec 28 2026: a payment that keeps failing is served for free.
-    members_past_due: pastDue.length,
-    past_due_since: pastDue.sort()[0] ?? null,
+    members_past_due: pastDue,
+    members_past_due_long: pastDueLong,
+    billing_check: JSON.parse((await env.RATE_LIMIT_KV.get(RECONCILE_KEY)) || "null"),
     settings: workerSettings(env),
   });
 }
+
+/** Stripe tries a card for two to four weeks; past this, someone should
+ *  look at what the account is set to do when it gives up. */
+const PAST_DUE_LONG_DAYS = 21;
 
 /** Which of the things a paying member relies on this Worker is set up for.
  *  Yes or no, never a value. For the whole life of the account page the
