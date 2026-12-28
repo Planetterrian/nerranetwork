@@ -160,6 +160,18 @@ class TestWhatIsNot:
         assert done.digest == DIGEST
         assert [s.left for s in done.left] == [why]
 
+    @pytest.mark.parametrize("name, url, outlet", [
+        ("Harbor Post", "https://five.example/bridge", "Harbor Post"),
+        # A feed that names itself by its address: the reader is shown the site's name.
+        ("https://www.harborpost.org/", "https://www.harborpost.org/bridge", "Harborpost")])
+    def test_the_outlet_as_the_reader_was_shown_it_is_no_stranger(self, name, url, outlet):
+        article = {**BRIDGE, "source_name": name, "url": url}
+        assert outlet in ms.prompt(show_name="", beat="", episode_date=DAY, told=[], recent=[], articles=[article],
+                                   names=["Top News"], most=1)
+        story = ms.Missed(MISSED["headline"], f"{MISSED['sentence'][:-1]}, the {outlet} reported.",
+                          section="Top News", articles=[article])
+        assert ms._foreign(story) == ""
+
     def test_one_story_named_twice_is_added_once(self):
         done = _complete(MISSED, {**MISSED, "articles": [3], "headline": "Mill Bridge closes in Westhaven"})
         assert len(done.items) == 1 and [s.left for s in done.left] == ["the digest tells it"]

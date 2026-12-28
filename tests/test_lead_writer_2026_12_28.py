@@ -547,6 +547,16 @@ class TestNames:
             assert lw.unsupported_names(sentence, source) == [], sentence
         assert lw.unsupported_names("The United Nations took no view.", "The panel took no view.") == ["Nations"]
 
+    def test_a_name_with_an_ampersand(self):
+        """Four good openings on the bench were refused for "PG&E"."""
+        assert lw.unsupported_names("On Monday PG&E sent limits.", "PG&E sends each site its limits.") == []
+        assert lw.unsupported_names("On Monday PG&E sent limits.", "A utility sent limits.") == ["PG&E"]
+
+    def test_the_first_name_every_article_leaves_out(self):
+        """A missed story was left out for "Elon": its article said "Musk"."""
+        assert lw.unsupported_names("On Monday Elon Musk compared the two.", "Musk compares the two.") == []
+        assert lw.unsupported_names("On Monday Elon Musk compared the two.", "A rival compares the two.")
+
     @pytest.mark.parametrize("sentence, name", [
         ("It flew from Starbase.", "Starbase"), ("Booster B1087 is the oldest.", "B1087"),
         ("Senator Mark Warner asked first.", "Mark"), ("The request went to the FAA.", "FAA"),

@@ -133,8 +133,8 @@ class TestTheCall:
     def test_the_most_faithful_usable_line_is_used(self):
         seen = {}
 
-        def call(prompt, **kwargs):
-            seen.update(kwargs, prompt=prompt)
+        def call(prompt):
+            seen["prompt"] = prompt
             return ("1. Tesla files for a driverless permit in California by March.\n"
                     "2. Tesla could file for a California permit by March\n"
                     f"3. **HOOK:** “{GOOD}”\n"), {"usage": {}, "model": "grok-4.3"}
@@ -142,7 +142,11 @@ class TestTheCall:
         assert hf.shorter_hook(DIGEST, HOOK, call=call) == GOOD
         assert HOOK in seen["prompt"] and "Los Angeles and Oakland" in seen["prompt"]
         assert "HOOK SHAPE" in seen["prompt"] and "90 to 140 characters" in seen["prompt"]
-        assert seen["model"] == hf.HOOK_FIT_MODEL
+
+    def test_the_leads_writer_writes_it(self, monkeypatch):
+        """The digest's own model wrote headlines: "limit for FSD parking"."""
+        monkeypatch.setattr(hf, "ask_writer", lambda prompt: (GOOD, {}))
+        assert hf.shorter_hook(DIGEST, HOOK) == GOOD
 
     def test_a_spoken_line_goes_before_a_headline(self):
         headline = "Tesla could file for California driverless testing permit by March, before robotaxis begin rides."
@@ -344,6 +348,8 @@ class TestAnotherOpening:
         ("A Falcon 9 carried twenty-seven satellites from Vandenberg on Sunday.", ""),
         ("The twenty-seventh satellite left Vandenberg on a Falcon 9 on Sunday.", "spells out twenty-seventh"),
         ("Rockets keep crews busy at the coast before the holidays while people watch.", "something else"),
+        # Dec 10 on the bench, from a story of one sentence.
+        ("Satellites left Vandenberg on Sunday as 27 satellites left Vandenberg on a Falcon 9 on Sunday.", "twice"),
     ])
     def test_the_line_says_what_its_own_story_says(self, line, why):
         item = hf.other_stories(DAY, told)[0]

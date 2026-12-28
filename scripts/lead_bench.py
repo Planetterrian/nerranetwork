@@ -334,12 +334,10 @@ def long_hooks(count: int) -> List[Path]:
 
 def _keeping(out: List[str], kept: List[str]) -> Callable:
     """The run's call, which adds its seconds to *out* and its answer to *kept*."""
-    from engine.generator import _call_grok
-
-    def _call(prompt: str, **kwargs):
+    def _call(prompt: str):
         with CALLS_AT_ONCE:
             t0 = time.time()
-            text, meta = _call_grok(prompt, **kwargs)
+            text, meta = lw.ask_writer(prompt)
         out.append(f"    ({time.time() - t0:.0f} s)")
         kept.append(text)
         return text, meta

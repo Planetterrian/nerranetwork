@@ -870,7 +870,7 @@ _SAME_NAME = {
     "polish": ("poland",), "denmark": ("danish",), "danish": ("denmark",),
     "netherlands": ("dutch",), "dutch": ("netherlands",), "switzerland": ("swiss",),
     "swiss": ("switzerland",), "kyiv": ("kiev",), "european": ("eu",), "europe": ("eu",),
-    "union": ("eu",), "kingdom": ("uk", "u.k"), "nations": ("un", "u.n"),
+    "union": ("eu",), "kingdom": ("uk", "u.k"), "nations": ("un", "u.n"), "elon": ("musk",),
 }
 
 
@@ -926,7 +926,8 @@ def unsupported_names(sentence: str, source_text: str) -> List[str]:
                 continue
             # A designation is the whole of it: B1088 is not B1087.
             if not re.search(r"\d", tok) and (
-                    any(_same_stem(key, w) for w in by_four.get(key[:4], ()))
+                    ("&" in key and key in low)
+                    or any(_same_stem(key, w) for w in by_four.get(key[:4], ()))
                     or any(a in known for a in _SAME_NAME.get(key, ()))
                     or (len(key) >= 5 and key in low)):
                 continue

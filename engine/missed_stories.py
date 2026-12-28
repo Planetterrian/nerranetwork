@@ -123,8 +123,10 @@ def prompt(*, show_name: str, beat: str, episode_date: _dt.date, told: Sequence[
 def _foreign(story: Missed) -> str:
     """The figures and names of the headline and the sentence that its articles
     do not give, or ""."""
-    held = "\n".join(f"{a.get('title') or ''}\n{a.get('source_name') or ''}\n{lw._article_text(a)}"
-                     for a in story.articles)
+    held = "\n".join(
+        f"{a.get('title') or ''}\n{a.get('source_name') or ''}\n"
+        f"{lw._outlet(str(a.get('source_name') or ''), str(a.get('url') or ''))}\n{lw._article_text(a)}"
+        for a in story.articles)
     text = f"{story.headline}. {story.sentence}"
     figures = lw.unsupported_figures(text, lw.known_figures(held))
     names = lw.unsupported_names(story.sentence, held)
