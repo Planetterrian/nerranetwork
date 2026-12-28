@@ -62,3 +62,31 @@ def test_the_links_are_the_ones_the_site_sells():
     join = (ROOT / "join.html").read_text(errors="ignore")
     for url in mod.PERSONAL_LINK_URLS:
         assert url in join, url
+
+
+# Dec 28 2026 (subscriptions review): the read-only billing setup report.
+
+def test_the_report_names_every_event_the_worker_acts_on():
+    worker = (ROOT / "workers/gallery/src/personal.ts").read_text()
+    body = worker.split("export async function handleStripeWebhook")[1]
+    for ev in mod.REQUIRED_EVENTS:
+        assert f'"{ev}"' in body, ev
+
+
+def test_missing_events_reads_the_endpoint():
+    assert mod.missing_events({"enabled_events": ["*"]}) == []
+    have = {"enabled_events": ["checkout.session.completed",
+                               "customer.subscription.deleted"]}
+    assert mod.missing_events(have) == [
+        "customer.subscription.updated",
+        "customer.subscription.trial_will_end",
+    ]
+
+
+def test_portal_gaps_name_a_trial_that_cannot_convert():
+    full = {"features": {"payment_method_update": {"enabled": True},
+                         "subscription_cancel": {"enabled": True},
+                         "subscription_update": {"enabled": True}}}
+    assert mod.portal_gaps(full) == []
+    gaps = mod.portal_gaps({"features": {}})
+    assert any("no-card trial" in g for g in gaps)
