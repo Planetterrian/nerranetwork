@@ -10,6 +10,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
@@ -366,3 +368,32 @@ class TestRequestSizeLadder:
         src = (_ROOT / "run_show.py").read_text(encoding="utf-8")
         assert 'result["grok_image_px_max"]' in src
         assert "grok_image_widths.extend(" in src
+
+
+class TestNothingToRead:
+    """Dec 28 2026: the painter's writing is gibberish. A Russian lesson showed
+    a drawing whose three garments carried made-up words."""
+
+    @pytest.mark.parametrize("scene", [
+        "Close-up of an open notebook with handwritten math on a sunlit kitchen counter",
+        "Close-up of a small sparkline chart drawn on paper next to a jar of pens",
+        "Three software boxes labeled Audacity and Zotero on a sunny picnic table",
+        "Medium view of a printed plugin code page on a sunny kitchen table",
+        "Small conference table with nameplates on a sunlit rooftop terrace at noon",
+    ])
+    def test_a_scene_that_would_have_to_be_read_is_refused(self, scene):
+        assert not sb._brief_ok(sb._clean_brief(scene))
+
+    def test_a_labeled_thing_keeps_the_thing(self):
+        clean = sb._clean_brief(
+            "A childlike drawing of three labeled garments pinned to a kitchen wall.")
+        assert clean == "A childlike drawing of three garments pinned to a kitchen wall"
+        assert sb._brief_ok(clean)
+
+    @pytest.mark.parametrize("scene", [
+        "Engineer holding a printed circuit board under a bench lamp in a workshop",
+        "Navigator unrolling a nautical chart on a wooden table in morning light",
+        "Two road signs pointing left and right at a sunny crossroads on clean asphalt",
+    ])
+    def test_ordinary_things_stay(self, scene):
+        assert sb._brief_ok(sb._clean_brief(scene))

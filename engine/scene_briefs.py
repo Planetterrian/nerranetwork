@@ -45,16 +45,24 @@ _MIN_WORDS = 6
 _MAX_WORDS = 32
 _MAX_BRIEFS = 12
 
-# Words that mean the model is describing a title card, not a scene.
+# Words that mean the model is describing a title card, not a scene, or a
+# thing that has to be read. The painter's writing is gibberish: a drawing of
+# "three labeled garments" came out with "Bagi cery" beside a coat, on a
+# Russian lesson (Привет, Русский! Ep084, Dec 28 2026).
 _TEXTY = re.compile(
     r"\b(headline|caption|title card|chyron|banner|logo|text overlay|"
-    r"typography|infographic|chart with numbers|watermark)\b", re.I)
+    r"typography|infographic|chart with numbers|watermark|lettering|"
+    r"hand-?writ(?:ten|ing)|inscri(?:bed|ptions?)|labell?ed|equations?|"
+    r"sparklines?|(?:bar|line|pie|stock|price|number|candlestick) (?:chart|graph)s?|"
+    r"checklists?|spreadsheets?|receipts?|name ?(?:plate|tag)s?|flash ?cards?|"
+    r"log-?in (?:card|page|screen)s?|code (?:page|sheet|printout)s?)\b", re.I)
+_LABELED_THING = re.compile(r"\blabell?ed (?=[a-z])(?!(?:with|as|by|in|for|and)\b)")
 
 
 def _clean_brief(raw: str) -> str:
     t = re.sub(r"\s+", " ", str(raw or "")).strip().strip('"“”').strip()
     t = t.rstrip(".;,")
-    return t
+    return _LABELED_THING.sub("", t)   # "three labeled garments": the garments
 
 
 def _brief_ok(t: str) -> bool:
