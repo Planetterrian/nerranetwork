@@ -2355,166 +2355,119 @@ def generate_shorts_thumbnail(
     )
 
 
+#: The Shorts end card (Dec 28 2026), on a 1080x1920 frame. The panel ends
+#: above the caption card (its words are drawn after the end card, at
+#: y 1455-1590) and above the title and channel row a phone lays over the
+#: bottom of every Short. The top of the frame stays clear, so the show pill
+#: and the progress bar keep their light.
+_END_PANEL = (70, 452, 1010, 1330)
+_END_PANEL_NO_STRIP = (70, 560, 1010, 1130)
+_END_COVER_PX = 220
+_END_BUTTON_RED = (204, 0, 0)   # the subscribe pill's own red
+
+
 def generate_shorts_end_card(
-    long_form_thumbnail_path: Path,
+    cover_path: "Path | str | None",
     output_path: Path,
     *,
     show_name: str = "",
     main_text: str = "SUBSCRIBE",
     sub_text: str = "Never miss an episode ↓",
     size: tuple = (1080, 1920),
-    scene_image_path: "Path | None" = None,
     site_image_path: "Path | None" = None,
 ) -> Path:
-    """Render the 1080×1920 PNG end-card overlay for a Shorts MP4.
+    """Render the transparent PNG laid over the last seconds of a Short.
 
-    Prefers a **clean scene image** (``scene_image_path`` — a raw Grok
-    Imagine still without burned-in hook text) when provided; falls
-    back to the long-form thumbnail composite. July 2026: embedding the
-    text-burned thumbnail made the end card look like a slide of a
-    slide. The CTA copy still lives below the image.
+    Dec 28 2026: a panel over the story's last picture, which keeps moving
+    behind it, in place of a full dark slide with a second picture in it. The
+    old card put its strip of covers at y 1507-1767, under the captions that
+    are still being read out and under the phone's own title row, on every
+    Short of every channel.
 
-    ``site_image_path`` (Aug 2026 site showcase; rendered from data since
-    Nov 3 2026) is the PNG ``engine.promo_card.short_site_panel`` writes —
-    a strip of the network's show covers at ``promo_card.SHORT_STRIP_SIZE``
-    (anything else is resized to it, never cropped); when it loads it is
-    pasted as a framed strip between the CTA sub-line and the footer, and
-    the footer URL flips to Nerra cyan so the strip and the address read
-    as one unit. Any failure keeps the legacy card byte-for-byte.
-
-    Falls back to a text-only render when neither image loads.
+    Top to bottom: the show's cover, its name, the subscribe button, the
+    sub-line, the strip of the network's other shows (*site_image_path*,
+    ``engine.promo_card.short_site_panel``) and the address. A cover or a
+    strip that cannot be read is left out and the panel closes up.
     """
-    from PIL import Image, ImageDraw
+    from PIL import Image, ImageDraw, ImageFilter
+
+    from engine.promo_card import NERRA_CYAN, SHORT_STRIP_SIZE, _TEXT, _fit_font, _tile
 
     width, height = size
-    # Solid dark background — matches the existing drawtext end card's
-    # 78%-opaque black panel but goes full opaque (no need to see the
-    # slideshow behind a PNG overlay).
-    bg = Image.new("RGB", (width, height), (11, 15, 26))  # --nn-bg
+    card = Image.new("RGBA", (width, height), (0, 0, 0, 0))
 
-    # Prefer the clean scene (no burned-in hook) over the text composite.
-    preview_path = scene_image_path or long_form_thumbnail_path
-    thumb_section_top = int(height * 0.16)   # y ≈ 307
-    thumb_section_h = int(height * 0.38)     # h ≈ 730
-    try:
-        thumb = Image.open(preview_path).convert("RGB")
-        # Scale-to-fit (preserve aspect, fit inside thumb_section).
-        src_ratio = thumb.width / thumb.height
-        target_w = width
-        target_h = int(round(target_w / src_ratio))
-        if target_h > thumb_section_h:
-            target_h = thumb_section_h
-            target_w = int(round(target_h * src_ratio))
-        thumb = thumb.resize((target_w, target_h), Image.LANCZOS)
-        thumb_x = (width - target_w) // 2
-        thumb_y = thumb_section_top + (thumb_section_h - target_h) // 2
-        bg.paste(thumb, (thumb_x, thumb_y))
-        # Subtle 4-px white frame around the thumbnail so it reads as
-        # a "tap me" target rather than blending into the background.
-        ImageDraw.Draw(bg).rectangle(
-            (thumb_x - 4, thumb_y - 4,
-             thumb_x + target_w + 4, thumb_y + target_h + 4),
-            outline=(255, 255, 255), width=4,
-        )
-    except (FileNotFoundError, OSError, TypeError) as exc:
-        logger.warning(
-            "Shorts end card: preview image unavailable (%s) — "
-            "rendering text-only card. (%s)",
-            preview_path, exc,
-        )
-        # No thumbnail to paste — the rest of the card still renders.
-
-    draw = ImageDraw.Draw(bg)
-
-    # Optional show pill at the very top (mirrors the brand pill on
-    # the Shorts MP4 above the slideshow).
-    if show_name:
-        show_font = _load_font(36)
-        sw_bbox = show_font.getbbox(show_name)
-        show_w = sw_bbox[2] - sw_bbox[0]
-        draw.text(
-            ((width - show_w) // 2, int(height * 0.07)),
-            show_name, font=show_font, fill=(232, 236, 244),
-        )
-
-    # Main CTA headline — same fontsize as the drawtext end card so
-    # the visual jump from PNG → drawtext fallback isn't jarring.
-    main_y = int(height * 0.62)
-    # Shrink-to-fit (Sep 9 2026): an 18-character headline at 88 px ran
-    # off both edges of the 1080 px card; step down until it fits inside
-    # the safe width, floor 48 px. Same pattern as the thumbnail autofit.
-    main_font = _load_font(88)
-    mw_bbox = main_font.getbbox(main_text)
-    main_w = mw_bbox[2] - mw_bbox[0]
-    _size = 88
-    while main_w > width - 80 and _size > 48:
-        _size -= 8
-        main_font = _load_font(_size)
-        mw_bbox = main_font.getbbox(main_text)
-        main_w = mw_bbox[2] - mw_bbox[0]
-    main_x = (width - main_w) // 2
-    # Subtle drop shadow + outline for legibility on the dark BG.
-    draw.text((main_x + 3, main_y + 3), main_text, font=main_font,
-              fill=(0, 0, 0))
-    draw.text((main_x, main_y), main_text, font=main_font,
-              fill=(255, 255, 255))
-
-    # Sub-line in Nerra cyan (#00D4FF) — matches the per-word caption
-    # highlight from PR #415 + the drawtext sub-line from PR #417.
-    sub_y = int(height * 0.74)
-    sub_font = _load_font(56)
-    sw2_bbox = sub_font.getbbox(sub_text)
-    sub_w = sw2_bbox[2] - sw2_bbox[0]
-    sub_x = (width - sub_w) // 2
-    draw.text((sub_x + 2, sub_y + 2), sub_text, font=sub_font,
-              fill=(0, 0, 0))
-    draw.text((sub_x, sub_y), sub_text, font=sub_font,
-              fill=(0, 212, 255))
-
-    # Site strip (Aug 2026 site showcase): the network's wall of show
-    # covers (engine.promo_card.short_site_panel), framed, in the gap
-    # between the sub-line (~0.77) and the footer (0.93). Best-effort — a
-    # missing/unreadable panel keeps the legacy card exactly.
-    site_strip_rendered = False
+    strip = None
     if site_image_path is not None:
         try:
-            from engine.promo_card import SHORT_STRIP_SIZE
-
-            strip_w, strip_h = SHORT_STRIP_SIZE
-            strip = Image.open(Path(site_image_path)).convert("RGB")
-            if strip.size != (strip_w, strip_h):
-                strip = strip.resize((strip_w, strip_h), Image.LANCZOS)
-            strip_x = (width - strip_w) // 2
-            strip_y = int(height * 0.785)
-            bg.paste(strip, (strip_x, strip_y))
-            draw.rectangle(
-                (strip_x - 4, strip_y - 4,
-                 strip_x + strip_w + 4, strip_y + strip_h + 4),
-                outline=(255, 255, 255), width=4,
-            )
-            site_strip_rendered = True
+            strip = Image.open(Path(site_image_path)).convert("RGBA")
+            if strip.size != SHORT_STRIP_SIZE:
+                strip = strip.resize(SHORT_STRIP_SIZE, Image.LANCZOS)
         except Exception as exc:  # noqa: BLE001 — never block the card
-            logger.warning(
-                "Shorts end card: site strip unavailable (%s) — "
-                "rendering legacy card. (%s)", site_image_path, exc,
-            )
+            logger.warning("Shorts end card: cover strip unavailable (%s): %s",
+                           site_image_path, exc)
+    x0, y0, x1, y1 = _END_PANEL if strip is not None else _END_PANEL_NO_STRIP
+    mid = width // 2
 
-    # Footer with the network URL — small + muted so it doesn't
-    # compete with the CTA above. Sits clear of the Shorts URL pill
-    # at y≈1820 by living at y≈1870. With the site strip above it, the
-    # URL is the strip's caption: cyan + a step larger.
-    footer_y = int(height * 0.93)
-    footer_font = _load_font(40 if site_strip_rendered else 32)
-    footer_text = "nerranetwork.com"
-    fw_bbox = footer_font.getbbox(footer_text)
-    footer_w = fw_bbox[2] - fw_bbox[0]
-    draw.text(
-        ((width - footer_w) // 2, footer_y),
-        footer_text, font=footer_font,
-        fill=(0, 212, 255) if site_strip_rendered else (139, 143, 174),
-    )
+    # The picture steps back: nothing at the top, half dark from the panel on.
+    dim = Image.new("L", (1, height))
+    dim.putdata([int(132 * min(1.0, max(0.0, (y - 110) / 300.0))) for y in range(height)])
+    card.paste((5, 8, 16, 255), (0, 0, width, height), dim.resize((width, height)))
 
-    bg.save(output_path, format="PNG", optimize=True)
+    shadow = Image.new("L", (width // 4, height // 4), 0)
+    ImageDraw.Draw(shadow).rounded_rectangle(
+        [v // 4 for v in (x0, y0 + 18, x1, y1 + 18)], radius=12, fill=170)
+    shadow = shadow.filter(ImageFilter.GaussianBlur(9)).resize((width, height))
+    card.alpha_composite(Image.merge("RGBA", (
+        *Image.new("RGB", (width, height), (0, 0, 0)).split(), shadow)))
+
+    panel = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    ImageDraw.Draw(panel).rounded_rectangle(
+        (x0, y0, x1, y1), radius=48, fill=(11, 15, 26, 238),
+        outline=(255, 255, 255, 46), width=3)
+    card.alpha_composite(panel)
+    draw = ImageDraw.Draw(card)
+
+    def _centred(text: str, y: int, font, fill) -> None:
+        box = font.getbbox(text)
+        draw.text((mid - (box[0] + box[2]) / 2.0, y - box[1]), text, font=font, fill=fill)
+
+    # The show's cover sits half out of the panel, like a channel's picture.
+    y = y0 + 44
+    cover = _tile(str(cover_path), _END_COVER_PX, 36) if cover_path else None
+    if cover is not None:
+        top = y0 - _END_COVER_PX // 2
+        rim = 6
+        draw.rounded_rectangle(
+            (mid - _END_COVER_PX // 2 - rim, top - rim,
+             mid + _END_COVER_PX // 2 + rim, top + _END_COVER_PX + rim),
+            radius=36 + rim, fill=(255, 255, 255, 255))
+        card.alpha_composite(cover, (mid - _END_COVER_PX // 2, top))
+        y = top + _END_COVER_PX + 34
+    if show_name:
+        _centred(show_name, y, _fit_font(show_name, 44, 28, x1 - x0 - 120), _TEXT)
+        y += 78
+
+    button_h = 132
+    main_font = _fit_font(main_text, 76, 40, 620)
+    main_w = main_font.getbbox(main_text)[2] - main_font.getbbox(main_text)[0]
+    half = max(300, main_w // 2 + 60)
+    draw.rounded_rectangle((mid - half, y, mid + half, y + button_h),
+                           radius=button_h // 2, fill=_END_BUTTON_RED)
+    box = main_font.getbbox(main_text)
+    _centred(main_text, y + (button_h - (box[3] - box[1])) // 2, main_font, (255, 255, 255))
+    y += button_h + 34
+    _centred(sub_text, y, _fit_font(sub_text, 46, 30, x1 - x0 - 100), NERRA_CYAN)
+
+    footer = _load_font(36)
+    _centred("nerranetwork.com", y1 - 62, footer, NERRA_CYAN if strip is None else _TEXT)
+    if strip is not None:
+        sx, sy = (width - strip.width) // 2, y1 - 84 - strip.height
+        rounded = Image.new("L", strip.size, 0)
+        ImageDraw.Draw(rounded).rounded_rectangle(
+            (0, 0, strip.width - 1, strip.height - 1), radius=18, fill=255)
+        card.paste(strip, (sx, sy), rounded)
+
+    card.save(output_path, format="PNG")
     return output_path
 
 
