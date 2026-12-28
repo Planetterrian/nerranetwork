@@ -28,7 +28,8 @@ name: Retitle YouTube Videos
 # lists their fragment titles and apply changes none of them, because a
 # dub Short's own words are not recorded on its index row and a title
 # written from anything else read worse than the fragment (68 RU
-# proposals, run 37142855470). Fix a single bad dub title in Studio.
+# proposals, run 37142855470). A single bad title on any channel is put
+# right by hand with `titles`: one "<video id>=<title>" a line.
 
 on:
   workflow_dispatch:
@@ -53,6 +54,11 @@ on:
         required: false
         type: string
         default: 'en'
+      titles:
+        description: 'Titles by hand, "<video id>=<title>" a line. Nothing else is changed.'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -89,6 +95,7 @@ jobs:
           LIMIT_INPUT: ${{ inputs.limit }}
           SHOW_INPUT: ${{ inputs.show }}
           CHANNEL_INPUT: ${{ inputs.channel }}
+          TITLES_INPUT: ${{ inputs.titles }}
         run: |
           set -o pipefail
           args="--channel ${CHANNEL_INPUT:-en}"
@@ -106,7 +113,7 @@ jobs:
           # partial run is still auditable.
           set +e
           # shellcheck disable=SC2086
-          python scripts/retitle_youtube_videos.py $args 2>&1 \
+          python scripts/retitle_youtube_videos.py $args --titles "${TITLES_INPUT}" 2>&1 \
             | tee /tmp/retitle.txt
           status=${PIPESTATUS[0]}
           set -e

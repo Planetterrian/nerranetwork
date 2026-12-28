@@ -300,6 +300,24 @@ class TestMotionClipUsage:
         pipe = (REPO_ROOT / "engine" / "pipeline.py").read_text(encoding="utf-8")
         assert 'metrics.record("hook_short_motion_cost_usd"' in pipe
 
+    def test_the_long_videos_opening_clip_is_counted_too(self):
+        """Dec 28 2026: $0.19 an opening since Dec 1, in the log and nowhere
+        else. The names are the module's own."""
+        from types import SimpleNamespace
+        from engine import long_form_motion as lfm
+        from engine.pipeline import record_youtube_outcomes
+
+        made = lfm.LongFormMotion(variant=lfm.VARIANT_MOTION, cost_usd=0.19,
+                                  model="grok-imagine-video-1.5").as_metric()
+        src = (REPO_ROOT / "run_show.py").read_text(encoding="utf-8")
+        assert 'youtube_urls.get("long_form_motion_cost_usd"' in src
+        assert f'youtube_urls.get("long_form_motion") == "{lfm.VARIANT_MOTION}"' in src
+        kept = {}
+        record_youtube_outcomes(
+            SimpleNamespace(record=kept.__setitem__), made, 1.0,
+            config=SimpleNamespace(youtube=SimpleNamespace(enabled=True)))
+        assert {k: v for k, v in kept.items() if k.startswith("long_form_motion")} == made
+
 
 class TestTtsRate:
     def test_grok_tts_constant_is_the_verified_list_price(self):

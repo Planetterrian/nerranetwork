@@ -376,6 +376,75 @@ both had been there all year.
   writers are told that nothing in a picture is there to be read, and a scene
   that still asks for it (labels, handwriting, a price chart, a code page) is
   turned down and asked for again: 26 of 2,216 on past benches.
+- *The next story.* About one hook Short in twenty outlasts its story by a few
+  seconds, and those seconds were told over the first story's last picture:
+  Planetterrian spoke of an ultrasound study over sleeping mice. The picture
+  now changes in the pause between two stories (32 of the 37 in December that
+  have one; 17 before) and shows the story being told.
+- *The day's other stories first.* A hook Short leaves out the one line that
+  lists the day's other stories, and it missed the line when it had no "then"
+  or "after that": Fascinating Frontiers opened its Short by reading out
+  Hubble, Artemis III and rings before its own rocket. The "Coming up" card had
+  a better eye for that line since Dec 27, so both use one test now, and a list
+  without such a word counts when the script goes on to tell two of its stories:
+  362 of December's episodes are cut where 328 were, and none of the 466
+  openings without a list. Five of 868 cuts had also run on into the story
+  itself (Beginners lost the first two lines of its lead that morning); the cut
+  is that one line now.
+- *The show's own name.* The Russian Tesla Shorts opened on the caption "Это
+  Тесла Short-Stime, выпуск 700-8". The line with a dub's show name and number
+  was wrong on 87 of December's 203 tracks and is on about 5 now; addresses
+  ("нерранетворк точка ком", "ФИС.org") and spelled letters ("l'O-N-U") read as
+  written.
+- *A dub's captions in the script's own words.* A dub is its script read aloud
+  by a machine, and Whisper's small model is weak in both languages: about ten
+  Russian and sixteen French words an episode were still not what the voice had
+  said ("net charge par ciel" for "nettes charges partielles", "Universe 2D"
+  for Universe Today, "20 d'un berg" for Vandenberg, «Гавни 182» for
+  hafnium-182). Every short run the two do not share is the script's now, and a
+  figure too: a third of the wrong Russian ones were the year of the news (2008
+  for 2028). The script writes numbers out for the voice, so
+  `engine/spoken_numbers.py` reads them back in both languages, cases,
+  decimals and ordinals included. Read over all 208 dubs of December: about one
+  such word an episode is left.
+- *Two Russian Shorts under another story's title.* The check for names only
+  the machine had heard refused «на Луне» and «в США» on its first day and put
+  the episode's own headline on two Shorts about other stories. It knows a
+  declined name and a country's letters now, and
+  `retitle_youtube_videos.py --titles` corrected both the same morning.
+- *A photograph over another story.* The second French Short of Fascinating
+  Frontiers Ep297 showed a real Artemis I launch over a story about a planet.
+  A photograph stands on a passage that names its subject, or on one that is
+  still telling the Short's own story, by the share of its words the first
+  report has (0.75 for its own story, 0.07 for the next ones, 42 episodes).
+- *"The car".* From its second picture on, a Tesla Short's scenes spoke of "the
+  same sedan", and the painter, who is given one picture's words and nothing
+  else, drew a gold saloon of no make. Each scene names its machine in full,
+  which the prompt says last, where it is heeded, and what a scene says is
+  absent is cut ("no wires visible" paints wires).
+- *Things on a desk.* A picture for every passage showed what the writer of
+  scenes does when a story has no look of its own: of the last two episodes'
+  scenes on each show, 54% of Models & Agents' were things lying on a desk, a
+  table or a windowsill, 47% of MAG 7's, and 39% of MAG 7's were screens (the
+  other shows 0-17%). The writer is now told to show the thing happening, and
+  the two shows' directions give a story about software, a price or a rule one
+  bold physical comparison and stay in that one world until the next story: a
+  smaller model beating a bigger one is a light aircraft leading a heavy one.
+  On the last of seven scene benches: Models & Agents 0%, MAG 7 5% on a table
+  and 5% screens.
+- *Empty streets.* Omni View's direction had asked for places and allowed
+  people, and half of the 72 scenes on the first bench were empty, quiet,
+  closed or shuttered. It asks for the life in a place now, people at work or
+  going about their day at a distance or from behind, and an empty street only
+  when that is the news: 36 of 178.
+- *A factory behind every car.* The one style line that still named things
+  ("real vehicles, factories, roads and charging", Tesla) put a smoking plant
+  and a row of chargers on the horizon of all 41 pictures of Dec 28, a family's
+  street and a mountain road included. A style line is a look now, on every
+  show with a direction, and a guard keeps it one.
+- *A cost nobody counted.* The long video's opening clip, $0.19 each and about
+  $27 a month, was in the job's log and in no cost file since Dec 1. It is in
+  the episode's cost and on the dashboard now.
 
 **Found while watching the first videos post: a merge during the slate cost
 every running job up to 8 minutes.** Jobs clone one commit. `git pull --rebase`
@@ -390,11 +459,33 @@ Top World's stopped on Oct 18, a morning with two merges just before it.
 Dec 28) and every push loop goes through it (guard
 `tests/test_rebase_on_main_2026_12_28.py`).
 
-**What it costs**, once everything is on: about $100-120 a month against the
-$115-130 estimated. Short pictures about $30 ($8 for the hooks, $22 for the
-dubs' other Shorts), the long videos' pictures about $45-50, the clips $18-32,
-the newer model about $8. The photographs, the captions, the dubs' long videos
-and row 7 cost nothing; row 6 saves a little.
+**What it costs, measured on the first day.** Dec 28's pictures, clips and
+scene writing came to $7.64, against $4.20 a day from Dec 1 to 27: about $100 a
+month more, with two of the eight long videos in the control arm and two shows
+still on the morning's old code. With everything on for every episode it is
+about $135 a month, just over the $115-130 estimated:
+
+| | a month |
+| --- | --- |
+| Long videos' pictures | $80 |
+| Shorts' pictures, the dubs' among them | $27 |
+| Clips throughout, on half of three shows' hook Shorts | $14 |
+| The newer model, on half of Fascinating Frontiers | $11 |
+| Scene writing | $3 |
+
+The long videos are the difference: the plan was two pictures a story ($45-50),
+and what was built is a picture for every cut, 21 to 36 a video and 29 on
+average, where the story arm had 19. If the Jan 5 readout holds on the flagships
+and not on the software and news shows (up to 36 pictures, medians under 20
+views), 24 pictures there save about $20 a month. The photographs, the captions,
+the dubs' long videos and row 7 cost nothing; row 6 saves a little. A day's
+total is `image_api` and `motion_api` in the credit files, one file a run and
+one a dub job.
+
+Building them took 33 video rehearsals and 14 scene benches on Dec 28, about
+$26 of xAI credit in no credit file. A push started a bench on any session
+branch that merged main in; it now asks whether the branch itself changes the
+picture step.
 
 **Seen and not fixed here.** The label on a long video names the chapter, so
 where a chapter runs on over other stories the label stays with the first of

@@ -382,6 +382,12 @@ class TestNothingToRead:
         "Small conference table with nameplates on a sunlit rooftop terrace at noon",
         "Close-up of a printed workflow diagram on a bright wooden desk at noon",
         "Wide shot of a code rebuild terminal on a laptop in strong sunlight outdoors",
+        "Close-up of a calendar page on a bright desk with a pen beside a window",
+        "Tidy desk with an open notebook showing crossed-out lines in daylight",
+        "Stack of printed papers on a desk with one sheet marked, crisp window light",
+        "Accounting software interface on a laptop screen inside an empty office",
+        "A teacher spreading answer cards on a table in a sunny classroom, close view",
+        "A runner holding up a score card beside a red track in strong daylight",
     ])
     def test_a_scene_that_would_have_to_be_read_is_refused(self, scene):
         assert not sb._brief_ok(sb._clean_brief(scene))
@@ -392,11 +398,44 @@ class TestNothingToRead:
         assert clean == "A childlike drawing of three garments pinned to a kitchen wall"
         assert sb._brief_ok(clean)
 
+    @pytest.mark.parametrize("raw, clean", [
+        # What the instructions call it is not part of the picture.
+        ("Poster: a red train crossing a stone viaduct above a green valley at noon",
+         "a red train crossing a stone viaduct above a green valley at noon"),
+        ("Opening poster shot - a white rocket on its pad under a clear morning sky.",
+         "a white rocket on its pad under a clear morning sky"),
+        ("Poster hung on a brick wall beside a bicycle in bright sun, wide view",
+         "Poster hung on a brick wall beside a bicycle in bright sun, wide view"),
+        # Words in brackets are drawn as words.
+        ("Three wooden tokens (yes, choice, score) rolling down a hill in bright sun",
+         "Three wooden tokens rolling down a hill in bright sun"),
+    ])
+    def test_notes_to_the_painter_are_not_painted(self, raw, clean):
+        assert sb._clean_brief(raw) == clean
+
+    @pytest.mark.parametrize("raw, clean", [
+        ("A white dove flies across an empty field with no wires visible, bright daylight",
+         "A white dove flies across an empty field, bright daylight"),
+        ("A shuttle changer swapping full for empty without slowing, side angle",
+         "A shuttle changer swapping full for empty, side angle"),
+        ("A living bog at dawn, no ditches present, soft light on the moss.",
+         "A living bog at dawn, soft light on the moss"),
+        ("Gleaming gold wheel-less two-seat Cybercab on a sunny street in Austin",
+         "Gleaming gold two-seat Cybercab on a sunny street in Austin"),
+        # The rest of the scene hangs on it: left as it was written.
+        ("A hiker walks without hurry along a ridge at sunrise, valley below",
+         "A hiker walks without hurry along a ridge at sunrise, valley below"),
+    ])
+    def test_what_is_absent_is_not_painted(self, raw, clean):
+        """Dec 28 2026: a Cybercab "without a steering wheel" came back with one."""
+        assert sb._clean_brief(raw) == clean
+
     @pytest.mark.parametrize("scene", [
         "Engineer holding a printed circuit board under a bench lamp in a workshop",
         "Navigator unrolling a nautical chart on a wooden table in morning light",
         "Two road signs pointing left and right at a sunny crossroads on clean asphalt",
         "Cars waiting at a container terminal gate under a bright morning sky, wide shot",
+        "Metal shuttle magazine mounted on the side of a loom, daylight on polished castings",
     ])
     def test_ordinary_things_stay(self, scene):
         assert sb._brief_ok(sb._clean_brief(scene))

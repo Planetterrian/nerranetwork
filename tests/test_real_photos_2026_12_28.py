@@ -431,6 +431,7 @@ class TestTheShort:
 
     def _on(self, prepared, **kw):
         kw.setdefault("headline", "Far Probe calls home")
+        kw.setdefault("story", " ".join(self.TEXTS))
         return rp.for_short(_config(), _beats(*self.TEXTS), episode_num=5,
                             folder=prepared, **kw)
 
@@ -449,7 +450,7 @@ class TestTheShort:
 
     def test_a_dub_shows_the_same_ones_on_the_same_beats(self, lib, prepared):
         english = rp.ShortPhotos(_config(), episode_num=5, folder=prepared,
-                                 headline="Far Probe calls home")
+                                 headline="Far Probe calls home", story=" ".join(self.TEXTS))
         assert len(english(_beats(*self.TEXTS))) == rp.PER_SHORT
         french = rp.ShortPhotos(_config(), lang="fr", episode_num=5, folder=prepared,
                                 chosen=english.record())
@@ -458,6 +459,20 @@ class TestTheShort:
         # Its viewers do not read English: the credit alone.
         assert all(len(lines) == 1 and lines[0].startswith("Photo : NASA")
                    for _path, lines in shots.values())
+
+    def test_none_stands_on_the_days_next_story(self, lib, prepared):
+        """A night launch of Artemis I was shown over a planet that is losing
+        its air: the French Short had gone on to the Artemis III stack."""
+        texts = ("The team waited all night", "then Far Probe called home",
+                 "A bakery in Lyon sells bread by weight", "and its queue goes round the square")
+        assert list(rp.for_short(_config(), _beats(*texts), episode_num=5, folder=prepared,
+                                 headline="Far Probe calls home",
+                                 story="The team waited all night. Far Probe called home.")) == [1]
+        scenes = ("a control room at night", "a dish antenna at dawn",
+                  "Far Probe above a red planet", "a baker lifting loaves")
+        assert list(rp.for_short(_config(), _beats("un", "deux", "trois", "quatre"), texts=scenes,
+                                 episode_num=5, folder=prepared,
+                                 headline=" ".join(scenes))) == [2]
 
     def test_it_is_the_beats_second_framing(self, lib, prepared, tmp_path):
         pictures = []

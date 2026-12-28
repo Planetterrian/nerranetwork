@@ -10,8 +10,8 @@ newer picture model. This bench runs that step alone, on the committed
 transcript, chapters and digest of past episodes, in about two minutes and for
 about a cent an episode. For each it prints how many scenes the first answer
 held, how many were asked for again, how many are the writer's own in the end,
-and every scene beside the words it is shown over. Read the scenes against
-those words; the counts only say where to look.
+and every scene beside the words it is shown over, then the scenes of its hook
+Short. Read the scenes against those words; the counts only say where to look.
 
     python scripts/scene_bench.py                               # the shows below, 2 each
     python scripts/scene_bench.py --episodes spacex:203,omni_view:278
@@ -79,6 +79,30 @@ class Calls:
         return self._mine.answers
 
 
+def short(config, heard: Path, words: list, digest: str, hook: str) -> List[str]:
+    """The hook Short's scenes, as the video job asks for them: every dub of the
+    Short shows these pictures, and the Russian ones are the network's most
+    watched videos."""
+    from engine import short_storyboard as boards
+    from engine.grok_imagine import extract_story_headlines
+    from engine.scene_briefs import house_style
+    from engine.short_furniture import episode_map_cut
+
+    begin, end = episode_map_cut(heard) or (0.0, 0.0)
+    told = [w if w["start"] < end else
+            {**w, "start": w["start"] - (end - begin), "end": w["end"] - (end - begin)}
+            for w in words if not begin <= w["start"] < end]
+    board = boards.make_board(
+        told, 0.0, float(config.youtube.short_duration_seconds or 35.0), boards.HOOK_PICTURES,
+        end_card_s=boards.end_card_seconds(config), digest_text=digest, hook=hook,
+        headlines=extract_story_headlines(digest, 12), show_name=config.name,
+        show_descriptor=house_style(config.youtube, ""))
+    if board is None:
+        return ["  THE SHORT: not written"]
+    return ["  THE SHORT"] + [f"     0.{i} {scene}\n          <- {beat.text[:150]}"
+                              for i, (scene, beat) in enumerate(zip(board.scenes, board.beats), 1)]
+
+
 def bench(show: str, episode: int, calls: Calls, quiet: bool) -> dict:
     from engine import story_body
     from engine.caption_text import captioned_transcript
@@ -95,13 +119,14 @@ def bench(show: str, episode: int, calls: Calls, quiet: bool) -> dict:
     script = next(folder.glob(f"*{tag}*_reader.txt")).read_text("utf-8")
     with tempfile.TemporaryDirectory() as tmp:   # in the script's words, as the video job reads them
         words = load_transcript_words(captioned_transcript(heard, script, tmp)[0])
-    hook = re.search(r"\*\*HOOK:\*\*\s*(.+)", digest)
+    line = re.search(r"\*\*HOOK:\*\*\s*(.+)", digest)
+    hook = line.group(1).strip() if line else re.split(r"(?<=[.!?])\s", script.strip(), maxsplit=1)[0]
     calls.start()
     out = story_body.plan(
         config, episode_num=episode, chapters=chapters,
         audio_duration_s=chapters["chapters"][-1]["endTime"],
         headlines=extract_story_headlines(digest, 12), digest_text=digest,
-        hook=hook.group(1).strip() if hook else "",
+        hook=hook,
         words=_shift_words(words, float(config.audio.voice_intro_delay or 0)))
     told = [w for w in out.windows if w.shots]
     counts = [w.shots for w in told]
@@ -118,6 +143,7 @@ def bench(show: str, episode: int, calls: Calls, quiet: bool) -> dict:
             for k in range(w.shots):
                 said = (w.passages[k] if k < len(w.passages) else "")[:150]
                 lines.append(f"     {i}.{k + 1} {next(scenes, '')}\n          <- {said}")
+        lines += short(config, heard, words, digest, hook)
     print("\n".join(lines), flush=True)
     return {"pictures": len(out.briefs), "first": len(firsts),
             "again": len(calls.answers) > 1, "written": out.model_written}

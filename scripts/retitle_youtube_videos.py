@@ -45,6 +45,10 @@ Usage::
     python scripts/retitle_youtube_videos.py                    # report
     python scripts/retitle_youtube_videos.py --show tesla       # one show
     python scripts/retitle_youtube_videos.py --apply --limit 25 # write
+    python scripts/retitle_youtube_videos.py --channel ru --titles "<video id>=<title>"
+
+``--titles`` (one pair a line) names the videos and their titles by hand, on
+any channel: the way to put right a title the pipeline got wrong today.
 """
 
 from __future__ import annotations
@@ -283,6 +287,31 @@ def plan(show: Optional[str], include_all: bool,
     return proposals
 
 
+def by_hand(text: str, channel: str, show: Optional[str] = None) -> List[Dict]:
+    """The videos of ``<video id>=<title>`` lines, each on *channel*'s own index.
+
+    A title over YouTube's limit is refused, never cut: it was written by hand.
+    """
+    from engine.titles import YOUTUBE_TITLE_MAX
+
+    records = {r.get("video_id"): r for r in _iter_records(show, channel)}
+    out: List[Dict] = []
+    for line in filter(None, (ln.strip() for ln in (text or "").splitlines())):
+        video_id, _sep, title = (part.strip() for part in line.partition("="))
+        rec = records.get(video_id)
+        if rec is None or not title:
+            out.append({"video_id": video_id, "title": "", "new_title": None,
+                        "reason": ("no title given" if rec is not None else
+                                   f"not on the {channel} channel's index")})
+            continue
+        if rec.get("kind") == "short" and not title.endswith(_SHORTS_SUFFIX):
+            title += _SHORTS_SUFFIX
+        reason = (f"{len(title)} characters, YouTube takes {YOUTUBE_TITLE_MAX}"
+                  if len(title) > YOUTUBE_TITLE_MAX else "")
+        out.append({**rec, "new_title": None if reason else title, "reason": reason})
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--show", help="restrict to one show slug")
@@ -294,13 +323,17 @@ def main(argv=None) -> int:
                     help=f"include videos published on/after {TITLE_FIX_DATE}")
     ap.add_argument("--channel", default="en",
                     help="which channel's credentials to use (en/ru/fr)")
+    ap.add_argument("--titles", default="",
+                    help="titles by hand, '<video id>=<title>' a line; "
+                         "nothing else is changed")
     args = ap.parse_args(argv)
 
-    proposals = plan(args.show, args.all, args.channel)
+    proposals = (by_hand(args.titles, args.channel, args.show) if args.titles.strip()
+                 else plan(args.show, args.all, args.channel))
     fixable = [p for p in proposals if p.get("new_title")]
     skipped = [p for p in proposals if not p.get("new_title")]
 
-    print(f"{len(proposals)} fragment title(s) found — "
+    print(f"{len(proposals)} {'title(s) by hand' if args.titles.strip() else 'fragment title(s) found'} — "
           f"{len(fixable)} fixable, {len(skipped)} need a human.\n")
     for p in fixable[: (args.limit or len(fixable))]:
         print(f"  {p.get('published','?')} {p.get('video_id','?')} "

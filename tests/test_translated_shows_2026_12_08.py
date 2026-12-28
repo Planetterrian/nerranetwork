@@ -508,7 +508,7 @@ class TestFrenchCaptionNumbers:
         assert correct_words(heard, script, lang)[0] == heard
 
     def test_value_parser(self):
-        from engine.caption_text import french_number_value
+        from engine.spoken_numbers import french_number_value
         assert french_number_value(["quatre-vingts"]) == 80
         assert french_number_value(["deux-mille-vingt-sept"]) == 2027
         assert french_number_value(["deux", "cents"]) == 200
