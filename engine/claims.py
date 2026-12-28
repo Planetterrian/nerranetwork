@@ -672,8 +672,9 @@ def build_local_texts(articles: List[dict]) -> Dict[str, str]:
             # differently-headed request: France24 refused it on 12 claims
             # in the week to Oct 17, and when the run's fetch had read the
             # page, that copy now vouches before any second request.
+            # ``lead_text`` is the longer copy of a lead story's page.
             if art.get("full_text_source") == "page":
-                keys = keys + ("full_text",)
+                keys = keys + ("lead_text" if art.get("lead_text") else "full_text",)
         text = " ".join(
             str(art.get(k) or "").strip() for k in keys if art.get(k)
         ).strip()

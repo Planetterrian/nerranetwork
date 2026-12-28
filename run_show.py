@@ -8463,17 +8463,23 @@ def _write_lead_item(x_thread, config, metrics, *, articles, story, tokens, note
             metrics.record("lead_writer_reason", "no time left")
             return x_thread
 
-        def _call(prompt):
-            text, meta = _call_with_deadline(lambda: lw.ask(prompt), lw.LEAD_DEADLINE_S)
-            record_llm_usage_from_meta(tracker, "lead_writer", meta)
-            return text
+        deadline = time.monotonic() + lw.LEAD_DEADLINE_S
+
+        def _asker(ask, stage):
+            def _call(prompt):
+                text, meta = _call_with_deadline(
+                    lambda: ask(prompt), max(1.0, deadline - time.monotonic()))
+                record_llm_usage_from_meta(tracker, stage, meta)
+                return text
+            return _call
 
         told = (measure_lead_item(x_thread, story, tokens)
                 if story is not None and tokens is not None else {})
         result = lw.rewrite_lead(
             x_thread, show_name=config.name, episode_date=episode_date,
             articles=articles, story=story if told.get("lead_item_is_lead") else None,
-            tokens=tokens, call=_call, fetch_more=lw.read_more,
+            tokens=tokens, research=_asker(lw.ask_researcher, "lead_research"),
+            write=_asker(lw.ask_writer, "lead_writer"), fetch_more=lw.read_more,
             notes={id(articles[i]): note for i, note in (notes or {}).items()
                    if 0 <= i < len(articles)})
     except Exception as exc:  # noqa: BLE001 — the item the digest wrote still ships

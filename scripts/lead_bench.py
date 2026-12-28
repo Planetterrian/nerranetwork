@@ -2,17 +2,18 @@
 """Try the lead writer on past lead days before a change to it ships.
 
 ``engine/lead_writer.py`` writes a flagship's lead story from every article
-the run holds on it. This bench runs that step on sixteen days whose lead was
-carried by four or more outlets (SpaceX Daily and Tesla Shorts Time, Nov 28 -
-Dec 27 2026, ``tests/fixtures/lead_bench_2026_12.json``) and prints, for each
-day: the item the show published, the pages read, and per model the new item
-sentence by sentence with the words each stands on and the longest run it
-copies, what the checks removed and why, and the facts found but not told.
-Read the sentences against those words and against the published item; the
-counts only say where to look.
+the run holds on it: a researcher's facts first, then the story from the
+facts. This bench runs that step on sixteen days whose lead was carried by
+four or more outlets (SpaceX Daily and Tesla Shorts Time, Nov 28 - Dec 27
+2026, ``tests/fixtures/lead_bench_2026_12.json``) and prints, for each day:
+the item the show published, the pages read, the facts found, and per writer
+the new item sentence by sentence with the facts each stands on and the
+longest run of a source's own phrasing in it, what the checks removed and
+why, and the facts not told. Read the sentences against those facts and
+against the published item; the counts only say where to look.
 
-    python scripts/lead_bench.py                                   # shipped model
-    python scripts/lead_bench.py --days spacex:2026-12-24 --models grok-4.3,grok-4.6
+    python scripts/lead_bench.py                              # the shipped writer
+    python scripts/lead_bench.py --days spacex:2026-12-24 --writers grok-4.3,grok-4.6:low
 
 Prints to the log only and writes nothing. Needs GROK_API_KEY and open
 network (Actions "Lead writer bench"). A page a publisher has taken down or
@@ -22,6 +23,7 @@ the day itself did.
 from __future__ import annotations
 
 import argparse
+import copy
 import datetime as dt
 import json
 import logging
@@ -30,13 +32,12 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Dict, List
+from typing import Callable, Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from engine import lead_writer as lw  # noqa: E402
-from engine.article_text import enrich_lead_story  # noqa: E402
 from engine.lead_story import LeadStory, StoryTokens  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "lead_bench_2026_12.json"
@@ -63,12 +64,18 @@ def story_of(day: dict) -> LeadStory:
                      member_articles=arts)
 
 
-def caller(model: str, effort: str, spent: Dict[str, float]):
+def writer_of(spec: str) -> Tuple[str, Optional[str]]:
+    """``grok-4.6:low`` is the model and its reasoning effort."""
+    model, _, effort = spec.partition(":")
+    return model, effort or None
+
+
+def caller(ask: Callable, model: str, effort: Optional[str], spent: Dict[str, float]):
     from engine.tracking import _estimate_grok_cost
 
     def _call(prompt: str) -> str:
         t0 = time.time()
-        text, meta = lw.ask(prompt, model=model, effort=effort or None)
+        text, meta = ask(prompt, model=model, effort=effort)
         usage = meta.get("usage") or {}
         spent.update(
             seconds=time.time() - t0, prompt=int(usage.get("prompt_tokens") or 0),
@@ -79,74 +86,85 @@ def caller(model: str, effort: str, spent: Dict[str, float]):
     return _call
 
 
-def report(day: dict, models: List[str], effort: str, outlets: int) -> str:
+def _spent(spent: Dict[str, float]) -> str:
+    return (f"{spent.get('seconds', 0):.0f} s, {spent.get('prompt', 0):.0f} in, "
+            f"{spent.get('completion', 0):.0f} out, ${spent.get('cost', 0):.4f}")
+
+
+def report(day: dict, writers: List[str]) -> str:
     out: List[str] = []
     show, date = day["show"], day["date"]
+    day = copy.deepcopy(day)
     digest = (ROOT / day["digest"]).read_text(encoding="utf-8")
     item = lw.find_lead_item(digest)
-    enrich_lead_story(story_of(day).member_articles_by_outlet(), outlets=outlets,
-                      max_chars=lw.SOURCE_CHARS)
+    lw.read_more(day["articles"])
     tokens = StoryTokens(window_headlines(show, date))
     out.append(f"\n=== {show} {date} | {day['outlets']} outlets in the listing | "
                f"{len(day['articles'])} articles on the story")
     out.append(f"--- published: {item.headline}")
     out.append(f"    ({len(item.body.split())} words, {lw._facts_in(item.body)} facts, "
                f"{len(item.urls)} links) {item.body}")
-    for model in models:
+    looked: Dict[str, float] = {}
+    answers: List[str] = []
+
+    def _research(prompt: str) -> str:
+        # Every writer tells the same facts.
+        if not answers:
+            answers.append(caller(lw.ask_researcher, lw.RESEARCH_MODEL, None, looked)(prompt))
+        return answers[0]
+
+    for writer in writers:
+        model, effort = writer_of(writer)
         spent: Dict[str, float] = {}
         try:
             res = lw.rewrite_lead(
                 digest, show_name=day["show_name"], episode_date=dt.date.fromisoformat(date),
                 articles=day["articles"], story=story_of(day), tokens=tokens,
-                call=caller(model, effort, spent))
+                research=_research, write=caller(lw.ask_writer, model, effort, spent))
         except Exception as exc:  # noqa: BLE001 - a bench reports, never raises
-            out.append(f"--- {model}: FAILED {type(exc).__name__}: {str(exc)[:300]}")
+            out.append(f"--- {writer}: FAILED {type(exc).__name__}: {str(exc)[:300]}")
             continue
-        if model == models[0]:
+        if writer == writers[0]:
             for s in res.sources:
                 out.append(f"    [{s.number}] {s.outlet} | {s.published} | {len(s.text)} characters"
                            f"{' | post' if s.post else ''} | {s.title[:90]}")
+            out.append(f"--- facts by {lw.RESEARCH_MODEL}: {_spent(looked)}")
+            for f in (res.draft.facts if res.draft else []):
+                out.append(f"    [{f.n}] {f.kind} {f.weight} | {f.source.outlet} | {f.note}")
+                if f.note != f.quote:
+                    out.append(f"         “{f.quote}”")
+            for quote in (res.draft.unfounded if res.draft else []):
+                out.append(f"    quote in no source: {quote}")
         m = res.metrics
         verdict = "WRITTEN" if res.rewritten else f"KEPT THE OLD ITEM ({res.reason})"
         out.append(
-            f"--- {model}: {verdict} | {spent.get('seconds', 0):.0f} s, "
-            f"{spent.get('prompt', 0):.0f} in, {spent.get('completion', 0):.0f} out, "
-            f"${spent.get('cost', 0):.4f} | {m.get('lead_writer_sentences', 0)} sentences, "
+            f"--- {writer}: {verdict} | {_spent(spent)} | {m.get('lead_writer_sentences', 0)} sentences, "
             f"{m.get('lead_writer_words_after', 0)} words, facts {m.get('lead_writer_facts_before', 0)}"
             f" -> {m.get('lead_writer_facts_after', 0)}, {m.get('lead_writer_outlets', 0)} outlets, "
             f"told {m.get('lead_writer_facts_told', 0)} of {m.get('lead_writer_facts_found', 0)} found")
         if res.draft is None:
             continue
-        runs = [lw.copied_run(s.text, res.sources) for s in res.draft.sentences]
-        out.append(f"    longest run copied: {max(runs, default=0)} words; "
-                   f"{sum(r > 8 for r in runs)} of {len(runs)} sentences over 8")
-        for i, (s, run) in enumerate(zip(res.draft.sentences, runs), 1):
-            out.append(f"    {i}. {s.text}")
-            for f in s.facts:
-                out.append(f"         {f.kind} | {f.source.outlet} | {f.quote}")
-            if run > 8:
-                out.append(f"         copies {run} words in a row")
+        for i, s in enumerate(res.draft.sentences, 1):
+            run = lw.copied_run(s.text, res.sources)
+            facts = ", ".join(str(f.n) if f.n else f"“{f.quote}”" for f in s.facts)
+            out.append(f"    {i}. {s.text} [{facts}]" + (f" copies {run}" if run > 6 else ""))
         for text, reason in res.draft.dropped:
             out.append(f"    removed ({reason}): {text}")
-        for quote in res.draft.unfounded:
-            out.append(f"    quote in no source: {quote}")
-        for f in res.draft.untold:
-            out.append(f"    not told ({f.kind}, {f.source.outlet}): {f.quote}")
+        out.append("    not told: " + (", ".join(str(f.n) for f in res.draft.untold) or "nothing"))
     return "\n".join(out)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--models", default=os.getenv("LEAD_BENCH_MODELS") or lw.LEAD_MODEL)
+    shipped = lw.WRITER_MODEL + (f":{lw.WRITER_EFFORT}" if lw.WRITER_EFFORT else "")
+    ap.add_argument("--writers", default=os.getenv("LEAD_BENCH_WRITERS") or shipped,
+                    help="writers side by side, each model or model:effort (low, medium, high)")
     ap.add_argument("--days", default=os.getenv("LEAD_BENCH_DAYS") or "",
                     help="show:date, comma separated (default: every day)")
-    ap.add_argument("--effort", default=os.getenv("LEAD_BENCH_EFFORT") or "",
-                    help="reasoning effort (low, medium, high); empty leaves the model's own")
-    ap.add_argument("--outlets", type=int, default=6, help="pages to read per day")
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, stream=sys.stdout)
-    models = [m.strip() for m in args.models.split(",") if m.strip()]
+    writers = [m.strip() for m in args.writers.split(",") if m.strip()]
     wanted = {d.strip() for d in args.days.split(",") if d.strip()}
     days = [d for d in json.loads(FIXTURE.read_text(encoding="utf-8"))["days"]
             if not wanted or f"{d['show']}:{d['date']}" in wanted]
@@ -154,7 +172,7 @@ def main() -> int:
         print(f"No bench day matches {sorted(wanted)}")
         return 1
     with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
-        for text in pool.map(lambda d: report(d, models, args.effort, args.outlets), days):
+        for text in pool.map(lambda d: report(d, writers), days):
             print(text, flush=True)
     return 0
 

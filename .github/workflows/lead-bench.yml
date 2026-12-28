@@ -11,18 +11,15 @@ on:
         description: 'show:date, comma separated (empty = every day)'
         required: false
         default: ''
-      models:
-        description: 'Models to run side by side'
-        required: false
-        default: 'grok-4.3'
-      effort:
-        description: 'Reasoning effort (low, medium, high; empty = the model default)'
+      writers:
+        description: 'Writers side by side, model or model:effort (empty = the shipped one)'
         required: false
         default: ''
   push:
     branches: ['claude/**']
     paths:
       - engine/lead_writer.py
+      - shows/prompts/_shared/lead_research.txt
       - shows/prompts/_shared/lead_writer.txt
       - scripts/lead_bench.py
       - tests/fixtures/lead_bench_2026_12.json
@@ -51,6 +48,5 @@ jobs:
         env:
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
           LEAD_BENCH_DAYS: ${{ inputs.days }}
-          LEAD_BENCH_MODELS: ${{ inputs.models || 'grok-4.3' }}
-          LEAD_BENCH_EFFORT: ${{ inputs.effort }}
+          LEAD_BENCH_WRITERS: ${{ inputs.writers || 'grok-4.3,grok-4.6:low' }}
         run: python scripts/lead_bench.py

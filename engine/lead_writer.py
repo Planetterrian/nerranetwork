@@ -8,18 +8,22 @@ tells it to use them all; the rehearsals after it still wrote the lead from
 one to three outlets, told one fact twice and gave the background as "earlier
 coverage". The articles were read and the listener did not hear them.
 
-This step writes ONE item. It hands one small call the lead's sources and
-nothing else, asks first for every distinct fact with the words that state it,
-then for the story told from those facts, and checks the answer in code
-before a word of it replaces the item:
+This step writes ONE item, the way a newsroom does it: a researcher reads and a
+writer writes. The first call reads the lead's sources and nothing else and
+returns every distinct fact with the words that state it, a note in its own
+words and a weight. The second call sees only the notes and tells the story.
+(Given the articles and asked for both at once, the model handed back the
+articles' own sentences: on the second bench, 95 of 156 copied more than eight words in a row.)
+Code checks both answers before a word replaces the item:
 
-* a fact counts only when its quoted words are in the source it names;
-* a sentence ships only when a source supports it, every figure, name, date
-  and quotation in it is in the sources, and it tells something the sentences
-  before it did not;
+* a fact counts only when its quoted words are in the source it names, and a
+  note only when its figures, names, days and quotations are;
+* a sentence ships only when it rests on such a fact, every figure, name, date
+  and quotation in it is in the sources and stands beside what it belongs to,
+  and it tells something the sentences before it did not;
 * the new item ships only when it carries at least as many facts as the old
-  one and still tells what the hook promises. Anything else keeps the item
-  the digest call wrote, with the reason logged.
+  one and still tells its headline and what the hook promises. Anything else
+  keeps the item the digest call wrote, with the reason logged.
 
 Every shipped sentence leaves a claims-ledger entry with its source and its
 supporting words, so the provenance gate reads the new lead like the rest of
@@ -36,6 +40,7 @@ import logging
 import re
 from collections import Counter
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
@@ -46,28 +51,35 @@ from engine.story_breadth import outlet_key
 logger = logging.getLogger(__name__)
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-PROMPT_PATH = _REPO_ROOT / "shows" / "prompts" / "_shared" / "lead_writer.txt"
+_PROMPTS = _REPO_ROOT / "shows" / "prompts" / "_shared"
+RESEARCH_PROMPT_PATH = _PROMPTS / "lead_research.txt"
+PROMPT_PATH = _PROMPTS / "lead_writer.txt"
 
-#: The call: the network's digest model, never the show's script arm. The
-#: bench (``scripts/lead_bench.py``) reads another model beside it.
-LEAD_MODEL = "grok-4.3"
-LEAD_TEMPERATURE = 0.3
-LEAD_MAX_TOKENS = 6000
-#: The call takes 10 to 17 seconds (bench, sixteen days); three of the first
-#: sixteen died on a dropped connection, so it is made up to three times.
+#: The two calls. The bench (``scripts/lead_bench.py``) reads other writers
+#: beside the shipped one.
+RESEARCH_MODEL = "grok-4.3"
+WRITER_MODEL = "grok-4.3"
+WRITER_EFFORT: Optional[str] = None
+RESEARCH_TEMPERATURE = 0.2
+WRITER_TEMPERATURE = 0.5
+LEAD_MAX_TOKENS = 8000
+#: Three of the first sixteen bench calls died on a dropped connection, so
+#: each call is made up to three times.
 LEAD_TIMEOUT_S = 90.0
 LEAD_ATTEMPTS = 3
-#: Seconds the attempts and their rate-limit waits may take together. The
-#: item the digest call wrote is on hand, so the episode never waits longer.
+#: Seconds both calls, their attempts and their rate-limit waits may take
+#: together. The item the digest call wrote is on hand, so the episode never
+#: waits longer.
 LEAD_DEADLINE_S = 240.0
 
 #: Outlets whose pages are read for the call (the digest call reads up to
 #: ``lead_story_outlets`` of them first).
 LEAD_PAGES = 6
-#: Sources handed to the call, and the characters of each.
+#: Sources handed to the researcher, and the characters of each: the end of a
+#: long article is where its background and its other voices are.
 MAX_SOURCES = 8
 MAX_POSTS = 3
-SOURCE_CHARS = 4000
+SOURCE_CHARS = 8000
 #: A source with less text than this beyond its own headline has no story
 #: the others do not (a Google News teaser is the headline again).
 MIN_SOURCE_CHARS = 120
@@ -82,7 +94,7 @@ MAX_WORDS = 230
 #: URLs on the item's Source line.
 MAX_SOURCE_URLS = 5
 
-KINDS = ("event", "detail", "cause", "background", "reaction", "unknown", "next")
+KINDS = ("event", "detail", "cause", "effect", "background", "reaction", "unknown", "next")
 
 
 # ---------------------------------------------------------------------------
@@ -168,7 +180,7 @@ def _is_post(article: dict) -> bool:
 
 def _article_text(article: dict) -> str:
     """The most text this run holds for the article."""
-    for key in ("full_text", "content_text", "description", "summary"):
+    for key in ("lead_text", "full_text", "content_text", "description", "summary"):
         text = str(article.get(key) or "").strip()
         if text:
             return text
@@ -182,6 +194,20 @@ def _article_date(article: dict) -> Optional[_dt.date]:
         except ValueError:
             continue
     return None
+
+
+#: Where one sentence ends and the next begins; "Dr. Ruiz", "U.S. Space Force"
+#: and "a.m. on Friday" are inside one.
+_END_RE = re.compile(
+    "".join(rf"(?<!\b{a}\.)" for a in (
+        "Dr", "Mr", "Ms", "Mrs", "Sen", "Sens", "Rep", "Reps", "Gov", "Gen", "Lt", "Col", "Capt",
+        "Sgt", "Maj", "Adm", "Prof", "St", "Jr", "Sr", "No", "vs", "Inc", "Corp", "Co", "Ltd",
+        "[A-Z]", "[ap]\\.m"))
+    + r"(?:(?<=[.!?])|(?<=[.!?][”\"]))\s+|\n+")
+
+
+def _lines(text: str) -> List[str]:
+    return [" ".join(x.split()) for x in _END_RE.split(text or "") if x.strip()]
 
 
 _WORD_RE = re.compile(r"[^\W_][\w'’-]*", re.UNICODE)
@@ -284,28 +310,37 @@ def lead_sources(candidates: Sequence[dict]) -> List[LeadSource]:
     return out
 
 
+def _read_whole(article: dict) -> bool:
+    """True when the run already holds the article's own text to its end (or
+    to the length the researcher reads)."""
+    if article.get("lead_text"):
+        return True
+    text = str(article.get("full_text") or "")
+    return bool(text) and not text.endswith("[…]")
+
+
 def read_more(candidates: Sequence[dict], *, pages: int = LEAD_PAGES,
-              max_chars: int = SOURCE_CHARS,
               fetch: Optional[Callable[[str], Tuple[int, str]]] = None) -> int:
-    """Open the pages of outlets not read yet until *pages* outlets carry
-    text, in place. Returns how many were added. The digest call read up to
-    ``lead_story_outlets`` of them; this call has room for more."""
+    """Open the pages of outlets not read yet, or read only in part, until
+    *pages* outlets carry text, in place. Returns how many were added. The
+    digest call read up to ``lead_story_outlets`` of them; the researcher has
+    room for more."""
     from engine.article_text import enrich_lead_story
-    have = {outlet_key(a) for a in candidates if a.get("full_text")} - {""}
+    have = {outlet_key(a) for a in candidates if _read_whole(a)} - {""}
     rest: List[dict] = []
     seen = set(have)
     for art in candidates:
         key = outlet_key(art)
-        if key and key not in seen and not art.get("full_text"):
+        if key and key not in seen and not _read_whole(art):
             seen.add(key)
             rest.append(art)
     if len(have) >= pages or not rest:
         return 0
-    return enrich_lead_story(rest, outlets=pages - len(have), max_chars=max_chars, fetch=fetch)
+    return enrich_lead_story(rest, outlets=pages - len(have), fetch=fetch)
 
 
 # ---------------------------------------------------------------------------
-# The prompt
+# The prompts
 # ---------------------------------------------------------------------------
 
 _TOLD_RE = re.compile(r"“([^“”]{20,400})”")
@@ -378,14 +413,25 @@ def _date_label(day: Optional[_dt.date]) -> str:
     return f"{day:%A}, {day:%B} {day.day}, {day.year}" if day else "date not given"
 
 
-def build_prompt(*, show_name: str, episode_date: _dt.date, headline: str, hook: str,
-                 sources: Sequence[LeadSource], before: Sequence[str] = (),
-                 elsewhere: Sequence[str] = ()) -> str:
+def research_prompt(*, show_name: str, episode_date: _dt.date, headline: str,
+                    sources: Sequence[LeadSource]) -> str:
     blocks = []
     for s in sources:
         kind = "post on X by" if s.post else "published by"
         blocks.append(f"[{s.number}] {s.title}\n({kind} {s.outlet}, "
                       f"{_date_label(s.published)})\n{s.text}")
+    return RESEARCH_PROMPT_PATH.read_text(encoding="utf-8").format_map({
+        "show_name": show_name,
+        "episode_date": _date_label(episode_date),
+        "headline": headline,
+        "sources": "\n\n".join(blocks),
+        "max_facts": MAX_FACTS,
+    })
+
+
+def writer_prompt(*, show_name: str, episode_date: _dt.date, headline: str, hook: str,
+                  facts: Sequence["LeadFact"], before: Sequence[str] = (),
+                  elsewhere: Sequence[str] = ()) -> str:
     before_block = ""
     if before:
         before_block = (
@@ -402,16 +448,18 @@ def build_prompt(*, show_name: str, episode_date: _dt.date, headline: str, hook:
         "episode_date": _date_label(episode_date),
         "headline": headline,
         "hook": hook or "(none)",
-        "sources": "\n\n".join(blocks),
+        "notes": "\n".join(f"[{f.n}] {f.kind}; {f.weight}; {f.source.outlet}: {f.note}"
+                           for f in facts),
         "told_before": before_block,
         "told_elsewhere": elsewhere_block,
-        "max_facts": MAX_FACTS,
         "min_sentences": MIN_SENTENCES,
         "max_sentences": MAX_SENTENCES,
+        "max_words": MAX_WORDS,
     })
 
 
-def ask(prompt: str, *, model: str = LEAD_MODEL, effort: Optional[str] = None) -> Tuple[str, dict]:
+def _ask(prompt: str, *, model: str, temperature: float,
+         effort: Optional[str] = None) -> Tuple[str, dict]:
     """``(answer, meta)`` from the model. The run and the bench both ask here."""
     from openai import APIConnectionError, InternalServerError
     from tenacity import Retrying, retry_if_exception_type, stop_after_attempt, wait_fixed
@@ -422,33 +470,40 @@ def ask(prompt: str, *, model: str = LEAD_MODEL, effort: Optional[str] = None) -
             retry=retry_if_exception_type((APIConnectionError, InternalServerError))):
         with attempt:
             return _call_grok(
-                prompt, model=model, temperature=LEAD_TEMPERATURE, max_tokens=LEAD_MAX_TOKENS,
+                prompt, model=model, temperature=temperature, max_tokens=LEAD_MAX_TOKENS,
                 timeout=LEAD_TIMEOUT_S, reasoning_effort=effort, stream=True)
     raise RuntimeError("unreachable")  # pragma: no cover - Retrying re-raises
 
 
+def ask_researcher(prompt: str, *, model: str = RESEARCH_MODEL,
+                   effort: Optional[str] = None) -> Tuple[str, dict]:
+    return _ask(prompt, model=model, temperature=RESEARCH_TEMPERATURE, effort=effort)
+
+
+def ask_writer(prompt: str, *, model: str = WRITER_MODEL,
+               effort: Optional[str] = WRITER_EFFORT) -> Tuple[str, dict]:
+    return _ask(prompt, model=model, temperature=WRITER_TEMPERATURE, effort=effort)
+
+
 # ---------------------------------------------------------------------------
-# The answer
+# The answers
 # ---------------------------------------------------------------------------
 
-def parse_answer(text: str) -> Tuple[List[dict], List[dict]]:
-    """``(facts, story)`` from the model's JSON; ``([], [])`` when unreadable."""
+def parse_answer(text: str, key: str) -> List[dict]:
+    """The entries under *key* in the model's JSON; ``[]`` when unreadable."""
     raw = (text or "").strip()
     start, stop = raw.find("{"), raw.rfind("}")
     if start < 0 or stop <= start:
-        return [], []
+        return []
     raw = raw[start:stop + 1]
     for candidate in (raw, re.sub(r",(\s*[}\]])", r"\1", raw)):
         try:
             data = json.loads(candidate, strict=False)
         except ValueError:
             continue
-        if not isinstance(data, dict):
-            return [], []
-        facts = [f for f in data.get("facts") or [] if isinstance(f, dict)]
-        story = [s for s in data.get("story") or [] if isinstance(s, dict)]
-        return facts, story
-    return [], []
+        entries = data.get(key) if isinstance(data, dict) else None
+        return [e for e in entries or [] if isinstance(e, dict)]
+    return []
 
 
 # --- figures ----------------------------------------------------------------
@@ -692,6 +747,10 @@ _TRAILING_RE = re.compile(
     r"^(?:" + _SAYS + r"|" + _NAME + r"(?:,[^.!?]{1,140}?,)?\s+" + _SAYS + r")\b")
 #: How far above a quotation its speaker may be named ("he said").
 SPEAKER_WINDOW = 700
+#: A quotation this long has a named speaker, and a run of a speaker's words
+#: this long stands between marks.
+MIN_SPOKEN_WORDS = 4
+MIN_UNMARKED_WORDS = 6
 
 
 def _flat(text: str) -> str:
@@ -715,10 +774,75 @@ def _speakers(text: str) -> Set[str]:
     return out
 
 
-def bad_quotation(sentence: str, sources: Sequence[LeadSource]) -> str:
-    """"" when every quotation is in a source and the source gives it to the
-    speaker the sentence names; otherwise ``"misquoted"`` or ``"speaker"``."""
-    claimed = _speakers(_QUOTE_RE.sub(" ", sentence or ""))
+def mark_quotations(text: str, sources: Sequence[LeadSource]) -> str:
+    """The marks put back around a speaker's words that lost them: a run of
+    six words or more that a source prints as speech."""
+    if quotations(text):
+        return text
+    tokens = list(_WORD_RE.finditer(text or ""))
+    mine = [t.group(0).lower().replace("’", "'") for t in tokens]
+    best = (0, 0)
+    for s in sources:
+        for said in _QUOTE_RE.findall(f"{s.title}. {s.text}"):
+            theirs = [w.replace("’", "'") for w in _words(said)]
+            if len(theirs) < MIN_UNMARKED_WORDS:
+                continue
+            m = SequenceMatcher(None, mine, theirs, autojunk=False).find_longest_match(
+                0, len(mine), 0, len(theirs))
+            if m.size > best[0]:
+                best = (m.size, m.a)
+    size, at = best
+    if size < MIN_UNMARKED_WORDS:
+        return text
+    start, stop = tokens[at].start(), tokens[at + size - 1].end()
+    if text[stop:stop + 1] in (",", ".", "!", "?"):
+        stop += 1
+    return f"{text[:start]}“{text[start:stop]}”{text[stop:]}"
+
+
+#: "he wrote", "she told reporters": the name is in the sentence above.
+_PRONOUN_SAYS_RE = re.compile(r"\b(?:he|she|they)\s+(?:also\s+|then\s+|later\s+)?" + _SAYS + r"\b",
+                              re.IGNORECASE)
+
+
+def _named_in(text: str) -> Set[str]:
+    """The words of the names in *text*, lower case."""
+    return {w.lower() for run in _NAME_RUN_RE.findall(text or "") for w in _name_words(run)
+            if len(w) >= 3} - _CALENDAR - _COMMON_CAPS - _OPENERS
+
+
+def _attribution(host: str, words: str) -> Tuple[str, str]:
+    """``(around, above)`` for speech in a source: the text of the sentence
+    that carries the quotation, on both sides of its marks, and what stands
+    above it. *words* is the quotation's opening, flattened."""
+    for m in _QUOTE_RE.finditer(host):
+        if words not in _flat(m.group(0)):
+            continue
+        left, right = host[:m.start()], host[m.end():]
+        opening = _END_RE.split(left)[-1]
+        ended = m.group(1).rstrip()[-1:] in ".!?"
+        closing = _END_RE.split(right.lstrip(), maxsplit=1)[0]
+        if ended and not _TRAILING_RE.match(right.lstrip()):
+            closing = ""
+        return f"{opening} {closing}", left[:len(left) - len(opening)][-SPEAKER_WINDOW:]
+    lines = _lines(host)
+    at = next((i for i, line in enumerate(lines) if words in _flat(line)), None)
+    if at is None:
+        return "", ""
+    after = lines[at + 1] if at + 1 < len(lines) else ""
+    here = _QUOTE_RE.sub(" ", lines[at])
+    if not _speakers(here) and _TRAILING_RE.match(after):
+        here = f"{here} {after}"
+    return here, " ".join(lines[:at])[-SPEAKER_WINDOW:]
+
+
+def bad_quotation(sentence: str, sources: Sequence[LeadSource], before: str = "") -> str:
+    """"" when every quotation is in a source and the sentence gives it to the
+    speaker the source names; otherwise ``"misquoted"``, ``"speaker"`` (someone
+    else said it) or ``"no speaker"``. *before* is the sentence above, where a
+    "she said" may find its name."""
+    own = _QUOTE_RE.sub(" ", sentence or "")
+    claimed = _speakers(own)
     for quote in quotations(sentence):
         parts = [_flat(p).strip(" ,.;:!?") for p in re.split(r"\.\.\.|…|\[[^\]]*\]", quote)]
         parts = [p for p in parts if p]
@@ -731,22 +855,25 @@ def bad_quotation(sentence: str, sources: Sequence[LeadSource]) -> str:
             if not all(p in low for p in parts):
                 continue
             found = True
-            if not claimed or len(quote.split()) < 4:
+            if len(quote.split()) < MIN_SPOKEN_WORDS:
                 break
-            # The source sentence that holds the quotation, and what is above it.
-            head = " ".join(parts[0].split()[:6])
-            lines = re.split(r"(?<=[.!?”\"])\s+(?=[A-Z“\"])", host)
-            at = next((i for i, line in enumerate(lines) if head in _flat(line)), None)
-            if at is None:
+            around, above = _attribution(host, " ".join(parts[0].split()[:6]))
+            named = _speakers(around)
+            if not named and around.rstrip().endswith(":"):
+                # "Administrator Joan Teller hailed the catch in a post:"
+                runs = [_name_words(r) for r in _NAME_RUN_RE.findall(around)]
+                named = {r[-1].lower() for r in runs if len(r) >= 2 and r[0].lower() not in _OPENERS}
+            if not claimed:
+                near = f"{own} {before}".lower()
+                if named and not any(n in near for n in named):
+                    return "no speaker"
+                if _PRONOUN_SAYS_RE.search(own) and not (
+                        _named_in(before) & _named_in(f"{above} {around}")):
+                    return "no speaker"
                 break
-            here = _QUOTE_RE.sub(" ", lines[at])
-            above = " ".join(lines[:at])[-SPEAKER_WINDOW:]
-            after = lines[at + 1] if at + 1 < len(lines) else ""
-            named = _speakers(here) or _speakers(after if _TRAILING_RE.match(after) else "")
-            low_here, low_above = here.lower(), above.lower()
-            if any(c in low_here or c in named for c in claimed):
+            if any(c in around.lower() or c in named for c in claimed):
                 break
-            if not named and any(c in low_above for c in claimed):
+            if not named and any(c in above.lower() for c in claimed):
                 break
             return "speaker"
         if not found:
@@ -833,6 +960,10 @@ def bad_day(sentence: str, sources: Sequence[LeadSource], episode_date: _dt.date
     return bool(set(_DAY_NAME_RE.findall(sentence or "")) - names)
 
 
+#: "as of today", "until yesterday": the preposition is there already.
+_BEFORE_DAY_RE = re.compile(
+    r"\b(?:of|by|until|till|since|from|for|before|after|through|on|than|between|and|or)\s+$",
+    re.IGNORECASE)
 #: "Today marks the first time": the day word is the subject.
 _DAY_IS_RE = re.compile(r"\s+(?:marks?|marked|is|was|will be|has been)\b", re.IGNORECASE)
 #: A sentence that tells what happened, as against one that says how things are.
@@ -861,7 +992,8 @@ def pin_day_words(sentence: str, published: Optional[_dt.date],
             return word
         day = _DAYS[meant.weekday()] if (episode_date - meant).days <= 6 else (
             f"{_MONTHS[meant.month - 1]} {meant.day}")
-        if _DAY_IS_RE.match(m.string, m.end()):
+        if (_DAY_IS_RE.match(m.string, m.end()) or m.string[m.end():m.end() + 2] in ("'s", "’s")
+                or _BEFORE_DAY_RE.search(m.string[:m.start()])):
             return day
         if word.lower() == "today" and not _PAST_RE.search(plain):
             return gone
@@ -900,11 +1032,6 @@ def _months_in(text: str, base: Optional[_dt.date]) -> Set[int]:
         out |= {(base.month - 1 + n) % 12 + 1 for words, n in _MONTHS_AGO.items()
                 if words in (text or "").lower()}
     return out
-
-
-def _lines(text: str) -> List[str]:
-    return [" ".join(x.split()) for x in re.split(
-        r"(?<=[.!?])\s+|(?<=[.!?][”\"])\s+|\n+", text or "") if x.strip()]
 
 
 def _around(quote: str, source: LeadSource) -> str:
@@ -964,6 +1091,73 @@ def out_of_place(text: str, support: List["LeadFact"], sources: Sequence[LeadSou
     return ""
 
 
+_UNIT_RE = re.compile(
+    r"[\s-]+(second|minute|hour|day|week|month|year)s?\s+(after|before|into)\s+"
+    r"((?:the |its |their |that |this |a |an )?[\w'’-]+(?:[\s-](?!on\b|in\b|at\b|and\b|as\b|with\b|"
+    r"from\b|to\b|for\b|while\b|when\b)[\w'’-]+){0,3})", re.IGNORECASE)
+_UNIT_WORDS = r"(?:second|minute|hour|day|week|month|year)s?"
+_APPROX_WORDS = (r"(?:about|around|nearly|almost|roughly|approximately|some|over|under|more than|"
+                 r"less than|at least|up to|close to|just|only)")
+#: One moment under several names.
+_SAME_MOMENT = ({"liftoff", "launch", "launching", "launched", "lifted", "lifting", "takeoff"},
+                {"landing", "landed", "touchdown", "touched"},
+                {"separation", "separated", "separating"})
+
+
+def _moment(text: str) -> Set[str]:
+    words = {re.sub(r"[-'’]", "", w) for w in _words(text)}
+    words |= {w for w in _words(text.replace("-", " "))}
+    for group in _SAME_MOMENT:
+        if words & group:
+            words |= group
+    return {w for w in words if len(w) >= 4 and w not in _OPENERS}
+
+
+def uncount(text: str, sources: Sequence[LeadSource]) -> Tuple[str, str]:
+    """``(text, removed)``: a length of time counted from an event its source
+    does not count it from goes ("six minutes after liftoff", where the source
+    says six minutes after separation). The sentence that no longer stands
+    without it comes back empty."""
+    for f in figures(text):
+        m = _UNIT_RE.match(text, f.start + len(f.raw))
+        if not m:
+            continue
+        unit, mine = m.group(1).lower(), _moment(m.group(3))
+        known = False
+        for s in sources:
+            lines = _lines(s.text)
+            for i, line in enumerate(lines):
+                for g in figures(line):
+                    u = re.match(r"[\s-]+" + unit + r"s?\b(\s+(?:after|before|into)\s+)?", line[g.start + len(g.raw):],
+                                 re.IGNORECASE)
+                    if not u or not _gives([g], f.value, f.slack):
+                        continue
+                    if u.group(1):
+                        theirs = line[g.start + len(g.raw) + u.end():]
+                    else:
+                        # "about six minutes later": counted from the sentence above.
+                        above = lines[i - 1] if i else ""
+                        theirs = f"{line} " + re.sub(
+                            r"[^\s,]+\s+" + _UNIT_WORDS + r"\s+(?:after|before)\s+[^,.;]+", " ", above)
+                    known = True
+                    if mine & _moment(theirs):
+                        return text, ""
+        if not known:
+            continue
+        start = f.start
+        lead = re.search(r"\b" + _APPROX_WORDS + r"\s+$", text[:start], re.IGNORECASE)
+        start = lead.start() if lead else start
+        removed, head, tail = text[start:m.end()], text[:start], text[m.end():]
+        if tail.lstrip()[:1] not in (".", ",", ";", ""):
+            return "", removed
+        if not head.strip():
+            tail = tail.lstrip(" ,;")
+            tail = tail[:1].upper() + tail[1:]
+        rest = re.sub(r"\s+(?=[.,;])", "", " ".join(f"{head.rstrip()} {tail}".split()))
+        return (rest if len(rest.split()) >= 5 else ""), removed
+    return text, ""
+
+
 # --- one sentence against the rest ------------------------------------------
 
 #: A sentence about the coverage instead of the event.
@@ -991,6 +1185,8 @@ RESTATED_BY_ALL = 0.75
 SAME_AMOUNT_WORDS = 3
 #: Share of a sentence's content words its sources must use.
 MIN_VOCABULARY = 0.5
+#: Words of a source's own phrasing in one run, outside a quotation.
+MAX_COPIED_WORDS = 10
 
 
 def _content(text: str) -> Set[str]:
@@ -998,14 +1194,28 @@ def _content(text: str) -> Set[str]:
     return _fact_salient(text or "")
 
 
+#: "6:18 a.m.", "4 p.m.", "11:18 UTC".
+_TIME_RE = re.compile(r"\b\d{1,2}(?:[:.](\d{2}))?\s*(?:[ap]\.?\s?m\b\.?|(?:UTC|GMT)\b)", re.IGNORECASE)
+#: The first, the only, the largest: a fact though no figure or name carries it.
+_FIRSTS_RE = re.compile(
+    r"\b(?:first(?![\s-]+(?:stage|quarter|half|officer|lady|name|class))|only|never|record|largest|biggest|"
+    r"highest|lowest|fastest|slowest|longest|shortest|oldest|youngest|fewest)\b", re.IGNORECASE)
+
+
 def _new_facts(sentence: str, earlier: str) -> bool:
-    """A number, a name or a quotation the earlier sentences do not have."""
+    """A number, a name, a first or a quotation the earlier sentences do not
+    have. One moment on another time zone's clock is not one."""
     if quotations(sentence):
         return True
-    said = {f.value for f in figures(earlier)}
-    if any(f.value > 1 and f.value not in said for f in figures(sentence)):
+    minutes = {m.group(1) or "00" for m in _TIME_RE.finditer(earlier)}
+    if any((m.group(1) or "00") not in minutes for m in _TIME_RE.finditer(sentence)):
         return True
-    return bool(unsupported_names(sentence, earlier))
+    said = {f.value for f in figures(_TIME_RE.sub(" ", earlier))}
+    if any(f.value > 1 and f.value not in said for f in figures(_TIME_RE.sub(" ", sentence))):
+        return True
+    if {w.lower() for w in _FIRSTS_RE.findall(sentence)} - {w.lower() for w in _FIRSTS_RE.findall(earlier)}:
+        return True
+    return bool(unsupported_names(_TIME_RE.sub(" ", sentence), earlier))
 
 
 def _amounts(text: str) -> Set[float]:
@@ -1038,17 +1248,22 @@ def restates(sentence: str, kept: Sequence[str]) -> bool:
 
 
 def copied_run(sentence: str, sources: Sequence[LeadSource]) -> int:
-    """The longest run of words the sentence takes from one source as it
-    stands, its quotations aside. A reading for the bench, not a check: a
-    title or a contract's name is a run too."""
+    """How many words of a source's own phrasing the sentence takes over in
+    one run, its quotations aside. Names and figures inside the run are not
+    counted: there is one way to write "Space Launch Complex 4 East"."""
     best = 0
+    texts = [" " + " ".join(_words(f"{s.title}. {s.text}")) + " " for s in sources]
     for part in _QUOTE_RE.split(sentence or "")[::2]:
-        mine = _words(part)
-        for s in sources:
-            text = " " + " ".join(_words(s.text)) + " "
-            for i in range(len(mine)):
-                while i + best < len(mine) and f" {' '.join(mine[i:i + best + 1])} " in text:
-                    best += 1
+        tokens = _WORD_RE.findall(part)
+        mine = [t.lower() for t in tokens]
+        plain = [int(t[:1].islower()) for t in tokens]
+        for text in texts:
+            stop = 0
+            for start in range(len(mine)):
+                stop = max(stop, start)
+                while stop < len(mine) and f" {' '.join(mine[start:stop + 1])} " in text:
+                    stop += 1
+                best = max(best, sum(plain[start:stop]))
     return best
 
 
@@ -1062,6 +1277,10 @@ class LeadFact:
     kind: str
     source: LeadSource
     quote: str
+    #: The researcher's own wording, all the writer sees of the fact.
+    note: str = ""
+    #: 3 the story cannot be told without it ... 1 it completes the record.
+    weight: int = 2
 
 
 @dataclass
@@ -1094,8 +1313,28 @@ def _int(value: Any) -> int:
         return 0
 
 
-def check_facts(raw: Sequence[dict], sources: Sequence[LeadSource]) -> Tuple[List[LeadFact], List[str]]:
+def _note_of(raw: str, quote: str, source: LeadSource, sources: Sequence[LeadSource],
+             known: str, known_figures: Sequence[Figure], episode_date: _dt.date) -> str:
+    """The researcher's note when every figure, name, day and quotation in it
+    is in the sources; otherwise the quoted words, their day words pinned."""
+    note = " ".join((raw or "").split())
+    years = range(episode_date.year - 1, episode_date.year + 2)
+    if (len(note.split()) >= 3
+            and not unsupported_figures(note, known_figures, years)
+            and not unsupported_names(note, known)
+            and bad_quotation(note, sources) != "misquoted"
+            and not bad_day(note, sources, episode_date)):
+        return note
+    return pin_day_words(quote, source.published, episode_date)
+
+
+def check_facts(raw: Sequence[dict], sources: Sequence[LeadSource], *, headline: str = "",
+                episode_date: _dt.date) -> Tuple[List[LeadFact], List[str]]:
+    """``(facts, unfounded)``: the facts whose quoted words are in a source,
+    and the quoted words that are in none."""
     from engine.claims import fuzzy_contains
+    known = " ".join([f"{s.outlet} {s.title} {s.text}" for s in sources] + [headline])
+    known_figures = figures(known)
     facts: List[LeadFact] = []
     unfounded: List[str] = []
     taken: Set[int] = set()
@@ -1112,8 +1351,11 @@ def check_facts(raw: Sequence[dict], sources: Sequence[LeadSource]) -> Tuple[Lis
             continue
         kind = str(f.get("kind") or "").strip().lower()
         taken.add(n)
-        facts.append(LeadFact(n=n, kind=kind if kind in KINDS else "detail",
-                              source=host, quote=quote))
+        facts.append(LeadFact(
+            n=n, kind=kind if kind in KINDS else "detail", source=host, quote=quote,
+            note=_note_of(str(f.get("note") or ""), quote, host, sources, known, known_figures,
+                          episode_date),
+            weight=min(3, max(1, _int(f.get("weight")) or 2))))
     return facts, unfounded
 
 
@@ -1125,27 +1367,26 @@ def _found_support(sentence: str, sources: Sequence[LeadSource]) -> Optional[Lea
         return None
     best: Tuple[float, Optional[LeadFact]] = (0.0, None)
     for s in sources:
-        for line in re.split(r"(?<=[.!?])\s+|\n+", s.text):
+        for line in _lines(s.text):
             share = len(words & _content(line)) / len(words)
             if share > best[0]:
-                best = (share, LeadFact(n=0, kind="detail", source=s, quote=" ".join(line.split())))
+                best = (share, LeadFact(n=0, kind="detail", source=s, quote=line))
     return best[1] if best[0] >= 0.5 else None
 
 
-def check_answer(raw_facts: Sequence[dict], raw_story: Sequence[dict],
-                 sources: Sequence[LeadSource], *, headline: str, hook: str,
-                 episode_date: _dt.date, before: Sequence[str] = ()) -> LeadDraft:
-    """Every fact and every sentence held against the sources."""
-    facts, unfounded = check_facts(raw_facts, sources)
-    draft = LeadDraft(facts=facts, unfounded=unfounded)
+def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequence[LeadSource],
+                *, headline: str, hook: str, episode_date: _dt.date,
+                before: Sequence[str] = ()) -> LeadDraft:
+    """Every sentence of the story held against the facts and the sources."""
+    draft = LeadDraft(facts=list(facts))
     by_n = {f.n: f for f in facts}
     known = " ".join([f"{s.outlet} {s.title} {s.text}" for s in sources]
                      + [headline, hook, *before])
-    known_words = _content(known)
+    known_words = _content(known) | _content(" ".join(f.note for f in facts))
     known_figures = figures(known)
     years = range(episode_date.year - 1, episode_date.year + 2)
     kept: List[str] = []
-    for entry in raw_story:
+    for entry in raw:
         text = " ".join(str(entry.get("text") or "").replace("**", "").split())
         if len(text.split()) < 3:
             continue
@@ -1157,6 +1398,14 @@ def check_answer(raw_facts: Sequence[dict], raw_story: Sequence[dict],
             support = [found] if found else []
         if support:
             text = pin_day_words(text, support[0].source.published, episode_date)
+        text = mark_quotations(text, sources)
+        counted, removed = uncount(text, sources)
+        if removed:
+            draft.dropped.append((removed, "counted from something else"))
+            if not counted:
+                draft.dropped.append((text, "counted from something else"))
+                continue
+            text = counted
         words = _content(text)
         reason = ""
         if not support:
@@ -1167,8 +1416,8 @@ def check_answer(raw_facts: Sequence[dict], raw_story: Sequence[dict],
             reason = "figure: " + ", ".join(unsupported_figures(text, known_figures, years))
         elif unsupported_names(text, known):
             reason = "name: " + ", ".join(unsupported_names(text, known))
-        elif bad_quotation(text, sources):
-            reason = "quotation: " + bad_quotation(text, sources)
+        elif bad_quotation(text, sources, kept[-1] if kept else ""):
+            reason = "quotation: " + bad_quotation(text, sources, kept[-1] if kept else "")
         elif bad_day(text, sources, episode_date):
             reason = "day"
         elif words and len(words & known_words) < MIN_VOCABULARY * len(words):
@@ -1177,6 +1426,8 @@ def check_answer(raw_facts: Sequence[dict], raw_story: Sequence[dict],
             reason = "points back"
         elif restates(text, kept):
             reason = "said already"
+        elif copied_run(text, sources) > MAX_COPIED_WORDS:
+            reason = f"copied: {copied_run(text, sources)} words"
         else:
             stray = out_of_place(text, support, sources, episode_date=episode_date, years=years,
                                  given=" ".join([headline, hook, *before]))
@@ -1192,18 +1443,20 @@ def check_answer(raw_facts: Sequence[dict], raw_story: Sequence[dict],
     return draft
 
 
-def _weight(sentence: LeadSentence) -> Tuple[int, float]:
-    """What a listener loses with it: first whether it only fills in (detail
-    and background), then how much of it is figures and names."""
+def _weight(sentence: LeadSentence) -> Tuple[int, int, float]:
+    """What a listener loses with it: the weight the researcher gave its
+    facts, then whether it only fills in (detail and background), then how
+    much of it is figures and names."""
     fills_in = {f.kind for f in sentence.facts} <= {"detail", "background"}
     words = sentence.text.split()
     names = [w for w in words[1:] if w[:1].isupper()]
-    return (0 if fills_in else 1, (len(figures(sentence.text)) + len(names)) / len(words))
+    return (max(f.weight for f in sentence.facts), 0 if fills_in else 1,
+            (len(figures(sentence.text)) + len(names)) / len(words))
 
 
 def trim(draft: LeadDraft) -> None:
     """Hold the story to its ceiling. The end of a story is what comes next,
-    so the least specific detail goes, wherever it stands, never the tail."""
+    so what weighs least goes, wherever it stands, never simply the tail."""
     while len(draft.sentences) > MIN_SENTENCES and (
             len(draft.sentences) > MAX_SENTENCES
             or sum(len(s.text.split()) for s in draft.sentences) > MAX_WORDS):
@@ -1333,15 +1586,16 @@ def rewrite_lead(
     story: Optional[LeadStory] = None,
     tokens: Optional[StoryTokens] = None,
     notes: Optional[Dict[int, str]] = None,
-    call: Callable[[str], str],
+    research: Callable[[str], str],
+    write: Callable[[str], str],
     fetch_more: Optional[Callable[[List[dict]], None]] = None,
 ) -> LeadRewrite:
     """Item 1 of *digest* written from every listed article on its story.
 
     *story* is the day's most-carried story when item 1 tells it, else None.
-    *notes* maps an article's ``id()`` to its running-story note. *call* takes
-    the prompt and returns the answer's text. *fetch_more* may read the pages
-    of candidates that carry no full text yet, in place.
+    *notes* maps an article's ``id()`` to its running-story note. *research*
+    and *write* take a prompt and return the answer's text. *fetch_more* may
+    read the pages of candidates that carry no full text yet, in place.
     """
     from engine.digest_lint import hook_line
 
@@ -1363,23 +1617,31 @@ def rewrite_lead(
         return out
     hook = hook_line(digest)
     before = told_before([(notes or {}).get(id(a), "") for a in candidates])
-    prompt = build_prompt(
+    facts, unfounded = check_facts(
+        parse_answer(research(research_prompt(
+            show_name=show_name, episode_date=episode_date, headline=item.headline,
+            sources=sources)), "facts"),
+        sources, headline=item.headline, episode_date=episode_date)
+    out.metrics["lead_writer_facts_found"] = len(facts)
+    if len(facts) < MIN_SENTENCES:
+        out.reason = f"only {len(facts)} facts found"
+        return out
+    raw_story = parse_answer(write(writer_prompt(
         show_name=show_name, episode_date=episode_date, headline=item.headline, hook=hook,
-        sources=sources, before=before,
-        elsewhere=told_elsewhere(digest, item, tokens, [s.url for s in sources]))
-    raw_facts, raw_story = parse_answer(call(prompt))
+        facts=facts, before=before,
+        elsewhere=told_elsewhere(digest, item, tokens, [s.url for s in sources]))), "story")
     if not raw_story:
         out.reason = "the answer could not be read"
         return out
-    draft = check_answer(raw_facts, raw_story, sources, headline=item.headline, hook=hook,
-                         episode_date=episode_date, before=before)
+    draft = check_story(raw_story, facts, sources, headline=item.headline, hook=hook,
+                        episode_date=episode_date, before=before)
+    draft.unfounded = unfounded
     out.draft = draft
     new_text = " ".join(s.text for s in draft.sentences)
     out.new_text = new_text
     old_facts, new_facts = _facts_in(item.body), _facts_in(new_text)
     outlets = {_domain(f.source.url) for s in draft.sentences for f in s.facts} - {""}
     out.metrics.update({
-        "lead_writer_facts_found": len(draft.facts),
         "lead_writer_facts_told": len(draft.facts) - len(draft.untold),
         "lead_writer_sentences": len(draft.sentences),
         "lead_writer_dropped": len(draft.dropped),
