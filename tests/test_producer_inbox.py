@@ -5,8 +5,8 @@ Pins: routing (AI pitch -> age_of_ai, everything else -> nerra_voices), the
 in-thread reply shape, the guest_applications row, every hard exclusion in
 shows/_producer_policy.yaml, PRODUCER_MODE semantics, the never-double-reply
 rule, the plain-text template wording, the strict classification schema,
-the workflow's secret wiring, and the operator rule that the Producer never
-calls Grok with a version-pinned model.
+the workflow's secret wiring, and which model sorts a thread and which one
+writes to a guest.
 """
 
 from __future__ import annotations
@@ -661,19 +661,24 @@ class TestClassify:
         assert prompt.count("x") < 3200
         assert "{{" not in prompt
 
-    def test_always_grok_latest_never_pinned(self, grok):
+    def test_sorting_is_cheap_and_replies_are_not(self, grok):
         t = make_thread("m", "a@b.com", "Lena pitch", "...")
         parsed = {"id": "m", "subject": "Lena pitch",
                   "messages": [parse_message(m) for m in t["messages"]]}
         grok.answers["Lena pitch"] = _classification()
         classify.classify_thread(parsed, OWNER)
-        assert grok.calls and all(c["model"] == "grok-latest" for c in grok.calls)
-        assert classify.PRODUCER_MODEL == "grok-latest"
+        assert grok.calls and all(c["model"] == "grok-4.3" for c in grok.calls)
+        assert (classify.PRODUCER_MODEL, classify.REPLY_MODEL) == ("grok-4.3", "grok-latest")
         src = (ROOT / "pipelines" / "producer").rglob("*.py")
         import re
         for p in src:
-            assert not re.search(r"grok-\d", p.read_text(encoding="utf-8")), (
-                f"{p.name} references a version-pinned Grok model")
+            if p.name == "classify.py":
+                continue  # the one place the models are named
+            assert not re.search(r"model=\"grok|grok-\d", p.read_text(encoding="utf-8")), (
+                f"{p.name} names its own Grok model")
+        for name in ("followup", "guest_reply"):
+            assert "_classify.REPLY_MODEL" in (
+                ROOT / "pipelines" / "producer" / f"{name}.py").read_text(encoding="utf-8")
 
     def test_invalid_json_retries_once_then_low_confidence(self, grok):
         t = make_thread("m", "a@b.com", "Lena pitch", "...")

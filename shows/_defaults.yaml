@@ -47,6 +47,11 @@ llm:
   # chain exclusion had left "one generation" on three shows.
   # Metric: combined_generation (combined | two_pass | combined_stale).
   combined_generation: true
+  # Dec 28 2026 (Patrick, xAI spend, option C): a finished digest is written
+  # again only when it is short enough to risk the episode not publishing.
+  # "all" restores the redraws for length and for repeated phrases.
+  # docs/xai_spending.md; register xai-savings-2026-12-28.
+  rewrite_retries: publish_risk
   # Refusal fallback — must be a DIFFERENT training snapshot than the
   # primary so a refusal genuinely switches model rather than retrying the
   # same one. Back on grok-4.20-reasoning with the 2026-08-18 revert

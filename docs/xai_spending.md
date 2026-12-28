@@ -32,8 +32,8 @@ within a day. Matched against the Actions runs of each day:
   private Nerra Personal batch or a use of the key outside the repo).
 - **The 22 quiet days took $600** against about $275 recorded: about $15 a day
   that no file records. Part is the reasoning undercount; the rest is work that
-  writes no credit file (the Producer inbox, 48 runs a day on `grok-latest`;
-  application screening, hourly; the topic and curriculum restocks; interview
+  writes no credit file (the Producer inbox, which makes only about 12 model
+  calls a day; application screening, hourly; the topic and curriculum restocks; interview
   prep; the Nerra Personal batch).
 
 Rehearsals, benches and probes commit nothing, so nothing counted them and
@@ -60,3 +60,39 @@ nothing stopped them. That is most of what the console shows as text tokens.
 
 Prices per testing run are in `scripts/xai_test_budget.py` (measured where the
 comment says so, estimated otherwise). Correct them from the nightly report.
+
+## Savings Patrick picked (Dec 28)
+
+- **B. Pictures.** `long_form_story_body: "off"` on Omni View, Planetterrian,
+  AI Chips, MAG 7, First Principles and Unintended Consequences: four pictures
+  a long video, one a story, not one for every cut (24 to 36).
+- **C. Second drafts.** `llm.rewrite_retries: publish_risk`, network-wide. A
+  finished digest is expanded only when it is under 1.4 times the show's
+  publication floor, and never redrawn for repeated phrases. Replayed on
+  December: it stops 43 of 214 expansions, the expensive ones (47% of their
+  cost), and every redraw for repetition. KEPT, because they decide whether an
+  episode publishes: `podcast_script_retry` and `podcast_script_floor_reroll`.
+  Kept as well: the one regeneration of a digest with a defect a listener
+  would hear (a missing section, an old story as the lead), about $17 a month.
+- **D. The hook Short's own pictures**: built with the video pipeline, in its
+  own pull request.
+- **I. The Producer inbox** sorts on `grok-4.3`; replies to guests stay on the
+  newest model. Two days of logs (Dec 26-27) show 24 model calls, so this is a
+  few dollars a month, not the hidden cost it was taken for.
+
+## What the X and web searches bring (option A, not built)
+
+December 1-28, links in the published digests of the four shows:
+
+| Show | Search cost a week | Links to X posts | Episodes with one |
+|---|---|---|---|
+| Tesla | $5.07 | 122 of 604 | 28 of 28 |
+| SpaceX | $5.38 | 72 of 368 | 24 of 28 |
+| Models & Agents | $4.06 | 35 of 423 | 20 of 28 |
+| AI Chips | $3.99 | 6 of 488 | 5 of 28 |
+
+The searches are two things: one call per followed account (about $0.03 each,
+estimated from MAG 7 and Omni View, which run nothing else), and the `@grok`
+question search with its page searches (`grok_leads`), the larger half: AI Chips
+spent $0.51 on Dec 28 with four accounts that had posted nothing. The regular
+web search is a fallback and did not run on any of the four that day.

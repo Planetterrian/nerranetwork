@@ -233,7 +233,7 @@ def ensure_booking_link(text: str, url: str, show_slug: Optional[str] = None) ->
 def _call_grok(prompt: str) -> str:
     from digests.xai_grok import grok_generate_text
     text, _meta = grok_generate_text(
-        prompt=prompt, model=_classify.PRODUCER_MODEL, temperature=0.2,
+        prompt=prompt, model=_classify.REPLY_MODEL, temperature=0.2,
         max_tokens=900, timeout_seconds=float(os.environ.get("NERRA_LLM_TIMEOUT_SECONDS", "180")),
     )
     return (text or "").strip()

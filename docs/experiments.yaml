@@ -13318,3 +13318,31 @@ experiments:
       limit, not the forms: 48 engaged sessions on the site in 28 days.
       Guards workers/gallery/test/{billing,email_again,sunday_edition}_2026_12_28.test.ts,
       tests/test_{account_worker_keys,account_worker_nightly,email_again,sunday_edition}_2026_12_28.py.
+  - id: xai-savings-2026-12-28
+    title: "xAI savings Patrick picked: fewer long-video pictures, no polish redraws, a cheaper inbox"
+    area: cost
+    shipped: 2026-12-28
+    readout: 2027-01-18
+    status: reading
+    metric: null
+    criteria: >
+      Read on Jan 18 over the 14 days to Jan 17. HIT when both hold: (1) the
+      image cost in the credit files of omni_view, planetterrian, ai_chips,
+      mag7, first_principles and unintended_consequences together is at least
+      $0.90 a day under Dec 28's; (2) no episode of a daily show is lost to
+      podcast_script_too_thin that the digest expansion would have been asked
+      to lengthen before (digest_expansion_words_before under its floor and
+      digest_expansion_fired false). MISS when (2) fails once.
+    baseline: "Dec 22-28 credit files: digest redraws for repeated phrases $2.65 and expansions $3.30 in the week; 24-36 pictures a long video in the story arm against 4 in the control"
+    readout_plan: >
+      digests/<show>/credit_usage_*.json (image_api, x_thread_generation_*),
+      digests/<show>/metrics_ep*.json (digest_expansion_*) and
+      digests/<show>/.skip_*.json over the window, with api/youtube_growth.json
+      for the six shows' long-video views at age 7 beside the four weeks before.
+    notes: >
+      docs/xai_spending.md. The script retries that decide whether an episode
+      publishes stay (Patrick, Dec 6), as does the one regeneration for a
+      broken digest. Ends the story-body A/B on omni_view, planetterrian, mag7
+      and ai_chips: read long-form-story-body-2026-12-01 on the other shows,
+      and never mix episodes from Dec 29 on for these four. Guards
+      tests/test_xai_savings_2026_12_28.py.

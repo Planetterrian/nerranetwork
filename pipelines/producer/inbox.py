@@ -6,7 +6,7 @@ For every unprocessed Gmail thread (no ``Producer/Processed`` label, last
 30 days, in inbox):
 
 1. skip if ``guest_applications`` already has this ``email_thread_id``;
-2. classify the latest inbound message with Grok (``grok-latest``);
+2. classify the latest inbound message with Grok (``classify.PRODUCER_MODEL``);
 3. run the policy (mode + hard exclusions) to get a decision;
 4. act: send the in-thread invite / draft it / label only / skip;
 5. upsert the ``guest_applications`` row (source=email, status=invited);

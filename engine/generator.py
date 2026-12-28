@@ -1608,6 +1608,22 @@ def publication_floor(min_words: int, publish_words: int = 0) -> int:
     return int(int(min_words) * 0.6)
 
 
+#: A digest under this many times the publication floor can leave the script
+#: under it: scripts run 0.74-1.1 times their digest (median by show, Dec 2026).
+DIGEST_PUBLISH_RISK_SHARE = 1.4
+
+
+def _publish_risk_only(config) -> bool:
+    """``llm.rewrite_retries: publish_risk`` — no second draft for polish."""
+    return getattr(getattr(config, "llm", None), "rewrite_retries", "all") == "publish_risk"
+
+
+def digest_risks_publication(config, digest_words: int) -> bool:
+    """Whether a digest this short can cost the episode its publication."""
+    target = int(getattr(config.llm, "min_podcast_words", 0) or 0)
+    return digest_words < _publication_floor_for(config, target) * DIGEST_PUBLISH_RISK_SHARE
+
+
 def _publication_floor_for(config, min_words: int) -> int:
     return publication_floor(
         min_words,
@@ -3259,7 +3275,12 @@ def generate_digest(
     # times), retry once with lower temperature to reduce hallucination.
     # Only retry if we haven't already exhausted retries via refusal recovery,
     # and guard against the retry itself being refused.
-    if _rep_count >= 3:
+    # Not bought under ``llm.rewrite_retries: publish_risk``: it never decides
+    # whether an episode publishes.
+    if _rep_count >= 3 and _publish_risk_only(config):
+        logger.info("High repetition in digest for '%s' (%d suspicious phrases) — "
+                    "kept (rewrite_retries: publish_risk)", config.name, _rep_count)
+    elif _rep_count >= 3:
         logger.warning(
             "High repetition in digest for '%s' (%d suspicious phrases) — "
             "retrying with lower temperature ...",
@@ -3363,6 +3384,11 @@ def generate_digest(
         for _attempt in range(1, _attempts + 1):
             word_count = digest_prose_word_count(text)
             fact_count = digest_fact_count(text) if _fact_floor else 0
+            if _publish_risk_only(config) and not digest_risks_publication(config, word_count):
+                logger.info(
+                    "Digest for '%s' is %d words — long enough to publish; no "
+                    "expansion (rewrite_retries: publish_risk)", config.name, word_count)
+                break
             if _fact_floor:
                 _shortfalls = digest_item_shortfalls(text, getattr(config, "slug", ""))
                 if not _shortfalls and fact_count >= min_digest_facts:

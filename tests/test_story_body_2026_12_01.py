@@ -261,14 +261,15 @@ class TestBriefsFallback:
 
 
 class TestUcFpdAlwaysOn:
-    """Patrick, Dec 2 2026: story-led pictures on every UC and FPD episode."""
+    """Patrick turned it on for UC and FPD on Dec 2 2026, and off again on
+    Dec 28 with four other low-view shows (docs/xai_spending.md, option B)."""
 
-    def test_the_two_narrative_shows_run_it_on(self):
+    def test_the_two_narrative_shows_no_longer_run_it(self):
         from engine.config import load_config
         root = Path(__file__).resolve().parent.parent
         for slug in ("unintended_consequences", "first_principles"):
             cfg = load_config(root / "shows" / f"{slug}.yaml")
-            assert sb.mode(cfg) == "on", slug
+            assert sb.mode(cfg) == "off", slug
 
     def test_on_never_reaches_the_ab_readout(self):
         from scripts.build_youtube_growth import STORY_ARMS
