@@ -7091,13 +7091,14 @@ def _run_video_stage(
     # into the episode summary — so the reported per-episode total left
     # out the images entirely (July 28 2026).
     try:
+        from engine.grok_imagine import picture_model
         from engine.tracking import record_image_usage
         _img_cost = float(youtube_urls.get("grok_image_cost_usd", 0.0) or 0.0)
         _img_count = int(youtube_urls.get("grok_images_generated", 0) or 0)
         if _img_cost or _img_count:
             record_image_usage(
                 tracker, _img_count, _img_cost,
-                model=str(getattr(config.youtube, "grok_image_model", "") or ""),
+                model=picture_model(config, episode_num),
             )
         # Hook-Short motion clip spend (Oct 2 2026). pipeline.record_youtube_
         # outcomes has recorded this as a METRIC since Sep 22; a metric is
@@ -8784,6 +8785,7 @@ def _plan_hook_board(config, *, early_plan, hook, digest_text, headlines,
         and getattr(yt, "shorts_start_offset", None) is None)
     if not (boards.enabled(config) and opens_on_hook):
         return None, None
+    from engine.scene_briefs import house_style
     from engine.shorts_selector import end_on_sentence
     from engine.visual_reuse import load_transcript_words
 
@@ -8800,7 +8802,7 @@ def _plan_hook_board(config, *, early_plan, hook, digest_text, headlines,
         end_card_s=boards.end_card_seconds(config),
         digest_text=digest_text, hook=hook, headlines=headlines,
         show_name=config.name,
-        show_descriptor=str(getattr(yt, "grok_image_descriptor", "") or ""),
+        show_descriptor=house_style(yt, ""),
         language=("Russian" if getattr(yt, "channel", "en") == "ru" else "English"),
         tracker=tracker)
     return board, src
@@ -9470,6 +9472,7 @@ def _publish_youtube(
     grok_image_cost = 0.0
     grok_images_generated = 0
     grok_image_widths: list = []   # delivered px widths (Sep 3 2026)
+    grok_image_lights: list = []   # how light each picture is (Dec 28 2026)
     grok_image_failures: list = []
     # Gallery upload counters (Phase 1 → diagnostics added May 2026).
     # Surfaced in per-episode metrics so we can tell from the dashboard
@@ -9538,7 +9541,7 @@ def _publish_youtube(
     _brief_stories: list = []
     try:
         if str(getattr(yt, "image_provider", "pexels")) in ("grok", "hybrid"):
-            from engine.scene_briefs import generate_scene_briefs
+            from engine.scene_briefs import generate_scene_briefs, house_style
             # Sep 22 2026: the retention flywheel's per-kind read (what
             # has held THIS show's long-form viewers) reaches the
             # picture editor as one sentence; None = prompt unchanged.
@@ -9553,8 +9556,7 @@ def _publish_youtube(
                 stories_out=_brief_stories,
                 hook=hook or "",
                 show_name=config.name,
-                show_descriptor=getattr(
-                    yt, "grok_image_descriptor", "photorealistic news photo"),
+                show_descriptor=house_style(yt),
                 max_n=int(getattr(yt, "scenes_per_episode", 8) or 8),
                 enabled=bool(getattr(yt, "scene_briefs_enabled", True)),
                 style_feedback=_style_feedback,
@@ -9611,6 +9613,7 @@ def _publish_youtube(
         from engine.grok_imagine import (
             build_image_prompts,
             fetch_scene_images_grok,
+            picture_model,
         )
         nonlocal grok_image_cost, grok_images_generated, grok_image_failures
         nonlocal grok_image_widths
@@ -9647,13 +9650,14 @@ def _publish_youtube(
                 fallback_cover=cover_path,
                 aspect=aspect,
                 label_suffix=label_suffix,
-                model=getattr(yt, "grok_image_model", "grok-imagine-image"),
+                model=picture_model(config, episode_num),
                 max_workers=max_workers,
             )
             grok_image_cost += result.cost_usd
             grok_images_generated += result.images_generated
             grok_image_failures.extend(result.failures)
             grok_image_widths.extend(getattr(result, "widths", []) or [])
+            grok_image_lights.extend(getattr(result, "lights", []) or [])
             if not result.scene_set.is_fallback and len(result.scene_set) >= 2:
                 # Grok-generated images are royalty-free under xAI's
                 # terms; we still credit the model in the description
@@ -9745,7 +9749,8 @@ def _publish_youtube(
         episode_title = (
             f"Ep {episode_num}: {hook}".strip(": ") if hook else f"Ep {episode_num}"
         )
-        model_id = getattr(yt, "grok_image_model", "grok-imagine-image")
+        from engine.grok_imagine import picture_model
+        model_id = picture_model(config, episode_num)
 
         attempted = 0
         uploaded = 0
@@ -12079,6 +12084,9 @@ def _publish_youtube(
     if grok_image_widths:
         result["grok_image_px_max"] = max(grok_image_widths)
         result["grok_image_px_min"] = min(grok_image_widths)
+    if grok_image_lights:
+        # The middle picture's mean brightness, 0-255 (youtube.picture_direction).
+        result["grok_image_light"] = sorted(grok_image_lights)[len(grok_image_lights) // 2]
     if grok_image_failures:
         result["grok_image_failures"] = grok_image_failures[:5]
     result["image_provider"] = image_provider

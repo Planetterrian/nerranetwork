@@ -225,6 +225,18 @@ def _distinct_stories(stories: Sequence[str], *, threshold: float = 0.6) -> List
     return out
 
 
+def house_style(youtube, default: str = "photorealistic news photo") -> str:
+    """What every picture editor is told about a show's pictures: its style
+    line, then what they show and never show (``youtube.picture_direction``).
+
+    The image model is given the style line alone: name a thing it must leave
+    out, and it draws one.
+    """
+    style = str(getattr(youtube, "grok_image_descriptor", default) or "").strip()
+    direction = " ".join(str(getattr(youtube, "picture_direction", "") or "").split())
+    return f"{style.rstrip('.')}. {direction.rstrip('.')}" if direction else style
+
+
 def generate_scene_briefs(
     headlines: Sequence[str],
     *,

@@ -672,7 +672,12 @@ def picture_window(config, *, words, start_s: float, duration_s: float,
     way. Never raises.
     """
     try:
-        from engine.grok_imagine import build_image_prompts, fetch_scene_images_grok
+        from engine.grok_imagine import (
+            build_image_prompts,
+            fetch_scene_images_grok,
+            picture_model,
+        )
+        from engine.scene_briefs import house_style
 
         yt = config.youtube
         board = make_board(
@@ -681,7 +686,7 @@ def picture_window(config, *, words, start_s: float, duration_s: float,
                         else float(end_card_s)),
             digest_text=digest_text, hook=hook, headlines=headlines,
             show_name=config.name,
-            show_descriptor=str(getattr(yt, "grok_image_descriptor", "") or ""),
+            show_descriptor=house_style(yt, ""),
             language=language, tracker=tracker)
         if board is None:
             return None
@@ -693,7 +698,7 @@ def picture_window(config, *, words, start_s: float, duration_s: float,
         made = fetch_scene_images_grok(
             work_dir=Path(work_dir), episode_num=int(episode_num), prompts=prompts,
             fallback_cover=Path(cover), aspect="9:16", label_suffix=f"_{label}",
-            model=getattr(yt, "grok_image_model", "grok-imagine-image"),
+            model=picture_model(config, int(episode_num)),
             max_workers=WINDOW_PICTURES)
         pictures = [] if made.scene_set.is_fallback else [
             Path(p) for p in made.scene_set.paths()]

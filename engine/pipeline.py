@@ -236,7 +236,7 @@ def record_youtube_outcomes(
         # result key reaches the metrics file, so a key missing here is a
         # metric that never existed (grok_image_px_max shipped 09-03 and
         # recorded nothing for six days).
-        for key in ("grok_image_px_max", "grok_image_px_min"):
+        for key in ("grok_image_px_max", "grok_image_px_min", "grok_image_light"):
             if youtube_urls.get(key) is not None:
                 metrics.record(key, int(youtube_urls[key]))
         # Long-form render cost and the budget guard that skips it (Sep 11

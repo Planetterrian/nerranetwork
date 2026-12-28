@@ -1069,10 +1069,22 @@ class YouTubeConfig:
     # ``grok-imagine-image-pro`` id) is the higher-quality tier the
     # YouTube-image shows opt into via their YAML.
     grok_image_model: str = "grok-imagine-image"
+    # Dec 28 2026: another picture model on half the show's episodes
+    # (engine.grok_imagine.picture_model, a hash of show and episode), so the
+    # two can be told apart on the same weeks' stories. "" = no trial. A pinned
+    # id, never a floating alias.
+    grok_image_model_trial: str = ""
     # Optional one-line tone descriptor injected into every Grok prompt.
     # Defaults to a generic photojournalism cue; shows can override
     # (e.g. UC's narrative tone might want "documentary archival photo").
     grok_image_descriptor: str = "photorealistic news photo"
+    # Dec 28 2026: what this show's pictures show and never show, in a few
+    # plain sentences, for the models that WRITE the scenes
+    # (engine.scene_briefs.house_style: the day's stories, the long-form's
+    # shots, the Shorts' storyboards). Never sent to the image model, which
+    # draws what it is told to leave out. "" changes nothing. Describe the
+    # kind of picture, never a scene somebody could copy.
+    picture_direction: str = ""
 
     # ---- Video generation (June 2026 Grok Video experiment) ----
     # When set to "grok", generates full-length videos from the podcast
