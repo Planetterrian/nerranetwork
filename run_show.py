@@ -10456,15 +10456,18 @@ def _publish_youtube(
         if bool(getattr(config.youtube, "fact_cards_enabled", False)):
             try:
                 from engine.fact_cards import fact_cards_for_episode
+                # A card's label is caption text: "quarterly SNEC filings"
+                # stood on a Tesla card whose caption said SEC.
+                _cards_tx = _caption_tx(transcript_path)
                 _fact_cards = fact_cards_for_episode(
-                    transcript_path,
+                    _cards_tx,
                     chapters_path if chapters_path.exists() else None,
                 )
                 from engine import fact_labels
                 if _fact_cards and fact_labels.mode(config) == "model":
                     from engine.visual_reuse import load_transcript_words
                     _fact_cards, _fl_stats = fact_labels.label_cards(
-                        _fact_cards, load_transcript_words(transcript_path),
+                        _fact_cards, load_transcript_words(_cards_tx),
                         show_name=config.name, tracker=tracker)
                     result["fact_card_labels_model"] = _fl_stats["model_labels"]
                     result["fact_card_labels_dropped"] = _fl_stats["dropped"]
@@ -11487,7 +11490,7 @@ def _publish_youtube(
                         try:
                             from engine.fact_cards import fact_cards_for_window
                             _short_fact_cards = fact_cards_for_window(
-                                _src_tx,
+                                _caption_tx(_src_tx),
                                 this_offset - _caption_offset,
                                 duration,
                             )

@@ -83,7 +83,8 @@ class TestWiring:
     def test_every_caption_builder_reads_the_caption_copy(self):
         src = (ROOT / "run_show.py").read_text(encoding="utf-8")
         assert "_caption_tx(transcript_path)," in src
-        assert src.count("_caption_tx(_src_tx),") == 2
+        # The Short's two caption styles, and its number cards since Dec 28.
+        assert src.count("_caption_tx(_src_tx),") == 3
         assert 'getattr(config.youtube, "caption_script_text", True)' in src
 
     def test_switch_and_metric(self):

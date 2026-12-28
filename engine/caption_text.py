@@ -51,6 +51,27 @@ def _norm(text: str) -> str:
                    and c != "_")
 
 
+#: What the English letters are called when a script spells a ticker for the
+#: voice (``shows/pronunciation_map.yaml``: SPCX is read "Ess Pee See Ex").
+_LETTER_NAMES = {
+    "Ay": "A", "Bee": "B", "Cee": "C", "See": "C", "Dee": "D", "Ee": "E",
+    "Eff": "F", "Gee": "G", "Aitch": "H", "Eye": "I", "Jay": "J", "Kay": "K",
+    "El": "L", "Ell": "L", "Em": "M", "En": "N", "Oh": "O", "Pee": "P",
+    "Cue": "Q", "Queue": "Q", "Ar": "R", "Arr": "R", "Ess": "S", "Tee": "T",
+    "You": "U", "Vee": "V", "Ex": "X", "Wye": "Y", "Why": "Y", "Zee": "Z",
+    "Zed": "Z",
+}
+_NAMED_LETTERS = re.compile(
+    r"\b(?:%s)(?: (?:%s)){2,}\b" % (("|".join(sorted(_LETTER_NAMES, key=len, reverse=True)),) * 2))
+
+
+def letters_written(script: str) -> str:
+    """*script* with a ticker spelled for the voice put back as it is written:
+    a viewer reads SPCX, never "Ess Pee See Ex"."""
+    return _NAMED_LETTERS.sub(
+        lambda m: "".join(_LETTER_NAMES[w] for w in m.group(0).split()), script or "")
+
+
 def script_tokens(script: str) -> List[str]:
     return _TOKEN.findall(script or "")
 
@@ -392,6 +413,7 @@ def correct_words(words: Sequence[str], script: str,
     if lang == "ru":   # «40-9 лет»: Whisper's split of «сорок девять»
         out = [_RU_SPLIT_TENS.sub(r"\1\2", w) for w in out]
     swaps: List[Tuple[str, str]] = []
+    script = letters_written(script)
     stoks = script_tokens(script)
     initial = _initial_flags(script)
     if not words or not stoks:

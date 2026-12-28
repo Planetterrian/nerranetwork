@@ -628,6 +628,41 @@ class TestCaptionNames:
         script = "A Pump failed. The crew has a spare pump. It works."
         assert "pump" not in _names_elsewhere(script.split(), _initial_flags(script))
 
+    def test_a_ticker_spelled_for_the_voice_is_written_as_letters(self):
+        """The script says "Ess Pee See Ex" for the voice. A name opening a
+        sentence is respelled now, and that one would have gone on screen."""
+        from engine.caption_text import correct_words, letters_written
+        script = "That is the news for today. Ess Pee See Ex closed at one hundred fifty dollars."
+        for heard in ("SPX", "SPCX"):
+            words = f"That is the news for today. {heard} closed at $150.".split()
+            fixed, _swaps = correct_words(words, script)
+            assert " ".join(fixed) == "That is the news for today. SPCX closed at $150."
+        plain = "See Ex Machina tonight. You See the Bee."
+        assert letters_written(plain) == plain
+
+    def test_a_card_is_spelled_as_its_caption_is(self, tmp_path):
+        """"quarterly SNEC filings worth" stood on a Tesla card (Ep707) while
+        the caption under it said SEC."""
+        from engine.caption_text import captioned_transcript
+        from engine.fact_cards import fact_cards_for_episode, fact_cards_for_window
+        script = ("Here is the story of the day, told in full for you now. "
+                  "The company sold 330,000 homes in Kyiv last year. " + NARRATION)
+        heard = tmp_path / "ep.json"
+        heard.write_text(json.dumps(_transcript(_words(script.replace("Kyiv", "Kiev")))))
+        fixed, n = captioned_transcript(heard, script, tmp_path)
+        assert n
+        for path, there in ((heard, False), (fixed, True)):
+            cards = fact_cards_for_episode(path) + fact_cards_for_window(path, 0.0, 35.0)
+            assert cards and any("Kyiv" in label for _s, _f, label in cards) is there
+
+    def test_both_card_builders_read_the_respelled_transcript(self):
+        source = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        for call in ("fact_cards_for_episode(", "fact_cards_for_window("):
+            first = [source[m.end():].split(",")[0].strip()
+                     for m in re.finditer(re.escape(call), source)]
+            assert first and all(arg in ("_cards_tx", "_caption_tx(_src_tx)") for arg in first)
+        assert "_cards_tx = _caption_tx(transcript_path)" in source
+
     def test_the_whole_transcript_is_respelled_before_the_cut(self, tmp_path):
         """Against the script, a transcript with the map cut out lost step at
         the join, and the story's first names stayed as Whisper heard them."""
