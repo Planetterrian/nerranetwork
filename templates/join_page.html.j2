@@ -195,7 +195,7 @@
                 <a class="jn-btn primary" href="#builder">Build my edition</a>
                 {% if sample_url %}<button type="button" class="jn-btn light" data-nn-play data-nn-sample="join" data-src="{{ sample_url }}" data-key="sample" data-title="A sample Nerra Personal edition" data-show="Nerra Personal" data-cover="{{ path_prefix }}assets/covers/nerra-daily.jpg" data-post="{{ path_prefix }}join.html#sample" data-color="#00D4FF"><span class="ic" aria-hidden="true"></span> Hear a sample</button>{% endif %}
             </div>
-            <p class="np-trust">{% if trial_days %}<span>{{ trial_days }} days free, then from $4.99/mo</span> ·{% else %}<span>From $4.99/mo</span> ·{% endif %}
+            <p class="np-trust">{% if trial_days %}<span>{{ trial_days }} days free{% if trial_no_card %}, no card needed{% endif %}, then from $4.99/mo</span> ·{% else %}<span>From $4.99/mo</span> ·{% endif %}
                <span>Cancel in one click</span> ·
                <span>Chapters for every segment</span> ·
                <span>Yours alone, no algorithm</span></p>
@@ -341,7 +341,7 @@
         <div>
             <h2 class="jn-h" id="jn-plans-h">Simple, honest pricing</h2>
             <p class="jn-lede">The account is free forever. Personal is the price of a coffee a
-               month{% if trial_days %}, the first {{ trial_days }} days are free,{% endif %} and stopping takes one click.</p>
+               month{% if trial_days %}, the first {{ trial_days }} days are free{% if trial_no_card %} with no card asked{% endif %},{% endif %} and stopping takes one click.</p>
         </div>
     </div>
     <div class="nn-tiers">
@@ -374,7 +374,7 @@
                 <li>News on the stocks you choose (Tesla and SpaceX until you do), daily, weekly or monthly: our own stories, company filings and wider headlines, each linked to its source</li>
             </ul>
             {% if stripe_personal_url and stripe_personal_url != '#' %}
-            <a class="cta" href="{{ stripe_personal_url }}" data-nn-tier="personal" data-checkout data-plan="personal">{% if trial_days %}Try Personal free for {{ trial_days }} days<small>then $4.99/mo · cancel any time</small>{% else %}Start Personal{% endif %}</a>
+            <a class="cta" href="{{ stripe_personal_url }}" data-nn-tier="personal" data-checkout data-plan="personal">{% if trial_days %}Try Personal free for {{ trial_days }} days<small>{% if trial_no_card %}no card needed · {% endif %}then $4.99/mo{% if not trial_no_card %} · cancel any time{% endif %}</small>{% else %}Start Personal{% endif %}</a>
             {% else %}
             <a class="cta secondary" href="#join-free">Launching soon — join free for first access</a>
             {% endif %}
@@ -397,7 +397,7 @@
                     click, prorated</li>
             </ul>
             {% if stripe_personal_local_url and stripe_personal_local_url != '#' %}
-            <a class="cta" href="{{ stripe_personal_local_url }}" data-nn-tier="personal_local" data-checkout data-plan="personal_local">{% if trial_days %}Try Personal News Network free for {{ trial_days }} days<small>then $8.99/mo · cancel any time</small>{% else %}Start Personal News Network{% endif %}</a>
+            <a class="cta" href="{{ stripe_personal_local_url }}" data-nn-tier="personal_local" data-checkout data-plan="personal_local">{% if trial_days %}Try Personal News Network free for {{ trial_days }} days<small>{% if trial_no_card %}no card needed · {% endif %}then $8.99/mo{% if not trial_no_card %} · cancel any time{% endif %}</small>{% else %}Start Personal News Network{% endif %}</a>
             {% else %}
             <a class="cta secondary" href="#join-free">Launching soon — join free for first access</a>
             {% endif %}
@@ -554,7 +554,14 @@
                source out loud. On a day with nothing verifiable worth your
                time, she says so and moves on, no filler, ever.</p>
         </details>
-        <details>
+        {% if trial_no_card %}<details>
+            <summary>Do I need a card to start the trial?</summary>
+            <p>No. The trial starts without one. To keep your edition after
+               it, add a card from your account before the trial ends (we
+               email you three days ahead). If you don't, the trial simply
+               ends and nothing is charged.</p>
+        </details>
+        {% endif %}        <details>
             <summary>Can I cancel easily?</summary>
             <p>Yes. Billing is by Stripe with self-serve cancellation, one
                click, no email required. Your private feed runs to the end of

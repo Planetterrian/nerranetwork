@@ -5604,6 +5604,8 @@ def _front_page_sections(shows, public, ranked, page, *, edition=None,
         # Same rule as join.html: no live Payment Link = "launching soon".
         "live": bool(stripe and stripe != "#"),
         "trial_days": _env_int("STRIPE_TRIAL_DAYS"),
+        "trial_no_card": bool(_env_int("STRIPE_TRIAL_DAYS"))
+        and not _brand.PERSONAL_TRIAL_NEEDS_CARD,
         # Oct 28 2026: the front page's paid band named no price and offered
         # nothing to hear; the join page's sample is the product's demo.
         "sample_url": PERSONAL_SAMPLE_URL,
@@ -8280,6 +8282,9 @@ def _member_page_context(title, description, canonical):
         # workflows default it to 7, which is what the links carry since
         # 2026-09-17). 0 = no trial copy anywhere.
         "trial_days": _env_int("STRIPE_TRIAL_DAYS"),
+        # Dec 28 2026: the trial starts without a card (engine.brand).
+        "trial_no_card": bool(_env_int("STRIPE_TRIAL_DAYS"))
+        and not _brand.PERSONAL_TRIAL_NEEDS_CARD,
         # The public sample edition scripts/build_personal_sample.py uploads.
         "sample_url": PERSONAL_SAMPLE_URL,
         "stripe_personal_local_url": os.environ.get(

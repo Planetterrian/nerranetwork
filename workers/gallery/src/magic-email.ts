@@ -156,6 +156,75 @@ export function buildWelcomeEmail(opts: {
   return { subject, html, text };
 }
 
+/**
+ * Dec 28 2026: three days before a trial that has no card ends. Since
+ * Dec 17 a trial starts without one, and at its end Stripe cancels it, so
+ * the member's feed stops. Nothing told them. One plain message: the date,
+ * what happens if they do nothing (nothing is charged, the feed stops), and
+ * one button that signs them in to the page with "Manage plan & billing".
+ */
+export function buildTrialEndingEmail(opts: {
+  firstName: string;
+  endsOn: string;      // ISO date
+  price: string;       // "$4.99"
+  plan: string;        // "Nerra Personal"
+  signInUrl: string;
+  signInHours: number;
+}): MagicLinkEmail {
+  const day = readableDate(opts.endsOn);
+  const subject = `Your ${opts.plan} trial ends ${day}`;
+  const hello = opts.firstName ? `Hi ${opts.firstName},` : "Hi there,";
+  const signIn = escapeHtml(opts.signInUrl);
+  const lines = [
+    `Your free trial of ${opts.plan} ends on ${day}. There is no card on it yet, so on that day your private feed stops and nothing is charged.`,
+    `To keep your morning edition, add a card before then: sign in below and choose Manage plan & billing. The first charge (${opts.price} a month) is on ${day}, and you can cancel any time from the same page.`,
+  ];
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${escapeHtml(subject)}</title>
+</head>
+<body style="margin:0;padding:0;background:#0b0f1a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#e8ecf4;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0f1a;">
+    <tr><td align="center" style="padding:32px 16px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:520px;background:#111627;border:1px solid rgba(255,255,255,0.08);border-radius:14px;">
+        <tr><td style="padding:28px 28px 8px;">
+          <p style="margin:0 0 12px;color:#ffffff;font-size:1rem;">${escapeHtml(hello)}</p>
+          ${lines.map((l) => `<p style="margin:0 0 12px;color:#c3c8d8;font-size:0.95rem;line-height:1.55;">${escapeHtml(l)}</p>`).join("\n          ")}
+        </td></tr>
+        <tr><td align="center" style="padding:12px 28px 22px;">
+          <a href="${signIn}"
+             style="display:inline-block;padding:12px 28px;background:#6B47FF;color:#ffffff;font-weight:600;text-decoration:none;border-radius:10px;font-size:0.95rem;">Keep my edition</a>
+        </td></tr>
+        <tr><td style="padding:0 28px 24px;color:#8b8fae;font-size:0.8rem;line-height:1.5;">
+          <p style="margin:0;">The button signs you in to your account page and works for ${opts.signInHours} hours. If you would rather stop, do nothing: the trial simply ends.</p>
+        </td></tr>
+      </table>
+      <p style="margin:18px 0 0;color:#64748b;font-size:0.75rem;">Nerra Network &middot; <a href="https://nerranetwork.com" style="color:#64748b;">nerranetwork.com</a></p>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+  const text =
+    `${hello}\n\n${lines.join("\n\n")}\n\n` +
+    `Keep my edition (signs you in, works for ${opts.signInHours} hours):\n${opts.signInUrl}\n\n` +
+    `If you would rather stop, do nothing: the trial simply ends.\n\n` +
+    `— Nerra Network (https://nerranetwork.com)\n`;
+  return { subject, html, text };
+}
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+  "August", "September", "October", "November", "December"];
+
+/** "2026-12-31" → "December 31". A date that does not parse is shown as is. */
+export function readableDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return iso;
+  const month = MONTHS[Number(m[2]) - 1];
+  return month ? `${month} ${Number(m[3])}` : iso;
+}
+
 function escapeHtml(s: string): string {
   return s
     .replace(/&/g, "&amp;")

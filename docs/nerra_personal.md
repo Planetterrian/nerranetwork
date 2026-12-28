@@ -310,7 +310,11 @@ Stripe (dashboard, ~15 min):
    the customer portal for self-serve cancellation.
 6. Webhook endpoint `https://api.nerranetwork.com/api/stripe/webhook`
    with events `checkout.session.completed`,
-   `customer.subscription.deleted` → its signing secret is step 3's
+   `customer.subscription.deleted`, `customer.subscription.updated` and
+   `customer.subscription.trial_will_end` (Dec 28 2026; the list lives in
+   `scripts/stripe_personal_trial.py` `REQUIRED_EVENTS`, and Actions
+   "Stripe: Personal trial without a card" reports and, with `apply`, adds
+   any that are missing) → its signing secret is step 3's
    `STRIPE_WEBHOOK_SECRET`.
 7. Put the four link URLs in the site-generation environment
    (`STRIPE_LINK_PERSONAL`, `STRIPE_LINK_PERSONAL_LOCAL`,
@@ -871,3 +875,35 @@ they follow instead. No price is fetched, stored, shown or spoken.
 
 Guards: `tests/test_stock_news_2026_12_25.py`,
 `workers/gallery/test/personal.test.ts`.
+
+
+## Subscriptions review (Dec 28 2026)
+
+Read from the live account (Actions run 52214259598, read only): the webhook
+received `checkout.session.completed`, `customer.subscription.deleted` and
+`customer.subscription.updated` but not `trial_will_end`; the portal lets a
+member add a card, cancel at period end and switch plans; both links carry
+the 7-day trial, no-card collection and promotion codes, and returned payers
+to the bare `account.html`; no trial was running.
+
+- **A trial without a card is warned.** Since Dec 17 a trial starts with no
+  card and CANCELS at its end; the account's own Stripe reminder stays off
+  (operator decision, Dec 18). On `customer.subscription.trial_will_end`
+  (three days ahead) the Worker sends one email (`buildTrialEndingEmail`,
+  `trialmail:<sub>` once per subscription) to a current, Stripe-billed member
+  whose trial has no card. A trial with a card is left to Stripe's notice.
+- **The record knows whether a trial has a card** (`trial_card`, from the
+  subscription's default payment method at checkout and on every update), and
+  `/api/account` returns it. The account page no longer promises "the first
+  charge is on <date>" to a trial that will simply end.
+- **A cancellation set for a date shows its last day** (`scheduledEndDate`
+  reads `cancel_at` before `cancel_at_period_end`, which the flexible-billing
+  API deprecates).
+- **Payers come back to a thank-you** (`account.html?joined=1`): signed out,
+  the page says the feed and a sign-in link are on their way; signed in, it
+  waits for the webhook instead of showing the upsell.
+- **The join page says "no card needed"** while
+  `engine.brand.PERSONAL_TRIAL_NEEDS_CARD` is False.
+
+Guards: `workers/gallery/test/subscriptions_review_2026_12_28.test.ts`,
+`tests/test_stripe_personal_trial_2026_12_17.py`.

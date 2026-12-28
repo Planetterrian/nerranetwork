@@ -18,6 +18,10 @@ What it sets on each link, and nothing else:
 * ``allow_promotion_codes = true`` (Dec 17): checkout shows the "Add
   promotion code" box. Without it the advent code ADVENTNERRA has nowhere
   to go, so it "fails" at checkout even though the code itself is live.
+* ``after_completion`` redirect to ``/account.html?joined=1`` (Dec 28): the
+  links returned to the bare account page, which never said the payment
+  worked (signed out, it only asked the payer to sign in). The page now
+  thanks them and waits for the webhook when it sees ``joined=1``.
 
 It also reads the advent promotion code and its coupon and prints whether
 they would apply to these links (active, expiry, restrictions, which
@@ -60,6 +64,8 @@ WANTED = {
     "payment_method_collection": "if_required",
     "subscription_data[trial_settings][end_behavior][missing_payment_method]": "cancel",
     "allow_promotion_codes": "true",
+    "after_completion[type]": "redirect",
+    "after_completion[redirect][url]": "https://nerranetwork.com/account.html?joined=1",
 }
 
 # The Worker endpoint every membership event must reach, and the events it
@@ -84,13 +90,16 @@ def _form(value) -> object:
 
 
 def current_state(link: dict) -> dict:
-    """The two settings this script owns, as the API reports them."""
+    """The settings this script owns, as the API reports them."""
     trial = ((link.get("subscription_data") or {}).get("trial_settings") or {})
     end = (trial.get("end_behavior") or {}).get("missing_payment_method")
     return {
         "payment_method_collection": link.get("payment_method_collection"),
         "subscription_data[trial_settings][end_behavior][missing_payment_method]": end,
         "allow_promotion_codes": _form(link.get("allow_promotion_codes")),
+        "after_completion[type]": (link.get("after_completion") or {}).get("type"),
+        "after_completion[redirect][url]": (
+            ((link.get("after_completion") or {}).get("redirect") or {}).get("url")),
     }
 
 
@@ -209,8 +218,30 @@ def portal_gaps(config: dict) -> list[str]:
     return gaps
 
 
-def report_billing_setup(session: requests.Session, links: list[dict]) -> None:
-    """Read-only: webhook events, portal features, link redirects, trials."""
+def add_missing_events(session: requests.Session, endpoint: dict) -> bool:
+    """With --apply: subscribe the Worker's endpoint to the events it acts
+    on. Stripe replaces the whole list, so every event it has is resent."""
+    miss = missing_events(endpoint)
+    if not miss:
+        return True
+    events = sorted(set(endpoint.get("enabled_events") or []) | set(miss))
+    r = session.post(f"{API}/webhook_endpoints/{endpoint['id']}",
+                     data=[("enabled_events[]", e) for e in events], timeout=30)
+    if r.status_code >= 400:
+        err = (r.json().get("error") or {}) if r.content else {}
+        log.error("  webhook update refused (%s): %s", r.status_code,
+                  err.get("message") or r.text[:300])
+        return False
+    log.info("  webhook now receives %s", sorted(r.json().get("enabled_events") or []))
+    return True
+
+
+def report_billing_setup(session: requests.Session, links: list[dict],
+                         apply: bool = False) -> bool:
+    """Read-only unless ``apply``: webhook events, portal features, link
+    redirects, trials. With ``apply`` it also adds missing webhook events.
+    Returns False when an update was refused."""
+    ok = True
     eps = _get(session, "/webhook_endpoints", {"limit": 100})
     if eps is not None:
         ours = [e for e in eps.get("data") or [] if e.get("url") == WEBHOOK_URL]
@@ -223,6 +254,10 @@ def report_billing_setup(session: requests.Session, links: list[dict]) -> None:
                      sorted(ep.get("enabled_events") or []))
             log.info("  %s", "MISSING " + ", ".join(miss) if miss
                      else "receives every event the Worker acts on")
+            if miss and apply:
+                ok = add_missing_events(session, ep) and ok
+            elif miss:
+                log.info("  DRY RUN, would add %s", ", ".join(miss))
     confs = _get(session, "/billing_portal/configurations",
                  {"is_default": "true", "limit": 3})
     for conf in (confs or {}).get("data") or []:
@@ -250,6 +285,7 @@ def report_billing_setup(session: requests.Session, links: list[dict]) -> None:
         with_card = sum(1 for s in rows if s.get("default_payment_method"))
         log.info("trials running: %d (%d with a card, %d without)",
                  len(rows), with_card, len(rows) - with_card)
+    return ok
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -296,7 +332,9 @@ def main(argv: list[str] | None = None) -> int:
             continue
         log.info("  updated: now %s", current_state(r.json()))
     report_advent_code(session, [by_url[u] for u in PERSONAL_LINK_URLS])
-    report_billing_setup(session, [by_url[u] for u in PERSONAL_LINK_URLS])
+    if not report_billing_setup(session, [by_url[u] for u in PERSONAL_LINK_URLS],
+                                apply=args.apply):
+        failed += 1
     return 1 if failed else 0
 
 

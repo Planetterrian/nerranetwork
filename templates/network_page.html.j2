@@ -1014,7 +1014,7 @@
         {% endif %}
         {% if personal and personal.live %}
         <a class="lt-btn lt-btn--primary" href="{{ path_prefix }}{{ personal.plans }}" onclick="if(typeof gtag==='function'){gtag('event','select_personal_upsell',{placement:'homepage'});}">{% if personal.trial_days %}Try it free for {{ personal.trial_days }} days{% else %}See plans{% endif %} →</a>
-        <p class="lt-personal-price">{% if personal.trial_days %}Free for {{ personal.trial_days }} days, then {% endif %}$4.99 a month. Cancel in one click.</p>
+        <p class="lt-personal-price">{% if personal.trial_days %}Free for {{ personal.trial_days }} days{% if personal.trial_no_card %} with no card{% endif %}, then {% endif %}$4.99 a month. Cancel in one click.</p>
         {% else %}
         {#- Same rule as join.html: no live Payment Link = "launching soon". -#}
         <a class="lt-btn lt-btn--primary" href="{{ path_prefix }}join.html" onclick="if(typeof gtag==='function'){gtag('event','select_personal_upsell',{placement:'homepage'});}">Launching soon — join free for first access →</a>
