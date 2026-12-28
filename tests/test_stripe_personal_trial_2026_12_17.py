@@ -107,7 +107,10 @@ def test_links_return_payers_to_the_thank_you_page():
                "end_behavior": {"missing_payment_method": "cancel"}}},
            "after_completion": {"type": "redirect", "redirect": {
                "url": "https://nerranetwork.com/account.html"}}}
+    # Stripe refuses a redirect URL sent without its type (run 52221664510:
+    # "Missing required param: after_completion[type]"), so both go.
     assert mod.changes_for(old) == {
+        "after_completion[type]": "redirect",
         "after_completion[redirect][url]":
             "https://nerranetwork.com/account.html?joined=1"}
     page = (ROOT / "templates/account_page.html.j2").read_text()

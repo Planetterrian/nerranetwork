@@ -103,10 +103,21 @@ def current_state(link: dict) -> dict:
     }
 
 
+#: Parameters Stripe only accepts together: a changed redirect URL is refused
+#: with "Missing required param: after_completion[type]" unless the type is
+#: sent with it (Dec 28 2026, Actions run 52221664510).
+SENT_TOGETHER = ("after_completion[",)
+
+
 def changes_for(link: dict) -> dict:
-    """Only the parameters whose value differs from what is wanted."""
+    """The parameters whose value differs from what is wanted, plus every
+    parameter Stripe requires alongside one of them (``SENT_TOGETHER``)."""
     have = current_state(link)
-    return {k: v for k, v in WANTED.items() if have.get(k) != v}
+    todo = {k: v for k, v in WANTED.items() if have.get(k) != v}
+    for prefix in SENT_TOGETHER:
+        if any(k.startswith(prefix) for k in todo):
+            todo.update({k: v for k, v in WANTED.items() if k.startswith(prefix)})
+    return todo
 
 
 def _list_links(session: requests.Session) -> list[dict]:
