@@ -1,7 +1,7 @@
 # The lead writer on past days of the two flagships (Dec 28 2026) - see
-# scripts/lead_bench.py. Prints to the log only; writes nothing. Runs on a
-# push that changes the writer, its prompt or the bench (so a session branch
-# can read it before a merge) and on demand.
+# scripts/lead_bench.py. Prints to the log only; writes nothing. Runs only when
+# asked, on the branch it is asked for: about $1.90 of xAI credit a run, $0.25
+# for the opening lines alone.
 name: Lead writer bench
 
 on:
@@ -19,18 +19,6 @@ on:
         description: 'Only read past opening lines beside their stories'
         type: boolean
         default: false
-  push:
-    branches: ['claude/**']
-    paths:
-      - engine/lead_writer.py
-      - engine/hook_fit.py
-      - shows/prompts/_shared/lead_research.txt
-      - shows/prompts/_shared/lead_writer.txt
-      - shows/prompts/_shared/lead_check.txt
-      - scripts/lead_bench.py
-      - tests/fixtures/lead_bench_2026_12.json
-      - tests/fixtures/openings/**
-      - .github/workflows/lead-bench.yml
 
 permissions:
   contents: read

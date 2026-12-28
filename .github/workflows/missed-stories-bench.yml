@@ -1,7 +1,7 @@
 # The stories past digests of the two flagships left out (Dec 28 2026) - see
 # engine/missed_stories.py and scripts/missed_stories_bench.py. Prints to the
-# log only; writes nothing. Runs on a push that changes what names them (so a
-# session branch can read it before a merge) and on demand.
+# log only; writes nothing. Runs only when asked, on the branch it is asked
+# for: about $0.25 of xAI credit a run.
 name: Missed stories bench
 
 on:
@@ -11,14 +11,6 @@ on:
         description: 'show:date, comma separated (empty = every day)'
         required: false
         default: ''
-  push:
-    branches: ['claude/**']
-    paths:
-      - engine/missed_stories.py
-      - shows/prompts/_shared/missed_stories.txt
-      - shows/prompts/_shared/missed_again.txt
-      - scripts/missed_stories_bench.py
-      - .github/workflows/missed-stories-bench.yml
 
 permissions:
   contents: read

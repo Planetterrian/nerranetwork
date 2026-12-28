@@ -12743,11 +12743,11 @@ experiments:
       not worth telling, or two of them repeated an item, or two such errors
       aired. Else INCONCLUSIVE.
     baseline: >
-      Thirteen past days on the bench (Dec 16 - 28, run 52287710596): 16
-      stories added as items and 5 as a sentence, on eleven of the thirteen
-      days, about two in three plainly worth telling (Germany's Assisted
-      Driving rollout, a highway patrol officer killed, $250 billion of Nvidia
-      chips); $0.02 and 11 to 22 s a day. Read by hand, the published digests
+      Thirteen past days on the bench (Dec 16 - 28, run 52294561716): 19
+      stories added as items and 6 as a sentence, at least one on every day,
+      about two in three plainly worth telling (Germany's Assisted Driving
+      rollout, public Cybercab rides in Dallas, $250 billion of Nvidia
+      chips); $0.02 and 11 to 27 s a day. Read by hand, the published digests
       of those days had left out a story with an article behind it on nearly
       every one.
     readout_plan: >
@@ -12762,8 +12762,9 @@ experiments:
       spacex, 2 on tesla) runs after the digest is final and before the lead's
       step: one call reads the listed articles beside the digest and names
       what it does not tell; code checks each name and figure of the sentence
-      against its article and that no item and no recent headline tells it; a
-      story whose page opens becomes an item, which engine/item_writer.py then
+      against its article and that no item and no recent headline tells it (one
+      that names something its articles do not is written once more without it);
+      a story whose page opens becomes an item, which engine/item_writer.py then
       tells. A digest of fewer than eight stories is filled up to eight, and a
       story it adds is no longer a reason to draw the whole digest again
       (opening-line-alone-2026-12-28). Bench: Actions "Missed stories bench". Guards
@@ -12849,7 +12850,9 @@ experiments:
       refused 19 beside their stories (run 52289048271), and read by hand 12
       of those said more than the story: a permit to test told as one to run
       a service, one man's claim told as done, a barrel section's month told
-      as a booster's.
+      as a booster's. On the last bench (run 52297044478) it refused 17 of 61
+      and 16 got a line that says what the story does, in 8 to 24 s for about
+      a cent.
     readout_plan: >
       digest_structural_regen, digest_structural_regen_reasons,
       digest_structural_retry_rejected_lints, digest_hook_moved,
@@ -12867,10 +12870,11 @@ experiments:
       everything: it repairs the fault it was asked to and loses stories no
       one asked about. engine/hook_fit.py (other_opening) now writes the
       opening line on another of the day's stories and puts that story first;
-      on 24 past days 21 had a usable line, none of them untrue when read by
-      hand (Actions "Lead writer bench", run 52289048271). Every day's line is
-      then read beside its finished story by the lead's checker, and one that
-      says something else is written again as the story has it (true_opening).
+      on 24 past days every one had a usable line (Actions "Lead writer
+      bench", run 52297044478). Every day's line is then read beside its
+      finished story by the lead's checker, and one that says something else is
+      written again as the story's first sentences have it, with a new title
+      (true_opening).
       A story left out is added by engine/missed_stories.py and
       sends nothing back, unless it is the one most outlets carry. A second
       digest that keeps under three quarters of the first one's stories is

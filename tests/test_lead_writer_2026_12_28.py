@@ -1770,3 +1770,13 @@ class TestTheRun:
             else at < src.index("drain_stashed_claims()")
         gate = src.rfind("\n        if ", 0, at)
         assert 'getattr(config, "lead_writer", False) and not is_deep_dive' in src[gate:at]
+
+
+class TestTheBenches:
+    @pytest.mark.parametrize("name", ["lead", "item", "essay", "missed-stories"])
+    def test_one_runs_only_when_asked(self, name):
+        """Each spends xAI credit the day's shows need. Started by a push, they
+        ran 52 times on Dec 28, and would have on any branch that merged main in."""
+        import yaml
+        text = (ROOT / ".github" / "workflows" / f"{name}-bench.yml").read_text(encoding="utf-8")
+        assert list(yaml.safe_load(text)[True]) == ["workflow_dispatch"]
