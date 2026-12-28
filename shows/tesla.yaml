@@ -24,11 +24,12 @@ stale_article_days: 3
 # Changes what is spoken: rehearsed before merging. 0 turns it off.
 lead_story_outlets: 4
 lead_story_chars: 4000
-# Dec 28 2026 (same review): once the digest is final, item 1 is written once
-# more by one small call that reads only the articles on that story, and its
-# answer replaces the item only when code finds every sentence, figure, name
-# and quotation in those articles (engine/lead_writer.py). Changes what is
-# spoken: rehearsed before merging. false turns it off.
+# Dec 28 2026 (same review): once the digest is final, item 1 is written again
+# on its own (engine/lead_writer.py). One small call lists the facts in every
+# article on that story and one tells the story from them; code checks each
+# sentence, figure, name and quotation against those articles, and the old item
+# stays unless the new one is better. Changes what is spoken: read a change to
+# it on the "Lead writer bench" workflow, then rehearse. false turns it off.
 lead_writer: true
 # Sep 30 2026 (network review): rotation memory for sentence frames — the
 # openers the last six scripts leaned on are banned for today's script
