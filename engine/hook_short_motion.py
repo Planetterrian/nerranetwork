@@ -27,6 +27,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+from engine.picture_people import anonymise
+
 logger = logging.getLogger(__name__)
 
 VARIANT_MOTION_OPEN = "motion_open"
@@ -117,7 +119,7 @@ def is_control_day(config, episode_date) -> bool:
 
 def motion_prompt(scene_brief: str, hook: str) -> str:
     """The clip prompt: the hook Short's own scene brief, plus motion."""
-    subject = " ".join(str(scene_brief or hook or "").split()).rstrip(".")
+    subject = anonymise(" ".join(str(scene_brief or hook or "").split()).rstrip("."))
     return f"{subject}{_MOTION_SUFFIX}"
 
 
@@ -128,7 +130,7 @@ def animate_prompt(scene_brief: str, hook: str) -> str:
     motion that suits it, and names the subject so the model moves the
     right thing. A described shape, never a quotable line.
     """
-    subject = " ".join(str(scene_brief or hook or "").split()).rstrip(".")
+    subject = anonymise(" ".join(str(scene_brief or hook or "").split()).rstrip("."))
     lead = f"Bring this picture to life: {subject}. " if subject else (
         "Bring this picture to life. ")
     return (lead + "Slow cinematic camera push-in, natural motion in the "

@@ -45,6 +45,8 @@ from tenacity import (
     wait_exponential,
 )
 
+from engine.picture_people import anonymise
+
 # Re-export Scene / SceneSet so the runner can hold a single result type
 # regardless of which provider returned it.
 from engine.visual_assets import Scene, SceneSet  # noqa: F401
@@ -354,7 +356,8 @@ def build_image_prompts(
     (e.g. "high-energy news photo") that the show's prompt template
     may want to inject for tone consistency.
     """
-    briefs = [b.strip().rstrip(".") for b in (scene_briefs or []) if b and b.strip()]
+    # No picture shows a real person, whichever text led the prompt.
+    briefs = [anonymise(b.strip().rstrip(".")) for b in (scene_briefs or []) if b and b.strip()]
     if not image_queries and not briefs:
         return []
 
@@ -412,7 +415,7 @@ def build_image_prompts(
         if not q:
             continue
         parts = [q, descriptor, framing_hint, quality_hint, no_text_hint]
-        subject = _visual_subject_phrase(_context_for(len(prompts)))
+        subject = anonymise(_visual_subject_phrase(_context_for(len(prompts))))
         if subject:
             parts.append(f"visual subject: {subject}")
         if narrative_boost:
@@ -428,7 +431,7 @@ def build_image_prompts(
         if not q:
             break
         parts = [q, descriptor, framing_hint, quality_hint, no_text_hint, f"variant {len(prompts) + 1}"]
-        subject = _visual_subject_phrase(_context_for(len(prompts)))
+        subject = anonymise(_visual_subject_phrase(_context_for(len(prompts))))
         if subject:
             parts.append(f"visual subject: {subject}")
         if narrative_boost:

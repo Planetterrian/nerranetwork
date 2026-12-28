@@ -84,14 +84,26 @@ never repeated.
 | a show's `newsletter.tag` | carry this show | show page, footer and blog forms; My Nerra (lineup and the email panel) |
 | `nerra-member` | free account | join page, Soft Personal box |
 | `gallery-subscriber` | gallery signup ("receive emails from Nerra Network") | gallery gate, footer form |
-| `nerra-daily-weekly` | Sunday edition only | My Nerra |
+| `nerra-daily-weekly` | Sunday edition only | My Nerra, the app |
+| `nerra-daily-off` | an account with no Nerra Daily (Dec 28 2026) | the app's sign-up when the email is not asked for; "Never" on My Nerra and in the app |
 | `personal-paid` | an active Personal member: no pitch | Stripe webhook; nightly reconcile |
 
 **Audience** (`engine.nerra_daily_email.audience_filter`) is everyone with:
 - `nerra-member`, `gallery-subscriber` or an English show tag;
 - minus a reader whose only shows are Russian (they have their own Russian
   email);
+- minus, every day, `nerra-daily-off`;
 - minus, Monday to Saturday, `nerra-daily-weekly`.
+
+An account IS a Buttondown subscriber, so making one used to be a sign-up for
+the email too. The app asks for the two separately: consent to a commercial
+email may not be bundled with something else and may not be a ticked box
+([CRTC 2012-548](https://crtc.gc.ca/eng/archive/2012/2012-548.htm),
+[2012-549](https://crtc.gc.ca/eng/archive/2012/2012-549.htm)). The app sends the
+Worker `list: "account"`, and a NEW account gets `nerra-daily-off`; someone who
+already gets the email keeps it. Any later sign-up that asks for the email
+(the join page, a footer form, a show page, the app's own switch) takes the tag
+off again (`dailyEmailRules` in `workers/gallery/src/handlers.ts`).
 
 Tags Buttondown has never seen are left out of the filter. An empty filter
 is never sent, because it would reach the whole list.

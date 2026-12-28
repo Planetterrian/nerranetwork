@@ -2,14 +2,18 @@
 
 Plan (Dec 20 2026, chosen: native iOS now, Android after Gate B):
 [Nerra on iPhone, iPad and Android: app plan](https://claude.ai/artifact/MivYY5h2emYyk2UoEj2DSk).
-The app code will live in its own private repository; this file records the
-network side, which lives here in the gallery Worker (`workers/gallery/src/app.ts`).
+The app's code is the private repository `Planetterrian/nerra-app`; this file
+records the network side, which lives here: the gallery Worker's routes
+(`workers/gallery/src/app.ts` and its neighbours) and the files the app reads.
 
 ## Worker endpoints (Phase 0)
 
 | Route | Who calls it | What it does |
 | --- | --- | --- |
+| `POST /api/login` `{"email":"..."}` | the app | Sends the sign-in email. The address is in the body, never in the URL (Dec 28 2026); the website still uses `GET ?email=` |
 | `POST /api/login-code` with `"client":"app"` | the app | The existing six-digit code sign-in; also returns the session JWT in the body |
+| `POST /api/subscribe` `{"email":"...","list":"account"\|"member"}` | the app's sign-up | Makes the free account. `account`: no Nerra Daily email (a new subscriber gets `nerra-daily-off`); `member`: the listener asked for it as well. `docs/nerra_daily_email.md`, "Tags" |
+| `GET`, `POST /api/account/email` | the app and My Nerra | Which shows the Nerra Daily email carries, and how often: `daily`, `weekly` or `off` (Dec 28 2026) |
 | any account route with `Authorization: Bearer <jwt>` | the app | The same session as the website's cookie; the cookie wins when both are sent |
 | `POST /api/account/delete` `{"confirm":"delete"}` | the app (and later the site) | Cancels Stripe now, then deletes the member record, feed and weekly tokens, private audio, devices and the Buttondown subscriber. A failed Stripe cancel deletes nothing |
 | `POST /api/app/push` `{platform, token, topics}` | the app | Registers a device. Topics: `edition`, `nerra_daily`, `show:<slug>`. No topics = forget the device |
@@ -20,10 +24,47 @@ network side, which lives here in the gallery Worker (`workers/gallery/src/app.t
 | `GET /api/account` → `member.ai_consent` | the app | `{choice, version, at}` or `null` (never asked). Ask again when the version is newer than the one recorded |
 | `POST /api/admin/push-send` `{topic, title, body, url?, time_sensitive?, dry_run?}` | the senders (admin token) | Sends through APNs to every iOS device on the topic and forgets dead tokens. Answers 503 `push_not_configured` until the `APNS_KEY_P8` and `APNS_KEY_ID` secrets exist |
 
+Every request carries `X-Nerra-Client: Nerra-iOS`, which is how a sign-up from
+the app gets the source tag `src-app`. The Worker decides nothing else by it.
+
+**Order of release:** a Worker change goes live before an app build that needs
+it. An older Worker reads the unknown list `account` as `gallery`, which gets
+the daily email.
+
 ## Public files the app reads
 
-- `api/episodes.json`: every episode; `summary_text` is the clean plain-text summary (no tags or links, at most 280 characters, clipped on words). `summary` stays for older readers.
-- `https://nerranetwork.com/digests/<dir>/<Stem>_claims.json`: the claim ledger. `claims[]` entries carry `claim`, `episode_span` (the sentence as written in the episode), `source_url`, `source_title`, `supporting_quote` and `status`. They carry NO timestamps: place a source beside a read-along sentence by matching `episode_span` against `<Stem>_transcript.json` (Whisper words with times), the same way the site does. `gate.flagged_count` > 0 means some sentences are marked, never hidden.
+The app reads these files loosely, so a field that is renamed or dropped empties
+a part of the app with no error, on phones that keep their version for weeks.
+**Change the app first.** The fields are written down, file by file, in
+`tests/test_app_files_2026_12_28.py`, which checks the code in Run Tests and the
+committed files twice a day in Data checks.
+
+| File | What the app shows from it |
+| --- | --- |
+| `api/personal_front.json` | Today, the shows, each show's newest stories, Developing stories |
+| `api/episodes.json` | the newest 100 episodes; the Nerra Daily widget |
+| `api/shows.json` | the shows `personal_front.json` leaves out (Финансы Просто, Привет, Русский!). `schedule` and `duration` are the registry's own words |
+| `<slug>_podcast.rss` (`podcast.rss` for Tesla), `.video.rss`, `.fr.rss`, `.ru.rss` | every episode of a show, its video, its translated tracks |
+| `<podcast:chapters>` and the `text/vtt` `<podcast:transcript>` of an episode | chapters, read along, captions |
+| `digests/<dir>/<Stem>_claims.json` | the source beside a sentence, Key facts |
+| `digests/<dir>/youtube_videos.json` | Shorts, and videos with a file of their own |
+| `api/stories.json` | a story to follow |
+| `api/spacex_launches.json` | the launch tracker, its widget and Live Activity |
+| `site/data/search-index.json` | search in the archive, a topic's episodes |
+| `site/data/popular_episodes.json`, `api/op3_stats.json`, `api/audience_headline.json` | Most played, the order of the shows. Never a count |
+| `api/house_ads.json` | the studio's promotions |
+| `topics/index.html`, `topics/<hub>.html` | the topics: these two page shapes are read as data, there is no file |
+
+- `summary_text` in `api/episodes.json` is the clean plain-text summary: no tags, links, asks or credits, at most 280 characters, clipped on words. `summary` stays for older readers.
+- **A claims file.** `claims[]` entries carry `claim`, `episode_span` (the sentence as the script wrote it, sometimes with markdown in it), `source_url`, `source_title`, `supporting_quote` and `status`; an unverified entry may have no source fields. They carry NO timestamps: a source is placed beside a transcript sentence by matching `episode_span` against it, the way the site does. `gate.flagged_count` > 0 means some sentences are marked, never hidden.
+- **What counts as checked** is `engine.brand.CLAIMS_VERIFIED_STATUSES`; every other status reads "Not confirmed" in the app. A file in which NO entry has a status (every one before October 2026) holds only checked lines. App builds before 20 read those lines, and `verified_later`, as not confirmed.
+
+## What the app may show (checked Dec 28 2026)
+
+- **Promotions.** `app.leave_out` in `shows/contracts/sister_brands.yaml` names the brands with no card in the app. Super Pools is on it: the App Store listing answers "none" to gambling, simulated gambling and contests, and what an app advertises counts. Never take a card out for a review and put it back after it (guideline 2.3.1).
+- **Launch data.** [The Space Devs' terms](https://github.com/TheSpaceDevs/Tutorials/blob/main/faqs/faq_TSD.md) allow any use that adds something; credit is asked for, and the app gives it. The app reads our own file, never their server, and shows none of their photos.
+- **Pictures.** No generated picture shows a real person (`engine/picture_people.py`). YouTube prints its own AI label on our videos; the app says it itself.
+- **Prices.** No share price anywhere until `engine.share_prices.PRICES_LICENSED`.
 
 ## Switches owned by the site
 

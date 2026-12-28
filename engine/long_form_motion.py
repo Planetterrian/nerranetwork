@@ -31,6 +31,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+from engine.picture_people import anonymise
+
 logger = logging.getLogger(__name__)
 
 MODES = ("off", "ab", "on")
@@ -95,7 +97,7 @@ def wants_clip(config, episode: int) -> Optional[bool]:
 
 def animate_prompt(scene_brief: str, hook: str) -> str:
     """Motion for the long-form's first scene. A described shape, no quotable line."""
-    subject = " ".join(str(scene_brief or hook or "").split()).rstrip(".")
+    subject = anonymise(" ".join(str(scene_brief or hook or "").split()).rstrip("."))
     lead = f"Bring this picture to life: {subject}. " if subject else (
         "Bring this picture to life. ")
     return (lead + "Slow, steady cinematic camera push-in with natural motion "

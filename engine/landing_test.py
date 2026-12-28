@@ -252,7 +252,10 @@ def story_json(story: Dict[str, Any], *, record: dict,
     out["headlines"] = [sentence_case_headline(h, content)
                         for h in more_headlines(content, hook, limit=PERSONAL_HEADLINES)]
     flagged = flagged_sentences_for(show_dir, record) if show_dir else frozenset()
-    out["deck"] = story_deck(content, hook, flagged=flagged)
+    # Nerra Daily's record opens on Mira's greeting, not on a story, and its
+    # hook already names the day's stories: no deck (Dec 28 2026; the app
+    # printed "December 27, 2026 Hosted by Mira · Episode 129 … This is Mira.").
+    out["deck"] = "" if story.get("slug") == EDITION_SLUG else story_deck(content, hook, flagged=flagged)
     out["sources"], out["reads"] = story_links(content, hook, out["headlines"])
     stamp = story.get("stamp") or {}
     out["stamp"] = {k: stamp.get(k) for k in ("iso", "label", "short", "day", "has_time")}
@@ -566,13 +569,19 @@ _DECK_NO_END_ABBREVIATIONS = frozenset({
 })
 
 
+#: A record's own dateline (Dec 28 2026): "**Date:** December 27, 2026",
+#: "**Week ending:** December 07, 2026". An essay item starts at the top of the
+#: record, so Offshore North Ep016's deck opened on its date.
+_DECK_DATELINE_RE = re.compile(r"^\*\*(?:Date|Week ending|Дата)\s*:?\*\*", re.I)
+
+
 def _deck_line_is_furniture(line: str) -> bool:
     s = line.strip()
     if not s:
         return True
     if s.startswith((">", "#", "- ", "* ", "• ", "|")):
         return True
-    if re.fullmatch(r"[-*_]{3,}", s):
+    if re.fullmatch(r"[-*_]{3,}", s) or _DECK_DATELINE_RE.match(s):
         return True
     # A bold-only line is a heading or a label, never prose.
     return bool(re.fullmatch(r"\*\*[^*]+\*\*:?", s))

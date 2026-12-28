@@ -10,7 +10,7 @@ and is consumed by `assets/js/gallery.js` on the static site.
 | Method | Path | Auth | Behaviour |
 |---|---|---|---|
 | POST | `/api/subscribe` | none | Body `{email, list?, source?}`. Subscribes via Buttondown, sets a 90-day HttpOnly Secure SameSite=Lax JWT cookie, returns `200 {ok:true}`. See **Subscribe lists** below. |
-| GET | `/api/login` | none | `?email=...`. If the address is subscribed in Buttondown, sends a magic-link email via Resend (15-min TTL). Always 200 (no enumeration). |
+| GET, POST | `/api/login` | none | `?email=...`, or `{"email":"..."}` in the body of a POST (the app, so the address is never part of a URL). If the address is subscribed in Buttondown, sends a magic-link email via Resend (15-min TTL). Always 200 (no enumeration). |
 | GET | `/api/magic` | none | `?token=...`. Verifies the magic-login JWT, issues the 90-day cookie, 302 to `/gallery.html`. |
 | GET | `/api/download` | cookie | `?key=<r2_object_key>`. Verifies the cookie + per-email revocation blacklist (Item 3), fetches the R2 object via the bound bucket, streams it back with `Content-Disposition: attachment`. |
 | GET | `/api/health` | none | Liveness ping. `200 {ok:true}`. |
@@ -27,20 +27,21 @@ else — to an arbitrary Buttondown segment by editing the request body.
 | *(omitted)* → `gallery` | `gallery-subscriber` | the gallery download gate (unchanged behaviour) |
 | `ru-spacex` | `ru-spacex` | `ru/spacex.html`, the RU SpaceX funnel landing page |
 | `ru-tesla` | `ru-tesla` | `ru/tesla.html` |
-| `member` | `nerra-member`, `gallery-subscriber` | `/join.html` free account + footer newsletter |
+| `member` | `nerra-member`, `gallery-subscriber` | `/join.html` free account + footer newsletter; the app when the daily email is asked for |
+| `account` | `nerra-member`, `gallery-subscriber`; + `nerra-daily-off` when the subscriber is NEW | the app's sign-up when the daily email is not asked for (`docs/nerra_daily_email.md`, "Tags"). No welcome email |
 | `personal-interest` | `personal-interest` (+ `src-*` from `source`; + `nerra-member` / show tags only when `newsletter: true`) | `/personal-interest.html` Soft Personal tips/reminder. **No** forced `gallery-subscriber`. Never charges Personal. |
 
-> **Deploy is not automatic.** Merging this repo updates GitHub Pages
-> (the form) but **does not** ship `nerra-gallery-api`. An undeployed
-> Worker does not know `list=personal-interest`, silently falls back to
-> `gallery`, and writes only `gallery-subscriber` (+ `src-*`). That is
-> the brand-qa signature from 2026-09-22. After every subscribe-list
-> change: `cd workers/gallery && npx wrangler deploy`.
+> **A new list must be deployed before anything sends it.** An older
+> Worker does not know the name, silently falls back to `gallery`, and
+> writes only `gallery-subscriber` (+ `src-*`), the brand-qa signature from
+> 2026-09-22. Since Dec 15 2026 "Deploy Workers" ships this Worker when a
+> change to it merges; check that run is green before publishing a form or
+> an app build that uses the list.
 
 `source` must be one of the `src-*` attribution tags produced by
 `engine.funnel.source_tag()` (`src-youtube`, `src-youtube-ru`,
 `src-youtube-fr`, `src-podcast`, `src-newsletter`, `src-x`,
-`src-nerranetwork`); anything else is dropped rather than guessed. The
+`src-nerranetwork`, `src-google-ads`, `src-app`); anything else is dropped rather than guessed. The
 landing page derives it from its own `utm_source`, which is how
 `scripts/build_funnel.py` can report captures per surface.
 
