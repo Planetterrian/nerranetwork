@@ -151,6 +151,17 @@ class TestTheCall:
         for answer in (f"{headline}\n{spoken}", f"{spoken}\n{headline}"):
             assert hf.shorter_hook(DIGEST, HOOK, call=lambda *a, answer=answer, **k: (answer, {})) == spoken
 
+    def test_the_line_that_keeps_the_news_goes_before_the_line_that_keeps_the_words(self):
+        """The Dec 28 rehearsal: of two good lines the one with more of the old
+        line's words had lost what the story's headline is about."""
+        digest = DIGEST.replace("Prepares a California Driverless Permit: Reuters",
+                                "Plans to Seek a Permit in Los Angeles")
+        words = "Tesla could file for a driverless testing permit by March, a step required for unsupervised robotaxis."
+        news = "Tesla could file for a permit in Los Angeles by March, a step required for robotaxis."
+        story = hf.lead_story_text(digest)
+        assert misfit(words, story=story) == misfit(news, story=story) == ""
+        assert hf.shorter_hook(digest, HOOK, call=lambda *a, **k: (f"{words}\n{news}", {})) == news
+
     @pytest.mark.parametrize("answer", ["", "Sorry, no.", HOOK])
     def test_no_usable_line_is_none(self, answer):
         assert hf.shorter_hook(DIGEST, HOOK, call=lambda *a, **k: (answer, {})) is None
@@ -165,6 +176,29 @@ class TestTheCall:
             raise AssertionError("asked")
         assert hf.shorter_hook("**HOOK:** " + HOOK, HOOK, call=call) is None
         assert hf.shorter_hook(DIGEST, HOOK, budget_left_s=hf.MIN_BUDGET_S - 1, call=call) is None
+
+
+class TestFiguresInDigits:
+    """Nine good lines of the bench were refused for a number written out."""
+
+    @pytest.mark.parametrize("line, said, want", [
+        ("SpaceX commits two hundred twenty million dollars.", "$220 million", "SpaceX commits 220 million dollars."),
+        ("It took sixteen point eight billion dollars.", "a $16.8B plant", "It took 16.8 billion dollars."),
+        ("Fifty Megapacks for two hundred megawatt hours.", "50 Megapacks, 200 MWh", "50 Megapacks for 200 megawatt hours."),
+        ("It lost four percent after thirty one thousand miles.", "4% after 31,000 miles",
+         "It lost four percent after 31,000 miles."),
+        ("An eight billion dollar plant.", "an $8B plant", "An 8 billion dollar plant."),
+        ("It opens in twenty twenty-seven.", "in 2027", "It opens in 2027."),
+        ("Four hundred fifty one a day.", "451 a day", "451 a day."),
+        ("Sixty two point five and rising.", "62.5", "62.5 and rising."),
+        ("Half of the 450,000 cars.", "450K cars", "Half of the 450,000 cars."),
+        # Not what the story writes in digits, or no plain number.
+        ("Thirty people came.", "thirty people", "Thirty people came."),
+        ("Two dozen satellites.", "24 satellites", "Two dozen satellites."),
+        ("The twenty-first flight.", "21 flights", "The twenty-first flight."),
+    ])
+    def test_a_number_is_written_as_the_story_writes_it(self, line, said, want):
+        assert hf._in_digits(line, said) == want
 
 
 class TestTheLineInTheDigest:
@@ -307,7 +341,8 @@ class TestAnotherOpening:
         ("A Falcon 9 will fly from Vandenberg on Sunday, the first launch in 57 days.", ""),
         ("A Falcon 9 rocket flew the 27 satellites of a Japanese customer from Vandenberg.", "Japanese"),
         ("SpaceX won the race back to Vandenberg with 27 satellites on a Falcon 9.", "won"),
-        ("A Falcon 9 carried twenty-seven satellites from Vandenberg on Sunday.", "spells out twenty-seven"),
+        ("A Falcon 9 carried twenty-seven satellites from Vandenberg on Sunday.", ""),
+        ("The twenty-seventh satellite left Vandenberg on a Falcon 9 on Sunday.", "spells out twenty-seventh"),
         ("Rockets keep crews busy at the coast before the holidays while people watch.", "something else"),
     ])
     def test_the_line_says_what_its_own_story_says(self, line, why):
@@ -407,6 +442,109 @@ class TestAnotherOpeningInTheRun:
         assert "_hook_now, _hook_too_long, _hook_recurrence = _other_hook, False, None" in block[opened:opened + 500]
 
 
+SAYS_MORE = "SpaceX landed its last Falcon 9 from Vandenberg on Sunday after 27 satellites."
+REFUSAL = ('{"wrong": [{"n": 1, "quote": "It was the first launch from there in 57 days", '
+           '"why": "The first in 57 days, not the last."}]}')
+
+
+class TestEveryLineBesideItsStory:
+    """12 of the 60 opening lines published to Dec 28 said more than their story."""
+    DIGEST = DAY.replace(OLD, SAYS_MORE)
+
+    def _read(self, answers, lines=""):
+        asked, written = [], []
+
+        def check(prompt):
+            asked.append(prompt)
+            return answers[min(len(asked), len(answers)) - 1]
+
+        def call(prompt, **_):
+            written.append(prompt)
+            return lines, {}
+        judge = partial(hf.untrue, show_name="SpaceX Daily", episode_date=dt.date(2026, 12, 28), check=check)
+        return hf.true_opening(self.DIGEST, SAYS_MORE, judge=judge, call=call), asked, written
+
+    @pytest.mark.parametrize("line, headline", [
+        (SAYS_MORE, "SpaceX Launches 27"), (OLD, "Russia Says"), (PARK, "Texas Agency"),
+        ("A second plant would clean 13 million gallons of water a day at Colossus.", "Colossus")])
+    def test_its_story_is_the_one_with_its_words(self, line, headline):
+        """Three of the last seventy lines opened on another item than the first."""
+        assert hf.story_of(DAY, line).headline.startswith(headline)
+
+    @pytest.mark.parametrize("line", ["", "Toyota recalls every hybrid sold in Norway."])
+    def test_no_story_has_them(self, line):
+        assert hf.story_of(DAY, line) is None
+        assert hf.true_opening(DAY, line, judge=lambda _: pytest.fail("asked"), call=None) == ("", "")
+
+    def test_a_line_its_story_bears_out_costs_one_reading(self):
+        done, asked, written = self._read(['{"wrong": []}'])
+        assert done == ("", "") and len(asked) == 1 and not written
+        assert SAYS_MORE in asked[0] and "[1] SpaceX Launches 27" in asked[0] and "Texas" not in asked[0]
+
+    def test_a_line_that_says_more_is_written_again_from_its_story(self):
+        far = "The booster landed at sea for the 14th time after the first launch in 57 days."
+        (wrong, line), asked, written = self._read([REFUSAL, '{"wrong": []}'], f"{far}\n{NEW}")
+        assert "not the last" in wrong and "first launch from there" in wrong
+        # Of the two the one that keeps more of the old line.
+        assert line == NEW and len(asked) == 2 and len(written) == 1
+        for part in (wrong, SAYS_MORE, "The booster landed at sea", "HOOK SHAPE", "90 to 140 characters"):
+            assert part in written[0]
+        assert "Texas" not in written[0]
+
+    @pytest.mark.parametrize("answers, lines", [
+        ([REFUSAL], NEW), ([REFUSAL, '{"wrong": []}'], ""),
+        ([REFUSAL, '{"wrong": []}'], "SpaceX won the race back to Vandenberg with 27 satellites.")])
+    def test_no_truer_line_leaves_the_old_one(self, answers, lines):
+        """The checker refuses the new one too, none came, or code refuses it."""
+        (wrong, line), _, _ = self._read(answers, lines)
+        assert wrong and line == ""
+
+    def _run(self, monkeypatch, answer, script=None, budget=3000.0):
+        import run_show
+        from engine import generator
+        monkeypatch.setattr(generator, "peek_combined_script", lambda: script)
+        monkeypatch.setattr(run_show, "_pipeline_budget_remaining", lambda: budget)
+        seen = {}
+
+        def true(digest, hook, **kwargs):
+            seen.update(kwargs, hook=hook)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+        monkeypatch.setattr(hf, "true_opening", true)
+        metrics = _Metrics()
+        return run_show._true_opening(self.DIGEST, metrics, show_name="SpaceX Daily",
+                                      episode_date=dt.date(2026, 12, 28)), metrics, seen
+
+    def test_the_digest_keeps_everything_but_the_line(self, monkeypatch):
+        digest, metrics, seen = self._run(monkeypatch, ("The first, not the last.", NEW))
+        assert digest == self.DIGEST.replace(SAYS_MORE, NEW)
+        assert metrics == {"digest_hook_untrue": 1, "digest_hook_corrected": 1}
+        assert seen["hook"] == SAYS_MORE and seen["judge"].keywords["show_name"] == "SpaceX Daily"
+
+    @pytest.mark.parametrize("answer, metrics", [
+        (("", ""), {"digest_hook_untrue": 0, "digest_hook_corrected": 0}),
+        (("Not the last.", ""), {"digest_hook_untrue": 1, "digest_hook_corrected": 0}),
+        (RuntimeError("503"), {})])
+    def test_otherwise_nothing_changes(self, monkeypatch, answer, metrics):
+        assert self._run(monkeypatch, answer)[:2] == (self.DIGEST, metrics)
+
+    @pytest.mark.parametrize("kwargs", [{"script": "Hook. Script."}, {"budget": 300.0}])
+    def test_nothing_is_asked_after_the_script_or_out_of_time(self, monkeypatch, kwargs):
+        digest, metrics, seen = self._run(monkeypatch, ("Not the last.", NEW), **kwargs)
+        assert digest == self.DIGEST and metrics == {} and seen == {}
+
+    def test_it_reads_the_finished_story_and_comes_before_the_line_is_used(self):
+        src = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        at = src.index("            x_thread = _true_opening(\n")
+        assert 'if getattr(config, "lead_writer", False) and not is_deep_dive:' in src[at - 120:at]
+        for before in ("x_thread = _write_lead_item(", "x_thread = _write_short_items(", "_essay_pages = _write_essay("):
+            assert src.index(before) < at
+        after = src[at:]
+        assert after.index("_lint_again(x_thread") < after.index("hook = _extract_hook(x_thread)")
+        assert after.index("hook = _extract_hook(x_thread)") < after.index('metrics.record_stage("generate_podcast_script"')
+
+
 class TestTheItemThatMoves:
     def test_the_rest_keep_their_order(self):
         from engine.hook_item import promote_item
@@ -477,4 +615,23 @@ class TestTheBench:
         path.write_text(DAY, encoding="utf-8")
         text = lead_bench.opening_report(path)
         assert f"| {verdict} |" in text and OLD in text
-        assert ("its story: Russia Says It Jams" in text) == bool(wrong)
+        assert ("its story: Russia Says It Jams" in text) == bool(wrong) == ("NONE USABLE" in text)
+
+    def test_and_printed_with_the_truer_one(self, monkeypatch, tmp_path):
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import lead_bench
+        monkeypatch.setattr(lead_bench, "ROOT", tmp_path)
+        folder = tmp_path / "digests" / "spacex"
+        folder.mkdir(parents=True)
+        (tmp_path / "shows").symlink_to(ROOT / "shows")
+        path = folder / "SpaceX_Daily_Ep206_20261228.md"
+        path.write_text(DAY, encoding="utf-8")
+        new = "Russian units say they blocked Starlink terminals near Kherson again this week."
+
+        def true(digest, hook, *, judge, call):
+            assert hook == OLD and call and judge
+            return "Only near Kherson.", new
+        monkeypatch.setattr(hf, "true_opening", true)
+        text = lead_bench.opening_report(path)
+        assert "the checker: Only near Kherson." in text and f"--- used ({len(new)}): {new}" in text

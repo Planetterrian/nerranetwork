@@ -298,8 +298,8 @@ class TestSmallFixes:
 
     def test_run_show_is_wired(self):
         src = (ROOT / "run_show.py").read_text(encoding="utf-8")
-        # Oct 17 2026: the run passes its article list to the context lints.
-        assert src.count("context=_lint_ctx") == 3  # Nov 8 2026: articles + past hooks + briefing
+        # Every run of the lints reads the same context: articles, past hooks, briefing.
+        assert src.count("context=_lint_ctx") == src.count("import run_digest_lints") >= 3
         assert '_lint_ctx: dict = {"articles": articles}' in src
         assert "or _lint_findings) and not is_deep_dive" in src
         assert "apply_x_source_policy(articles, _x_policy)" in src

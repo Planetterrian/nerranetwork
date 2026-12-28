@@ -547,7 +547,11 @@ class TestPrompts:
         buyer", and the story began on a name and that person's club, never
         saying that this was the buyer. It read 2,975,910 and $32,299.88 out in full."""
         p = _p(name)
-        assert "whoever or whatever that line left unnamed is named there as exactly that" in p
+        assert "the name comes in that sentence, tied to the very word the line used for them" in p
+        # The Dec 28 rehearsals: "Ukraine is the country where Space X...", "the
+        # National Highway Traffic Safety Administration is the agency on the case".
+        assert "whoever or whatever that line left unnamed" not in p
+        assert "no sentence is there only to say who someone or where something is" in p
         assert "one with more than three digits that matter is rounded" in p
 
     def test_teslas_last_word_is_about_tesla(self):

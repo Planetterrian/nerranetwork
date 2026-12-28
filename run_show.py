@@ -3490,7 +3490,7 @@ def run(args: argparse.Namespace) -> None:
         # Dec 28 2026: on such a show the opening line alone moves to another
         # of the day's stories (engine/hook_fit.py, ``other_opening``). Drawing
         # the whole digest again for it was SpaceX's commonest retry (15 of 31
-        # days), and what came back was shorter on 9 of the 12 it shipped.
+        # days), and what came back was shorter on 8 of the 12 it shipped.
         if _hook_recurrence and _lead_tokens is not None:
             x_thread, _other_hook = _open_on_another_story(
                 x_thread, _hr_hook, _hook_recurrence, _recurrence_index, articles,
@@ -3835,6 +3835,11 @@ def run(args: argparse.Namespace) -> None:
                 x_thread, config, metrics, articles=articles, tokens=_lead_tokens,
                 content_tracker=content_tracker, episode_date=today, tracker=tracker)
             _grok_lead_sources = _grok_lead_sources + _essay_pages
+        # And the opening line, beside its story as that story now stands
+        # (engine/hook_fit.py, ``true_opening``).
+        if getattr(config, "lead_writer", False) and not is_deep_dive:
+            x_thread = _true_opening(
+                x_thread, metrics, show_name=config.name, episode_date=today, tracker=tracker)
         # The lints judged the digest before those steps; their record is of
         # the one that ships.
         if _shipped_lints is not None and x_thread != _judged:
@@ -8585,6 +8590,44 @@ def _open_on_another_story(x_thread, hook, match, recurrence_index, articles, le
     logger.info("Hook on a story told on %s recent days %s (%s)", match["times"],
                 f"moves to another: {line}" if line else "has no other line", hook)
     return x_thread, line
+
+
+#: The checker's reading of the opening line, a new line and its reading.
+_TRUE_OPENING_DEADLINE_S = 120
+
+
+def _true_opening(x_thread, metrics, *, show_name, episode_date, tracker=None):
+    """The digest with an opening line its own story bears out: the lead's
+    checker reads the two side by side, and a line that says something else is
+    written again (engine/hook_fit.py, ``true_opening``). It stays as it was
+    when no usable line comes. Never raises."""
+    try:
+        from functools import partial
+
+        from engine import hook_fit
+
+        hook = _extract_hook(x_thread)
+        no = _why_not_rewritten(_TRUE_OPENING_DEADLINE_S)
+        if no or not hook:
+            logger.info("Opening line is not read beside its story (%s)", no or "no hook")
+            return x_thread
+        wrong, line = _call_with_deadline(lambda: hook_fit.true_opening(
+            x_thread, hook, tracker=tracker, budget_left_s=_pipeline_budget_remaining(),
+            judge=partial(hook_fit.untrue, show_name=show_name, episode_date=episode_date,
+                          check=_story_askers(metrics, tracker, 100, "hook")["check"])),
+            _TRUE_OPENING_DEADLINE_S)
+        new = hook_fit.with_hook(x_thread, hook, line) if line else None
+        done = bool(new) and _extract_hook(new) == line
+        # Consumer: the register entry opening-line-alone-2026-12-28.
+        metrics.record("digest_hook_untrue", int(bool(wrong)))
+        metrics.record("digest_hook_corrected", int(done))
+        if wrong:
+            logger.info("Opening line says more than its story (%s) and %s (%s)", wrong,
+                        f"is written again: {line}" if done else "has no truer version", hook)
+        return new if done else x_thread
+    except Exception as exc:  # noqa: BLE001 — the line stays, as before
+        logger.warning("Opening line not read beside its story (non-fatal): %s", exc)
+        return x_thread
 
 
 def _story_askers(metrics, tracker, seconds, step):

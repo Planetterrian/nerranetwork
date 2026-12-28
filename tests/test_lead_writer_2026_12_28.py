@@ -530,6 +530,10 @@ class TestNames:
         "Booster B1088 is the oldest.", "Units in Ukraine lost their link on Tuesday.",
         "The U.S. Air Force knew.", "Lawmakers asked for a review.",
         "Besides Starship nothing flew.", "Who asked first is not known.", "Beyond Britain nobody asked.",
+        # Bench 9: the sentence on what a rule still has to settle, the item's
+        # most interesting, was "out of place: Should".
+        "Should foreign cells count, nobody knows.", "Having asked, they left.", "Rival rockets waited.",
+        "Citing cost, lawmakers asked.", "Former crews flew it.",
     ])
     def test_known(self, sentence):
         assert lw.unsupported_names(sentence, self.SOURCE) == []

@@ -377,15 +377,26 @@ def _checked(path: Path, spent: Dict[str, float]) -> Tuple[str, str, Callable]:
 
 
 def opening_report(path: Path) -> str:
+    from engine import hook_fit
     from engine.digest_lint import hook_line
     from engine.hook_item import promote_hook_item
 
     digest = promote_hook_item(path.read_text(encoding="utf-8"))[0]
-    hook, item = hook_line(digest), lw.find_lead_item(digest)
+    hook, item = hook_line(digest), hook_fit.story_of(digest, hook_line(digest))
     spent: Dict[str, float] = {}
-    false = _checked(path, spent)[2]([(hook, item)]).get(hook)
-    out = f"=== {path.stem} | {'UNTRUE' if false else 'right'} | {_spent(spent)} | {hook}"
-    return f"{out}\n    the checker: {false}\n    its story: {item.headline}. {item.body}" if false else out
+    judge = _checked(path, spent)[2]
+    calls: List[str] = []
+    kept: List[str] = []
+    false, line = hook_fit.true_opening(digest, hook, judge=judge, call=_keeping(calls, kept))
+    out = [f"=== {path.stem} | {'UNTRUE' if false else 'right'} | {_spent(spent)} | {hook}"]
+    if not item:
+        return f"{out[0]}\n    NO STORY OF ITS OWN"
+    if false:
+        out += [f"    the checker: {false}", f"    its story: {item.headline}. {item.body}"]
+        out += [f"    {len(ln)}: {ln}" + (f"  REFUSED: {why}" if why else "") for text in kept
+                for ln, _, why in hook_fit.read_choices(text, [item], lambda _: False, judge)]
+        out.append(f"--- used ({len(line)}): {line}" if line else "--- NONE USABLE")
+    return "\n".join(out)
 
 
 def other_report(path: Path) -> str:

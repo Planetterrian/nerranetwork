@@ -18,12 +18,17 @@ as before.
 
 A line that opens on a story the show has told on earlier days had the same
 price, paid more often: SpaceX Daily drew its whole digest again for it on 15
-of the 31 days to Dec 28, and 9 of the 12 second drafts that shipped were
-shorter, by 17% at the median. :func:`other_opening` writes the line on another
+of the 31 days to Dec 28, and the median of the 12 second drafts that shipped
+was 15% shorter than the first. :func:`other_opening` writes the line on another
 of the digest's stories and puts that story first; every other story stays.
 Such a line is new, so the lead's checker reads it beside its story too
 (:func:`untrue`): on the bench BYD's 4.6 million vehicles had become as many
 pure-electric ones, which no pattern sees.
+
+And every day's line is read that way beside the finished story it opens on
+(:func:`true_opening`): 12 of the 60 lines published up to Dec 28 said more than
+their story did, a permit to test told as one to run a service, one man's claim
+told as done. Such a line is said again as the story has it.
 ⚠️ AUDIO: the line is read aloud first, word for word.
 """
 
@@ -36,9 +41,9 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from engine.lead_writer import (
-    _FIRSTS_RE, SMALL_COUNT, Figure, LeadDraft, LeadFact, LeadItem, LeadSentence, LeadSource,
-    _content, _lines, check_prompt, figures, find_lead_item, known_figures, misread, numbered_items,
-    unsupported_figures, unsupported_names)
+    _FIRSTS_RE, _TENS, _UNITS, SMALL_COUNT, Figure, LeadDraft, LeadFact, LeadItem, LeadSentence,
+    LeadSource, _content, _lines, check_prompt, figures, find_lead_item, known_figures, misread,
+    numbered_items, unsupported_figures, unsupported_names)
 from engine.titles import SPOKEN_HOOK_MAX_CHARS
 
 logger = logging.getLogger(__name__)
@@ -60,6 +65,8 @@ MIN_HOOK_WORDS = 6
 #: something else of the story; and how many show that it tells a clause.
 SAME_NEWS_SHARE = 0.5
 SAME_CLAUSE_WORDS = 2
+#: Share of an opening line's words the story it opens on has.
+OPENS_ON_SHARE = 0.25
 #: Stories another opening is chosen from, and the characters it reads of each.
 CHOICES = 8
 CHOICE_CHARS = 420
@@ -102,6 +109,10 @@ _COUNTS_RE = {
                         re.IGNORECASE),
     "percent": re.compile(r"\s*(?:-\s*)?(?:%|per\s?cent\b|percentage\b)", re.IGNORECASE),
 }
+#: A plain number in words: no ordinal, no dozen, no half.
+_CARDINAL_RE = re.compile(
+    r"(?:(?:" + "|".join([*_UNITS, *_TENS, "hundred", "thousand", "million", "billion", "trillion", "point", "and"])
+    + r")(?:[\s-]+|$))+", re.IGNORECASE)
 #: "79 percent fewer events than manual driving" without its last three words.
 _COMPARED_RE = re.compile(
     r"\b(more|fewer|less|lower|higher|larger|bigger|smaller|greater|faster|slower|cheaper|longer|"
@@ -189,16 +200,41 @@ def misfit(line: str, hook: str, story: str, *, news: str = "") -> str:
     return ""
 
 
-def _clean(raw: str) -> str:
-    """One line of the call's answer without its number, its label and its quotes."""
+def _in_digits(line: str, said: str) -> str:
+    """*line* with each number that *said* gives in digits written in digits
+    too: a call that spells out "two hundred twenty million" has the news right."""
+    given = [g for g in figures(said) if not g.spelled]
+    for f in sorted(figures(line), key=lambda f: f.start, reverse=True):
+        raw = re.sub(r"(?:[\s-]+(?:and|a))+$", "", f.raw, flags=re.IGNORECASE)
+        same = [g for g in given if abs(g.value - f.value) < 1e-9]
+        if f.spelled and f.value > SMALL_COUNT and same and _CARDINAL_RE.fullmatch(raw):
+            line = line[:f.start] + _digits(f.value, same) + line[f.start + len(raw):]
+    return line
+
+
+def _digits(value: float, same: Sequence[Figure]) -> str:
+    """*value* as a line writes it: "16.8 billion", "31,000", and a year as one
+    of the *same* figures has it."""
+    for scale, word in ((1e12, "trillion"), (1e9, "billion"), (1e6, "million")):
+        times = f"{value / scale:g}"
+        if value >= scale and abs(float(times) * scale - value) < 1:
+            return f"{times} {word}"
+    written = [re.sub(r"[^\d.,]", "", g.raw) for g in same if g.written == g.value]
+    return written[0] if written else f"{value:,.0f}" if value == int(value) else f"{value:,g}"
+
+
+def _clean(raw: str, said: str) -> str:
+    """One line of the call's answer without its number, its label and its
+    quotes, its figures as *said* writes them."""
     line = re.sub(r"^\s*(?:[-*•]\s+|\d+[.)]\s*)?(?:\*{0,2}HOOK:?\*{0,2}\s*)?", "", raw, flags=re.IGNORECASE)
-    line = " ".join(line.strip().strip("*").split()).strip("\"“”")
+    line = _in_digits(" ".join(line.strip().strip("*").split()).strip("\"“”"), said)
     return f"{line}." if line and line[-1] not in ".!?" else line
 
 
 def read_answer(text: str, hook: str, story: str) -> List[Tuple[str, str]]:
     """The lines the call wrote, each with what is wrong with it ("" = usable)."""
-    return [(line, misfit(line, hook, story)) for line in map(_clean, (text or "").splitlines()) if line]
+    lines = (_clean(raw, f"{hook}\n{story}") for raw in (text or "").splitlines())
+    return [(line, misfit(line, hook, story)) for line in lines if line]
 
 
 def lead_story_text(digest: str) -> str:
@@ -247,8 +283,8 @@ def _ask(prompt: str, *, tracker: Optional[dict], budget_left_s: Optional[float]
 def shorter_hook(digest: str, hook: str, *, tracker: Optional[dict] = None,
                  budget_left_s: Optional[float] = None, call: Any = None) -> Optional[str]:
     """The same news in a line that fits, or ``None``. Of the versions that
-    pass, a spoken one before a headline, then the one that keeps most of the
-    old line's words."""
+    pass, a spoken one before a headline, then the one with most of the words
+    of the story's own headline, then with most of the old line's."""
     story = lead_story_text(digest)
     if not hook or not story:
         return None
@@ -258,8 +294,9 @@ def shorter_hook(digest: str, hook: str, *, tracker: Optional[dict] = None,
         if wrong:
             logger.info("Shorter hook refused (%s): %s", wrong, line)
     usable = [line for line, wrong in answers if not wrong]
+    news = _content(find_lead_item(digest).headline)
     return max(usable, default=None, key=lambda line: (
-        bool(_SPOKEN_RE.search(line)), len(_content(line) & _content(hook))))
+        bool(_SPOKEN_RE.search(line)), len(_content(line) & news), len(_content(line) & _content(hook))))
 
 
 def other_stories(digest: str, told: Callable[[str], bool], lead: int = 0) -> List[LeadItem]:
@@ -327,14 +364,16 @@ def untrue(choices: Sequence[Tuple[str, LeadItem]], *, show_name: str, episode_d
 def read_choices(text: str, items: List[LeadItem], told: Callable[[str], bool],
                  judge: Optional[Judge] = None) -> List[Tuple[str, LeadItem, str]]:
     """The lines the call wrote, each with its story and what is wrong with it
-    ("" = usable)."""
+    ("" = usable). A line on the only story there is needs no number."""
     out: List[Tuple[str, LeadItem, str]] = []
     for raw in (text or "").splitlines():
         m = re.match(r"\W*(?:\d+[.)]\s*)?\[(\d+)\]\s*(.+)", raw)
-        if not m or not 0 < int(m.group(1)) <= len(items):
+        said, number = (m.group(2), int(m.group(1))) if m else (raw, 0)
+        item = items[0] if len(items) == 1 else items[number - 1] if 0 < number <= len(items) else None
+        if not said.strip() or item is None:
             continue
-        item, line = items[int(m.group(1)) - 1], _clean(m.group(2))
         story = f"{item.headline}. {item.body}"[:STORY_CHARS]
+        line = _clean(said, story)
         begins = f"{item.headline}. {' '.join(_lines(item.body)[:2])}"
         out.append((line, item, misfit(line, begins, story, news=story)
                     or ("tells a story the show has told" if told(line) else "")))
@@ -365,6 +404,60 @@ def other_opening(digest: str, hook: str, *, told: Callable[[str], bool], times:
         if new:
             return new, line
     return None
+
+
+def story_of(digest: str, hook: str) -> Optional[LeadItem]:
+    """The item *hook* opens on: the one that has most of its words, or ``None``
+    when none has OPENS_ON_SHARE of them."""
+    words = _content(hook)
+
+    def _shared(item: LeadItem) -> int:
+        return len(words & _content(f"{item.headline}. {item.body}"))
+
+    item = max(numbered_items(digest), default=None, key=_shared)
+    return item if item and words and _shared(item) >= OPENS_ON_SHARE * len(words) else None
+
+
+def build_true_prompt(hook: str, item: LeadItem, wrong: str) -> str:
+    low, high = HOOK_AIM_CHARS
+    return (
+        "The line below opens today's episode and is read aloud before anything else. Someone who has "
+        f"read the story it opens on found that the story does not bear it out:\n{wrong}\n\n"
+        f"The line:\n{hook}\n\nThe story:\n{item.headline}. {item.body[:STORY_CHARS]}\n\n"
+        f"Write the line again, in {low} to {high} characters, so that whoever hears it and then the "
+        "story finds it true to the last word. Keep its subject, and its own words wherever they are "
+        "right. Where the story says less than the line did, the line now says less: what is planned "
+        "is told as planned, what someone claims is told with the name of who claims it, a part is "
+        "not told as the whole. It is still the most interesting thing the story has to tell, and "
+        "every word and figure in it is the story's, a figure in digits and counting what it counts "
+        "there. Write it the way a person says it, with every article and small word in place, never "
+        "the way a headline is written.\n\n"
+        "The rules for the line:\n" + _RULE_PATH.read_text(encoding="utf-8").strip()
+        + "\n\nAnswer with four versions, one on each line and nothing else."
+    )
+
+
+def true_opening(digest: str, hook: str, *, judge: Judge, tracker: Optional[dict] = None,
+                 budget_left_s: Optional[float] = None, call: Any = None) -> Tuple[str, str]:
+    """``(wrong, line)``: what is untrue of *hook* beside the finished story it
+    opens on, as *judge* reads the two, and the line to say in its place. Both
+    are "" when nothing is wrong, the line alone when no usable one came. Of
+    the versions that pass, a spoken one before a headline, then the one that
+    keeps most of the old line's words."""
+    item = story_of(digest, hook)
+    wrong = judge([(hook, item)]).get(hook, "") if item else ""
+    if not wrong:
+        return "", ""
+    usable = []
+    for line, _, why in read_choices(
+            _ask(build_true_prompt(hook, item, wrong), tracker=tracker, budget_left_s=budget_left_s,
+                 call=call), [item], lambda _: False, judge):
+        if why:
+            logger.info("Truer opening refused (%s): %s", why, line)
+        else:
+            usable.append(line)
+    return wrong, max(usable, default="", key=lambda line: (
+        bool(_SPOKEN_RE.search(line)), len(_content(line) & _content(hook))))
 
 
 def with_hook(digest: str, hook: str, line: str) -> Optional[str]:

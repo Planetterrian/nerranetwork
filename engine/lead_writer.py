@@ -858,6 +858,7 @@ _OPENERS = frozenset(
     "even another other such few fewer neither either whether whose who what which how why "
     "again already always never often now today soon later recently currently separately "
     "elsewhere overall above below behind beneath beside toward towards per plus once twice "
+    "should had were having using citing asked former rival fellow "
     "i my me us".split())
 #: One name written two ways that share too few letters to match by stem.
 _SAME_NAME = {

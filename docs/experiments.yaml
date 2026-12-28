@@ -12680,9 +12680,10 @@ experiments:
     notes: >
       Review docs/reviews/flagship_depth_review_2026_12_28.md, "The other
       stories, each from its own page". engine/item_writer.py (item_writer 8
-      on spacex and tesla) runs after the lead's step with its three calls and
-      its checks: only items under 60 words, at most 110 words and eight facts
-      each, never a fact the lead or an earlier item tells. Bench: Actions
+      on tesla and 12 on spacex, see spacex-lists-its-day-2026-12-28) runs
+      after the lead's step with its three calls and its checks: only items
+      under 60 words, at most 110 words and eight facts each, never a fact the
+      lead or an earlier item tells. Bench: Actions
       "Item writer bench" (scripts/lead_bench.py --items). It shares its
       window with lead-writer-2026-12-28 and flagship-lead-depth-2026-12-28,
       so a move in the Repetitive flag belongs to all three together. Guards
@@ -12742,12 +12743,13 @@ experiments:
       not worth telling, or two of them repeated an item, or two such errors
       aired. Else INCONCLUSIVE.
     baseline: >
-      Twelve past days on the bench (Dec 16 - 27, run 52276661749): 13 stories
-      added as items and 8 as a sentence, on ten of the twelve days, about
-      three in five plainly worth telling (Germany's Assisted Driving rollout,
-      a highway patrol officer killed, $250 billion of Nvidia chips); $0.02
-      and 11 to 27 s a day. Read by hand, the published digests of those days
-      had left out a story with an article behind it on nearly every one.
+      Thirteen past days on the bench (Dec 16 - 28, run 52287710596): 16
+      stories added as items and 5 as a sentence, on eleven of the thirteen
+      days, about two in three plainly worth telling (Germany's Assisted
+      Driving rollout, a highway patrol officer killed, $250 billion of Nvidia
+      chips); $0.02 and 11 to 22 s a day. Read by hand, the published digests
+      of those days had left out a story with an article behind it on nearly
+      every one.
     readout_plan: >
       missed_stories_named, missed_stories_added and missed_stories_short from
       digests/spacex/metrics_ep*.json and
@@ -12762,7 +12764,9 @@ experiments:
       what it does not tell; code checks each name and figure of the sentence
       against its article and that no item and no recent headline tells it; a
       story whose page opens becomes an item, which engine/item_writer.py then
-      tells. Bench: Actions "Missed stories bench". Guards
+      tells. A digest of fewer than eight stories is filled up to eight, and a
+      story it adds is no longer a reason to draw the whole digest again
+      (opening-line-alone-2026-12-28). Bench: Actions "Missed stories bench". Guards
       tests/test_missed_stories_2026_12_28.py. ⚠️ AUDIO.
   - id: essay-writer-2026-12-28
     title: "SpaceX and Tesla: the closing essay is explained from pages on its subject"
@@ -12788,9 +12792,9 @@ experiments:
       flags quote one, and SpaceX explained the tower catch on five days
       (Nov 28, Nov 30, Dec 16, 24 and 27) because neither show had kept its
       essays' subjects on record. Medians of 145 words (SpaceX) and 217
-      (Tesla). The bench, twelve past days (run 52278477010): all twelve
-      written, 100 to 209 words from 1 to 5 outlets, a median of 91 s and
-      $0.065.
+      (Tesla). The bench, thirteen past days (run 52287710482): twelve
+      written, 116 to 200 words from 1 to 4 outlets, a median of 80 s and
+      $0.066; on the thirteenth the old essay stayed.
     readout_plan: >
       essay_writer_rewritten, essay_writer_reason, essay_writer_questions,
       essay_writer_sources, essay_writer_words_before,
@@ -12813,6 +12817,69 @@ experiments:
       engine/content_tracker.py now knows an untitled essay by its first
       sentence. Bench: Actions "Essay writer bench". Guards
       tests/test_essay_writer_2026_12_28.py. ⚠️ AUDIO.
+  - id: opening-line-alone-2026-12-28
+    title: "SpaceX and Tesla: the opening line is mended by itself, not with the whole digest"
+    area: shows
+    shipped: 2026-12-28
+    readout: 2027-01-12
+    status: reading
+    metric: null
+    criteria: >
+      Read over the 14 days from the first slate on this change. HIT when the
+      whole digest was drawn again on at most 4 of SpaceX's days and 5 of
+      Tesla's (digest_structural_regen), AND at least two in three of the
+      opening lines on a retold story moved to another one
+      (digest_hook_moved), AND at least two in three of the lines that said
+      more than their story were written again (digest_hook_corrected over
+      digest_hook_untrue), AND no factual error the daily audit quotes stands
+      in an opening line, AND no episode is lost to a thin digest. MISS when
+      SpaceX still drew 8 or more again, or two such errors aired, or an
+      episode is lost to the change. Else INCONCLUSIVE. With fewer than three
+      retold opening lines on both shows together their share is reported, not
+      judged; the same for lines that said more than their story.
+    baseline: >
+      Nov 28 - Dec 27, thirty digests of each show: SpaceX drew 19 again (11
+      of its last 14) and Tesla 17 (7 of 14). An opening line on a story told
+      on two or more earlier days was among SpaceX's reasons on 15 days and
+      the only one on nine; Tesla's were mostly a story three outlets carried
+      and the digest left out. SpaceX shipped 12 second drafts for the opening
+      line, eight of them shorter, the median by 15%. A rehearsal of Dec 28
+      (run 52283056009) was skipped on a second draft of 4,237 characters for
+      a first of 6,943. Of the last 60 published opening lines the checker
+      refused 19 beside their stories (run 52289048271), and read by hand 12
+      of those said more than the story: a permit to test told as one to run
+      a service, one man's claim told as done, a barrel section's month told
+      as a booster's.
+    readout_plan: >
+      digest_structural_regen, digest_structural_regen_reasons,
+      digest_structural_retry_rejected_lints, digest_hook_moved,
+      digest_hook_untrue, digest_hook_corrected, hook_recurrence_days,
+      hook_recurrence_live_outlets,
+      digest_expansion_fired and podcast_script_word_count from
+      digests/spacex/metrics_ep*.json and
+      digests/tesla_shorts_time/metrics_ep*.json; quoted errors from
+      api/editorial_score_history.json; lost days from
+      digests/<dir>/.skip_*.json. The run log prints each line it tried, with
+      what was wrong with it.
+    notes: >
+      Review docs/reviews/flagship_depth_review_2026_12_28.md, "One fault, and
+      the whole day drawn again". A second digest is a new draw of
+      everything: it repairs the fault it was asked to and loses stories no
+      one asked about. engine/hook_fit.py (other_opening) now writes the
+      opening line on another of the day's stories and puts that story first;
+      on 24 past days 21 had a usable line, none of them untrue when read by
+      hand (Actions "Lead writer bench", run 52289048271). Every day's line is
+      then read beside its finished story by the lead's checker, and one that
+      says something else is written again as the story has it (true_opening).
+      A story left out is added by engine/missed_stories.py and
+      sends nothing back, unless it is the one most outlets carry. A second
+      digest that keeps under three quarters of the first one's stories is
+      refused (run_show._retry_lead_regressions). The expansion retry stands
+      by at 500 and 700 words, under every first draft of the month (506 and
+      731): it had fired on 6 of SpaceX's 31 days and 14 of Tesla's, and an
+      item it stretches past 60 words is one the item writer leaves alone.
+      Guards tests/test_hook_fit_2026_12_28.py,
+      tests/test_flagship_lead_depth_2026_12_28.py. ⚠️ AUDIO.
   - id: map-names-its-segments-2026-12-28
     title: "The map names a segment only when its name is said aloud later"
     area: shows
