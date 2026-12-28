@@ -3786,10 +3786,17 @@ def run(args: argparse.Namespace) -> None:
         if getattr(config, "deep_dive_claims_item", False) and not is_deep_dive:
             x_thread = _claim_deep_dive_item(x_thread, config, metrics)
 
-        # Dec 28 2026 (flagship depth review): item 1 once more, from every
-        # article on its story (engine/lead_writer.py, opt-in ``lead_writer``).
-        # Here because the digest is final and the script is not written yet:
-        # whatever regenerates or reorders the digest has already run.
+        # Dec 28 2026 (flagship depth review): the stories of the day this
+        # digest left out (engine/missed_stories.py, opt-in ``missed_stories``).
+        # Before the steps below, so that the item writer tells them whole.
+        if getattr(config, "missed_stories", 0) and not is_deep_dive:
+            x_thread = _add_missed_stories(
+                x_thread, config, metrics, articles=articles, tokens=_lead_tokens,
+                content_tracker=content_tracker, episode_date=today, tracker=tracker)
+        # Then item 1 once more, from every article on its story
+        # (engine/lead_writer.py, opt-in ``lead_writer``). Here because the
+        # digest is final and the script is not written yet: whatever
+        # regenerates or reorders the digest has already run.
         if getattr(config, "lead_writer", False) and not is_deep_dive:
             x_thread = _write_lead_item(
                 x_thread, config, metrics, articles=articles, story=_lead_story,
@@ -8535,6 +8542,40 @@ def _why_not_rewritten(seconds):
     if _pipeline_budget_remaining() < _STRUCTURAL_RETRY_RESERVE_S + seconds:
         return "no time left"
     return ""
+
+
+def _add_missed_stories(x_thread, config, metrics, *, articles, tokens, content_tracker,
+                        episode_date, tracker=None):
+    """The stories of the day the digest left out, up to ``missed_stories`` of
+    them, each an item of its own or a sentence in Also Today
+    (engine/missed_stories.py). Never raises."""
+    if not x_thread or tokens is None:
+        return x_thread
+    try:
+        from functools import partial
+
+        from engine import lead_writer as lw
+        from engine import missed_stories as ms
+
+        no = _why_not_rewritten(ms.MISSED_DEADLINE_S)
+        if no:
+            logger.warning("Missed stories: nothing is added (%s)", no)
+            return x_thread
+        done = ms.complete(
+            x_thread, show_name=config.name, beat=config.description, episode_date=episode_date,
+            articles=articles, tokens=tokens, most=config.missed_stories,
+            recent=content_tracker.get_recent_headlines(days=7, exclude_today=True),
+            ask=_story_askers(metrics, tracker, ms.MISSED_DEADLINE_S, "missed")["research"],
+            fetch_more=partial(lw.read_more, pages=ms.PAGES))
+    except Exception as exc:  # noqa: BLE001 — the digest ships with the stories it has
+        logger.warning("Missed stories failed (non-fatal): %s", exc)
+        return x_thread
+    # Consumer: the register entry missed-stories-2026-12-28.
+    for key, value in done.metrics.items():
+        metrics.record(key, value)
+    for line in ms.report_lines(done):
+        logger.info("Missed stories: %s", line)
+    return done.digest
 
 
 def _write_lead_item(x_thread, config, metrics, *, articles, story, tokens, notes,

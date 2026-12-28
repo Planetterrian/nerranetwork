@@ -1,0 +1,45 @@
+# The stories past digests of the two flagships left out (Dec 28 2026) - see
+# engine/missed_stories.py and scripts/missed_stories_bench.py. Prints to the
+# log only; writes nothing. Runs on a push that changes what names them (so a
+# session branch can read it before a merge) and on demand.
+name: Missed stories bench
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'show:date, comma separated (empty = every day)'
+        required: false
+        default: ''
+  push:
+    branches: ['claude/**']
+    paths:
+      - engine/missed_stories.py
+      - shows/prompts/_shared/missed_stories.txt
+      - scripts/missed_stories_bench.py
+      - .github/workflows/missed-stories-bench.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: missed-stories-bench-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-python
+        timeout-minutes: 15
+        with:
+          python-version: '3.14'
+          requirements-file: 'requirements.txt'
+          skip-checkout: 'true'
+      - name: Name what past digests left out
+        env:
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+          MISSED_BENCH_DAYS: ${{ inputs.days }}
+        run: python scripts/missed_stories_bench.py

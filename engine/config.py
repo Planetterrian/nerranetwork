@@ -1700,6 +1700,12 @@ class ShowConfig:
     # digest's own essay stays when that does not work out. False =
     # byte-identical.
     essay_writer: bool = False
+    # Dec 28 2026 (same review, engine/missed_stories.py): before those steps a
+    # second reader compares the finished digest with the day's list and adds
+    # up to this many stories it left out: a numbered item when a page of the
+    # story opens (``item_writer`` then tells it), else a sentence in Also
+    # Today. 0 = byte-identical.
+    missed_stories: int = 0
     # Oct 19 2026: how many fetched articles the digest prompt lists after
     # the relevance sort (run_show's MAX_ARTICLES_FOR_LLM — a literal 40
     # since May 2026). The operator asked that sourced news be REPORTED
@@ -2076,6 +2082,7 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         lead_writer=bool(data.get("lead_writer", False)),
         item_writer=int(data.get("item_writer", 0) or 0),
         essay_writer=bool(data.get("essay_writer", False)),
+        missed_stories=int(data.get("missed_stories", 0) or 0),
         max_prompt_articles=int(data.get("max_prompt_articles", 0) or 0),
         absence_sentence_filter=bool(data.get("absence_sentence_filter", False)),
         host_experience_filter=bool(data.get("host_experience_filter", False)),
