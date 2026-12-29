@@ -10153,8 +10153,8 @@ def _publish_youtube(
             if aspect == "16:9":  # the long-form's, the ones that were dark
                 grok_image_lights.extend(getattr(result, "lights", []) or [])
             # Dec 28 2026: min(2, count), because a Shorts-only day draws ONE
-            # wide picture on purpose. Its episode never reached the gallery,
-            # so the site showed it with the show's cover.
+            # wide picture on purpose. It was dropped here, and an episode that
+            # buys no upright ones would have no picture on the site at all.
             if not result.scene_set.is_fallback and len(result.scene_set) >= min(2, count):
                 # Grok-generated images are royalty-free under xAI's
                 # terms; we still credit the model in the description

@@ -1187,7 +1187,7 @@ RU reach is a Studio read, not a pipeline fix. A sub-10 s chapter is dropped (th
 ### A Short is told in pictures of its own story (Dec 28 2026)
 
 Register `shorts-storyboard-2026-12-28`, `hook-short-full-motion-2026-12-28`; guards `tests/test_shorts_storyboard_2026_12_28.py`.
-**`engine/short_storyboard.py` plans a Short's pictures, `engine/dub_shorts.py` a dub's.** **The gallery manifest is newest first; story order: `gallery_entries_for_episode`.** **Names are respelled before the map is cut; a caption takes the script's words where they sound alike (`engine/same_sounds.py`), a dub's always.** **A video rehearsal buys no pictures** (`pictures: new` does; sheets: `rehearse_video.py --sheets-from LOG`).
+**`engine/short_storyboard.py` plans a Short's pictures, `short_from_long.py` one that buys none, `dub_shorts.py` a dub's.** **The gallery manifest is newest first: `gallery_entries_for_episode`.** **Names are respelled before the map is cut; a caption takes the script's words where they sound alike (`same_sounds.py`), a dub's always.** **A video rehearsal buys none** (`pictures: new` does; `rehearse_video.py --sheets-from LOG`).
 
 ### The long-form body: each story its own pictures (Dec 1 2026)
 

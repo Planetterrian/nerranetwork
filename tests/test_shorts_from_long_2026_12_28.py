@@ -289,8 +289,8 @@ class TestTheRunner:
         assert "_fresh_short_scene_count = 0" in src[src.index("_shorts_from_long = "):ours]
 
     def test_a_day_without_a_long_video_keeps_its_one_picture(self):
-        """It was drawn, paid for and never reached the gallery, which wanted
-        two: the site showed those episodes with the show's cover."""
+        """It was drawn, paid for and dropped: the gallery wanted two. An
+        episode that buys no upright ones would have had none on the site."""
         src = self._source()
         assert "len(result.scene_set) >= min(2, count)" in src
         assert "len(result.scene_set) >= 2:" not in src
