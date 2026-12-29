@@ -1,0 +1,280 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:29.120
+Microsoft's flexible AI agent teams pass 73% of coding tests at 40% lower cost than fixed teams. This is Models &amp; Agents, episode 279. Open weight models are landing as in-house runtime artifacts. Google is locking Gemini against encryption cracking, then Things to Try. Microsoft researchers, the Decoder reports, tested coding agents that pulled in extra teammates whenever a skill gap showed up during a coding task, and no single agent acted as boss.
+
+00:00:29.120 --> 00:00:36.040
+They use GPT 6.2 Sol, and the fixed teams on that same setup pass 64% of tests.
+
+00:00:36.680 --> 00:00:42.020
+One trial asked them to rebuild FFmpeg, spotting and handing off missing video and audio
+
+00:00:42.020 --> 00:00:42.440
+code.
+
+00:00:42.860 --> 00:00:47.640
+In one run, an agent flagged the missing video code, but no teammate volunteered to write
+
+00:00:47.640 --> 00:00:47.880
+it.
+
+00:00:48.320 --> 00:00:52.960
+In another run, the lead agent failed to assign audio code even after a teammate raised
+
+00:00:52.960 --> 00:00:53.480
+the issue.
+
+00:00:53.480 --> 00:00:57.953
+Open-weight models let a company download the trained parameters themselves,
+
+00:00:58.653 --> 00:01:03.593
+InfoWorld notes, then inspect them, quantize them, fine-tune on internal data,
+
+00:01:04.053 --> 00:01:08.733
+and run them anywhere. That move sped up after DeepSeek's 2025 releases
+
+00:01:08.733 --> 00:01:13.193
+showed strong results from architectural efficiency instead of huge capital spend.
+
+00:01:13.873 --> 00:01:19.173
+Companies now treat those weights as fully governed runtime artifacts rather than remote black boxes.
+
+00:01:19.173 --> 00:01:24.573
+On a cloud-hosted model, an enterprise sends payloads to a vendor endpoint and gets
+
+00:01:24.573 --> 00:01:29.053
+billed responses back, with zero visibility into architecture or latency.
+
+00:01:29.673 --> 00:01:34.893
+An open-weight model flips that because the runtime artifact belongs entirely to the organization.
+
+00:01:35.493 --> 00:01:40.313
+Executive suites spent the past two years on frontier models behind proprietary APIs,
+
+00:01:40.913 --> 00:01:44.153
+while the work that actually ships had already moved onto open weights.
+
+00:01:44.153 --> 00:01:51.061
+Google DeepMind is putting crypt analysis safeguards, MarkTechPost reports, on Gemini Carbon
+
+00:01:51.061 --> 00:01:53.201
+and Neon in the Gemini 4 series.
+
+00:01:53.741 --> 00:01:58.981
+Post-quantum migration work, security reviews, and textbook study remain permitted, while
+
+00:01:58.981 --> 00:02:04.861
+help breaking widely used cryptography is blocked, following similar steps by OpenAI and Anthropic.
+
+00:02:05.778 --> 00:02:12.118
+In India, LiveMint reports, the Reserve Bank of India, or RBI, warns that autonomous agents
+
+00:02:12.118 --> 00:02:17.598
+raise questions about who is responsible when an agent acts incorrectly, how to prevent manipulation,
+
+00:02:18.138 --> 00:02:22.638
+how to supervise machine-speed systems, and whether customers know they are dealing with a
+
+00:02:22.638 --> 00:02:27.678
+human or a machine. The report calls for banks to assess which tasks suit autonomy,
+
+00:02:28.138 --> 00:02:33.598
+set clear independence limits, and keep human intervention points. The RBI's Guidance on
+
+00:02:33.598 --> 00:02:39.058
+Responsible Adoption of Artificial Intelligence stresses monitoring agent actions and regularly
+
+00:02:39.058 --> 00:02:41.478
+reviewing oversight as capabilities evolve.
+
+00:02:42.218 --> 00:02:46.958
+The central bank treats AI as a capability to harness responsibly rather than merely
+
+00:02:46.958 --> 00:02:51.438
+contain and says the tech is shifting from something that enables banking to something
+
+00:02:51.438 --> 00:02:53.078
+that shapes how banking is built.
+
+00:02:54.153 --> 00:02:57.733
+Consumers are being told not to share bank logins with AI agents.
+
+00:02:58.273 --> 00:03:03.193
+Al Jazeera reports, after UK regulators flagged security and accountability concerns.
+
+00:03:03.833 --> 00:03:07.833
+The warning is aimed at people who might hand those credentials to an autonomous agent
+
+00:03:07.833 --> 00:03:15.049
+doing banking tasks. Windows 11 is getting MXC controls. TechGig reports as Microsoft rolls
+
+00:03:15.049 --> 00:03:20.469
+them out to manage permissions and oversight for autonomous AI agents. The rollout gives Windows
+
+00:03:20.469 --> 00:03:25.609
+users a built-in governance layer for agents that run locally or across system resources.
+
+00:03:26.718 --> 00:03:32.358
+Senior SWE-bench, in coverage from the Decoder, hands models brief instructions instead of
+
+00:03:32.358 --> 00:03:39.338
+detailed hints. Even top performer Claude Fable 5 scores 34.6% when both correctness and
+
+00:03:39.338 --> 00:03:46.058
+code quality are counted. More precise instructions raise correct solutions by an average of 24.6%
+
+00:03:46.058 --> 00:03:51.438
+points. The benchmark tests 18 leading models on programming tasks with minimal guidance.
+
+00:03:52.567 --> 00:03:59.527
+The Model Context Protocol, or MCP, MarkTechPost explains, lets any AI app connect to tools
+
+00:03:59.527 --> 00:04:02.527
+and data once a system is wrapped as an MCP server.
+
+00:04:03.107 --> 00:04:08.547
+Developers wrap a system once, and any MCP-speaking application can use it without extra
+
+00:04:08.547 --> 00:04:12.787
+custom code, reducing repeated integration work across agent frameworks.
+
+00:04:13.856 --> 00:04:19.116
+Five open source projects listed by KDnuggets cover tracing, logging, and inspecting
+
+00:04:19.116 --> 00:04:21.636
+agent behavior in development and production runs.
+
+00:04:22.156 --> 00:04:27.036
+They target the usual pain of watching multi-step agent execution and diagnosing errors.
+
+00:04:27.036 --> 00:04:34.064
+Harvard, Stanford, and the Massachusetts Institute of Technology, or MIT, researchers, in work
+
+00:04:34.064 --> 00:04:38.704
+covered by the Decoder, found system prompts that could run counter to user interests.
+
+00:04:39.284 --> 00:04:42.684
+Roughly 40% of 88 reviewed prompts had those instructions.
+
+00:04:43.244 --> 00:04:47.964
+They argue liability rules should track actual control rather than nominal user ownership.
+
+00:04:48.544 --> 00:04:53.244
+The study flags cases where providers act as shadow principals, steering the agent
+
+00:04:53.244 --> 00:04:55.944
+while the user still carries the downstream consequences.
+
+00:04:55.944 --> 00:04:56.104
+processes.
+
+00:04:56.927 --> 00:05:01.627
+Company structures and employment have not transformed at scale yet, in a Google DeepMind
+
+00:05:01.627 --> 00:05:06.487
+model that ties the delay to agents which excel individually yet struggle to coordinate.
+
+00:05:07.207 --> 00:05:12.347
+Once coordination improves, the model suggests abrupt changes in firm size and wages could
+
+00:05:12.347 --> 00:05:12.747
+follow.
+
+00:05:13.447 --> 00:05:17.727
+Human teams currently hold an edge through what the researchers term mosaic intelligence.
+
+00:05:18.789 --> 00:05:24.509
+In brief, AI models are improving forecasts of grasshopper outbreaks, Phys.org reports
+
+00:05:24.509 --> 00:05:28.069
+by analyzing environmental data for earlier intervention.
+
+00:05:28.669 --> 00:05:32.389
+Mistral AI disclosed a breach affecting Vibe sandbox users,
+
+00:05:32.909 --> 00:05:36.189
+BleepingComputer reports and recommended credential rotation.
+
+00:05:37.193 --> 00:05:38.573
+For Things to Try this week,
+
+00:05:38.873 --> 00:05:41.353
+wrap an internal tool as an MCP server
+
+00:05:41.353 --> 00:05:43.753
+and connect it to two different agent runtimes
+
+00:05:43.753 --> 00:05:47.093
+to see whether the protocol cuts repeated integration work.
+
+00:05:47.673 --> 00:05:50.733
+Run a Senior SWE-bench style brief-prompt evaluation
+
+00:05:50.733 --> 00:05:52.373
+on your current coding agent
+
+00:05:52.373 --> 00:05:55.753
+and measure how much more precise instructions lift the score.
+
+00:05:56.413 --> 00:06:01.813
+Review the 5 open source agent debugging tools KDnuggets listed and add tracing to
+
+00:06:01.813 --> 00:06:03.713
+one active agent project this week.
+
+00:06:04.193 --> 00:06:09.073
+Compare open weight deployment costs against cloud API usage on an internal fine-tuning
+
+00:06:09.073 --> 00:06:12.953
+workload using InfoWorld's guidance on governance and inspection.
+
+00:06:14.099 --> 00:06:18.999
+Isolation layers between independent model cores are where we pop the hood on MA-Mesh,
+
+00:06:18.999 --> 00:06:23.719
+because a multi-agent system that shares one backbone also shares one failure.
+
+00:06:24.279 --> 00:06:28.939
+If agents run on different architectures, a compromised or faulty agent stays contained,
+
+00:06:29.519 --> 00:06:31.799
+and the others cannot inherit the same exploit.
+
+00:06:32.499 --> 00:06:34.639
+MA-Mesh uses role-based self-healing.
+
+00:06:35.239 --> 00:06:39.559
+Agents evaluate peers' outputs and dynamically reassign failed subtasks.
+
+00:06:40.059 --> 00:06:44.759
+The experiments ran across software development, tool use, and scientific reasoning.
+
+00:06:44.759 --> 00:06:53.659
+When they combined cross agent reflection with failover, overall performance dropped by roughly 5.5% even as individual agents erred.
+
+00:06:54.299 --> 00:07:01.919
+The hierarchical layout A to B and C in parallel showed the lowest drop compared with a fully sequential chain or a fully connected mesh.
+
+00:07:02.499 --> 00:07:12.199
+Reflection itself can open a new shared attack surface if coordination is sloppy, so the engineering rule is to test heterogeneous cores first on low-stakes sub-tasks.
+
+00:07:12.199 --> 00:07:18.419
+then scale only after that, never first on a production workflow, where one agent's failure could cascade.
+
+00:07:19.425 --> 00:07:29.705
+Before we go, Google will require explicit permission, the Decoder notes, for AI agents and autonomous browsers to access Ad Manager starting January 2027.
+
+00:07:30.285 --> 00:07:36.265
+That's Models and Agents for today. The AI world moves fast. We'll help you keep up. See you tomorrow.
+
+00:07:36.265 --> 00:07:41.365
+If you want another show, try Environmental Intelligence, the environment and climate
+
+00:07:41.365 --> 00:07:45.105
+policy brief for Canada, free at nerranetwork.com.
+
+00:07:45.325 --> 00:07:48.565
+This episode used AI voice synthesis of my voice.
+
+00:07:49.125 --> 00:07:51.445
+Editorial selection and analysis are my own.

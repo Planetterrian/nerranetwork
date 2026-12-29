@@ -1,0 +1,93 @@
+Microsoft's flexible ai agent teams pass 73% of coding tests at 40% lower cost than fixed teams. This is Models & Agents, Episode 279. Open weight models are landing as in-house runtime artifacts. Google is locking Gemini against encryption cracking, then things to try. Microsoft researchers, the decoder reports, tested coding agents that pulled in extra teammates whenever a skill gap showed up during a coding task, and no single agent acted as boss.
+They use GPT 6.2 sole, and the fixed teams on that same setup pass 64% of tests.
+One trial asked them to rebuild FFMPEG, spotting and handing off missing video and audio
+code.
+In one run, an agent flagged the missing video code, but no teammate volunteered to write
+it.
+In another run, the lead agent failed to assign audio code even after a teammate raised
+the issue.
+Open-weight models let a company download the train parameters themselves,
+info-world notes, then inspect them, quantize them, fine-tune on internal data,
+and run them anywhere. That move sped up after deep-seek's 2025 releases
+showed strong results from architectural efficiency instead of huge capital spend.
+Companies now treat those weights as fully-governed runtime artifacts rather than remote black boxes.
+On a cloud-hosted model, an enterprise sends payloads to a vendor endpoint and gets
+build responses back, with zero visibility into architecture or latency.
+An open-weight model flips that because the runtime artifact belongs entirely to the organization.
+Executive suites spent the past two years on frontier models behind proprietary APIs,
+while the work that actually ships had already moved onto open-weights.
+Google DeepMind is putting crypt analysis safeguards, Mark Tech Post reports, on Gemini Carbon
+and Neon in the Gemini 4 series.
+Post-quantum migration work, security reviews, and textbook study remain permitted, while
+help breaking widely used cryptography is blocked, following similar steps by OpenAI and Anthropic.
+In India, LiveMint reports, the Reserve Bank of India, or RBI, warns that autonomous agents
+raise questions about who is responsible when an agent acts incorrectly, how to prevent manipulation,
+how to supervise machine-speed systems, and whether customers know they are dealing with a
+human or a machine. The report calls for banks to assess which tasks suit autonomy,
+set clear independence limits, and keep human intervention points. The RBI's guidance on
+responsible adoption of artificial intelligence stresses monitoring agent actions and regularly
+reviewing oversight as capabilities evolve.
+The central bank treats AI as a capability to harness responsibly rather than merely
+contain and says the tech is shifting from something that enables banking to something
+that shapes how banking is built.
+Consumers are being told not to share bank logins with AI agents.
+Al Jazeera reports, after UK regulators flag security and accountability concerns.
+The warning is aimed at people who might hand those credentials to an autonomous agent
+doing banking tasks. Windows 11 is getting MXC controls. TechGig reports as Microsoft rolls
+them out to manage permissions and oversight for autonomous AI agents. The rollout gives Windows
+users a built-in governance layer for agents that run locally or across system resources.
+Senior SWE bench, in coverage from the decoder, hands models brief instructions instead of
+detailed hints. Even top performer Claude Fable 5 scores 34.6% when both correctness and
+code quality are counted. More precise instructions raise correct solutions by an average of 24.6%
+points. The benchmark tests 18 leading models on programming tasks with minimal guidance.
+The model context protocol, or MCP, MarkTechPost explains, lets any AI app connect to tools
+and data once a system is wrapped as an MCP server.
+Developers wrap a system once, and any MCP speaking application can use it without extra
+custom code, reducing repeated integration work across agent frameworks.
+Five open source projects listed by Katie Nuggets cover tracing, logging, and inspecting
+agent behavior in development and production runs.
+They target the usual pain of watching multi-step agent execution and diagnosing errors.
+Harvard, Stanford, and the Massachusetts Institute of Technology, or MIT, researchers, in work
+covered by the decoder, found system prompts that could run counter to user interests.
+Roughly 40% of 88 reviewed prompts had those instructions.
+They argue liability rules should track actual control rather than nominal user ownership.
+The study flags cases where providers act as shadow principles, steering the agent
+while the user still carries the downstream consequences.
+processes.
+Company structures and employment have not transformed at scale yet, in a Google Deep
+Mind model that ties the delay to agents which excel individually yet struggle to coordinate.
+Once coordination improves, the model suggests abrupt changes in firm size and wages could
+follow.
+Human teams currently hold an edge through what the researchers term mosaic intelligence.
+In brief, AI models are improving forecasts of grasshopper outbreaks, Fizz.org reports
+by analyzing environmental data for earlier intervention.
+Mestral AI disclosed a breach affecting vibe sandbox users,
+bleeping computer reports and recommended credential rotation.
+For things to try this week,
+wrap an internal tool as an MCP server
+and connect it to two different agent runtimes
+to see whether the protocol cuts repeated integration work.
+Run a senior SWE bench brief prompt evaluation
+on your current coding agent
+and measure how much more precise instructions lift the score.
+Review the 5 open source agent debugging tools Katie Nuggets listed and add tracing to
+one active agent project this week.
+Compare open weight deployment costs against cloud API usage on an internal fine-tuning
+workload using InfoWorld's guidance on governance and inspection.
+Isolation layers between independent model cores are where we pop the hood on M.A. Mesh,
+because a multi-agent system that shares one backbone also shares one failure.
+If agents run on different architectures, a compromised or faulty agent stays contained,
+and the others cannot inherit the same exploit.
+MA Mesh uses role-based self-healing.
+Agents evaluate peers' outputs and dynamically reassigned failed subtasks.
+The experiments ran across software development, tool use, and scientific reasoning.
+When they combined cross agent reflection with failover, overall performance dropped by roughly 5.5% even as individual agents aired.
+The hierarchical layout A to B and C in parallel showed the lowest drop compared with a fully sequential chain or a fully connected mesh.
+Reflection itself can open a new shared attack surface if coordination is sloppy, so the engineering rule is to test heterogeneous cores first on low-stakes sub-tasks.
+then scale only after that, never first on a production workflow, where one agent's failure could cascade.
+Before we go, Google will require explicit permission, the decoder notes, for AI agents and autonomous browsers to access ad manager starting January 2027.
+That's models and agents for today. The AI world moves fast. We'll help you keep up. See you tomorrow.
+If you want another show, try environmental intelligence, the environment and climate
+policy brief for Canada, free at narennetwork.com.
+This episode used AI voice synthesis of my voice.
+Editorial selection and analysis are my own.
