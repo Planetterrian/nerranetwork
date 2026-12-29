@@ -63,12 +63,20 @@ class TestNoTrackedBlobOverTwoMBUnderDigests:
     @pytest.mark.parametrize("name", [
         "real_PIA00159-wide-ec2eff42.jpg", "real_PIA00159.jpg",
         "X_Ep297_20261228_transcript_short_identity.json",
-        "X_Ep297_20261228_short_source.flac", "ff_ep297_short.mp4"])
+        "X_Ep297_20261228_short_source.flac", "ff_ep297_short.mp4",
+        "126ca4c0f866_close.jpg", "a_kind_nobody_has_thought_of.bin"])
     def test_what_a_render_fetches_or_cuts_is_ignored(self, name):
         """Dec 28 2026: the first real photographs went into main with their
-        episode, 2.4 MB in one file, and turned the merge gate red."""
+        episode, 2.4 MB in one file, and turned the merge gate red. Since the
+        next day a render's folder keeps nothing but the two pictures below."""
         path = f"digests/fascinating_frontiers/youtube_tmp/{name}"
         assert subprocess.run(["git", "check-ignore", "-q", path], cwd=ROOT).returncode == 0
+
+    @pytest.mark.parametrize("name", [
+        "fascinating_frontiers-ep297-scene.jpg", "thumbnail_headline_ep297.jpg"])
+    def test_the_pictures_the_site_shows_are_kept(self, name):
+        path = f"digests/fascinating_frontiers/youtube_tmp/{name}"
+        assert subprocess.run(["git", "check-ignore", "-q", path], cwd=ROOT).returncode == 1
 
     def test_the_allow_list_is_empty(self):
         assert ALLOWED_OVER_LIMIT == frozenset()

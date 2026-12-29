@@ -10378,6 +10378,7 @@ def _publish_youtube(
     # long-form shows each story only its own. Off / control / any
     # shortfall keeps everything above exactly as it was.
     _story_body = None
+    _sb_chapters = None
     _sb_words: "list[dict] | None" = None       # the narration, on the video's clock
     if (_long_form_produced and _policy_publish_long
             and image_provider == "grok" and video_provider != "grok"
@@ -10385,7 +10386,6 @@ def _publish_youtube(
         try:
             from engine import story_body as _sb
             from engine.audio import get_audio_duration as _sb_dur
-            _sb_chapters = None
             if chapters_path is not None and Path(chapters_path).exists():
                 _sb_chapters = json.loads(
                     Path(chapters_path).read_text(encoding="utf-8"))
@@ -10847,6 +10847,27 @@ def _publish_youtube(
             logger.warning("Story body schedule skipped: %s", exc)
             result["long_form_story_body"] = "story_body_fallback"
             result["long_form_story_body_reason"] = f"schedule raised: {exc}"
+
+    # ---- The pictures the show already has (Dec 29 2026, engine/story_library) ----
+    # A show that draws four pictures a day (its story body is off): every cut
+    # shows one of them, or an older one whose words are said over it. Nothing
+    # is bought, and anything missing leaves the chapter plan above.
+    from engine import story_library
+    if (_policy_publish_long and image_provider == "grok" and video_provider != "grok"
+            and not recap_pool_used and story_library.enabled(config)):
+        _library_body = story_library.plan(
+            config, episode_num=episode_num, chapters=_sb_chapters,
+            audio_duration_s=_ep_duration, headlines=_scene_contexts,
+            digest_text=digest_text or "", words=_sb_words, folder=work_dir,
+            own=story_library.own_pictures(
+                fresh_long_scenes, _brief_stories, _scene_briefs))
+        result.update(_library_body.as_metric())
+        if _library_body:
+            scene_library_count += (len(_library_body.older)
+                                    - int(_visual_plan.get("library_count") or 0))
+            _visual_plan.update(scene_schedule=_library_body.schedule,
+                                mode="story_library")
+            _story_labels = _library_body.labels or None
 
     # ---- The real photographs chosen above, on the schedule's own cuts ----
     # Labelled while they are on screen. The video's first picture is never one.

@@ -198,7 +198,8 @@ class TestWhatTheDashboardReads:
              "long_form_repeat_share": 0.7}])
         assert self._read(tmp_path) == {"picture_light_median_14d": 95,
                                         "real_photo_long_share_14d": 0.83,
-                                        "long_form_repeat_share_14d": 0.1}
+                                        "long_form_repeat_share_14d": 0.1,
+                                        "long_form_library_repeat_share_14d": None}
 
     def test_too_few_or_too_old_is_no_number(self, tmp_path):
         self._episodes(tmp_path, "mag7", [{"grok_image_light": 95}] * 4)

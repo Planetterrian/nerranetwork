@@ -13239,6 +13239,50 @@ experiments:
       Guards tests/test_story_body_2026_12_01.py TestEveryCutItsOwnPicture,
       TestTheStoryItself, TestThePictureFollowsTheWords,
       tests/test_dub_long_2026_12_28.py.
+  - id: long-form-library-body-2026-12-29
+    title: "The six shows that stopped buying a picture for every cut show older ones that fit each story"
+    area: youtube
+    shipped: 2026-12-29
+    readout: 2027-01-19
+    status: reading
+    metric: long_form_library_repeat_share_14d
+    baseline: 0.8
+    target: >
+      The median long video of these shows repeats a look on at most 0.15 of
+      its cuts, where it did on about 0.80 (seven pictures for 32 to 60 cuts,
+      one of them up to 13 times), and buys no more than its four pictures.
+    target_rule: "<= 0.15"
+    criteria: >
+      HIT when long_form_library_repeat_share_14d is 0.15 or less, at least
+      nine in ten of the shows' long videos record long_form_library_body "on",
+      and a look at two videos a show finds no picture that says something the
+      story does not (a company, a place, a wreck, a court). MISS when the look
+      finds one in most videos: raise LEAST in engine/story_library.py, or set
+      youtube.long_form_library_body false. Else INCONCLUSIVE. These videos get
+      4 to 15 views, too few to read a difference in: write the views down,
+      never as the verdict.
+    readout_plan: >
+      long_form_repeat_share, long_form_library_body, its reason and
+      long_form_library_pictures in digests/*/metrics_ep*.json. The videos: the
+      "story library:" lines of the Render Episode Video log name each older
+      picture beside the story it stood in. image_api in the credit files for
+      what was bought.
+    notes: >
+      Patrick's pick B (Dec 28 2026, xai-savings-2026-12-28) turned the story
+      body off on AI Chips, MAG 7, Omni View, Planetterrian, First Principles
+      and Unintended Consequences, which sent their long videos back to the
+      plan of before: seven pictures, three of them older ones that shared two
+      words with a chapter title. engine/story_library.py gives every cut the
+      picture whose own words are being said, from the 300 to 1,100 full-size
+      ones each show has drawn and paid for. Eight days in a row replayed on
+      each show: the middle news video has 22 pictures and repeats a look on 2%
+      of its cuts (the worst of 32 has 7 and 16%); the two narrative shows keep
+      to their own four, shown whole, closer and from either side, and repeat
+      16 to 48%. No picture and no model call is bought. Views of these six shows in
+      xai-savings-2026-12-28 hold this change too. Switch
+      youtube.long_form_library_body (true in shows/_defaults.yaml; it acts
+      only where long_form_story_body is off). Guards
+      tests/test_story_library_2026_12_29.py.
   - id: picture-direction-2026-12-28
     title: "Eleven shows say what belongs in their pictures: daylight, places and things, no screens or suits"
     area: youtube

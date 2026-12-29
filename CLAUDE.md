@@ -848,9 +848,9 @@ metric `caption_track_refusals_14d`). [history](docs/claude_md_history/2026_09_1
 **Sep 22 2026 — the picture follows the audio, and the first sentence has a
 shape** (guards `tests/test_scene_scheduler.py::TestLongFormSentenceSnap`,
 `tests/test_{fact_cards,hook_short_motion}.py`,
-`tests/test_spoken_open_shape_2026_09_22.py`): **every long-form image is the
-episode's own** (the `visual_reuse` getattr fallbacks must equal the
-dataclass); chapter boundaries never move; **the gallery-retention prior
+`tests/test_spoken_open_shape_2026_09_22.py`): **a long-form image is the
+episode's own, or one whose words are being said (`engine/story_library.py`)**
+(the `visual_reuse` getattr fallbacks must equal the dataclass); chapter boundaries never move; **the gallery-retention prior
 reads `by_kind` ONLY**; a hook-Short motion shortfall is never the A/B's
 `"stills"` label; **the spoken open has a shape** (`_shared/hook_shape.txt`;
 `engine.titles.SPOKEN_HOOK_MAX_CHARS` is a regeneration GATE, never a
@@ -1192,7 +1192,7 @@ Register `shorts-storyboard-2026-12-28`, `hook-short-full-motion-2026-12-28`; gu
 ### The long-form body: each story its own pictures (Dec 1 2026)
 
 Register `long-form-story-body-2026-12-01`; guards `tests/test_story_body_2026_12_01.py`.
-**`engine/story_body.py` owns the body's story plan** (`youtube.long_form_story_body`: off|ab|on): shots by airtime, a story never shows another story's picture, the label is `engine.titles.STORY_LABEL_MAX` via `fit_first_clause`. **Read a change to its writer in Actions "Scene bench" first.**
+**`engine/story_body.py` owns the story plan** (`youtube.long_form_story_body`: off|ab|on): shots by airtime, a story never shows another story's picture, the label is `engine.titles.STORY_LABEL_MAX` via `fit_first_clause`. **Read a change to its writer in Actions "Scene bench" first.**
 
 ### The long-form follows the audio; X gets a clean clip; reach is read (Nov 8, 14 2026)
 
@@ -1202,7 +1202,7 @@ Reviews [Nov 8](docs/reviews/youtube_x_video_review_2026_11_08.md), [Nov 14](doc
 ### A Short never crops the show's own cover (Nov 4 2026)
 
 Guards `tests/test_short_cover_card_2026_11_04.py`.
-**A square cover is never centre-cropped to 9:16**: the Shorts cover fallback (every X-only clip) renders `engine.video._vertical_cover_card` — the whole cover inside the push-in margin over a blurred fill — and the opening hook moves below it (`_COVER_CARD_HOOK_Y_FRAC`). **The Shorts show pill grows to fit the name up to `_SHORT_SHOW_PILL_MAX_W`** and never reaches the subscribe pill on its row.
+**A square cover is never centre-cropped to 9:16**: the cover fallback (every X-only clip) renders `engine.video._vertical_cover_card` (the whole cover over a blurred fill), the opening hook below it (`_COVER_CARD_HOOK_Y_FRAC`). **The Shorts show pill grows to fit the name up to `_SHORT_SHOW_PILL_MAX_W`** and never onto the subscribe pill.
 
 ### The dub hook Shorts skip the map too (Nov 1 2026)
 

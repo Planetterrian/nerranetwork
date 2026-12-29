@@ -42,7 +42,6 @@ _SCHEMA_VERSION = 1
 MAX_ROWS = 14
 #: A cut's picture is a gallery ``image_id``, or a real photograph's id after this.
 PHOTO = "photo:"
-CLOSER = "closer"
 #: Seconds a picture may stay up when the one after it did not arrive, before
 #: its other framing takes over. The English cuts, stretched, stay under this.
 LONGEST_S = 22.0
@@ -72,7 +71,8 @@ def _rows(path: Path) -> List[dict]:
 def record(config, episode: int, schedule: Optional[Sequence[Tuple[Path, float]]],
            *, photos: Optional[Shown] = None, date: str = "",
            project_root: Optional[Path] = None) -> Optional[dict]:
-    """Write down what the English long video shows, and when.
+    """Write down what the English long video shows, and when: for its dubs, and
+    for the next days of a show that uses its older pictures again.
 
     *schedule* is what the video is cut from, ``[(picture, seconds)]``, and
     *photos* the real photographs among them. Returns the row, or None when
@@ -80,10 +80,12 @@ def record(config, episode: int, schedule: Optional[Sequence[Tuple[Path, float]]
     try:
         slots = [(Path(p), float(s)) for p, s in schedule or [] if float(s) > 0]
         total = sum(seconds for _picture, seconds in slots)
-        if len(slots) < 2 or not wanted(config):
-            return None
+        from engine import story_library
         from engine.gallery_uploader import compute_image_id
-        from engine.story_body import whole_picture
+        from engine.story_body import framing_of, whole_picture
+
+        if len(slots) < 2 or not (wanted(config) or story_library.enabled(config)):
+            return None
 
         by_photo = photos.by_path if photos else {}
         ids: Dict[Path, str] = {}
@@ -95,7 +97,7 @@ def record(config, episode: int, schedule: Optional[Sequence[Tuple[Path, float]]
                 ids[whole] = (PHOTO + by_photo[whole].id if whole in by_photo
                               else compute_image_id(whole.read_bytes()))
             cuts.append([round(at / total, 5), ids[whole],
-                         *([CLOSER] if whole != picture else [])])
+                         *([framing_of(picture)] if whole != picture else [])])
             at += seconds
         row = {"episode": int(episode), "date": date,
                "recorded": _dt.datetime.now(_dt.timezone.utc).isoformat(),
@@ -115,6 +117,21 @@ def record(config, episode: int, schedule: Optional[Sequence[Tuple[Path, float]]
         logger.warning("[%s] the dubs cannot follow ep%s's long video: %s",
                        getattr(config, "slug", "?"), episode, exc)
         return None
+
+
+def shown_before(config, episode: int, count: int,
+                 project_root: Optional[Path] = None) -> set:
+    """The gallery ids that the last *count* long videos before *episode*
+    showed. Empty when nothing was written down. Never raises."""
+    try:
+        rows = sorted((r for r in _rows(record_path(config, project_root))
+                       if (r.get("episode") or 0) < int(episode)),
+                      key=lambda r: r["episode"], reverse=True)
+        return {cut[1] for r in rows[:count] for cut in r.get("cuts") or []}
+    except Exception as exc:  # noqa: BLE001 — then any of them may come back
+        logger.info("[%s] what the last long videos showed is unreadable: %s",
+                    getattr(config, "slug", "?"), exc)
+        return set()
 
 
 def _row_for(config, episode: int, project_root: Optional[Path]) -> Optional[dict]:
@@ -171,13 +188,13 @@ def _cut(cuts: Sequence[Sequence], duration_s: float, have: Mapping[str, Path],
     A cut whose picture is missing leaves the one before it up; when that gets
     long its other framing takes the second half (a photograph has no other:
     its credit belongs to the file on screen)."""
-    from engine.story_body import MAX_SLOTS, close_up, whole_picture
+    from engine.story_body import MAX_SLOTS, close_up, framed, whole_picture
 
     kept: List[Tuple[float, Path]] = []
-    for share, key, *closer in cuts:
+    for share, key, *how in cuts:
         picture = have.get(key)
         if picture is not None:
-            view = close_up(picture) if closer else picture
+            view = framed(picture, how[0]) if how else picture
             if not kept or kept[-1][1] != view:
                 kept.append((float(share) if kept else 0.0, view))
     ends = [share for share, _view in kept[1:]] + [1.0]

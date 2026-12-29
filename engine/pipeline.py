@@ -346,7 +346,11 @@ def record_youtube_outcomes(
         for key in ("long_form_story_body", "long_form_story_body_reason",
                     "long_form_story_shots", "long_form_story_stories",
                     "long_form_story_briefs_model", "long_form_story_slots",
-                    "long_form_story_labels", "caption_names_respelled"):
+                    "long_form_story_labels", "caption_names_respelled",
+                    # Dec 29 2026 (engine/story_library.py): the older
+                    # pictures a long-form shows beside the day's four.
+                    "long_form_library_body", "long_form_library_body_reason",
+                    "long_form_library_pictures"):
             if youtube_urls.get(key) is not None:
                 metrics.record(key, youtube_urls[key])
         if youtube_urls.get("thumbnail_design"):
@@ -414,8 +418,8 @@ def record_youtube_outcomes(
             metrics.record("shorts_end_card_generated", bool(youtube_urls["shorts_end_card_generated"]))
 
         # Visual reuse + chapter-aligned scenes (June 2026 — engine/visual_reuse).
-        # visual_mode ∈ chapter_schedule | uniform | cover | library_fallback |
-        # recap_pool; the counts let the dashboard plot how much of each
+        # visual_mode ∈ story_schedule | story_library | chapter_schedule |
+        # uniform | cover | library_fallback | recap_pool; the counts let the dashboard plot how much of each
         # episode's imagery was fresh vs recycled from the gallery.
         if youtube_urls.get("visual_mode"):
             metrics.record("visual_mode", str(youtube_urls["visual_mode"]))

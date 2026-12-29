@@ -2404,12 +2404,14 @@ def _long_form_picture_metrics(root: Path, anchor_d: _dt.date, days: int = 14,
     """What the long-forms of the last *days* showed (Dec 28 2026), from the
     per-episode counters: how light the pictures of the four darkest shows are,
     the share of Fascinating Frontiers and SpaceX long-forms with a real
-    photograph in them, and the share of a story-arm long-form's cuts that
-    repeat a frame. Null under *min_n* episodes, never 0."""
+    photograph in them, and the share of a long-form's cuts that repeat a
+    frame, in the story arm and on the shows that use their older pictures
+    (engine/story_library.py). Null under *min_n* episodes, never 0."""
     cutoff = anchor_d - _dt.timedelta(days=days)
     lights: List[float] = []
     photos: List[bool] = []
     repeats: List[float] = []
+    library_repeats: List[float] = []
     digests = root / "digests"
     for show_dir in (sorted(digests.iterdir()) if digests.is_dir() else []):
         if not show_dir.is_dir():
@@ -2427,6 +2429,10 @@ def _long_form_picture_metrics(root: Path, anchor_d: _dt.date, days: int = 14,
             if (counters.get("long_form_story_body") in ("story_body", "story_body_on")
                     and counters.get("long_form_repeat_share") is not None):
                 repeats.append(float(counters["long_form_repeat_share"]))
+            # A day that fell back counts too: its viewers saw the repeats.
+            if (counters.get("long_form_library_body")
+                    and counters.get("long_form_repeat_share") is not None):
+                library_repeats.append(float(counters["long_form_repeat_share"]))
     return {
         "picture_light_median_14d": (
             round(sorted(lights)[len(lights) // 2]) if len(lights) >= min_n else None),
@@ -2434,6 +2440,9 @@ def _long_form_picture_metrics(root: Path, anchor_d: _dt.date, days: int = 14,
             round(sum(photos) / len(photos), 2) if len(photos) >= min_n else None),
         "long_form_repeat_share_14d": (
             round(sorted(repeats)[len(repeats) // 2], 2) if len(repeats) >= min_n else None),
+        "long_form_library_repeat_share_14d": (
+            round(sorted(library_repeats)[len(library_repeats) // 2], 2)
+            if len(library_repeats) >= min_n else None),
     }
 
 
