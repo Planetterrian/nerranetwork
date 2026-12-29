@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 4,
+    "claims_anchored": 2,
+    "claims_verified": 1,
+    "shape_errors": [],
+    "dropped_claims": [
+      {
+        "id": "1",
+        "claim": "Ratan Tata drove a single-cylinder mule prototype at the Tata Motors test track in Pune in early 2005 and said 'I should not have driven this.'",
+        "reason": "episode_span not found in final episode text"
+      },
+      {
+        "id": "3",
+        "claim": "The Nano project cost Tata Motors over Rs 2,000 crore to develop and the base model launched at Rs 100,000 in March 2009.",
+        "reason": "episode_span not found in final episode text"
+      }
+    ],
+    "failed_verifications": [
+      {
+        "id": "2",
+        "url": "https://www.business-standard.com/article/companies/nano-proving-an-expensive-dream-for-tata-110050100036_1.html",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 0,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 1,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "Steel alone accounted for roughly 500 kilograms per entry-level model, and its price had already climbed from $399 a tonne in 2003 to $850 a tonne by 2008."
+    ],
+    "flagged_count": 1,
+    "verified_count": 1
+  },
+  "claims": [
+    {
+      "id": "2",
+      "claim": "Hot-rolled steel prices rose from $399 per tonne in 2003 to $850 per tonne in 2008, with roughly 500 kg used per entry-level car.",
+      "episode_span": "Steel alone accounted for roughly 500 kilograms per entry-level model, and its price had already climbed from $399 a tonne in 2003 to $850 a tonne by 2008.",
+      "source_url": "https://www.business-standard.com/article/companies/nano-proving-an-expensive-dream-for-tata-110050100036_1.html",
+      "source_title": "Nano proving an expensive dream for Tata",
+      "supporting_quote": "hot-rolled steel prices as a key input (benchmark for body panels): $399/tonne in 2003 when conceived, rising to $550 in 2007, $850 in 2008 ... ~500 kg per entry-level model",
+      "confidence": "high",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    },
+    {
+      "id": "4",
+      "claim": "More than 8,000 ideas were generated across three waves of cost-reduction initiatives under Girish Wagh.",
+      "episode_span": "They set cascading cost targets for each component and ran three successive waves of ideas that eventually produced more than 8,000 suggestions.",
+      "source_url": "https://www.thehindu.com/books/Cracking-the-cost-code/article16044639.ece",
+      "supporting_quote": "more than 8,000 ideas, bound together in three waves of cost-reduction initiatives",
+      "status": "verified"
+    }
+  ]
+}
