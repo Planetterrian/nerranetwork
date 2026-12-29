@@ -501,6 +501,51 @@ $26 of xAI credit in no credit file. A push started a bench on any session
 branch that merged main in; it now asks whether the branch itself changes the
 picture step.
 
+**Then the xAI bill.** Patrick, that evening, picked four savings
+(`docs/xai_spending.md`). Two of them change these videos:
+
+- *A Short that few people watch buys no pictures* (#2095, register
+  `shorts-from-long-pictures-2026-12-28`). On ten shows the hook Short is shown
+  in upright windows of the long video's picture of the same story, seven to
+  ten looks at it and none twice (`engine/short_from_long.py`).
+- *Six shows draw four pictures for a long video, not one for every cut*
+  (#2093): AI Chips, MAG 7, Omni View, Planetterrian, First Principles and
+  Unintended Consequences.
+
+By itself the second sent those videos back to what this review started from:
+seven pictures, three of them older ones that shared two words with a chapter
+title, and 77 to 89% of the cuts a repeat. Those shows have 300 to 1,100
+full-size wide pictures each, paid for, and the gallery keeps the sentence every
+one was drawn from. So each cut now shows the picture whose own words are being
+said over it (`engine/story_library.py`, register
+`long-form-library-body-2026-12-29`), and what still repeats is framed another
+way. No picture and no model call is bought. Eight days in a row replayed on
+each show with their real narration, and a dozen of the videos looked at cut by
+cut beside the words:
+
+| | pictures a video (middle day) | cuts that repeat a look | shown most |
+| --- | --- | --- | --- |
+| Before, all six | 7 | 77-89% | up to 13 times |
+| AI Chips | 19-34 (28) | 0-6% | 7 |
+| MAG 7 | 10-28 (19) | 0-12% | 8 |
+| Omni View | 22-40 (33) | 0-4% | 6 |
+| Planetterrian | 7-18 (14) | 0-16% | 7 |
+| First Principles, Unintended Consequences | 4-7 (4) | 16-48% | 8 |
+
+The two narrative shows tell one story, and an older picture rarely belongs in
+it, so they keep to their own four, whole, closer and from either side. What it
+took to fit: words that say how a picture is lit or framed count for nothing; a
+company or a place in the picture has to be named in the story; a wreck, a
+fire, soldiers or a court need one there; and a picture with a sign or a placard
+in it is left out, because the painter cannot spell. `scripts/build_spoken_words.py`
+counts which words every show says (`data/spoken_words.json`), so a match rests
+on particular ones. A picture rests for three episodes after it is shown.
+
+The first whole video made this way (Omni View Ep279, on a session's own
+machine) also showed that the closer and sideways crops would have been
+committed every day. A render's folder now keeps only the two pictures the site
+shows (`.gitignore`), whatever a later step leaves in it.
+
 **The name on screen was often another story's.** The label on a long video
 names the chapter, and a story with no chapter of its own plays under the name
 of the story before it, in podcast apps and in YouTube's chapter list too. On

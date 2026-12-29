@@ -40,6 +40,14 @@ Layers (bottom-up):
   identical to legacy. **Slot cap:** plans are clamped to
   `_MAX_SLIDESHOW_SLOTS` (24) so a long episode cannot ask ffmpeg for 60–70+
   xfade inputs (Tesla Ep537 timeout class); holds stretch instead.
+- **Story library** (Dec 29 2026, `engine/story_library.py`,
+  `long_form_library_body`) — on a show that does not draw a picture for
+  every cut (`long_form_story_body: "off"`), the plan above is replaced: each
+  cut shows the picture whose own words are being said over it, the day's
+  four first and then the show's older full-size ones, and what still repeats
+  is framed closer or to one side. A name or an event in a picture has to be
+  in the story. Anything missing leaves the chapter plan. To see what it
+  picks, read the `story library:` lines in the job's log.
 - **Sentence-snapped Shorts cuts** — scene changes snap to sentence-ending
   words from the faster-whisper word-level transcript (already generated for
   captions — no new transcription cost) instead of the flat 7 s grid.
@@ -115,12 +123,15 @@ no-op (empty `shows` map) until analytics data accrues (the token re-auth in
 
 ## Observability (per-episode metrics)
 
-- `visual_mode` — `chapter_schedule | uniform | cover | library_fallback | recap_pool`
+- `visual_mode` — `chapter_schedule | story_schedule | story_library | uniform | cover | library_fallback | recap_pool`
 - `scene_fresh_count` / `scene_library_count` — fresh vs recycled imagery
+- `long_form_library_body` (`on | fallback`, with its reason) and
+  `long_form_library_pictures`, the older pictures a long-form shows
 - `broll_clips_used`
 - `thumbnail_base` (`scene | cover`), `thumbnail_variant_urls`
 - `visual_fallback` (`library | cover`, only on degraded episodes)
 
 Drift guards: `tests/test_visual_reuse.py` (plus `tests/test_gallery_library.py`,
+`tests/test_story_library_2026_12_29.py`,
 `tests/test_scene_scheduler.py`, and the schedule/cut paths in
 `tests/test_video_commands.py`).

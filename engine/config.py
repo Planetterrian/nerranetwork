@@ -1432,6 +1432,10 @@ class YouTubeConfig:
     long_form_story_seconds_per_shot: float = 15.0
     long_form_story_max_shots_per_story: int = 6
     long_form_story_max_shots: int = 36
+    # Dec 29 2026 (engine/story_library.py): a show whose story body is "off"
+    # draws four pictures a day; its long video is cut by what is being said,
+    # from those and the older ones it already has. Nothing is bought.
+    long_form_library_body: bool = False
 
     # End-screen CTA card on Shorts (May 2026). When enabled, the last
     # ``shorts_end_card_duration_seconds`` of the Shorts MP4 overlay a

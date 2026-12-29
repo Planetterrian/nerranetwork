@@ -633,33 +633,51 @@ def generate_shot_briefs(
 #: How much closer a picture's second framing is. At the size the pictures are
 #: delivered (2816 px across) what is left is still a full HD frame.
 CLOSE_UP = 1.45
-_CLOSER_NAME = "_close"
+#: And its left and its right part, for a picture that has to tell more than two
+#: shots (engine/story_library.py, engine/dub_long.py): 1656 px across.
+SIDE = 1.7
+#: What each framing's file is called beside its picture's.
+_FRAMING_NAMES = {"closer": "_close", "left": "_left", "right": "_right"}
+#: The framings a picture has besides its whole, in the order they are taken.
+FRAMINGS = tuple(_FRAMING_NAMES)
+
+
+def framing_of(picture: Path) -> str:
+    """Which of :data:`FRAMINGS` a file is, or ``""`` for a whole picture."""
+    stem = Path(picture).stem
+    return next((how for how, name in _FRAMING_NAMES.items() if stem.endswith(name)), "")
 
 
 def whole_picture(picture: Path) -> Path:
-    """The picture a :func:`close_up` was cut from, or *picture* itself."""
+    """The picture a :func:`framed` one was cut from, or *picture* itself."""
     picture = Path(picture)
-    if not picture.stem.endswith(_CLOSER_NAME):
+    how = framing_of(picture)
+    if not how:
         return picture
-    stem = picture.stem[:-len(_CLOSER_NAME)]
+    stem = picture.stem[:-len(_FRAMING_NAMES[how])]
     return next((p for p in sorted(picture.parent.iterdir()) if p.stem == stem), picture)
 
 
-def close_up(picture: Path) -> Path:
-    """*picture* framed closer around what stands out in it, saved beside it.
-    The picture itself when that cannot be made. Never raises."""
+def framed(picture: Path, how: str) -> Path:
+    """*picture* framed as *how* says (:data:`FRAMINGS`), saved beside it:
+    closer around what stands out in it, or its left or right part at that
+    height. The picture itself when that cannot be made. Never raises."""
     picture = Path(picture)
-    out = picture.with_name(f"{picture.stem}{_CLOSER_NAME}.jpg")
+    if how not in _FRAMING_NAMES:
+        return picture
+    out = picture.with_name(f"{picture.stem}{_FRAMING_NAMES[how]}.jpg")
     try:
         if not (out.exists() and out.stat().st_size):
             from PIL import Image
 
             from engine.short_storyboard import subject_point
 
-            fx, fy = subject_point(picture, CLOSE_UP)
+            zoom = CLOSE_UP if how == "closer" else SIDE
+            fx, fy = subject_point(picture, zoom)
+            fx = {"left": 0.5 / zoom, "right": 1 - 0.5 / zoom}.get(how, fx)
             with Image.open(picture) as im:
                 w, h = im.size
-                cw, ch = w / CLOSE_UP, h / CLOSE_UP
+                cw, ch = w / zoom, h / zoom
                 x = min(max(fx * w - cw / 2, 0.0), w - cw)
                 y = min(max(fy * h - ch / 2, 0.0), h - ch)
                 im.convert("RGB").crop(
@@ -667,8 +685,13 @@ def close_up(picture: Path) -> Path:
                 ).save(out, format="JPEG", quality=93)
         return out
     except Exception as exc:  # noqa: BLE001 - the picture comes back as it was
-        logger.info("story body: no close-up of %s (%s)", picture.name, exc)
+        logger.info("story body: no %s framing of %s (%s)", how, picture.name, exc)
         return picture
+
+
+def close_up(picture: Path) -> Path:
+    """*picture* framed closer around what stands out in it."""
+    return framed(picture, "closer")
 
 
 def _paces(window: StoryWindow, ends: Sequence[float],

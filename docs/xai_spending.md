@@ -65,7 +65,9 @@ comment says so, estimated otherwise). Correct them from the nightly report.
 
 - **B. Pictures.** `long_form_story_body: "off"` on Omni View, Planetterrian,
   AI Chips, MAG 7, First Principles and Unintended Consequences: four pictures
-  a long video, one a story, not one for every cut (24 to 36).
+  a long video, one a story, not one for every cut (24 to 36). The other cuts
+  show older pictures of the show that fit the words (`engine/story_library.py`,
+  Dec 29), which costs nothing.
 - **C. Second drafts.** `llm.rewrite_retries: publish_risk`, network-wide. A
   finished digest is expanded only when it is under 1.4 times the show's
   publication floor, and never redrawn for repeated phrases. Replayed on
