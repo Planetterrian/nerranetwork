@@ -305,6 +305,9 @@ class TestTheRunner:
         assert "shorts_storyboard_pictures" not in m.counters
         src = self._source()
         assert 'else "long" if _short_windows else "story"' in src
+        # The free test video says it too.
+        report = (ROOT / "scripts" / "rehearse_video.py").read_text(encoding="utf-8")
+        assert '"shorts_long_pictures",' in report.split("REPORT_KEYS = (")[1].split(")")[0]
 
     def test_the_words_over_each_picture_are_kept(self):
         """``own_story`` reads them: a picture of the body belongs to the Short

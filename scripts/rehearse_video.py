@@ -467,6 +467,7 @@ REPORT_KEYS = (
     "shorts_fill_modes", "shorts_caption_mode", "youtube_title", "thumbnail_punch_text",
     "short_previews_uploaded", "x_long_url", "render_look_version",
     "shorts_storyboard_beats", "shorts_storyboard_pictures", "shorts_storyboard_shots",
+    "shorts_long_pictures",
     "hook_short_motion", "hook_short_motion_clips", "hook_short_motion_cost_usd",
     "hook_short_motion_reason", "long_form_motion", "long_form_motion_cost_usd",
     "shorts_map_cut_s", "caption_names_respelled",
@@ -620,8 +621,10 @@ def main(argv=None) -> int:
              f"- scenes: {c.get('grok_images_generated', 0)} fresh images"
              f" (${report['image_cost_usd']}), visual mode {c.get('visual_mode', '—')}",
              f"- hook Short: {c.get('hook_short_motion', '—')},"
-             f" {c.get('shorts_storyboard_pictures', 0)} pictures in"
-             f" {c.get('shorts_storyboard_shots', 0)} shots,"
+             + (f" {c['shorts_long_pictures']} of the long video's pictures in"
+                if c.get("shorts_long_pictures") else
+                f" {c.get('shorts_storyboard_pictures', 0)} pictures in")
+             + f" {c.get('shorts_storyboard_shots', 0)} shots,"
              f" {c.get('hook_short_motion_clips', 0)} clips"
              f" (${float(c.get('hook_short_motion_cost_usd') or 0):.2f})",
              f"- real photographs: {len(c.get('real_photos_long') or [])} in the"
