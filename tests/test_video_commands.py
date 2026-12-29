@@ -449,7 +449,7 @@ def test_drawtext_escape_handles_metacharacters():
     # drawtext metachars; straight apostrophes are mapped to typographic
     # U+2019 (Tesla Ep469 May 11 fix — see test below).
     assert _drawtext_escape("It's 5:30 PM (50% off)") == \
-        "It’s 5\\:30 PM (50\\% off)"
+        "It’s 5\\:30 PM (50\\\\% off)"
     assert _drawtext_escape("path\\to") == "path\\\\to"
 
 
