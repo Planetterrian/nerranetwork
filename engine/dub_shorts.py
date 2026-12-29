@@ -17,6 +17,11 @@ own storyboard and clips, at no cost; every other Short gets a small
 storyboard of its own story (``engine.short_storyboard.picture_window``,
 about $0.08). ``youtube.shorts_storyboard`` and ``shorts_storyboard_dubs``
 switch it; off, or on any failure, a Short renders as it did before.
+
+An episode whose English Short bought no pictures (``youtube.
+shorts_own_pictures: false``) has no upright ones to reuse: its dub Shorts are
+shown in upright windows of the long video's first picture, which is the
+hook's story (``engine.short_from_long``).
 """
 
 from __future__ import annotations
@@ -47,7 +52,8 @@ class DubVisuals:
     thumbnail: Optional[Path] = None
     #: The hook-motion arm it ships (index row ``variant``).
     variant: str = ""
-    #: ``"story"`` when every picture is of the Short's own story.
+    #: ``"story"`` when every picture is of the Short's own story, ``"long"``
+    #: when it is shown in the long video's picture of it.
     pictures: str = ""
     #: The real photographs among them, and the credits its description owes.
     photos: int = 0
@@ -148,18 +154,26 @@ def short_visuals(
     headlines: Sequence[str] = (),
     end_card_s: float = 3.0,
     spend: Optional[DubSpend] = None,
+    wide: Sequence[Path] = (),
 ) -> DubVisuals:
     """The pictures of one dub Short. Never raises.
 
     *scenes* are the episode's downloaded upright pictures in story order and
     *entries* their gallery rows; *words* and *start_s* are on the Short's own
-    source track. *headline* is the Short's story, in its language.
+    source track. *headline* is the Short's story, in its language. *wide* are
+    the long video's pictures, for an episode that has no upright ones.
     """
+    from engine import short_from_long
     from engine import short_storyboard as boards
     from engine.hook_motion_share import dub_short_kwargs, later_clips, photos_for_dub
     from engine.real_photos import ShortPhotos
 
     scenes = [Path(p) for p in scenes or []]
+    windows = ([] if scenes or not short_from_long.enabled(config) else
+               short_from_long.cut_windows(short_from_long.own_story(wide),
+                                           Path(work_dir) / "short_windows"))
+    if windows:
+        scenes = [w.path for w in windows]
     out = DubVisuals(
         render={"scene_paths": scenes if len(scenes) >= 2 else None},
         thumbnail=scenes[short_idx % len(scenes)] if scenes else None)
@@ -176,16 +190,19 @@ def short_visuals(
             # are used only when no picture is missing.
             whole = is_story_set(entries) and len(scenes) == len(entries)
             clips: dict = {}
-            if whole and motion.get("clip_paths"):
+            if (whole or windows) and motion.get("clip_paths"):
                 clips = {0: (motion["clip_paths"][0], float(motion["clip_seconds"]))}
-                clips.update(later_clips(config, episode_num, work_dir,
-                                         pictures=len(scenes)))
+                if whole:
+                    clips.update(later_clips(config, episode_num, work_dir,
+                                             pictures=len(scenes)))
             photos = ShortPhotos(config, lang=lang, episode_num=episode_num,
                                  folder=work_dir, taken=clips,
                                  chosen=photos_for_dub(config, episode_num) or {})
-            shots = boards.shots_for(scenes, words, start_s, duration_s,
-                                     end_card_s=end_card_s, clips=clips,
-                                     photos=photos) if whole else []
+            plan = dict(end_card_s=end_card_s, clips=clips, photos=photos)
+            shots = (short_from_long.shots_for(windows, words, start_s, duration_s, **plan)
+                     if windows else
+                     boards.shots_for(scenes, words, start_s, duration_s, **plan)
+                     if whole else [])
             if not shots:
                 out.render.update(motion)
                 return out
@@ -193,7 +210,7 @@ def short_visuals(
                 from engine.hook_short_motion import VARIANT_FULL_MOTION
                 out.variant = VARIANT_FULL_MOTION
             out.render["shots"] = shots
-            out.thumbnail, out.pictures = scenes[0], "story"
+            out.thumbnail, out.pictures = scenes[0], "long" if windows else "story"
             out.photos, out.photo_credits = len(photos.on), photos.shown.description(lang)
             return out
         made = boards.picture_window(

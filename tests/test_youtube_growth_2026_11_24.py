@@ -170,5 +170,7 @@ class TestWiring:
                              "en_long_narrowing",
                              # Dec 28 2026: Shorts in pictures of their own
                              # story, and hook Shorts in clips throughout.
-                             "shorts_storyboard", "hook_full_motion_ab"}
+                             "shorts_storyboard", "hook_full_motion_ab",
+                             # and Shorts that buy no pictures of their own.
+                             "shorts_from_long"}
         assert data["long_form_map_ab"]["min_n_per_arm"] == g.AB_MIN_N

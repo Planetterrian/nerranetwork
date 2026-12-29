@@ -935,6 +935,7 @@ class StoryBody:
     briefs: List[str] = field(default_factory=list)      # flat, prompt order
     owners: List[int] = field(default_factory=list)      # window index per brief
     contexts: List[str] = field(default_factory=list)    # scheduler context per brief
+    spoken: List[str] = field(default_factory=list)      # said over each brief's picture
     model_written: bool = False
 
     @property
@@ -1016,10 +1017,11 @@ def plan(config, *, episode_num: int, chapters, audio_duration_s: float,
         )
         for (i, w), shot_list in zip(stories, briefs):
             logger.info("story body: %s: %s", w.title, " | ".join(shot_list))
-            for b in shot_list:
+            for k, b in enumerate(shot_list):
                 out.briefs.append(b)
                 out.owners.append(i)
                 out.contexts.append(f"{w.title} {b}")
+                out.spoken.append(w.passages[k] if k < len(w.passages) else "")
         out.windows = list(windows)
         out.model_written = model_written
         out.variant = VARIANT_ON if mode(config) == "on" else VARIANT_STORY
@@ -1027,5 +1029,5 @@ def plan(config, *, episode_num: int, chapters, audio_duration_s: float,
     except Exception as exc:  # noqa: BLE001 — never block a publish
         logger.warning("story body: plan failed (%s)", exc)
         out.variant, out.reason = VARIANT_FALLBACK, f"plan raised: {exc}"
-        out.briefs, out.owners, out.contexts = [], [], []
+        out.briefs, out.owners, out.contexts, out.spoken = [], [], [], []
         return out

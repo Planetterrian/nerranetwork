@@ -9260,8 +9260,11 @@ def _plan_hook_board(config, *, early_plan, hook, digest_text, headlines,
     and the voice's offset in the mix; what it returns is kept for the Shorts
     loop, so the clip is cut once. ``(None, None)`` when the show has the
     storyboard off or Short #1 is not the episode's opening; ``(None,
-    source)`` when the scenes could not be written.
+    source)`` when the scenes could not be written. A show whose Short buys no
+    pictures (``engine.short_from_long``) gets its beats alone: nothing is
+    written and nothing is asked of xAI.
     """
+    from engine import short_from_long
     from engine import short_storyboard as boards
 
     yt = config.youtube
@@ -9281,10 +9284,14 @@ def _plan_hook_board(config, *, early_plan, hook, digest_text, headlines,
     duration = end_on_sentence(
         src[2], start, float(yt.short_duration_seconds or 35.0),
         audio_offset_s=offset)
+    # Names as the script spells them: the scenes are written from these.
+    words = load_transcript_words(caption_tx(src[1])) or src[2]
+    if short_from_long.enabled(config):
+        beats = boards.plan_beats(words, start - offset, duration, boards.HOOK_PICTURES,
+                                  end_card_s=boards.end_card_seconds(config))
+        return (boards.Storyboard(beats=beats) if len(beats) >= 2 else None), src
     board = boards.make_board(
-        # Names as the script spells them: the scenes are written from these.
-        load_transcript_words(caption_tx(src[1])) or src[2],
-        start - offset, duration, boards.HOOK_PICTURES,
+        words, start - offset, duration, boards.HOOK_PICTURES,
         end_card_s=boards.end_card_seconds(config),
         digest_text=digest_text, hook=hook, headlines=headlines,
         show_name=config.name,
@@ -10145,7 +10152,10 @@ def _publish_youtube(
             grok_image_widths.extend(getattr(result, "widths", []) or [])
             if aspect == "16:9":  # the long-form's, the ones that were dark
                 grok_image_lights.extend(getattr(result, "lights", []) or [])
-            if not result.scene_set.is_fallback and len(result.scene_set) >= 2:
+            # Dec 28 2026: min(2, count), because a Shorts-only day draws ONE
+            # wide picture on purpose. It was dropped here, and an episode that
+            # buys no upright ones would have no picture on the site at all.
+            if not result.scene_set.is_fallback and len(result.scene_set) >= min(2, count):
                 # Grok-generated images are royalty-free under xAI's
                 # terms; we still credit the model in the description
                 # so listeners know it's AI-generated imagery.
@@ -10420,6 +10430,17 @@ def _publish_youtube(
             "%s: no Short planned today and no dub channel — skipping the "
             "fresh 9:16 scene set.", config.slug,
         )
+    # Dec 28 2026 (Patrick, on the xAI bill): a Short that few people watch
+    # buys no pictures of its own. It is shown in upright windows of the long
+    # video's picture of the same story, cut below once that one exists.
+    from engine import short_from_long as _sfl
+    _shorts_from_long = (_portrait_consumers and _sfl.enabled(config)
+                         and image_provider == "grok" and video_provider != "grok"
+                         and not recap_pool_used)
+    _short_windows: list = []
+    if _shorts_from_long:
+        _fresh_short_scene_count = 0
+        result.pop("short_scenes_probe_capped", None)      # none was asked for
 
     # ---- The hook Short's storyboard (Dec 28 2026, engine/short_storyboard) ----
     # Its pictures are written from its own narration, one per beat, instead
@@ -10455,7 +10476,7 @@ def _publish_youtube(
     _short_brief_kwargs = (
         dict(briefs_override=_hook_board.briefs(),
              contexts_override=_hook_board.contexts, max_workers=4)
-        if _hook_board is not None else {})
+        if _hook_board is not None and _hook_board.scenes else {})
 
     if video_provider != "grok" and not recap_pool_used:
         if image_provider == "grok":
@@ -10478,7 +10499,24 @@ def _publish_youtube(
                     aspect="16:9", label_suffix="",
                     count=_fresh_long_scene_count,
                 )
-            if _portrait_consumers:
+            if _shorts_from_long:
+                _short_windows = _sfl.cut_windows(_sfl.own_story(
+                    [p for p in long_scene_paths if Path(p) != Path(cover_path)],
+                    # What was said over each picture, or the story it was
+                    # drawn for: the hook's is the first either way.
+                    (_story_body.spoken if _story_body is not None and _story_body.active
+                     else _brief_stories),
+                    " ".join(_hook_board.contexts) if _hook_board is not None else "",
+                    whole_episode=bool(getattr(config, "narrative_mode", False)),
+                ), work_dir / "short_windows")
+                if _short_windows:
+                    short_scene_paths = [w.path for w in _short_windows]
+                    for _win in _short_windows:
+                        fresh_scene_prompts[_win.path] = fresh_scene_prompts.get(
+                            _win.source, "")
+                    result["shorts_long_pictures"] = len(
+                        {w.source for w in _short_windows})
+            elif _portrait_consumers:
                 short_scene_paths = _run_grok_path(
                     aspect="9:16", label_suffix="_short",
                     count=_fresh_short_scene_count, **_short_brief_kwargs)
@@ -11992,14 +12030,20 @@ def _publish_youtube(
                                 headline=_photo_hook, taken=_short_clips,
                                 story=story_text(digest_text or "", _photo_hook,
                                                  " ".join(_hook_board.contexts)))
-                        _short_shots = shots_for(
-                            _board_pics, _src_words,
-                            this_offset - _caption_offset, duration,
+                        _shot_plan = dict(
                             end_card_s=_end_card_dur if _end_card_enabled else 0.0,
-                            beats=_hook_board.beats, clips=_short_clips,
-                            photos=_short_photos)
+                            clips=_short_clips, photos=_short_photos)
+                        if _short_windows:
+                            _short_shots = _sfl.shots_for(
+                                _short_windows, _src_words,
+                                this_offset - _caption_offset, duration, **_shot_plan)
+                        else:
+                            _short_shots = shots_for(
+                                _board_pics, _src_words,
+                                this_offset - _caption_offset, duration,
+                                beats=_hook_board.beats, **_shot_plan)
+                            result["shorts_storyboard_pictures"] = len(_board_pics)
                         result["shorts_storyboard_shots"] = len(_short_shots)
-                        result["shorts_storyboard_pictures"] = len(_board_pics)
                         if _short_photos is not None:
                             result["real_photos_short"] = _short_photos.shown.ids()
 
@@ -12130,7 +12174,7 @@ def _publish_youtube(
                                 more_clips={_b: _c for _b, _c
                                             in _short_clips.items() if _b > 0},
                                 pictures=(len(_short_visuals["scene_paths"])
-                                          if _board_on else 0),
+                                          if _board_on and not _short_windows else 0),
                                 photos=(_short_photos.record()
                                         if _short_photos is not None else None),
                                 model=_hook_motion.model,
@@ -12370,7 +12414,8 @@ def _publish_youtube(
                             pill=_pill_arm,
                             identity=((result.get("shorts_identity_arm") or "")
                                       if short_idx == 0 else ""),
-                            pictures="story" if _short_shots else "",
+                            pictures=("" if not _short_shots
+                                      else "long" if _short_windows else "story"),
                             photos=(len(_short_photos.on)
                                     if _short_photos is not None else 0),
                             index_path=digests_dir / "youtube_videos.json",
@@ -12612,7 +12657,8 @@ def _publish_youtube(
     # shipped look changes materially.
     from engine.video import RENDER_LOOK_VERSION as _render_look_version
     result["render_look_version"] = int(_render_look_version)
-    result["scene_fresh_count"] = len(fresh_long_scenes) + len(fresh_short_scenes)
+    result["scene_fresh_count"] = len(fresh_long_scenes) + (
+        0 if _short_windows else len(fresh_short_scenes))
     # Measure the shorts-only scene saving rather than assuming it: this is
     # 3 fewer paid Grok Imagine images on every such episode.
     result["scene_long_form_produced"] = _long_form_produced

@@ -83,11 +83,14 @@ def short(config, heard: Path, words: list, digest: str, hook: str) -> List[str]
     """The hook Short's scenes, as the video job asks for them: every dub of the
     Short shows these pictures, and the Russian ones are the network's most
     watched videos."""
+    from engine import short_from_long
     from engine import short_storyboard as boards
     from engine.grok_imagine import extract_story_headlines
     from engine.scene_briefs import house_style
     from engine.short_furniture import episode_map_cut
 
+    if short_from_long.enabled(config):
+        return ["  THE SHORT: shown in the long video's pictures, nothing written"]
     begin, end = episode_map_cut(heard) or (0.0, 0.0)
     told = [w if w["start"] < end else
             {**w, "start": w["start"] - (end - begin), "end": w["end"] - (end - begin)}

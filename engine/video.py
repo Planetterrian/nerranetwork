@@ -1415,14 +1415,37 @@ def _shot_frames(shots: Sequence, fps: int) -> List[int]:
     return out
 
 
+def _travel_chain(src: str, out_label: str, *, pan: Tuple[float, float],
+                  frames: int, width: int, height: int, fps: int) -> str:
+    """A wide still seen through an upright window that moves sideways, from
+    one centre to the other (``engine.short_storyboard.Shot.pan``, in shares
+    of the picture's width).
+
+    The still is scaled once and held, and the window moves in whole pixels of
+    a full-colour frame: on 4:2:0 it could only step by two.
+    """
+    a, b = float(pan[0]), float(pan[1])
+    last = max(1, frames - 1)
+    return (
+        f"{src}trim=end_frame=1,setpts=0,"
+        f"scale=-2:{height}:{_SCALE_FLAGS},setsar=1,format=yuv444p,"
+        f"loop=loop={frames}:size=1:start=0,setpts=N/{fps}/TB,"
+        f"crop=w={width}:h={height}:y=0:exact=1"
+        f":x='clip(iw*({a:.4f}+({b - a:.4f})*min(n/{last},1))-ow/2,0,iw-ow)',"
+        f"format=yuv420p,trim=end_frame={frames},setpts=PTS-STARTPTS,fps={fps}"
+        f"{out_label}"
+    )
+
+
 def _storyboard_filter_graph(shots: Sequence, *, width: int = 1080,
                              height: int = 1920, fps: int = 30,
                              kb_seed: int = 0) -> str:
     """filter_complex of a storyboard: hard cuts, one chain per shot.
 
     A still shot with ``zoom`` above 1 is cropped around its ``focus`` before
-    the Ken Burns; a clip plays at ``1 / stretch`` speed and holds its last
-    frame if it is a moment short, so every shot has exactly its own length.
+    the Ken Burns; a wide one with a ``pan`` is travelled across; a clip plays
+    at ``1 / stretch`` speed and holds its last frame if it is a moment short,
+    so every shot has exactly its own length.
     """
     chains: List[str] = []
     counts = _shot_frames(shots, fps)
@@ -1441,6 +1464,10 @@ def _storyboard_filter_graph(shots: Sequence, *, width: int = 1080,
             )
             continue
         src = f"[{i}:v]"
+        if getattr(shot, "pan", None):
+            chains.append(_travel_chain(src, f"[s{i}]", pan=shot.pan, frames=frames,
+                                        width=width, height=height, fps=fps))
+            continue
         zoom = float(shot.zoom or 1.0)
         if zoom > 1.0:
             fx, fy = shot.focus

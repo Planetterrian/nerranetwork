@@ -64,11 +64,14 @@ class TestRunShowWiring:
         src = (ROOT / "run_show.py").read_text(encoding="utf-8")
         i = src.index("_fresh_short_scene_count = portrait_scene_count(")
         # Dec 28 2026: the storyboard is planned between the two (it may only
-        # raise a count that is not zero).
-        block = src[i:i + 4600]
+        # raise a count that is not zero), and a show whose Short is shown in
+        # the long video's picture asks for none (engine/short_from_long.py).
+        block = src[i:src.index("_run_pexels_path(into_long=True, into_short=True)", i)]
         assert "shorts_planned=_policy_shorts_count" in block
         # Both Grok 9:16 call sites are gated on a consumer existing.
         assert block.count("if _portrait_consumers:") == 2
+        assert block.count('label_suffix="_short"') == 2
+        assert "_shorts_from_long = (_portrait_consumers and" in block
         assert 'result["short_scenes_skipped_no_consumer"] = True' in block
 
     def test_an_empty_9x16_set_is_not_a_degraded_one(self):

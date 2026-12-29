@@ -26,7 +26,10 @@ workflow, after generating the episode's `ru` audio track, also:
    takes the English hook Short's pictures and clips in the same order, cut to
    the Russian words; every other Short gets four pictures of its own story
    (`engine/short_storyboard.py`, about $0.08, recorded in the episode's
-   `credit_usage_*_multilingual.json` under `image_api`).
+   `credit_usage_*_multilingual.json` under `image_api`). Where the English
+   Short buys no pictures (`youtube.shorts_own_pictures: false`, Planetterrian
+   among the dubbed shows), the hook Short is shown in upright windows of the
+   long video's first picture instead (`engine/short_from_long.py`), free.
 3. Uploads both to **@NerraRU** (`channel: ru` token) with the Russian
    title/description from the translation record + the Russian AI-voice
    disclosure, and adds them to the show's @NerraRU playlist.

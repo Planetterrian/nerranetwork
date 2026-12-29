@@ -28,6 +28,10 @@ Here a Short is planned the way an editor would cut it:
    picture. A still of that picture may lead INTO the clip, never follow it,
    and a clip a little shorter than its beat is slowed to fill it.
 
+A Short that few people watch buys none of this (``youtube.shorts_own_pictures:
+false``): ``engine.short_from_long`` tells it in the long video's picture of the
+same story, with the beats, the framings and the clips planned here.
+
 Everything is best-effort: any function here returns nothing rather than
 raise, and the caller then renders the Short as before.
 """
@@ -106,6 +110,9 @@ class Shot:
     stretch: float = 1.0
     #: What stands on it: a real photograph's caption and credit.
     label: Tuple[str, ...] = ()
+    #: A WIDE picture seen through an upright window that travels: the window's
+    #: centre at the first and the last frame, in shares of the picture's width.
+    pan: Optional[Tuple[float, float]] = None
 
 
 @dataclass
@@ -517,6 +524,31 @@ _CENTRE = (0.5, 0.44)
 _CAPTION_BAND = 0.76
 
 
+def _standout(path: Path) -> Tuple[List[float], int, int]:
+    """``(weights, w, h)``: how much every spot of a small copy of the picture
+    stands out, by contrast and by detail, near the middle of the frame."""
+    from PIL import Image, ImageFilter
+
+    with Image.open(path) as im:
+        small = im.convert("L").resize((36, 64) if im.height >= im.width else (64, 36))
+    w, h = small.size
+    luma = small.filter(ImageFilter.GaussianBlur(1)).tobytes()
+    edge = small.filter(ImageFilter.FIND_EDGES).filter(
+        ImageFilter.GaussianBlur(2)).tobytes()
+    ground = sorted(luma)[len(luma) // 2]
+    weights: List[float] = []
+    for y in range(h):
+        for x in range(w):
+            i = y * w + x
+            cx, cy = (x + 0.5) / w, (y + 0.5) / h
+            near = max(0.0, 1.0 - ((cx - _CENTRE[0]) / 0.62) ** 2
+                       - ((cy - _CENTRE[1]) / 0.55) ** 2)
+            if cy > _CAPTION_BAND:
+                near *= 0.2
+            weights.append((abs(luma[i] - ground) + 1.5 * edge[i]) * near)
+    return weights, w, h
+
+
 def subject_point(path: Path, zoom: float = CLOSE_ZOOM) -> Tuple[float, float]:
     """The centre (0..1) of the closer framing: the middle of what stands out
     in the picture, by contrast and by detail, near the middle of the frame.
@@ -524,25 +556,7 @@ def subject_point(path: Path, zoom: float = CLOSE_ZOOM) -> Tuple[float, float]:
     :data:`_CENTRE` when the picture cannot be read."""
     half = 0.5 / max(1.0, float(zoom))
     try:
-        from PIL import Image, ImageFilter
-
-        with Image.open(path) as im:
-            small = im.convert("L").resize((36, 64) if im.height >= im.width else (64, 36))
-        w, h = small.size
-        luma = small.filter(ImageFilter.GaussianBlur(1)).tobytes()
-        edge = small.filter(ImageFilter.FIND_EDGES).filter(
-            ImageFilter.GaussianBlur(2)).tobytes()
-        ground = sorted(luma)[len(luma) // 2]
-        weights: List[float] = []
-        for y in range(h):
-            for x in range(w):
-                i = y * w + x
-                cx, cy = (x + 0.5) / w, (y + 0.5) / h
-                near = max(0.0, 1.0 - ((cx - _CENTRE[0]) / 0.62) ** 2
-                           - ((cy - _CENTRE[1]) / 0.55) ** 2)
-                if cy > _CAPTION_BAND:
-                    near *= 0.2
-                weights.append((abs(luma[i] - ground) + 1.5 * edge[i]) * near)
+        weights, w, h = _standout(path)
         # Only what stands out: the strongest quarter of the picture.
         floor = sorted(weights)[int(len(weights) * 0.75)]
         mass = sx = sy = 0.0

@@ -483,9 +483,11 @@ def record_youtube_outcomes(
                     metrics.record(key, str(youtube_urls[key]))
         # Dec 28 2026 — the hook Short's storyboard (engine/short_storyboard):
         # beats planned, pictures that arrived, and the shots cut from them.
-        # Beats with no shots = planned, and shipped the old way.
+        # Beats with no shots = planned, and shipped the old way. A Short that
+        # buys no pictures (engine/short_from_long) counts the long video's
+        # pictures it is shown in instead.
         for key in ("shorts_storyboard_beats", "shorts_storyboard_pictures",
-                    "shorts_storyboard_shots"):
+                    "shorts_storyboard_shots", "shorts_long_pictures"):
             if youtube_urls.get(key) is not None:
                 metrics.record(key, int(youtube_urls[key]))
         # Dec 28 2026 — the real photographs (engine/real_photos.py) that the

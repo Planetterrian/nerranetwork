@@ -827,7 +827,8 @@ def publish_lang_dub(
                         duration_s=this_dur, scenes=short_scenes,
                         entries=short_entries, work_dir=tmp, cover=cover,
                         headline=(_overlay or opening_text or ""),
-                        headlines=_headlines, spend=_spend)
+                        headlines=_headlines, spend=_spend,
+                        wide=_thumb_scenes[:1])
                     _motion_variant = _visuals.variant
                     build_short_video(
                         _src_audio, cover, short_mp4,
