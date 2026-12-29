@@ -213,6 +213,14 @@ def _drawtext_escape(value: str) -> str:
     unaffected because it uses different escaping for the spoken
     script.
 
+    A percent sign takes TWO backslashes (Dec 29 2026). ``drawtext`` reads
+    ``%`` as the start of an expansion, and the option parser eats one
+    backslash on the way there, so ``\\%`` arrived as a bare ``%``: ffmpeg
+    logged "Stray % near" and drew nothing, not one letter of the line. In
+    the month before, 57 of the flagships' 350 figure cards stood on screen
+    without their figure and 32 Shorts opened with a line missing. ffmpeg 9
+    fails the whole render instead.
+
     Order matters: escape backslashes FIRST so the new escapes don't
     get re-escaped on the way out.
     """
@@ -220,7 +228,7 @@ def _drawtext_escape(value: str) -> str:
         value.replace("\\", "\\\\")
              .replace(":", r"\:")
              .replace("'", "’")        # straight apostrophe → curly (U+2019)
-             .replace("%", r"\%")
+             .replace("%", r"\\%")
              .replace("\n", r"\n")
     )
 
