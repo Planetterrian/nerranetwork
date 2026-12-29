@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 5,
+    "claims_anchored": 5,
+    "claims_verified": 0,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "1",
+        "url": "https://leginfo.legislature.ca.gov/faces/billHistoryClient.xhtml?bill_id=199519960AB1890",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 403",
+        "via": "http"
+      },
+      {
+        "id": "2",
+        "url": "https://www.ppic.org/publication/the-california-electricity-crisis-lessons-for-the-future/",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "HTTP 404",
+        "via": "http"
+      },
+      {
+        "id": "3",
+        "url": "https://www.latimes.com/archives/la-xpm-2000-06-15-mn-41222-story.html",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "HTTP 404",
+        "via": "http"
+      },
+      {
+        "id": "4",
+        "url": "https://www.ppic.org/publication/the-california-electricity-crisis-lessons-for-the-future/",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "HTTP 404",
+        "via": "http"
+      },
+      {
+        "id": "5",
+        "url": "https://www.cpuc.ca.gov/-/media/cpuc-website/divisions/energy-division/documents/electricity-industry-and-utility-costs/electricity-industry-and-utility-costs-reports/electricity-restructuring-and-the-california-energy-crisis.pdf",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "HTTP 404",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 0,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "AB 1890 was signed on September 24, 1996.",
+      "The Attorney General’s later report recorded wholesale electricity costs jumping from $7.4 billion in 1999 to $27.1 billion in 2000.",
+      "Rolling blackouts that began in San Francisco in June 2000 spread to other parts of the state",
+      "the state spent roughly $40 billion above normal costs during the two-year period",
+      "The three utilities transferred control of the transmission grid to a new Independent System Operator and began divesting their fossil plants in 1998."
+    ],
+    "flagged_count": 5,
+    "verified_count": 0
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "AB 1890 was signed on September 24, 1996.",
+      "episode_span": "AB 1890 was signed on September 24, 1996.",
+      "source_url": "https://leginfo.legislature.ca.gov/faces/billHistoryClient.xhtml?bill_id=199519960AB1890",
+      "supporting_quote": "Chaptered by Secretary of State - Chapter 854, Statutes of 1996.",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 403"
+    },
+    {
+      "id": "2",
+      "claim": "Wholesale electricity costs rose from $7.4 billion in 1999 to $27.1 billion in 2000.",
+      "episode_span": "The Attorney General’s later report recorded wholesale electricity costs jumping from $7.4 billion in 1999 to $27.1 billion in 2000.",
+      "source_url": "https://www.ppic.org/publication/the-california-electricity-crisis-lessons-for-the-future/",
+      "supporting_quote": "wholesale costs jumped from $7.4 billion in 1999 to $27 billion in 2000",
+      "status": "unverified_not_found",
+      "status_reason": "HTTP 404"
+    },
+    {
+      "id": "3",
+      "claim": "Rolling blackouts began June 14, 2000 in San Francisco.",
+      "episode_span": "Rolling blackouts that began in San Francisco in June 2000 spread to other parts of the state",
+      "source_url": "https://www.latimes.com/archives/la-xpm-2000-06-15-mn-41222-story.html",
+      "supporting_quote": "rolling blackouts hit parts of San Francisco and the East Bay",
+      "status": "unverified_not_found",
+      "status_reason": "HTTP 404"
+    },
+    {
+      "id": "4",
+      "claim": "The crisis added roughly $40 billion in costs from 2000-2001.",
+      "episode_span": "the state spent roughly $40 billion above normal costs during the two-year period",
+      "source_url": "https://www.ppic.org/publication/the-california-electricity-crisis-lessons-for-the-future/",
+      "supporting_quote": "state spent roughly $40 billion above normal costs",
+      "status": "unverified_not_found",
+      "status_reason": "HTTP 404"
+    },
+    {
+      "id": "5",
+      "claim": "The three utilities transferred control of the transmission grid to a new Independent System Operator.",
+      "episode_span": "The three utilities transferred control of the transmission grid to a new Independent System Operator and began divesting their fossil plants in 1998.",
+      "source_url": "https://www.cpuc.ca.gov/-/media/cpuc-website/divisions/energy-division/documents/electricity-industry-and-utility-costs/electricity-industry-and-utility-costs-reports/electricity-restructuring-and-the-california-energy-crisis.pdf",
+      "supporting_quote": "utilities transferred operational control of their transmission facilities to the ISO",
+      "status": "unverified_not_found",
+      "status_reason": "HTTP 404"
+    }
+  ]
+}
