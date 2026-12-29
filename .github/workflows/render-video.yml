@@ -24,6 +24,10 @@ run-name: "${{ github.event_name == 'schedule' && 'Render video: sweep' || forma
 on:
   workflow_dispatch:
     inputs:
+      over_budget:
+        description: 'Go ahead past the day''s xAI testing budget (repo variable XAI_TEST_BUDGET_DAILY_USD, default $25; scripts/xai_test_budget.py). The shows and the tests share one xAI balance'
+        type: boolean
+        default: false
       show:
         description: 'Show slug (as in shows/<slug>.yaml)'
         required: true
@@ -112,6 +116,13 @@ jobs:
           ref: ${{ github.ref_name }}
           fetch-depth: 1
 
+      - name: Stay inside the day's xAI testing budget
+        if: inputs.rehearse
+        env:
+          GH_TOKEN: ${{ github.token }}
+          XAI_TEST_BUDGET_DAILY_USD: ${{ vars.XAI_TEST_BUDGET_DAILY_USD }}
+          OVER_BUDGET: ${{ inputs.over_budget }}
+        run: python3 scripts/xai_test_budget.py --over-budget "${OVER_BUDGET:-false}"
       - uses: ./.github/actions/setup-python
         # Hung-setup guard — see run-show.yml's run job.
         timeout-minutes: 45
@@ -143,7 +154,7 @@ jobs:
           PIPELINE_TIMEOUT_SECONDS: '6600'
           # The same credentials as run-show.yml's "Run show pipeline" step
           # (tests/test_video_job_2026_10_18.py keeps the two lists equal).
-          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+          GROK_API_KEY: ${{ inputs.rehearse && secrets.GROK_API_KEY_TESTING || secrets.GROK_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           GROK_CLONED_VOICE_ID: ${{ secrets.GROK_CLONED_VOICE_ID }}
           INSTAGRAM_GRAPH_TOKEN: ${{ secrets.INSTAGRAM_GRAPH_TOKEN }}

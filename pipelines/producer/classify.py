@@ -6,9 +6,12 @@ Grok for STRICT JSON. The shape is validated by :func:`validate_classification`;
 one strict retry on bad output, then the thread is marked low confidence
 so policy holds it for Patrick instead of guessing.
 
-Model: ALWAYS ``grok-latest``. The Producer never uses a version-pinned
-Grok identifier (operator rule); the classification is a triage step, not
-a published stage, so a floating alias is the right call here.
+Models (Dec 28 2026, operator: "pick the model you think would be best"):
+sorting a thread runs on ``PRODUCER_MODEL``, the cheaper model every show's
+digest is written on; it fills in a fixed form that the code then checks. A
+reply that reaches a guest in Mira's name (``followup``, ``guest_reply``)
+stays on ``REPLY_MODEL``, xAI's newest: there are few of them and a person
+reads every word.
 """
 
 from __future__ import annotations
@@ -31,7 +34,8 @@ from pipelines.producer.policy import daily_show_names  # noqa: E402
 logger = logging.getLogger("nerra_producer.classify")
 
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "classify_pitch.txt"
-PRODUCER_MODEL = "grok-latest"
+PRODUCER_MODEL = "grok-4.3"
+REPLY_MODEL = "grok-latest"
 MAX_BODY_CHARS = 3000
 
 CATEGORIES = (
@@ -238,7 +242,7 @@ def build_prompt(thread: Dict[str, Any], own_email: str) -> str:
 # ---------------------------------------------------------------------------
 
 def _call_grok(prompt: str) -> str:
-    """The only place the Producer talks to Grok. Always grok-latest."""
+    """One sorting call. Replies have their own (``REPLY_MODEL``)."""
     from digests.xai_grok import grok_generate_text
     text, _meta = grok_generate_text(
         prompt=prompt, model=PRODUCER_MODEL, temperature=0.1,

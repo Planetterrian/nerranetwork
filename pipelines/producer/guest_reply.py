@@ -328,7 +328,7 @@ def finish(reply: str, show_slug: str) -> str:
 def _call_grok(prompt: str) -> str:
     from digests.xai_grok import grok_generate_text
     text, _meta = grok_generate_text(
-        prompt=prompt, model=_classify.PRODUCER_MODEL, temperature=0.2, max_tokens=900,
+        prompt=prompt, model=_classify.REPLY_MODEL, temperature=0.2, max_tokens=900,
         timeout_seconds=float(os.environ.get("NERRA_LLM_TIMEOUT_SECONDS", "180")))
     return (text or "").strip()
 

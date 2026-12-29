@@ -381,7 +381,8 @@ class TestTheProbeIsReadOnly:
     def test_the_workflow_takes_the_four_inputs_and_passes_them(self):
         wf = yaml.safe_load(PROBE_WF.read_text(encoding="utf-8"))
         inputs = wf[True]["workflow_dispatch"]["inputs"]
-        assert set(inputs) == {"script", "seconds", "variants", "voice"}
+        # over_budget: the day's xAI testing allowance (Dec 28 2026).
+        assert set(inputs) == {"script", "seconds", "variants", "voice", "over_budget"}
         assert inputs["seconds"]["default"] == "75" and inputs["variants"]["default"] == "legacy"
         step = [s for s in wf["jobs"]["probe"]["steps"] if s.get("name") == "Probe the audio chain"][0]
         for name in ("script", "seconds", "variants", "voice"):

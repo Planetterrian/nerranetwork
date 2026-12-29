@@ -615,9 +615,9 @@ class TestWiring:
                     "chase_count", "chased_at", "producer_closed_reason"):
             assert f"add column if not exists {col}" in sql
 
-    def test_followup_model_is_grok_latest(self):
+    def test_followup_writes_on_the_reply_model(self):
         src = (ROOT / "pipelines/producer/followup.py").read_text()
-        assert "_classify.PRODUCER_MODEL" in src
+        assert "_classify.REPLY_MODEL" in src
         assert not re.search(r"grok-\d", src)
 
 

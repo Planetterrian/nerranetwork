@@ -1,4 +1,7 @@
 name: Run Podcast Show
+# The title says what a dispatched run is, so scripts/xai_test_budget.py can
+# tell a rehearsal or a test run from a real episode (Dec 28 2026).
+run-name: "${{ github.event_name != 'workflow_dispatch' && 'Run Podcast Show' || (inputs.rehearse && format('Rehearsal: {0} ({1})', inputs.show, github.ref_name)) || (inputs.test_mode && format('Test run: {0} ({1})', inputs.show, github.ref_name)) || format('Run Podcast Show: {0}', inputs.show) }}"
 
 on:
   schedule:
@@ -94,6 +97,10 @@ on:
 
   workflow_dispatch:
     inputs:
+      over_budget:
+        description: 'Go ahead past the day''s xAI testing budget (repo variable XAI_TEST_BUDGET_DAILY_USD, default $25; scripts/xai_test_budget.py). The shows and the tests share one xAI balance'
+        type: boolean
+        default: false
       show:
         description: 'Show to run'
         required: true
@@ -556,6 +563,13 @@ jobs:
           # works fine from a depth-1 clone (it fetches what it needs).
           fetch-depth: 1
 
+      - name: Stay inside the day's xAI testing budget
+        if: github.event.inputs.rehearse == 'true' || github.event.inputs.test_mode == 'true' || github.ref_name != 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          XAI_TEST_BUDGET_DAILY_USD: ${{ vars.XAI_TEST_BUDGET_DAILY_USD }}
+          OVER_BUDGET: ${{ inputs.over_budget }}
+        run: python3 scripts/xai_test_budget.py --over-budget "${OVER_BUDGET:-false}"
       - uses: ./.github/actions/setup-python
         # Hung-setup guard (2026-08-19): a GitHub-side cache/download
         # stall froze this step for SIX HOURS on four shows' scheduled
@@ -768,7 +782,7 @@ jobs:
           # being written to a .env file via a heredoc + sed strip — same
           # effect (load_dotenv never overrides existing env), no secrets
           # on disk, no indentation-sensitive shell hack.
-          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+          GROK_API_KEY: ${{ (github.event.inputs.rehearse == 'true' || github.event.inputs.test_mode == 'true') && secrets.GROK_API_KEY_TESTING || secrets.GROK_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           # OPTIONAL override for multilingual audio: a different cloned Grok
           # voice for the translated tracks. Unset (the default) → the show's

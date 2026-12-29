@@ -56,7 +56,9 @@ class TestRunShowWorkflow:
         wf = _read("run-show.yml")
         assert "ENVEOF" not in wf
         assert "Create .env" not in wf
-        assert "GROK_API_KEY: ${{ secrets.GROK_API_KEY }}" in wf
+        # Dec 28 2026: a rehearsal or test run spends from the testing key
+        # when one is set (tests/test_xai_spending_2026_12_28.py).
+        assert "secrets.GROK_API_KEY }}" in wf and "GROK_API_KEY: ${{" in wf
         assert "BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}" in wf
 
     def test_smoke_tests_include_quality_pass_guards(self):

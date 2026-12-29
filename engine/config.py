@@ -147,6 +147,13 @@ class LLMConfig:
     # rescues genuinely-thin briefs without fighting the ceiling.
     min_digest_words: int = 0
     digest_expand_below_target: bool = False
+    # Dec 28 2026 (operator, xAI spend): which second drafts of a finished
+    # digest are bought. "all" = every retry below; "publish_risk" = the
+    # expansion only when the digest is short enough to put the episode under
+    # its publication floor (engine.generator.DIGEST_PUBLISH_RISK_SHARE), and
+    # no redraw for repeated phrases. The script-side retries that decide
+    # whether an episode publishes are not touched by it.
+    rewrite_retries: str = "all"
     # Nov 3 2026 (digest fact floor, one flagship first): when > 0 the
     # expansion retry fires on FACTS, never on words — story-item
     # sentences that carry a number, a name, a date or a quote the digest
