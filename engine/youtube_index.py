@@ -174,7 +174,8 @@ def record_video(
         if identity:
             row["identity"] = identity
         # Dec 28 2026: "story" when a Short's pictures were all drawn for its
-        # own narration (engine/short_storyboard.py). Only written when set.
+        # own narration (engine/short_storyboard.py), "long" when it is shown in
+        # the long video's (engine/short_from_long.py). Only written when set.
         if pictures:
             row["pictures"] = pictures
         # Dec 28 2026: how many real photographs it shows

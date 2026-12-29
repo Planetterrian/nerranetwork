@@ -13061,8 +13061,54 @@ experiments:
       episodes, 328 before (engine/long_form_cards.py lists_the_stories, one test
       for the Short and the card), and the picture changes in the pause where a
       Short runs on into the next story.
+      From Dec 29 only Tesla, SpaceX, Fascinating Frontiers and Privet buy the
+      five pictures (shorts-from-long-pictures-2026-12-28), so the English cell
+      reads those three and the other shows' Shorts are in neither side.
       Switches youtube.shorts_storyboard, shorts_storyboard_dubs. Guards
       tests/test_shorts_storyboard_2026_12_28.py.
+  - id: shorts-from-long-pictures-2026-12-28
+    title: "A hook Short that few people watch is shown in the long video's own picture, and buys none"
+    area: youtube
+    shipped: 2026-12-29
+    readout: 2027-01-14
+    status: reading
+    metric: shorts_from_long_views_ratio
+    baseline: 1
+    target: >
+      The middle show keeps at least 0.7 of its own median day-3 hook-Short
+      views of Dec 1-28, for about $25 a month less at xAI.
+    target_rule: ">= 0.7"
+    criteria: >
+      HIT when shorts_from_long_views_ratio reads 0.7 or more and no episode of
+      these shows records shorts_storyboard_pictures (the count of pictures a
+      Short bought). MISS under 0.5: set shorts_own_pictures true on the shows
+      that fell. Else INCONCLUSIVE. The medians are one to six views, so a
+      single view moves a show; read the shows together, never one alone.
+    readout_plan: >
+      api/youtube_growth.json shorts_from_long (scripts/build_youtube_growth.py
+      storyboard_shift, pictures "long"), cell en_hook: each show against its
+      own 28 days before 2026-12-29. For the spend, grok_image_cost_usd in
+      digests/*/metrics_ep*.json on the days without a long video, where the
+      one wide picture is all that is drawn. Medians before, Nov 27 - Dec 28:
+      First Principles 5, Models & Agents 3, Beginners 3, Planetterrian 3,
+      Unintended Consequences 3, The DP Pod 3, AI Chips 2, MAG 7 2, Omni View 1,
+      Modern Investing 0; Planetterrian in Russian 8.5 and French 10.
+    notes: >
+      Patrick, Dec 28 2026, on the xAI bill ("we should really get this under
+      control"), picked B, C, D and I from the list of savings; this is D.
+      shorts-storyboard-2026-12-28 had put every hook Short at five upright
+      pictures, about $0.77 a day on ten shows whose Shorts get one to six
+      views. engine/short_from_long.py cuts the long video's picture of the
+      same story, already paid for and 2816x1584, into the upright windows
+      where most is to be seen, and shows them whole, closer and travelling
+      from one to the next: seven to ten looks, none twice, each change at the
+      end of a phrase. A show that tells one story uses up to five pictures of
+      it; a news show the first one, and another only when the Short speaks
+      its words. Planetterrian's Russian and French hook Shorts are shown the
+      same way (engine/dub_shorts.py). A Shorts-only day's one wide picture now
+      reaches the gallery, where the site finds it; it was drawn and dropped.
+      Switch youtube.shorts_own_pictures (false in shows/_defaults.yaml).
+      Guards tests/test_shorts_from_long_2026_12_28.py.
   - id: hook-short-full-motion-2026-12-28
     title: "On half the flagships' episodes the hook Short is told in clips, not only opened with one"
     area: youtube

@@ -563,7 +563,8 @@ def identity_ab(reach: Optional[dict], age: int = SHORT_AGE) -> dict:
 
 
 #: Dec 28 2026: Shorts told in pictures of their own story
-#: (engine/short_storyboard.py). Rows carry ``pictures: story``.
+#: (engine/short_storyboard.py). Rows carry ``pictures: story``; those shown in
+#: the long video's instead (engine/short_from_long.py) carry ``long``.
 STORYBOARD_START = "2026-12-29"
 STORYBOARD_BASELINE_DAYS = 28
 #: Points of the Short held (view-weighted average view percentage, show
@@ -582,7 +583,7 @@ def _held_pct(rows: list, age: int) -> Optional[float]:
 
 
 def storyboard_shift(reach: Optional[dict], start: str = STORYBOARD_START,
-                     age: int = SHORT_AGE) -> dict:
+                     age: int = SHORT_AGE, pictures: str = "story") -> dict:
     """Dec 28 2026: did Shorts hold longer once their pictures were their own
     story's?
 
@@ -591,6 +592,7 @@ def storyboard_shift(reach: Optional[dict], start: str = STORYBOARD_START,
     others, at *age* days; the figure per cell is the median over its shows.
     Shorts of the full-motion arm are left out (:func:`full_motion_ab` reads
     those). ``None`` under ``MIN_N`` Shorts on either side of a show.
+    *pictures* ``"long"`` asks the same of the Shorts that buy none.
     """
     since = (_dt.date.fromisoformat(start)
              - _dt.timedelta(days=STORYBOARD_BASELINE_DAYS)).isoformat()
@@ -601,7 +603,7 @@ def storyboard_shift(reach: Optional[dict], start: str = STORYBOARD_START,
                 or v.get("variant") == "full_motion"
                 or _at_age(v, "views_by_age", age) is None):
             continue
-        told = v.get("pictures") == "story"
+        told = v.get("pictures") == pictures
         if told == (pub < start):
             continue        # Dec 28 went live in the middle of that day's slate
         side = "after" if told else "before"
@@ -833,6 +835,7 @@ def build(root: Path = ROOT, today: Optional[_dt.date] = None) -> dict:
         "shorts_pill_ab": pill_ab(reach),
         "shorts_identity_ab": identity_ab(reach),
         "shorts_storyboard": storyboard_shift(reach),
+        "shorts_from_long": storyboard_shift(reach, pictures="long"),
         "hook_full_motion_ab": full_motion_ab(reach),
         "en_long_narrowing": narrowing_test(
             reach, reach_file, held_long_shows(root / "shows"), today),

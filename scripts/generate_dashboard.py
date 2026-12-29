@@ -2577,6 +2577,12 @@ def _experiment_live_metrics(root: Path) -> Dict[str, Any]:
     out["shorts_storyboard_held_points"] = _called_points(
         (growth.get("shorts_storyboard") or {}).get("cells"),
         lambda c: c["held_points_by_show"])
+    # The hook Shorts that buy no pictures: day-3 views against each show's own
+    # 28 days before, the middle show (1.0 = nothing lost).
+    out["shorts_from_long_views_ratio"] = _called_points(
+        {k: c for k, c in ((growth.get("shorts_from_long") or {}).get("cells") or {}).items()
+         if k == "en_hook" and c.get("views_ratio_by_show") is not None},
+        lambda c: c["views_ratio_by_show"], digits=2)
     out["hook_full_motion_held_points"] = _called_points(
         (growth.get("hook_full_motion_ab") or {}).get("channels"),
         lambda c: c["arms"]["full_motion"]["held_pct"] - c["arms"]["motion_open"]["held_pct"])
@@ -3242,7 +3248,7 @@ def _same_show_shift(root: Path, anchor_d, *, kind: str, field: str, age: int,
     return round(_med(shifts), digits)
 
 
-def _called_points(cells: Optional[dict], points) -> Optional[float]:
+def _called_points(cells: Optional[dict], points, digits: int = 1) -> Optional[float]:
     """Median of ``points(cell)`` over the cells of a growth-report block that
     carry a verdict; ``None`` while none does, never 0."""
     called = sorted(float(points(c)) for c in (cells or {}).values()
@@ -3251,7 +3257,7 @@ def _called_points(cells: Optional[dict], points) -> Optional[float]:
         return None
     n = len(called)
     return round(called[n // 2] if n % 2 else
-                 (called[n // 2 - 1] + called[n // 2]) / 2, 1)
+                 (called[n // 2 - 1] + called[n // 2]) / 2, digits)
 
 
 def _open_holds_5pct(stats: dict, *, slugs=None, exclude: bool = False) -> list:
