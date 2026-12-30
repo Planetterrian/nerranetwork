@@ -20,7 +20,8 @@ Dec 30 2026 (``docs/xai_spending.md``): ``--efforts low,default`` runs the same
 episode once per reasoning effort, prints what each arm's calls were billed,
 and ``--compare`` puts every arm beside the track that shipped (line for line
 when the counts agree). ``--titles`` tries the English YouTube title call the
-same way. ``default`` is the published request, unchanged.
+same way. ``default`` is the published request, each call at its own setting;
+``none`` sends no effort at all (the model's own default).
 """
 from __future__ import annotations
 
@@ -46,7 +47,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s",
 logger = logging.getLogger("rehearse_translation")
 
 
-ARMS = ("default", "low", "medium", "high")
+ARMS = ("default", "none", "low", "medium", "high")
 
 
 def parse_arms(text: str) -> list:
@@ -61,7 +62,7 @@ def parse_arms(text: str) -> list:
 
 def set_arm(arm: str) -> None:
     """Point the translation and title calls at one arm. ``default`` removes
-    the setting, which is the request the sweep sends."""
+    the setting, which leaves each call the effort the sweep sends it with."""
     from engine import youtube_titles
     for name in (translate.EFFORT_ENV, youtube_titles.EFFORT_ENV):
         if arm == "default":

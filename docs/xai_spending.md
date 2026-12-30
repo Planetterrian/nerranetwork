@@ -166,6 +166,53 @@ and the titles 75,000 to write 1,000.
 Guards: `tests/test_translation_usage_2026_12_30.py`,
 `tests/test_xai_spend_report_2026_12_30.py::TestTheTraceIsThisRepositorysAlone`.
 
+## Less thinking: the Dec 30 rehearsal
+
+The trace above showed grok-4.6 thinking far more than it writes, so the
+translation and title calls were rehearsed at lower reasoning effort on two
+published episodes (SpaceX Ep207 and Fascinating Frontiers Ep298, Dec 29),
+text only, and every line was read beside what shipped. About $1.10 of
+testing.
+
+| One episode | Default (none sent) | Medium | Low |
+|---|---|---|---|
+| One translated track | 19 to 20 cents, 28,000 reasoning tokens, 6 to 8 min | 11 cents, 14,000 to 15,000, 4 min | 2 cents, 100 to 650, 1 min |
+| A dub's title and Short headline (2 calls) | 7 to 9 cents | 4 to 5 cents | 1 to 2 cents |
+| English YouTube title bundle | 4.3 cents, 72 s | 3.9 cents, 50 s | 0.9 cents, 7 s |
+
+What the reading found:
+
+- **Titles hold at low.** The English bundle's lead title was identical to
+  the shipped one on Fascinating Frontiers and a word apart on SpaceX; the
+  Russian and French titles and Short headlines read as well as the default
+  arm's. Medium costs what the default costs.
+- **French tracks do not hold at low.** In one 40-line script: a misspelt
+  word the voice would stumble on, a wrong gender, a telescope survey
+  translated as an opinion poll, a year read the English way, and English
+  institution names left in place. On SpaceX, the rocket's upper stage became
+  an "upper spacecraft".
+- **Russian tracks at low are accurate but plainer**, with detail dropped (a
+  core stage became a stage, a named building lost its name) and one tangled
+  sentence an episode.
+- **Low loses the paragraph breaks** on three tracks of four. The translation
+  still has every line, but `_localize_closing_ask` needs the line counts to
+  match, so it skips, and the dub closes by recommending an English show.
+- **Medium is close to shipped** and keeps the breaks, with two small faults
+  in one French track, for under half the saving.
+- A fresh default arm matched the shipped track closely (93% shared wording
+  in French), so the difference is the effort and not the luck of one run.
+
+What this sets: `engine.translate.TITLE_EFFORT`
+and `engine.youtube_titles.TITLE_EFFORT` are `low`; `engine.translate.SCRIPT_EFFORT`
+is empty, the model's own default. A rough saving of $35 to $40 a month.
+
+To rehearse another setting: Actions "Generate Multilingual Audio" with
+`rehearse_episode`, `rehearse_efforts` (for example `low,none`) and
+`rehearse_text_only`, from the branch that holds the change. The log prints
+what each arm was billed and each line under the shipped one. Register
+`title-calls-low-effort-2026-12-30`; guards
+`tests/test_translation_effort_rehearsal_2026_12_30.py`.
+
 ## Savings Patrick picked (Dec 28)
 
 - **B. Pictures.** `long_form_story_body: "off"` on Omni View, Planetterrian,

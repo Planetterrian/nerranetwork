@@ -61,7 +61,7 @@ on:
         default: 'ru,fr'
         type: string
       rehearse_efforts:
-        description: 'Rehearsal only (Dec 30 2026): reasoning efforts to try, comma list of default, low, medium, high. "default" is the published request. Anything else also prints what each arm was billed, the arm beside the track that shipped, and the English YouTube titles per arm.'
+        description: 'Rehearsal only (Dec 30 2026): reasoning efforts to try, comma list of default, none, low, medium, high. "default" is the published request, "none" sends no effort. Anything else also prints what each arm was billed, the arm beside the track that shipped, and the English YouTube titles per arm.'
         required: false
         default: 'default'
         type: string
@@ -151,7 +151,7 @@ jobs:
           fi
           EFFORTS="${IN_EFFORTS:-default}"
           if [[ ! "$EFFORTS" =~ ^[a-z,]+$ ]]; then
-            echo "::error::rehearse_efforts is a comma list of default, low, medium, high"; exit 1
+            echo "::error::rehearse_efforts is a comma list of default, none, low, medium, high"; exit 1
           fi
           EXTRA=()
           if [ "$IN_TEXT_ONLY" = "true" ]; then EXTRA+=(--text-only); fi

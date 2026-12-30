@@ -1,11 +1,19 @@
-"""A rehearsal can try translation and titles with less model thinking (Dec 30 2026).
+"""Titles are written with less model thinking; the spoken track is not (Dec 30 2026).
 
 xAI's own books (``docs/xai_spending.md``) showed the translation calls
 thinking for about 300,000 tokens a day to write about 60,000, and the
-YouTube title call 75,000 to write 1,000. Whether either needs that is a
-question a person answers by reading a rehearsal beside what shipped. So the
-published request is unchanged (no effort is sent) and only a rehearsal that
-sets the variable asks for less.
+YouTube title call 75,000 to write 1,000. A rehearsal on SpaceX Ep207 and
+Fascinating Frontiers Ep298 ran each call at low, medium and the model's own
+default, and every line was read beside what shipped:
+
+* titles (the English bundle, a dub's title and description, a Short's
+  headline) were as good at ``low`` for a fifth of the cost, so they ship
+  there;
+* the spoken track at ``low`` had errors a listener hears and lost its
+  paragraph breaks, so it still sends no effort.
+
+The rehearsal (``scripts/rehearse_translation.py --efforts``) stays the way to
+try another setting.
 """
 
 from __future__ import annotations
@@ -55,17 +63,29 @@ def _capture(monkeypatch):
     return seen
 
 
-class TestThePublishedRequestIsUnchanged:
-    def test_translation_sends_no_effort_by_default(self, monkeypatch):
+class TestWhatShips:
+    def test_the_spoken_track_sends_no_effort(self, monkeypatch):
         seen = _capture(monkeypatch)
-        translate._generate("p", "grok-4.6", 100)
-        assert "reasoning_effort" not in seen[0]
+        monkeypatch.setattr(translate, "validate_translation", lambda t, *a, **k: t)
+        translate.translate_script("One line.", "fr")
+        assert seen and all("reasoning_effort" not in k for k in seen)
+        assert translate.SCRIPT_EFFORT == ""
 
-    def test_titles_send_no_effort_by_default(self, monkeypatch):
+    def test_a_dub_title_is_written_at_low(self, monkeypatch):
+        seen = _capture(monkeypatch)
+        translate.translate_metadata("A title", "A description", "fr")
+        assert seen[0]["reasoning_effort"] == "low"
+
+    def test_a_short_headline_is_written_at_low(self, monkeypatch):
+        seen = _capture(monkeypatch)
+        translate.headline_from_excerpt("la fusée a rejoint le pas de tir lundi matin", "fr")
+        assert seen[0]["reasoning_effort"] == "low"
+
+    def test_the_english_titles_are_written_at_low(self, monkeypatch):
         seen = _capture(monkeypatch)
         youtube_titles.generate_title_bundle(
             hook="h", digest_text="d", show_name="S", episode_num=1)
-        assert "reasoning_effort" not in seen[0]
+        assert seen[0]["reasoning_effort"] == "low"
 
     def test_no_workflow_or_show_sets_the_variable(self):
         # Only the rehearsal script may set it, and only in its own process.
@@ -76,42 +96,61 @@ class TestThePublishedRequestIsUnchanged:
             for name in names:
                 assert name not in text, path.name
 
-    def test_a_word_that_is_not_an_effort_sends_nothing(self, monkeypatch):
-        monkeypatch.setenv(translate.EFFORT_ENV, "none")
+    def test_a_word_that_is_not_an_effort_changes_nothing(self, monkeypatch):
+        monkeypatch.setenv(translate.EFFORT_ENV, "fast")
         monkeypatch.setenv(youtube_titles.EFFORT_ENV, "fast")
-        assert translate._effort_kwargs() == {}
-        assert youtube_titles._effort_kwargs() == {}
+        assert translate._effort_kwargs(translate.SCRIPT_EFFORT) == {}
+        assert translate._effort_kwargs(translate.TITLE_EFFORT) == {"reasoning_effort": "low"}
+        assert youtube_titles._effort_kwargs() == {"reasoning_effort": "low"}
 
 
-class TestARehearsalAsksForLess:
-    def test_translation_takes_the_arm(self, monkeypatch):
+class TestARehearsalTriesAnother:
+    def test_every_translation_call_takes_the_arm(self, monkeypatch):
         seen = _capture(monkeypatch)
-        monkeypatch.setenv(translate.EFFORT_ENV, "low")
+        monkeypatch.setenv(translate.EFFORT_ENV, "medium")
         translate._generate("p", "grok-4.6", 100)
-        assert seen[0]["reasoning_effort"] == "low"
+        with translate._at_effort(translate.TITLE_EFFORT):
+            translate._generate("p", "grok-4.6", 100)
+        assert [k["reasoning_effort"] for k in seen] == ["medium", "medium"]
 
-    def test_titles_take_the_arm_and_hand_back_usage(self, monkeypatch):
+    def test_a_call_setting_ends_with_its_call(self, monkeypatch):
         seen = _capture(monkeypatch)
-        monkeypatch.setenv(youtube_titles.EFFORT_ENV, "low")
+        with translate._at_effort(translate.TITLE_EFFORT):
+            translate._generate("p", "grok-4.6", 100)
+        translate._generate("p", "grok-4.6", 100)
+        assert seen[0]["reasoning_effort"] == "low" and "reasoning_effort" not in seen[1]
+
+    def test_none_sends_no_effort_anywhere(self, monkeypatch):
+        seen = _capture(monkeypatch)
+        monkeypatch.setenv(translate.EFFORT_ENV, "none")
+        monkeypatch.setenv(youtube_titles.EFFORT_ENV, "none")
+        with translate._at_effort(translate.TITLE_EFFORT):
+            translate._generate("p", "grok-4.6", 100)
+        youtube_titles.generate_title_bundle(
+            hook="h", digest_text="d", show_name="S", episode_num=1)
+        assert all("reasoning_effort" not in k for k in seen)
+
+    def test_titles_hand_back_usage(self, monkeypatch):
+        _capture(monkeypatch)
         usage: dict = {}
         bundle = youtube_titles.generate_title_bundle(
             hook="h", digest_text="d", show_name="S", episode_num=1, usage_out=usage)
-        assert seen[0]["reasoning_effort"] == "low"
         assert bundle["titles"] == ["A title"]
         assert usage == {"model": "grok-4.6", "usage": {"prompt_tokens": 10}}
 
-    def test_the_default_arm_removes_the_setting(self, monkeypatch):
+    def test_the_default_arm_leaves_each_call_its_own_setting(self, monkeypatch):
         mod = _script()
-        mod.set_arm("low")
-        assert translate._effort_kwargs() == {"reasoning_effort": "low"}
-        assert youtube_titles._effort_kwargs() == {"reasoning_effort": "low"}
+        mod.set_arm("medium")
+        assert translate._effort_kwargs(translate.SCRIPT_EFFORT) == {"reasoning_effort": "medium"}
+        assert youtube_titles._effort_kwargs() == {"reasoning_effort": "medium"}
         mod.set_arm("default")
-        assert translate._effort_kwargs() == {}
-        assert youtube_titles._effort_kwargs() == {}
+        assert translate._effort_kwargs(translate.SCRIPT_EFFORT) == {}
+        assert translate._effort_kwargs(translate.TITLE_EFFORT) == {"reasoning_effort": "low"}
+        assert youtube_titles._effort_kwargs() == {"reasoning_effort": "low"}
 
     def test_arms_are_a_closed_list_each_once(self):
         mod = _script()
-        assert mod.parse_arms("low, default,low,turbo") == ["low", "default"]
+        assert mod.parse_arms("low, default,low,turbo,none") == ["low", "default", "none"]
         assert mod.parse_arms("") == ["default"]
 
 

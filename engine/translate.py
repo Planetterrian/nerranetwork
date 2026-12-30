@@ -38,6 +38,8 @@ Design notes
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import json
 import logging
 import os
@@ -712,30 +714,65 @@ def _generate(prompt: str, model: str, max_tokens: int) -> str:
     text, _meta = _call_grok(
         prompt, model=model, temperature=0.4, max_tokens=max_tokens,
         timeout=_translation_timeout_seconds(), stream=True,
-        **_effort_kwargs(),
+        **_effort_kwargs(_CALL_EFFORT.get()),
     )
     _keep_usage(_meta, model)
     return (text or "").strip()
 
 
-#: The environment variable a REHEARSAL sets to try the translation calls at
-#: another reasoning effort (Dec 30 2026). Unset, the request is the one it
-#: has always been: no effort is sent and the model thinks at its default.
+#: Reasoning effort of the TITLE calls (a translated title and description,
+#: a Short's headline): ``low`` since the Dec 30 2026 rehearsal. On SpaceX
+#: Ep207 and Fascinating Frontiers Ep298 the Russian and French titles read as
+#: well as the shipped ones for a fifth of the cost (1 to 2 cents a dub
+#: against 7 to 9) in a tenth of the time.
+TITLE_EFFORT = "low"
+
+#: Reasoning effort of the SPOKEN track: none is sent, the model's own
+#: default. The same rehearsal read ``low`` line by line beside what shipped
+#: and found errors a listener hears, most of them in French: a misspelt word,
+#: a wrong gender, a word's wrong sense, English institution names left in
+#: place, and paragraph breaks lost on three tracks of four (which makes
+#: ``_localize_closing_ask`` skip, so the dub recommends an English show).
+#: ``medium`` kept the breaks and saved under half. Do not lower this without
+#: a rehearsal read by someone who reads the language.
+SCRIPT_EFFORT = ""
+
+#: A REHEARSAL sets this to try every translation call at one effort
+#: (``low`` / ``medium`` / ``high``) or with none sent (``none``). Unset, each
+#: call uses its own setting above.
 EFFORT_ENV = "NERRA_TRANSLATION_REASONING_EFFORT"
 
+_EFFORTS = ("low", "medium", "high")
 
-def _effort_kwargs() -> Dict[str, str]:
+# The setting of the call being made. A context variable and not an argument
+# of ``_generate``, whose three-argument shape callers and tests rely on.
+_CALL_EFFORT: "contextvars.ContextVar[str]" = contextvars.ContextVar(
+    "translation_call_effort", default=SCRIPT_EFFORT)
+
+
+@contextlib.contextmanager
+def _at_effort(effort: str):
+    token = _CALL_EFFORT.set(effort)
+    try:
+        yield
+    finally:
+        _CALL_EFFORT.reset(token)
+
+
+def _effort_kwargs(shipped: str = "") -> Dict[str, str]:
     """``reasoning_effort`` for a translation call, or nothing.
 
     Dec 30 2026: xAI's own books showed translation thinking for about
     300,000 tokens a day to write about 60,000 (four fifths of what these
-    calls cost). Whether a translation needs that is a question for a
-    rehearsal read by a person, so the published path sends nothing and only
-    a run that sets ``EFFORT_ENV`` (``scripts/rehearse_translation.py
-    --efforts``) asks for less.
+    calls cost). *shipped* is the call's own setting; a rehearsal
+    (``scripts/rehearse_translation.py --efforts``) overrides it for one
+    process through ``EFFORT_ENV``.
     """
-    effort = (os.getenv(EFFORT_ENV) or "").strip().lower()
-    return {"reasoning_effort": effort} if effort in ("low", "medium", "high") else {}
+    asked = (os.getenv(EFFORT_ENV) or "").strip().lower()
+    if asked == "none":
+        return {}
+    effort = asked if asked in _EFFORTS else (shipped or "").strip().lower()
+    return {"reasoning_effort": effort} if effort in _EFFORTS else {}
 
 
 # What this process's translation calls were billed, until the caller that
@@ -868,7 +905,8 @@ def translate_script(
     correction = ""
     for attempt in range(2):
         p = prompt if attempt == 0 else prompt + correction
-        text = _generate(p, model, max_tokens)
+        with _at_effort(SCRIPT_EFFORT):
+            text = _generate(p, model, max_tokens)
         try:
             text = validate_translation(text, lang, english_script)
         except TranslationError as exc:
@@ -958,7 +996,8 @@ def headline_from_excerpt(
         "text, nothing else."
     )
     try:
-        raw = _generate(prompt, model, 200)
+        with _at_effort(TITLE_EFFORT):
+            raw = _generate(prompt, model, 200)
         raw = _collapse_ws(raw).strip().strip('"«»“”').strip()
         # Same refusal + target-script guards the script path uses.
         raw = validate_translation(raw, lang)
@@ -1035,7 +1074,8 @@ def translate_metadata(
         f"DESCRIPTION: {description}\n"
     )
     try:
-        raw = _generate(prompt, model, 1200)
+        with _at_effort(TITLE_EFFORT):
+            raw = _generate(prompt, model, 1200)
         # Tolerate a ```json fence around the object.
         m = re.search(r"\{.*\}", raw, re.DOTALL)
         obj = json.loads(m.group(0) if m else raw)

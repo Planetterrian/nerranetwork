@@ -110,15 +110,26 @@ def _performance_hint(perf_dir: Optional[Path], *, channel: str = "en") -> str:
         return ""
 
 
-#: Set by a REHEARSAL to try the title call at another reasoning effort
-#: (Dec 30 2026: the call thought for about 75,000 tokens a day to write
-#: about 1,000). Unset, the request is unchanged: no effort is sent.
+#: Reasoning effort of the title bundle call: ``low`` since the Dec 30 2026
+#: rehearsal. The call thought for about 75,000 tokens a day to write about
+#: 1,000; at ``low`` SpaceX Ep207 and Fascinating Frontiers Ep298 got the same
+#: lead title as shipped (one identical, one a word apart) for 1 cent against
+#: 4, in 7 seconds against 72. ``medium`` cost what the default costs.
+TITLE_EFFORT = "low"
+
+#: A REHEARSAL sets this to try the call at another effort (``low`` /
+#: ``medium`` / ``high``) or with none sent (``none``). Unset: ``TITLE_EFFORT``.
 EFFORT_ENV = "NERRA_YOUTUBE_TITLES_REASONING_EFFORT"
+
+_EFFORTS = ("low", "medium", "high")
 
 
 def _effort_kwargs() -> dict:
-    effort = (os.getenv(EFFORT_ENV) or "").strip().lower()
-    return {"reasoning_effort": effort} if effort in ("low", "medium", "high") else {}
+    asked = (os.getenv(EFFORT_ENV) or "").strip().lower()
+    if asked == "none":
+        return {}
+    effort = asked if asked in _EFFORTS else TITLE_EFFORT
+    return {"reasoning_effort": effort} if effort in _EFFORTS else {}
 
 
 def generate_youtube_titles(
