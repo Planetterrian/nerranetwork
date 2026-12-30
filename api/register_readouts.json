@@ -1,13 +1,13 @@
 {
-  "generated": "2026-12-29T16:57:07Z",
-  "today": "2026-12-29",
+  "generated": "2026-12-30T16:56:44Z",
+  "today": "2026-12-30",
   "register": "docs/experiments.yaml",
   "strict_overdue_days": 14,
-  "due_count": 31,
-  "overdue_count": 2,
+  "due_count": 32,
+  "overdue_count": 7,
   "awaiting_decision_count": 24,
   "with_metric_count": 4,
-  "needs_human_read_count": 27,
+  "needs_human_read_count": 28,
   "strict_failures": [],
   "verdict_counts": {
     "hit": 1,
@@ -31,7 +31,7 @@
       "status": "decide",
       "shipped": "2026-11-03",
       "readout": "2026-11-10",
-      "days_overdue": 49,
+      "days_overdue": 50,
       "baseline": "The voice chain's 4:1 compressor pressed every show to 1.6-3.0 LU of loudness range against NPR's 4.9-5.2; on a speech-shaped fixture the legacy chain measures 2.1 LU and glue 4.8, both inside -16 +/- 1.5 LUFS at or under -1 dBTP.\n",
       "target": "After three episodes each on Tesla and Top World: each show's own audio_loudness_range_lu at 4-5 LU, true peak at or under -1.5 dBTP, integrated loudness in spec; then the operator's A/B on phone speaker and headphones decides the network flip (DEFAULT_VOICE_DYNAMICS, one constant) after one DP Pod listen. The network median here moves little with two shows; read the per-show metric.",
       "criteria": null,
@@ -65,18 +65,18 @@
         "retention": {
           "age_days": 7,
           "long": {
-            "videos_before": 3,
+            "videos_before": 2,
             "videos_after": 25,
-            "before": 11.2,
+            "before": null,
             "after": 15.8,
-            "change_pts": 4.6
+            "change_pts": null
           },
           "short": {
-            "videos_before": 3,
+            "videos_before": 2,
             "videos_after": 24,
-            "before": 35.9,
+            "before": null,
             "after": 64.6,
-            "change_pts": 28.7
+            "change_pts": null
           }
         },
         "flag": null
@@ -93,7 +93,7 @@
       "status": "decide",
       "shipped": "2026-11-04",
       "readout": "2026-11-18",
-      "days_overdue": 41,
+      "days_overdue": 42,
       "baseline": "First rolling read (Nov 4, 14 days): SpaceX's script stage p95 903 s against the 600 s request timeout (the playbook's gate is half the timeout); the six script-arm entries had been scored once by hand on Nov 3 (SpaceX 628 s, Tesla 561 s, MIT 330 s, M&A wall p95 3,029 s).\n",
       "target": null,
       "criteria": "Playbook rule 7: a script arm whose p95 stays over half the request timeout for two weeks is either moved to low reasoning effort (one show first, A/B-listened) or given a larger script budget with the run envelope recomputed; the operator decides which.",
@@ -126,24 +126,24 @@
         "retention": {
           "age_days": 7,
           "long": {
-            "videos_before": 4,
+            "videos_before": 3,
             "videos_after": 25,
-            "before": 21.1,
+            "before": 18.7,
             "after": 19.3,
-            "change_pts": -1.8
+            "change_pts": 0.6
           },
           "short": {
-            "videos_before": 4,
+            "videos_before": 3,
             "videos_after": 24,
-            "before": 66.9,
+            "before": 44.7,
             "after": 58.7,
-            "change_pts": -8.2
+            "change_pts": 14.0
           }
         },
         "flag": null
       },
       "metric": "script_stage_p95_s_14d_spacex",
-      "live": 476.9,
+      "live": 469.1,
       "target_rule": null,
       "verdict": "no_rule"
     },
@@ -154,7 +154,7 @@
       "status": "decide",
       "shipped": "2026-11-13",
       "readout": "2026-11-27",
-      "days_overdue": 32,
+      "days_overdue": 33,
       "baseline": "Daily audit Oct 30-Nov 12: mean 5.7/10, the lowest daily show, Repetitive on 12 of 14 episodes and Incoherent on the last two; Top World, from the same day's news, scored 8. Ep226-234: the digest expansion retry fired 9 of 9 (first drafts 944-1,216 words against a 1,500 floor); script fact-free share 39-68%, median 53% (Top World median 19%); full text read on 8-12 of 60 prompt articles; the slate led with an EU consumer proposal and carried a Turkish appliance maker, a Nissan strategy note and a Reuters fund column while the Mississippi Senate result, the Gaza hospital strike and Spain's general strike went untold or to one sentence. OP3: 123 downloads in the 7 days to Nov 11.\n",
       "target": "editorial_score_14d_omni_view at or above 7.0 over Nov 14-27, with Repetitive on at most 4 of 14 episodes, the expansion retry on at most 4 of 14, and no episode skipped.",
       "criteria": "HIT when editorial_score_14d_omni_view reads 7.0 or more on Nov 27 and api/editorial_score_history.json shows Repetitive on at most 4 of the 14 Omni View rows dated Nov 14-27; MISS when the mean is under 6.2 or Repetitive is on 9 or more of 14; else INCONCLUSIVE.",
@@ -187,11 +187,11 @@
         "retention": {
           "age_days": 7,
           "long": {
-            "videos_before": 11,
+            "videos_before": 10,
             "videos_after": 23,
-            "before": 8.6,
+            "before": 7.5,
             "after": 6.3,
-            "change_pts": -2.3
+            "change_pts": -1.2
           },
           "short": {
             "videos_before": 6,
@@ -215,7 +215,7 @@
       "status": "reading",
       "shipped": "2026-11-03",
       "readout": "2026-12-01",
-      "days_overdue": 28,
+      "days_overdue": 29,
       "baseline": "The operator's priority show recorded $0.00 in every cost rollup while rehearsals burned ~870 Voice Agent minutes (the usage recorder returned silently on the SDK's usage object); survey, grades and yield lived only in Supabase and no surface read them. Rooms before Nov 3 have no credit file and are not back-filled.\n",
       "target": "After the nightly carries VOICES_SUPABASE_URL / _SERVICE_KEY: every room since merge has a credit file, api/voices_metrics.json reads survey, grades, yield and cost with null (never 0) where a table could not be read, the Mission Control card is populated, and voices_cost_per_room_usd, voices_survey_mean_30d and voices_pacing_grade_median_5 are numbers. The credit-stop ping at 03:00 ET is seen in the log before the next xAI billing stop.",
       "criteria": null,
@@ -241,18 +241,18 @@
         "retention": {
           "age_days": 7,
           "long": {
-            "videos_before": 23,
+            "videos_before": 16,
             "videos_after": 261,
-            "before": 10.6,
+            "before": 6.9,
             "after": 10.3,
-            "change_pts": -0.3
+            "change_pts": 3.4
           },
           "short": {
-            "videos_before": 13,
+            "videos_before": 10,
             "videos_after": 172,
-            "before": 44.7,
+            "before": 42.9,
             "after": 56.9,
-            "change_pts": 12.2
+            "change_pts": 14.0
           }
         },
         "flag": null
@@ -271,7 +271,7 @@
       "status": "decide",
       "shipped": "2026-08-15",
       "readout": "2026-10-15",
-      "days_overdue": 75,
+      "days_overdue": 76,
       "baseline": "+9.28% across 45 trades spoken on air; the 10 honestly-measured trades were at -1.95%",
       "target": "Every alpha figure spoken on air comes from the 10 (and growing) trades with pick-date-aligned benchmark windows, with the trade count in the same sentence. No blended lifetime alpha reaches air.",
       "criteria": "OPERATOR DECISION at readout: run `scripts/recompute_mit_benchmarks.py --apply` (needs market-data access) to rebuild the 35 legacy windows. That collapses the split — every trade gains entry_bar_date and the verified figure simply becomes the whole record. Until it runs, the show's headline is honest but built on n=10.",
@@ -329,7 +329,7 @@
       "status": "decide",
       "shipped": "2026-09-19",
       "readout": "2026-10-19",
-      "days_overdue": 71,
+      "days_overdue": 72,
       "baseline": "offshore-north-dashboard.html existed for five days with countdowns, position log and feeds; no glossary page; the show page carried only a button. GA4 landing-page sessions for the pair: unmeasured (null).\n",
       "target": "By the readout the glossary and dashboard together draw sessions from outside the episode pages (GA4 landing-page report), the Offshore North blog posts show click-through to the companion panel, and at least one inbound link from a sailing forum or the campaign. Kept if the pages earn any measurable non-episode traffic; the fleet guide is retired if the IMOCA register pages stop parsing for more than two nightlies (the rail then shows last-good records).",
       "criteria": null,
@@ -387,7 +387,7 @@
       "status": "decide",
       "shipped": "2026-10-11",
       "readout": "2026-10-25",
-      "days_overdue": 65,
+      "days_overdue": 66,
       "baseline": "@grok was an X source on SpaceX from Oct 9 (2 posts/run, \"most recent posts\", no topic): one reply reached a digest (Ep127 Community Buzz) and its Saturn V/SLS dates fed the Engineering Deep Dive with nothing verifying them (the ledger held one claim). Deep dives on SpaceX, Tesla, M&A and AI Chips are the sections most often written from model memory.\n",
       "target": "Over 14 days on the four shows: grok_leads_kept >= 1 on >= 60% of runs; on days a lead is used, the deep-dive section carries >= 2 verified claims citing a lead source; no digest cites x.com/grok; no correction traced to a lead.",
       "criteria": "Hit = the target holds AND the operator's A/B listen finds the lead-angled deep dives at least as good as the usual ones. Leads kept on < 30% of runs = the x_search topic filter is too narrow; widen topics before judging the idea.",
@@ -404,26 +404,26 @@
           "network_change_pct": 62.3
         },
         "audit": {
-          "episodes_before": 216,
+          "episodes_before": 195,
           "episodes_after": 457,
-          "before": 5.85,
+          "before": 5.86,
           "after": 6.38,
-          "change": 0.53
+          "change": 0.52
         },
         "retention": {
           "age_days": 7,
           "long": {
             "videos_before": 0,
-            "videos_after": 77,
+            "videos_after": 70,
             "before": null,
-            "after": 10.4,
+            "after": 9.0,
             "change_pts": null
           },
           "short": {
             "videos_before": 0,
-            "videos_after": 61,
+            "videos_after": 58,
             "before": null,
-            "after": 52.3,
+            "after": 53.2,
             "change_pts": null
           }
         },
@@ -438,7 +438,7 @@
       "status": "decide",
       "shipped": "2026-09-20",
       "readout": "2026-10-27",
-      "days_overdue": 63,
+      "days_overdue": 64,
       "baseline": "28 days to 2026-09-17: 20 organic-search sessions against 1,952 sitemap URLs, of which 1,880 are dated blog posts. Google Search Console is not verified, so impressions and queries are unmeasured — GSC_VERIFICATION reaches both workflows since 2026-09-19 but the property is not set up. No page on the site grouped shows by subject; the only topical surfaces were the 18 individual show pages.\n",
       "target": "By 10-27: the twelve /topics/ pages indexed (visible in Search Console once the property exists) and appearing in api/ga4_stats.json landing pages at all. Organic sessions above the 20/28d baseline is the outcome that matters, but it is NOT the readout criterion — indexation and landing sessions are, because 20 sessions cannot move measurably in five weeks and a hub that Google has not indexed cannot be judged yet.",
       "criteria": null,
@@ -456,9 +456,9 @@
         },
         "audit": {
           "episodes_before": 0,
-          "episodes_after": 369,
+          "episodes_after": 348,
           "before": null,
-          "after": 6.02,
+          "after": 6.04,
           "change": null
         },
         "retention": {
@@ -489,7 +489,7 @@
       "status": "decide",
       "shipped": "2026-10-01",
       "readout": "2026-10-29",
-      "days_overdue": 61,
+      "days_overdue": 62,
       "baseline": "every item carried podcast:transcript type=application/json pointing at a raw Whisper dump no app reads; 0 shows with an in-app transcript on Apple Podcasts",
       "target": "Apple Podcasts shows a transcript on the newest episode of tesla, spacex and models_agents by the readout (operator spot-check in the app); 1,968 backfilled items carry the text/vtt tag.",
       "criteria": null,
@@ -506,11 +506,11 @@
           "network_change_pct": 131.0
         },
         "audit": {
-          "episodes_before": 21,
+          "episodes_before": 0,
           "episodes_after": 508,
-          "before": 5.76,
+          "before": null,
           "after": 6.15,
-          "change": 0.39
+          "change": null
         },
         "retention": {
           "age_days": 7,
@@ -540,7 +540,7 @@
       "status": "decide",
       "shipped": "2026-10-29",
       "readout": "2026-11-12",
-      "days_overdue": 47,
+      "days_overdue": 48,
       "baseline": "Operator heard hiss and clicks on Nerra Daily Ep070 (Mira's intro and SpaceX). Measured: 86 click events in the edition (0.59/min), 11 in Mira's 35 s intro; every join an MP3 stream copy carrying ~39 ms of digital silence and a hard step; Mira's pause hiss -67.3 dB (4-16 kHz) against ~-71 on a show; a show's spliced story pause dropped from a ~-65 dB floor to digital zero and back; three MP3 generations per show segment, four for Mira.\n",
       "target": "The next edition, measured with the same click detector, has no click at a join and fewer than one click a minute overall; Mira's pause hiss within 1 dB of the shows'; no digital-zero run inside a show's story pause (story_break_room_tone equals the breaks spliced); the operator's listen hears no hiss or click at the handoffs.",
       "criteria": null,
@@ -598,7 +598,7 @@
       "status": "decide",
       "shipped": "2026-10-29",
       "readout": "2026-11-12",
-      "days_overdue": 47,
+      "days_overdue": 48,
       "baseline": "The FR/RU/ES tracks were Grok's raw output with no processing: SpaceX Ep145 FR -25.9 LUFS and FF FR -26.1 against -16.5 on the English episode. Those files feed the per-language podcast feeds and the @NerraRU / @NerraFR dubs. Mira's voice through the standard declick left in-speech clicks: Vancouver Ep024 7 in 656 s, Vancouver Ep037 12, Top World Ep037 10, Collingwood Ep005 3. The Patrick shows read 0-1 (SpaceX Ep145, Tesla Ep636, MAG 7 Ep024, Omni View Ep207).\n",
       "target": "Translated tracks at -16 LUFS (+/-1.5) with the network voice chain. Mira-voiced shows under one in-speech click per two minutes on the same detector. The operator's listen hears no click on Vancouver or a desk.",
       "criteria": null,
@@ -625,16 +625,16 @@
           "age_days": 7,
           "long": {
             "videos_before": 0,
-            "videos_after": 242,
+            "videos_after": 235,
             "before": null,
-            "after": 10.5,
+            "after": 10.4,
             "change_pts": null
           },
           "short": {
             "videos_before": 0,
-            "videos_after": 157,
+            "videos_after": 154,
             "before": null,
-            "after": 55.8,
+            "after": 56.0,
             "change_pts": null
           }
         },
@@ -649,7 +649,7 @@
       "status": "decide",
       "shipped": "2026-10-15",
       "readout": "2026-11-12",
-      "days_overdue": 47,
+      "days_overdue": 48,
       "baseline": "Oct 14-15 2026: 14 queued posts from seven shows plus Nerra Daily's daily post, every one ending on the same line (\"Full episode: link in bio, or search Nerra Network in your podcast app.\"), none asking for a follow. Nothing in the repo reads the account's follower count.\n",
       "target": "Four weeks on: the follower count read in X analytics grows faster per week than in the four weeks before Oct 15, with no rise in unfollows or mutes on the posts that carry the ask; x_post_follow_ask is True on about a quarter of network posts, and no hook is clipped that the old closer let through whole.",
       "criteria": null,
@@ -666,26 +666,26 @@
           "network_change_pct": 62.3
         },
         "audit": {
-          "episodes_before": 302,
+          "episodes_before": 281,
           "episodes_after": 436,
-          "before": 5.95,
+          "before": 5.97,
           "after": 6.42,
-          "change": 0.47
+          "change": 0.45
         },
         "retention": {
           "age_days": 7,
           "long": {
             "videos_before": 0,
-            "videos_after": 109,
+            "videos_after": 102,
             "before": null,
-            "after": 10.5,
+            "after": 10.2,
             "change_pts": null
           },
           "short": {
             "videos_before": 0,
-            "videos_after": 79,
+            "videos_after": 76,
             "before": null,
-            "after": 52.3,
+            "after": 53.2,
             "change_pts": null
           }
         },
@@ -700,7 +700,7 @@
       "status": "decide",
       "shipped": "2026-10-31",
       "readout": "2026-11-14",
-      "days_overdue": 45,
+      "days_overdue": 46,
       "baseline": "Oct 29-31: EN shipped 4-5 Shorts a day (6-9 Oct 14-28) because the dead-Shorts tier's absolute floor of 10 sat at the channel's own hook median (11) and held FF, FPD, M&A and OV to one Short a week; RU/FR shipped 6 dub long-forms a day (median 6 / 19 day-3 views) after a two-probe promotion; 5 of the Oct 31 blog posts never linked their video; 9 of 26 homepage commits changed only the \"Updated\" line; the RU/FR front pages read the previous day until the nightly. Review: docs/reviews/review_2026_10_31.md.\n",
       "target": "EN Shorts back to 7-9 a day with the channel's day-3 hook median not lower than 11; EN hook views a week up 25% or more (Oct 7-27 baseline ~1,377); multilingual translate jobs for SpaceX/Tesla/FF back under 35 minutes; homepage commits a day down by a third.",
       "criteria": null,
@@ -726,18 +726,18 @@
         "retention": {
           "age_days": 7,
           "long": {
-            "videos_before": 7,
+            "videos_before": 0,
             "videos_after": 247,
-            "before": 22.1,
+            "before": null,
             "after": 10.4,
-            "change_pts": -11.7
+            "change_pts": null
           },
           "short": {
-            "videos_before": 3,
+            "videos_before": 0,
             "videos_after": 163,
-            "before": 46.1,
+            "before": null,
             "after": 56.2,
-            "change_pts": 10.1
+            "change_pts": null
           }
         },
         "flag": null
@@ -751,7 +751,7 @@
       "status": "decide",
       "shipped": "2026-10-18",
       "readout": "2026-11-15",
-      "days_overdue": 44,
+      "days_overdue": 45,
       "baseline": "Oct 2026: every personal edition was the same template with the member's name in it — Mira saw the day's hooks and nothing about the listener, re-introduced a story they heard two days earlier as new, had no data on which of their shows told the same story, and the feed carried one chapter per show. Membership itself is unmeasured in this repo (api/member_metrics.json: configured false on 2026-09-21).\n",
       "target": "No new model or search call per member (builder logs: one links call per edition, unchanged). On the builder's per-member log line, memory notes > 0 on most editions after a member's first week, and every trimmed segment's lead-in names the trim. Retention: no paying member lost in the readout window who used the profile or length settings; account-page saves of the new fields read in the Worker.",
       "criteria": "Read the builder log counts (memory / repeats / trims / highlights, never listener data) and member_metrics active counts. A trim the audio does not name, or a highlight pointing at a trimmed story, is a defect, not a result. Listen to one edition with each new block in play before reading anything else (⚠️ AUDIO — Mira's lines change).",
@@ -768,26 +768,26 @@
           "network_change_pct": 28.5
         },
         "audit": {
-          "episodes_before": 354,
+          "episodes_before": 333,
           "episodes_after": 436,
-          "before": 6.02,
+          "before": 6.03,
           "after": 6.46,
-          "change": 0.44
+          "change": 0.43
         },
         "retention": {
           "age_days": 7,
           "long": {
             "videos_before": 0,
-            "videos_after": 144,
+            "videos_after": 137,
             "before": null,
-            "after": 10.4,
+            "after": 10.0,
             "change_pts": null
           },
           "short": {
             "videos_before": 0,
-            "videos_after": 93,
+            "videos_after": 90,
             "before": null,
-            "after": 52.3,
+            "after": 53.2,
             "change_pts": null
           }
         },
@@ -802,7 +802,7 @@
       "status": "decide",
       "shipped": "2026-10-18",
       "readout": "2026-11-15",
-      "days_overdue": 44,
+      "days_overdue": 45,
       "baseline": "Calibration on committed data, 2026-10-04 to 10-17, every pair of choosable shows on the same day: 76 cross-show repeats at mention level, 58 strong enough to cut, 11 of them on a single-story headline chapter in the later show — and 0 of the 11 passed every cut rule on the real audio (7 lead story, 2 no pause at a chapter edge, 1 edge inside a sentence, 1 chapter carrying a second story). A 20-minute budget on a 44-minute MAG 7 / M&A / AI Chips / SpaceX lineup trimmed 164 s (4 chapters) and shipped long, as designed.\n",
       "target": "Every trim lands between two sentences inside a pause (spot-listen the first three trimmed editions); no trim on a lead story, a sign-off or a members-only episode; the realized length logged beside the asked-for one on every budgeted edition.",
       "criteria": "Repeat trims are expected to be rare until show chapters anchor on story starts (engine/chapters.py — Tesla's start late and carry the next unchaptered item); Mira's spoken repeat note is the main product and is read in personal-deep-2026-10-18. A trim that clips a sentence is a P0 for the rule that let it through, not a tuning question.",
@@ -819,26 +819,26 @@
           "network_change_pct": 28.5
         },
         "audit": {
-          "episodes_before": 354,
+          "episodes_before": 333,
           "episodes_after": 436,
-          "before": 6.02,
+          "before": 6.03,
           "after": 6.46,
-          "change": 0.44
+          "change": 0.43
         },
         "retention": {
           "age_days": 7,
           "long": {
             "videos_before": 0,
-            "videos_after": 144,
+            "videos_after": 137,
             "before": null,
-            "after": 10.4,
+            "after": 10.0,
             "change_pts": null
           },
           "short": {
             "videos_before": 0,
-            "videos_after": 93,
+            "videos_after": 90,
             "before": null,
-            "after": 52.3,
+            "after": 53.2,
             "change_pts": null
           }
         },
@@ -853,7 +853,7 @@
       "status": "decide",
       "shipped": "2026-10-28",
       "readout": "2026-11-25",
-      "days_overdue": 34,
+      "days_overdue": 35,
       "baseline": "account.html was a settings console: a native <audio> per episode with clipped feed titles, the lineup as a checkbox list, add-on pills that wrapped, an unstyled textarea and select, topics locked to Personal News Network, and no view of what the member's edition would hold. Sample plays and episode plays from the page were never sent (one detached Audio object now plays everything, so tracking.js could not see it).\n",
       "target": "play_personal_sample and episode_play from location /account.html non-zero in GA4 within two weeks; begin_checkout from /account.html counted; no \"My Nerra\" support mail about the page.",
       "criteria": null,
@@ -870,26 +870,26 @@
           "network_change_pct": 12.4
         },
         "audit": {
-          "episodes_before": 517,
+          "episodes_before": 496,
           "episodes_after": 435,
-          "before": 6.12,
+          "before": 6.13,
           "after": 6.63,
-          "change": 0.51
+          "change": 0.5
         },
         "retention": {
           "age_days": 7,
           "long": {
             "videos_before": 0,
-            "videos_after": 232,
+            "videos_after": 225,
             "before": null,
-            "after": 10.5,
+            "after": 10.4,
             "change_pts": null
           },
           "short": {
             "videos_before": 0,
-            "videos_after": 150,
+            "videos_after": 147,
             "before": null,
-            "after": 56.0,
+            "after": 56.2,
             "change_pts": null
           }
         },
@@ -904,7 +904,7 @@
       "status": "decide",
       "shipped": "2026-10-28",
       "readout": "2026-11-25",
-      "days_overdue": 34,
+      "days_overdue": 35,
       "baseline": "Every card on the front page carried its own native audio control, nothing kept a listener's place across pages, no page played a video, the join page sold a lineup it never let a visitor build, the member's feed link was a copy-paste URL plus four bare app links, and the site could not be installed. Signups and checkout starts are near zero (api/funnel.json).\n",
       "target": "build_lineup_start and personal_feed_add non-zero in GA4 within two weeks; play_video counted; begin_checkout from /join.html higher than the four weeks before; app_install_prompt accepted at least once; play_video with placement lineup counted (Watch my lineup), the read that decides whether a private video feed is worth building.",
       "criteria": null,
@@ -921,26 +921,26 @@
           "network_change_pct": 12.4
         },
         "audit": {
-          "episodes_before": 517,
+          "episodes_before": 496,
           "episodes_after": 435,
-          "before": 6.12,
+          "before": 6.13,
           "after": 6.63,
-          "change": 0.51
+          "change": 0.5
         },
         "retention": {
           "age_days": 7,
           "long": {
             "videos_before": 0,
-            "videos_after": 232,
+            "videos_after": 225,
             "before": null,
-            "after": 10.5,
+            "after": 10.4,
             "change_pts": null
           },
           "short": {
             "videos_before": 0,
-            "videos_after": 150,
+            "videos_after": 147,
             "before": null,
-            "after": 56.0,
+            "after": 56.2,
             "change_pts": null
           }
         },
@@ -955,7 +955,7 @@
       "status": "decide",
       "shipped": "2026-11-14",
       "readout": "2026-11-28",
-      "days_overdue": 31,
+      "days_overdue": 32,
       "baseline": "Daily audits Oct 29-Nov 13: SpaceX audit 6.2 with INCOHERENT on 10 of 14 (6 of 17 audits quote a subject-less market sentence) and FACTUAL_ERRORS on 9 (deep-dive arithmetic: Ep150, Ep151, Ep153); SpaceX script stage p95 903 s against a 600 s timeout, the anti-repetition retry on 3 of 8 episodes. 124 Repetitive findings network-wide, 21 of them the closing teaser. Median script against target: AI Chips 1,797/1,400, Longevity 1,708/1,200, Vancouver 1,682/1,450; tts_speech_wrap_dropped on AI Chips 1, Prediction Markets 2, Models & Agents 3 of their last 14. REPETITIVE: Beginners 9 of 14, Env Intel 13 of 13, Finansy Prosto 9 of 13.\n",
       "target": "Over each show's first 14 audited episodes after merge: SpaceX INCOHERENT on at most 5 and no subject-less market sentence; no SpaceX Source line from the excluded farms; SpaceX script stage p95 under 600 s; script_over_ceiling on at most 3 of 14 per ceiling show and tts_speech_wrap_dropped on none; at most 5 teaser restatements across the five teaser shows; Beginners REPETITIVE on at most 5; Env Intel and Finansy REPETITIVE on at most half of their next 4.",
       "criteria": "HIT when SpaceX INCOHERENT is on at most 5 of 14, no ceiling show drops the TTS wrap, and Beginners REPETITIVE is on at most 5 of 14; MISS when SpaceX INCOHERENT is on 9 or more or two or more ceiling shows still drop the wrap; else INCONCLUSIVE.",
@@ -991,18 +991,18 @@
         "retention": {
           "age_days": 7,
           "long": {
-            "videos_before": 25,
+            "videos_before": 23,
             "videos_after": 49,
             "before": 12.1,
             "after": 16.4,
             "change_pts": 4.3
           },
           "short": {
-            "videos_before": 13,
+            "videos_before": 12,
             "videos_after": 37,
-            "before": 71.5,
+            "before": 68.1,
             "after": 42.8,
-            "change_pts": -28.7
+            "change_pts": -25.3
           }
         },
         "flag": null
@@ -1016,7 +1016,7 @@
       "status": "decide",
       "shipped": "2026-11-03",
       "readout": "2026-11-29",
-      "days_overdue": 30,
+      "days_overdue": 31,
       "baseline": "The Nov 2 archive (the \"View this email in your browser\" page, the share links' target) carried the hero, an empty \"Also on Nerra today\" heading and the footer; the subject opened on \"Monday edition - \" (17 of an inbox's ~40 visible characters); the preheader was a list of show names; every \"(from 7:00 AM ET)\" release note was false by delivery.\n",
       "target": "The next real send's archive shows the five default cards and every one-liner (verify once with --mode draft: the no-subscriber Django behaviour is inferred); subject and preheader read as two stories; open and click counts on the dashboard from the first nightly with >= 30 recipients.",
       "criteria": "HIT when the first real send's archive page shows the default cards and every one-liner; any missing section is a MISS.",
@@ -1074,7 +1074,7 @@
       "status": "decide",
       "shipped": "2026-11-03",
       "readout": "2026-12-01",
-      "days_overdue": 28,
+      "days_overdue": 29,
       "baseline": "api/ga4_stats.json, 28 days to Nov 2: 999 sessions, 898 Direct, 492 landing on /personal-interest.html at a 98.8% bounce in eight spike days (288 on Oct 15) with 2 submits; the Google Ads final URLs carried no campaign id and Consent Mode denies ad_storage by default, so paid clicks read as Direct. attribution_coverage_pct 1.6.\n",
       "target": "Once the Ads final URLs carry the CLI's tagged URL (operator): the paid sessions appear under stages.click.by_kind.ad and attribution_coverage_pct rises above 30; totals.sessions_excluding_anomalies and the printed anomaly_exclusion lead the dashboard's site headline; web_vitals_summary reads non-null once the GA4 custom dimensions exist.",
       "criteria": "HIT when, after the Ads URLs are tagged, paid sessions appear under stages.click.by_kind.ad and the anomaly exclusion prints beside the raw total.",
@@ -1100,18 +1100,18 @@
         "retention": {
           "age_days": 7,
           "long": {
-            "videos_before": 23,
+            "videos_before": 16,
             "videos_after": 261,
-            "before": 10.6,
+            "before": 6.9,
             "after": 10.3,
-            "change_pts": -0.3
+            "change_pts": 3.4
           },
           "short": {
-            "videos_before": 13,
+            "videos_before": 10,
             "videos_after": 172,
-            "before": 44.7,
+            "before": 42.9,
             "after": 56.9,
-            "change_pts": 12.2
+            "change_pts": 14.0
           }
         },
         "flag": null
@@ -1125,7 +1125,7 @@
       "status": "decide",
       "shipped": "2026-11-03",
       "readout": "2026-12-01",
-      "days_overdue": 28,
+      "days_overdue": 29,
       "baseline": "Nov 2 send: the first show headline at y=788 on a 390 px phone (a 350 px hero, a featured card repeating the subject, a paragraph about the format); cards were the spoken hook plus three outlet headlines, two of Tesla's three the hook's own story; 17 \"Also\" lines of full spoken sentences were 39% of a two-show copy; titles ended in \"…\".\n",
       "target": "First show card inside 250 px on a phone (226 measured on the new render); every card carries a deck lifted from the digest's own prose with no model call; no headline repeats its hook's story (0 false drops on 3,561 headlines); open and click rates on the dashboard once the measurement item ships and 30 recipients exist.",
       "criteria": "HIT when the first show card sits inside 250 px on a 390 px phone and no headline repeats its hook's story on the first week of sends.",
@@ -1183,7 +1183,7 @@
       "status": "decide",
       "shipped": "2026-11-03",
       "readout": "2026-12-01",
-      "days_overdue": 28,
+      "days_overdue": 29,
       "baseline": "The burned outro card (6 s) on every long-form and the Shorts end-card strip composited an Aug 9 screenshot reading \"0 ADS · 4 LANGUAGES\"; traffic_sources END_SCREEN delivered 1 view in 90 days; the live @NerraNetwork banner said \"100% AD-FREE · EN · FR · RU · ZH\".\n",
       "target": "No render reads assets/site_screens; the card shows the show's cover, a wall of the other free shows, the brand tagline in the channel's language and the free-show count; outro_card_duration_seconds 3.0 so a Studio end-screen template has room. Readout: END_SCREEN traffic on Tesla and SpaceX long-forms over the 14 days after the operator applies the template, against the other shows; the banners uploaded (operator).",
       "criteria": "HIT when END_SCREEN traffic on the Tesla and SpaceX long-forms rises over the 14 days after the Studio end-screen template, against the other shows.",
@@ -1209,18 +1209,18 @@
         "retention": {
           "age_days": 7,
           "long": {
-            "videos_before": 23,
+            "videos_before": 16,
             "videos_after": 261,
-            "before": 10.6,
+            "before": 6.9,
             "after": 10.3,
-            "change_pts": -0.3
+            "change_pts": 3.4
           },
           "short": {
-            "videos_before": 13,
+            "videos_before": 10,
             "videos_after": 172,
-            "before": 44.7,
+            "before": 42.9,
             "after": 56.9,
-            "change_pts": 12.2
+            "change_pts": 14.0
           }
         },
         "flag": null
@@ -1234,7 +1234,7 @@
       "status": "decide",
       "shipped": "2026-11-04",
       "readout": "2026-12-02",
-      "days_overdue": 27,
+      "days_overdue": 28,
       "baseline": "74 register entries were past their readout on Nov 3 and nothing read them on a schedule (60 due, 57 past their date on Nov 4 after the Nov 3 scoring); the network ledger held 70 of 94 predictions unscored because every slate pass advanced its rotation date; seven review PRs closed unmerged since Oct 20 carried no label, so do_not_retry learned nothing from them.\n",
       "target": "Four weeks after merge: api/register_readouts.json written every night; no entry 14 days past readout without an outcome or a metric (the nightly's --strict warning silent); the agent's first network review scores the pending network predictions; every review PR closed unmerged since merge carries a label, and each rejected one has its do_not_retry line.",
       "criteria": "HIT when the nightly's --strict warning is silent for a week and the network ledger's pending predictions are scored by an agent review.",
@@ -1260,18 +1260,18 @@
         "retention": {
           "age_days": 7,
           "long": {
-            "videos_before": 30,
+            "videos_before": 23,
             "videos_after": 264,
-            "before": 10.9,
+            "before": 9.8,
             "after": 10.4,
-            "change_pts": -0.5
+            "change_pts": 0.6
           },
           "short": {
-            "videos_before": 20,
+            "videos_before": 17,
             "videos_after": 175,
-            "before": 42.9,
+            "before": 41.1,
             "after": 56.2,
-            "change_pts": 13.3
+            "change_pts": 15.1
           }
         },
         "flag": null
@@ -1285,7 +1285,7 @@
       "status": "decide",
       "shipped": "2026-11-29",
       "readout": "2026-12-13",
-      "days_overdue": 16,
+      "days_overdue": 17,
       "baseline": "digest_expansion_fired on the last 14 episodes: SpaceX 14, Tesla 12, First Principles 13, Unintended Consequences 13. The audit's Repetitive flag sat on the same shows (FPD 14 of 14 audits, Tesla and UC 10). Tesla Ep680's Also Today was fourteen one-line headlines, two of them from content farms; Omni View averaged 15.9 Also Today lines, Models & Agents 10.4, Tesla 7.2 (Nov 10-29).\n",
       "target": "digest_expansion_fired on 5 or fewer of 14 episodes on each of the four shows, the audit's Repetitive count on them down by a third, and the long-form's 30-second retention no lower.",
       "criteria": "HIT when the expansion fires on 5 or fewer of the 14 episodes Nov 30 - Dec 13 on each show and Repetitive findings on the four shows fall by a third or more against the 14 days before; MISS when Repetitive does not fall or a show skips on its publish floor; else INCONCLUSIVE.",
@@ -1322,17 +1322,17 @@
           "age_days": 7,
           "long": {
             "videos_before": 81,
-            "videos_after": 76,
+            "videos_after": 79,
             "before": 14.0,
-            "after": 19.4,
-            "change_pts": 5.4
+            "after": 19.6,
+            "change_pts": 5.6
           },
           "short": {
             "videos_before": 67,
-            "videos_after": 70,
+            "videos_after": 73,
             "before": 63.4,
-            "after": 59.9,
-            "change_pts": -3.5
+            "after": 59.8,
+            "change_pts": -3.6
           }
         },
         "flag": null
@@ -1346,7 +1346,7 @@
       "status": "reading",
       "shipped": "2026-11-04",
       "readout": "2026-12-15",
-      "days_overdue": 14,
+      "days_overdue": 15,
       "baseline": "The French front led with a Canadian markets story for an audience 90% in France; both hubs ranked shows in the English order; the RU landers asked for an email whose Sunday letter no subscriber's tag reached in three months (0 captures); ru/index.html read 8 views in 28 days.\n",
       "target": "By Dec 1: on at least 80% of committed days the hub's lead comes from a show in its channel's top three by views; ru/index.html and fr/index.html engaged sessions and RU/FR click.by_channel read (small absolute numbers expected); no lander promises a letter.",
       "criteria": "HIT when the lead rule holds on 80% of days; the engagement numbers are read beside it, not judged at this volume.",
@@ -1372,18 +1372,18 @@
         "retention": {
           "age_days": 7,
           "long": {
-            "videos_before": 30,
+            "videos_before": 23,
             "videos_after": 264,
-            "before": 10.9,
+            "before": 9.8,
             "after": 10.4,
-            "change_pts": -0.5
+            "change_pts": 0.6
           },
           "short": {
-            "videos_before": 20,
+            "videos_before": 17,
             "videos_after": 175,
-            "before": 42.9,
+            "before": 41.1,
             "after": 56.2,
-            "change_pts": 13.3
+            "change_pts": 15.1
           }
         },
         "flag": null
@@ -1397,7 +1397,7 @@
       "status": "decide",
       "shipped": "2026-11-24",
       "readout": "2026-12-22",
-      "days_overdue": 7,
+      "days_overdue": 8,
       "baseline": "Nov 24: 18 English show pages had no row in docs/seo-titles-final.md, so their title led with the day's episode hook, clipped, and changed with every episode (25 site pages over 65 characters, the longest 104; \"Collingwood Weekly — Ten Grey County councillors will not return after the… | Nerra Network\"). GA4 recorded 4 Google-organic sessions in 28 days, an undercount while analytics consent is denied by default.\n",
       "target": "Search Console, 28 days from the merge against the 28 before: clicks on the 18 show pages up, at an average position no worse.",
       "criteria": "HIT when clicks on the 18 pages rise and position holds. INCONCLUSIVE if Search Console shows under 100 impressions across the 18 pages in either window: then the titles are not what limits them.",
@@ -1423,18 +1423,18 @@
         "retention": {
           "age_days": 7,
           "long": {
-            "videos_before": 211,
+            "videos_before": 204,
             "videos_after": 272,
-            "before": 10.4,
+            "before": 10.1,
             "after": 14.5,
-            "change_pts": 4.1
+            "change_pts": 4.4
           },
           "short": {
-            "videos_before": 135,
+            "videos_before": 132,
             "videos_after": 193,
-            "before": 54.2,
+            "before": 54.9,
             "after": 49.9,
-            "change_pts": -4.3
+            "change_pts": -5.0
           }
         },
         "flag": null
@@ -1448,7 +1448,7 @@
       "status": "reading",
       "shipped": "2026-12-01",
       "readout": "2026-12-29",
-      "days_overdue": 0,
+      "days_overdue": 1,
       "baseline": "Dec 1 2026: about 16,400 podcast downloads and 89,000 YouTube views in 30 days against 5 email subscribers. The podcast notes asked for the email at the foot of the description (under the sources, every chapter timestamp and the disclosure); no YouTube long-form description, Short or channel comment asked at all; the Nerra Daily feed never asked; both blog-post forms sat under the whole article. A signup carried only the CURRENT page's utm_source, so any click inside the site turned it into src-nerranetwork, and no signup could be traced to a show or episode.\n",
       "target": "At least 30 new Nerra Daily subscribers in four weeks, with at least half carrying a first_touch campaign from engine.funnel.",
       "criteria": "HIT when the subscriber count rises by 30 or more Dec 1-29 and first_touch_by_show in api/funnel.json covers at least half of the new ones; MISS when fewer than 10 subscribe; else INCONCLUSIVE (name which surface the new ones came from, or that first touch is missing).",
@@ -1506,7 +1506,7 @@
       "status": "reading",
       "shipped": "2026-12-01",
       "readout": "2026-12-29",
-      "days_overdue": 0,
+      "days_overdue": 1,
       "baseline": "Dec 1 2026: 133 readouts due, each read against its own metric only. None carried downloads or retention, so a change that raised the Grok audit score while its show lost listeners read as a hit. On the Dec 1 dry run two due readouts already meet the flag (SpaceX story chapters Oct 12: audit +1.04, downloads 26 pts under the established network; X on SpaceX Daily Oct 9: audit +0.96, 69 pts under) and two will reach four weeks inside the window (Models & Agents natural length Nov 1: audit +1.23, -34 pts at two weeks; Omni View review Nov 13: audit +1.35, -66 pts at one week).\n",
       "target": "Every due row in api/register_readouts.json carries an `audience` block; each `audience_flags` entry is read in the weekly slate and gets a one-line note in its register entry (kept, reverted, or confounded with the reason) within a week of first appearing.",
       "criteria": "HIT when both hold through Dec 29. MISS when a flagged entry is written up as a hit with no note on the audience, or a flag turns out to come from a misattributed show (fix SHOW_ALIASES or add `shows:`, never widen the thresholds). INCONCLUSIVE while api/op3_history.json has not taken a new week (the after side cannot fill).",
@@ -1533,17 +1533,17 @@
           "age_days": 7,
           "long": {
             "videos_before": 258,
-            "videos_after": 204,
+            "videos_after": 212,
             "before": 10.4,
             "after": 14.9,
             "change_pts": 4.5
           },
           "short": {
             "videos_before": 174,
-            "videos_after": 146,
+            "videos_after": 152,
             "before": 56.0,
-            "after": 50.7,
-            "change_pts": -5.3
+            "after": 51.2,
+            "change_pts": -4.8
           }
         },
         "flag": null
@@ -1557,7 +1557,7 @@
       "status": "reading",
       "shipped": "2026-12-15",
       "readout": "2026-12-29",
-      "days_overdue": 0,
+      "days_overdue": 1,
       "baseline": "Week to Dec 14 (weekly quality review): the Daily Audit dispatched MAG 7 to the review agent on Dec 8, 9, 10 and 11 and Models & Agents on Dec 12 and 13; each review edited the show's podcast prompt and merged the same day. Planetterrian at min_digest_facts 11 fell under the skip floor on its first run on Dec 9 (814 words, day lost), Dec 12 (641) and Dec 14 (689); its published scripts on Dec 10, 11 and 13 ran 842-861 words.\n",
       "target": null,
       "criteria": "HIT when no show is dispatched for review twice within 7 days of a merged review over Dec 15-28 AND Planetterrian loses no day and fails its first run at most twice. MISS when Planetterrian loses a day or fails its first run four or more times. Else INCONCLUSIVE. The cooldown line is a wiring check, not scored on its own.",
@@ -1575,26 +1575,26 @@
         },
         "audit": {
           "episodes_before": 450,
-          "episodes_after": 206,
+          "episodes_after": 222,
           "before": 6.79,
-          "after": 6.86,
-          "change": 0.07
+          "after": 6.85,
+          "change": 0.06
         },
         "retention": {
           "age_days": 7,
           "long": {
             "videos_before": 280,
-            "videos_after": 62,
+            "videos_after": 70,
             "before": 12.4,
             "after": 14.7,
             "change_pts": 2.3
           },
           "short": {
             "videos_before": 186,
-            "videos_after": 52,
+            "videos_after": 58,
             "before": 52.2,
-            "after": 52.3,
-            "change_pts": 0.1
+            "after": 53.0,
+            "change_pts": 0.8
           }
         },
         "flag": null
@@ -1608,7 +1608,7 @@
       "status": "reading",
       "shipped": "2026-12-01",
       "readout": "2026-12-29",
-      "days_overdue": 0,
+      "days_overdue": 1,
       "baseline": "Every EN Short has carried the persistent \"Subscribe\" pill since Oct 25 (shorts-subscribe-pill-2026-10-25, MISS: EN subscribers per 1,000 Short views fell to 0.29). That readout compared weeks before and after, and the release slot, the motion Shorts and the show mix all changed in the same weeks (docs/reviews/video_misses_2026_12_01.md), so the pill's own effect was never measured.\n",
       "target": "The pill arm's hook Shorts gain at least 1.3x the no-pill arm's subscribers per 1,000 views at age 7, with day-3 median views no lower.",
       "criteria": "HIT when api/youtube_growth.json shorts_pill_ab.verdict is pill_ahead and arms.pill.median_views_d3 is not below arms.no_pill's: keep the pill and set youtube.shorts_subscribe_pill_ab false. MISS when no_pill_ahead: set youtube.shorts_subscribe_pill false. No difference: take the pill off (a clean frame costs nothing). INCONCLUSIVE when the verdict is null (under 20 Shorts an arm or 10 subscribers in all): run two more weeks.",
@@ -1635,17 +1635,17 @@
           "age_days": 7,
           "long": {
             "videos_before": 258,
-            "videos_after": 204,
+            "videos_after": 212,
             "before": 10.4,
             "after": 14.9,
             "change_pts": 4.5
           },
           "short": {
             "videos_before": 174,
-            "videos_after": 146,
+            "videos_after": 152,
             "before": 56.0,
-            "after": 50.7,
-            "change_pts": -5.3
+            "after": 51.2,
+            "change_pts": -4.8
           }
         },
         "flag": null
@@ -1659,7 +1659,7 @@
       "status": "decide",
       "shipped": "2026-12-01",
       "readout": "2026-12-29",
-      "days_overdue": 0,
+      "days_overdue": 1,
       "baseline": "Nothing the network posts to X is measured. About 22 posts and replies a day on @nerranetwork and @teslashortstime (x_post_queue and x_post_replies, Nov 18 - Dec 1). The clip without YouTube asks (x-clip-without-youtube-asks-2026-11-08) could never be read.\n",
       "target": "Once on, api/x_posts.json carries a read at 7 days for at least 90% of the posts that went out 7-9 days earlier, with no X lock in the weeks it runs.",
       "criteria": "HIT when api/x_posts.json last_run.errors is null on 12 of 14 nights and summary.groups account:NERRANETWORK_X_ prints median_impressions (5 or more posts at age 7); MISS when the read errors most nights or an account is locked in a week the read ran (turn it off). INCONCLUSIVE while X_METRICS_READ is not 1.",
@@ -1686,22 +1686,73 @@
           "age_days": 7,
           "long": {
             "videos_before": 258,
-            "videos_after": 204,
+            "videos_after": 212,
             "before": 10.4,
             "after": 14.9,
             "change_pts": 4.5
           },
           "short": {
             "videos_before": 174,
-            "videos_after": 146,
+            "videos_after": 152,
             "before": 56.0,
-            "after": 50.7,
-            "change_pts": -5.3
+            "after": 51.2,
+            "change_pts": -4.8
           }
         },
         "flag": null
       },
       "readout_plan": "api/x_posts.json (scripts/fetch_x_metrics.py, nightly-maintenance step gated on the repo variable X_METRICS_READ). Each post is read at 1, 7 and 28 days only, ids batched 100 to a request, at most 150 post reads a night (about 70 a night at the current rate). Turning it on is Patrick's call because the X API read is paid."
+    },
+    {
+      "id": "mira-table-read-2026-12-02",
+      "title": "Mira's table read: rehearse brief and room changes with text voices and the real room code",
+      "area": "voices",
+      "status": "reading",
+      "shipped": "2026-12-02",
+      "readout": "2026-12-30",
+      "days_overdue": 0,
+      "baseline": "November 2026: 20 voice rehearsal rooms cost about $30 of Voice Agent time, more than the five real interviews (about $11), and the Dec 1 rooms showed single voice rooms were too noisy to tell two briefs apart (one-liner rate 0.3 to 0.7 for one configuration).\n",
+      "target": "December 2026: voice rehearsal spend at most $10 for the month (the rehearsal before a booked guest included), with every brief or room change in the month judged by a table read of at least 12 rooms (both arms) before its voice room.",
+      "criteria": "HIT when December's rehearsal credit files sum to $10 or less and every voice rehearsal of a brief or room change was preceded by a table read of the same branch; MISS when December's voice rehearsals cost more than November's $30; else INCONCLUSIVE.",
+      "outcome": null,
+      "awaiting_decision": false,
+      "audience": {
+        "shows": null,
+        "scope": "network",
+        "downloads": {
+          "weeks_before": 4,
+          "weeks_after": 3,
+          "network_before": 3903.5,
+          "network_after": 4656.67,
+          "network_change_pct": 19.3
+        },
+        "audit": {
+          "episodes_before": 449,
+          "episodes_after": 431,
+          "before": 6.79,
+          "after": 6.77,
+          "change": -0.02
+        },
+        "retention": {
+          "age_days": 7,
+          "long": {
+            "videos_before": 261,
+            "videos_after": 202,
+            "before": 10.3,
+            "after": 14.9,
+            "change_pts": 4.6
+          },
+          "short": {
+            "videos_before": 172,
+            "videos_after": 143,
+            "before": 56.9,
+            "after": 51.1,
+            "change_pts": -5.8
+          }
+        },
+        "flag": null
+      },
+      "readout_plan": "Sum digests/age_of_ai/credit_usage_2026-12-*_rehearsal_*.json (the voice rooms) and *_tableread_*.json (the text rooms) separately; match each voice rehearsal run's branch to a table-read run of the same branch in the rehearsal workflow's run list."
     }
   ],
   "readable_rule_since": "2026-11-03",
