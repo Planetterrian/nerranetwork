@@ -176,6 +176,67 @@ def items_by_owner(series: "list[tuple[list[str], list[float]]]", own: "list[str
     return mine, other
 
 
+TRACE_VALUES = ("usd", "units", "transactions")
+
+
+def usage_table(key: str, team: str, groups: "list[str]", start: dt.date, end: dt.date,
+                names: "tuple[str, ...]" = TRACE_VALUES):
+    """Several measures at once for each combination of ``groups``:
+    ``[(labels, {measure: [per day]})]``. ``units`` are tokens for a token
+    line and images, characters or seconds for the others; ``transactions``
+    are requests."""
+    body = {"analyticsRequest": {
+        "timeRange": {"startTime": f"{start} 00:00:00", "endTime": f"{end} 00:00:00",
+                      "timezone": "America/Vancouver"},
+        "timeUnit": "TIME_UNIT_DAY",
+        "values": [{"name": n, "aggregation": "AGGREGATION_SUM"} for n in names],
+        "groupBy": list(groups),
+        "filters": [],
+    }}
+    data = _req("POST", f"/v1/billing/teams/{team}/usage", key, body)
+    if data.get("limitReached"):
+        logger.warning("::warning::xAI usage read hit its limit; the %s table may be partial",
+                       " x ".join(groups))
+    out = []
+    for series in data.get("timeSeries") or []:
+        labels = series.get("groupLabels") or series.get("group") or ["?"]
+        labels = [str(x) for x in labels] if isinstance(labels, list) else [str(labels)]
+        measures: "dict[str, list[float]]" = {n: [] for n in names}
+        for point in series.get("dataPoints") or []:
+            values = point.get("values") or []
+            for i, n in enumerate(names):
+                try:
+                    measures[n].append(float(values[i]))
+                except (TypeError, ValueError, IndexError):
+                    measures[n].append(0.0)
+        out.append((labels, measures))
+    return out
+
+
+def trace_lines(table, own: "list[str]", start: dt.date) -> "list[str]":
+    """The trace of this repository's keys alone, for the public log: each
+    line item and unit type with its dollars, units and requests, then the
+    same dollars day by day. Rows of any other key are left out whole."""
+    rows = []
+    for labels, measures in table:
+        if len(labels) < 3 or own_key(labels[0], own) is None:
+            continue
+        rows.append((labels[1], labels[2], measures))
+    rows.sort(key=lambda r: (r[0], -sum(r[2].get("usd") or [0])))
+    n_days = max((len(r[2].get("usd") or []) for r in rows), default=0)
+    days = [start + dt.timedelta(days=i) for i in range(n_days)]
+    lines = ["## Trace: this repository's keys, by line item and unit type", "",
+             "line item | unit type | usd | units | requests", "--- | --- | --- | --- | ---"]
+    for item, unit, m in rows:
+        lines.append(f"{item} | {unit} | {sum(m.get('usd') or [0]):.2f} | "
+                     f"{sum(m.get('units') or [0]):.0f} | {sum(m.get('transactions') or [0]):.0f}")
+    for measure, fmt in (("usd", "{:.2f}"), ("units", "{:.0f}"), ("transactions", "{:.0f}")):
+        lines += ["", f"### {measure} by day (Vancouver days: {' '.join(f'{d:%m-%d}' for d in days)})", ""]
+        for item, unit, m in rows:
+            lines.append(f"{item} | {unit} | " + " ".join(fmt.format(v) for v in m.get(measure) or []))
+    return lines
+
+
 def days_left(balance: float, topup_room: Optional[float], daily: float) -> Optional[float]:
     if daily <= 0:
         return None
@@ -225,6 +286,17 @@ def main() -> int:
         return 0
     today = dt.datetime.now(dt.timezone.utc).date()
     start = today - dt.timedelta(days=DAYS)
+    if (os.environ.get("XAI_SPEND_TRACE") or "").strip().lower() in ("1", "true", "yes"):
+        # Asked for by hand: what each line item is made of (tokens by kind,
+        # requests), to set beside the credit files. Nothing else is read.
+        try:
+            table = usage_table(key, team, ["api_key_id", "description", "unit_type"],
+                                start, today)
+        except (urllib.error.URLError, ValueError) as exc:
+            logger.warning("::warning::xAI trace not read: %s", exc)
+            return 0
+        print("\n".join(trace_lines(table, own_key_names(), start)))
+        return 0
     try:
         bal = _req("GET", f"/v1/billing/teams/{team}/prepaid/balance", key)
         by_key = usage_by(key, team, "api_key_id", start, today)

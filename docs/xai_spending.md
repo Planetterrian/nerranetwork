@@ -114,6 +114,58 @@ What changed on Dec 30:
 
 Guards: `tests/test_xai_spend_report_2026_12_30.py`.
 
+## What each line is made of (the Dec 30 trace)
+
+Actions "xAI spend report" with `trace` ticked prints, for this repository's
+keys only, every line item by unit type (prompt, cached prompt, completion and
+reasoning tokens, X posts fetched, web searches, characters, images, clips)
+with its dollars, units and requests, in total and day by day. It reads xAI's
+billing and makes no model call.
+
+Set beside the credit files, the daily gap is two different things.
+
+- **Dec 16 to 21: about $9.60 a day, nearly all of it reasoning.** xAI reports
+  reasoning outside the completion count and bills it as output. The credit
+  files did not count it until Dec 22 (`engine.tracking.billed_usage`), and it
+  ran at about $5.90 a day. Over the fortnight reasoning was $176.55 of the
+  $431.74 the text models cost: on grok-4.6 it is four fifths of the bill.
+- **Dec 23, 24, 25 and 29 (quiet days, after that fix): about $4 a day.**
+
+| A quiet day, average of those four | xAI | Credit files |
+| --- | --- | --- |
+| grok-4.3 tokens, X posts and web searches | $5.94 | $5.43 |
+| grok-4.6 tokens | $4.76 | $2.51 |
+| grok-4.7 tokens | $3.34 | $3.16 |
+| Text-to-Speech, translated tracks included | $3.34 | $3.17 |
+| Pictures | $3.08 | $3.08 |
+| Motion clips | $1.85 | $1.08 |
+| Voice rooms and grok-4.5 | $0.07 | $0.00 |
+| **Total** | **$22.38** | **$18.42** |
+
+What the $4 was:
+
+- **Translation, about $2.25 a day.** The Russian and French tracks and the
+  dubs' titles run on grok-4.6 with no effort set. xAI showed about 66
+  requests and 300,000 reasoning tokens a day that no file held; the track
+  file priced the text by a formula (characters / 4, no reasoning) at about
+  12 cents a day. `engine.translate` keeps each reply's usage now and the
+  track file, the dub publish and the show run record it at what was billed
+  (`services.multilingual.llm`, steps `dub_titles` and `short_title`).
+- **Motion clips, about 75 cents a day.** On Dec 23 and 24 xAI billed 13
+  clips a day and the files hold 6. The two agree before Dec 23 and on
+  Dec 29; which job made the others is not traced yet.
+- **About 50 cents on grok-4.3 and 30 cents of speech**: the Producer inbox,
+  the restocks and the private Nerra Personal batch write no credit file.
+
+Where the recorded text money goes on a quiet day ($6.42): the digests on
+grok-4.7 $2.08, the scripts on grok-4.6 $1.14 and their retries $0.47, the
+YouTube titles $0.51, the daily review $0.39, the digests on grok-4.3 $0.38.
+The scripts on grok-4.6 spend 154,000 reasoning tokens a day to write 9,000,
+and the titles 75,000 to write 1,000.
+
+Guards: `tests/test_translation_usage_2026_12_30.py`,
+`tests/test_xai_spend_report_2026_12_30.py::TestTheTraceIsThisRepositorysAlone`.
+
 ## Savings Patrick picked (Dec 28)
 
 - **B. Pictures.** `long_form_story_body: "off"` on Omni View, Planetterrian,

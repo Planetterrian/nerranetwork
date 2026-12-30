@@ -12,6 +12,11 @@ on:
     # UTC, so a warning leaves the evening to buy credit.
     - cron: '10 4 * * *'
   workflow_dispatch:
+    inputs:
+      trace:
+        description: "Print what each line item is made of (tokens by kind, requests) for this repository's keys, in place of the report"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,6 +39,7 @@ jobs:
           # This log is public: only these keys are printed by name (default podcasts).
           XAI_SPEND_OWN_KEYS: ${{ vars.XAI_SPEND_OWN_KEYS }}
           NOTIFICATION_WEBHOOK_URL: ${{ secrets.NOTIFICATION_WEBHOOK_URL }}
+          XAI_SPEND_TRACE: ${{ inputs.trace }}
         run: python3 scripts/xai_spend_report.py
 
       - name: Keep the one low-credit issue current (main only)

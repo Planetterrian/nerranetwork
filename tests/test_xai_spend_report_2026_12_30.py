@@ -160,3 +160,42 @@ class TestALowBalanceReachesTheOperator:
         assert "github.ref == 'refs/heads/main'" in issue["if"]
         assert "steps.books.outputs.state != ''" in issue["if"]
         assert "labels=xai-credit" in issue["run"] and "state=closed" in issue["run"]
+
+
+class TestTheTraceIsThisRepositorysAlone:
+    """Asked for by hand: what each line item is made of. The log is public,
+    so a row of any other key never prints."""
+
+    TABLE = [
+        ([OWN, "API grok-4.3", "Prompt text tokens"],
+         {"usd": [1.0, 2.0], "units": [1000, 2000], "transactions": [3, 4]}),
+        ([OWN, "API grok-4.3", "Reasoning text tokens"],
+         {"usd": [0.5, 0.25], "units": [500, 250], "transactions": [3, 4]}),
+        ([OTHER_A, "API video", "Video seconds"],
+         {"usd": [9.0, 9.0], "units": [90, 90], "transactions": [1, 1]}),
+    ]
+
+    def test_other_keys_rows_are_left_out(self):
+        import datetime as dt
+        text = "\n".join(report.trace_lines(self.TABLE, ["podcasts"], dt.date(2026, 12, 16)))
+        assert "Side Project" not in text and "API video" not in text
+        assert "xai-" not in text
+        assert "API grok-4.3 | Prompt text tokens | 3.00 | 3000 | 7" in text
+        assert "API grok-4.3 | Reasoning text tokens | 0.75 | 750 | 7" in text
+        assert "12-16 12-17" in text
+
+    def test_the_trace_reads_three_measures_in_one_call(self, monkeypatch):
+        import datetime as dt
+        seen = {}
+
+        def fake(method, path, key, body=None):
+            seen["body"] = body
+            return {"timeSeries": [{"groupLabels": [OWN, "API grok-4.3", "Prompt text tokens"],
+                                    "dataPoints": [{"values": ["1.5", "100", "2"]}]}]}
+        monkeypatch.setattr(report, "_req", fake)
+        table = report.usage_table("k", "t", ["api_key_id", "description", "unit_type"],
+                                   dt.date(2026, 12, 16), dt.date(2026, 12, 17))
+        assert [v["name"] for v in seen["body"]["analyticsRequest"]["values"]] == [
+            "usd", "units", "transactions"]
+        assert table == [([OWN, "API grok-4.3", "Prompt text tokens"],
+                          {"usd": [1.5], "units": [100.0], "transactions": [2.0]})]

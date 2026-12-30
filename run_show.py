@@ -12395,6 +12395,8 @@ def _publish_youtube(
                                 this_hook, "en", max_chars=70) or None
                         except Exception:  # noqa: BLE001
                             _opt_short_title = None
+                        from engine.tracking import record_translation_usage
+                        record_translation_usage(tracker, "short_title")
                     # Oct 11 2026: with no hook and no bundle title, the
                     # Short shipped "Ep 127 highlight #Shorts" while the
                     # long-form title ("Falcon 9 Targets Tuesday for

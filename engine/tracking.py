@@ -56,6 +56,9 @@ _STEP_LABELS = {
     # Dec 30 2026: the lower-temperature redraw of a script that repeats
     # phrases, billed since the start and recorded nowhere until now.
     "podcast_script_repetition_retry": "Podcast script repetition retry",
+    "short_title": "Short title",
+    "dub_titles": "Dub titles",
+    "translation": "Translation",
     # Oct 2 2026 cost-measurement pass: two YouTube-stage LLM calls that
     # ran on every video episode and were recorded nowhere (their
     # ``_call_grok`` meta was discarded), plus the daily-audit reviewer.
@@ -483,6 +486,36 @@ def record_llm_usage_from_meta(tracker: dict | None, step: str, meta: dict | Non
         logger.warning("LLM usage accounting failed for %s (non-fatal): %s", step, exc)
         return False
     return True
+
+
+def record_translation_usage(tracker: dict | None, step: str) -> int:
+    """Record every ``engine.translate`` call since the last take as *step*
+    and return how many were recorded.
+
+    Dec 30 2026: the translation helper (full tracks, translated titles, a
+    Short's headline) threw its usage away; xAI's own books showed it at
+    about $2 a day. A ``None`` tracker leaves the calls for the next caller
+    that has a credit file. Never raises.
+    """
+    if tracker is None:
+        return 0
+    try:
+        from engine import translate
+
+        grok = tracker["services"]["grok_api"]
+        cost_before = float((grok.get(step) or {}).get("estimated_cost_usd") or 0.0)
+        new_before = float(tracker.get("newly_counted_usd", 0.0) or 0.0)
+        count = sum(1 for meta in translate.drain_usage()
+                    if record_llm_usage_from_meta(tracker, step, meta))
+        if count:
+            # None of it was counted before, so none of it may trip a weekly
+            # spending limit chosen against the old figures.
+            added = float(grok[step].get("estimated_cost_usd") or 0.0) - cost_before
+            tracker["newly_counted_usd"] = round(new_before + added, 6)
+        return count
+    except Exception as exc:  # noqa: BLE001 — accounting never breaks a call
+        logger.warning("translation usage accounting failed for %s (non-fatal): %s", step, exc)
+        return 0
 
 
 def record_tts_usage(

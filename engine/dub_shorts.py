@@ -80,11 +80,20 @@ class DubSpend:
         return sum(float(v.get("estimated_cost_usd") or 0.0)
                    for v in steps.values() if isinstance(v, dict))
 
+    def take_translation_usage(self) -> None:
+        """The dub's title and headline calls (``engine.translate``) at what
+        xAI billed, into this publish's own record (Dec 30 2026: they were
+        recorded nowhere). Never raises."""
+        from engine.tracking import record_translation_usage
+
+        record_translation_usage(self.tracker, "dub_titles")
+
     def save(self, output_dir: Path, date_str: str, episode_num: int) -> Optional[Path]:
         """Add the spend to the episode's dub credit file, the one its audio
         tracks are recorded in (``engine.multilingual._write_ml_usage``), as
         ``services.image_api``: the dashboard's cost rollup reads both. A
         dub that made no picture writes nothing. Never raises."""
+        self.take_translation_usage()
         spent = round(self.cost_usd + self.text_cost(), 6)
         if spent <= 0:
             return None
@@ -103,6 +112,10 @@ class DubSpend:
             row["images_generated"] = int(row.get("images_generated") or 0) + self.images
             row["estimated_cost_usd"] = round(
                 float(row.get("estimated_cost_usd") or 0.0) + spent, 6)
+            newly = float(self.tracker.get("newly_counted_usd") or 0.0)
+            if newly > 0:
+                data["newly_counted_usd"] = round(
+                    float(data.get("newly_counted_usd") or 0.0) + newly, 6)
             path.write_text(json.dumps(data, ensure_ascii=False, indent=2),
                             encoding="utf-8")
             return path
