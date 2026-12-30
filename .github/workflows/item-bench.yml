@@ -1,7 +1,8 @@
 # The other stories of the two flagships on past days (Dec 28 2026) - see
-# engine/item_writer.py and scripts/lead_bench.py --items. Prints to the log
-# only; writes nothing. Runs only when asked, on the branch it is asked for:
-# about $2 of xAI credit a run.
+# engine/item_writer.py and scripts/lead_bench.py --items - or, with "standing"
+# set, the reading of what no writer told (engine/second_reading.py). Prints to
+# the log only; writes nothing. Runs only when asked, on the branch it is asked
+# for: about $2 of xAI credit a run, 7 cents a digest with "standing".
 name: Item writer bench
 
 on:
@@ -13,6 +14,10 @@ on:
         default: false
       days:
         description: 'show:date, comma separated (empty = every day)'
+        required: false
+        default: ''
+      standing:
+        description: 'Instead, read what no writer told in this many of the latest digests, beside its pages (engine/second_reading.py; about 7 cents a digest)'
         required: false
         default: ''
 
@@ -43,11 +48,19 @@ jobs:
           python-version: '3.14'
           requirements-file: 'requirements.txt'
           skip-checkout: 'true'
+      - name: Read again what no writer told
+        if: ${{ inputs.standing }}
+        env:
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY_TESTING || secrets.GROK_API_KEY }}
+          STANDING: ${{ inputs.standing }}
+        run: python scripts/lead_bench.py --standing "$STANDING"
       - name: Hand the checker its exam
+        if: ${{ !inputs.standing }}
         env:
           GROK_API_KEY: ${{ secrets.GROK_API_KEY_TESTING || secrets.GROK_API_KEY }}
         run: python scripts/lead_bench.py --exam
       - name: Write the short items of past days
+        if: ${{ !inputs.standing }}
         env:
           GROK_API_KEY: ${{ secrets.GROK_API_KEY_TESTING || secrets.GROK_API_KEY }}
           LEAD_BENCH_DAYS: ${{ inputs.days }}

@@ -1729,6 +1729,12 @@ class ShowConfig:
     # for a prompt that reads them (``_shared/finished_stories.txt``). False =
     # the cleaned digest, byte-identical.
     reading_copy: bool = False
+    # Dec 30 2026 (same review, engine/second_reading.py): every line of the
+    # finished digest that none of those steps wrote (a short item they left,
+    # a post, the Short Spot, a headline) is read beside the page it cites, and
+    # one the page contradicts is put right from it or left out. False =
+    # byte-identical.
+    second_reading: bool = False
     # Oct 19 2026: how many fetched articles the digest prompt lists after
     # the relevance sort (run_show's MAX_ARTICLES_FOR_LLM — a literal 40
     # since May 2026). The operator asked that sourced news be REPORTED
@@ -2107,6 +2113,7 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         essay_writer=bool(data.get("essay_writer", False)),
         missed_stories=int(data.get("missed_stories", 0) or 0),
         reading_copy=bool(data.get("reading_copy", False)),
+        second_reading=bool(data.get("second_reading", False)),
         max_prompt_articles=int(data.get("max_prompt_articles", 0) or 0),
         absence_sentence_filter=bool(data.get("absence_sentence_filter", False)),
         host_experience_filter=bool(data.get("host_experience_filter", False)),

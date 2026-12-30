@@ -3842,6 +3842,13 @@ def run(args: argparse.Namespace) -> None:
                 x_thread, config, metrics, articles=articles, tokens=_lead_tokens,
                 content_tracker=content_tracker, episode_date=today, tracker=tracker)
             _grok_lead_sources = _grok_lead_sources + _essay_pages
+        # What none of those steps wrote is read beside its own page, and what
+        # the page contradicts is put right or left out
+        # (engine/second_reading.py, opt-in ``second_reading``).
+        if getattr(config, "second_reading", False) and not is_deep_dive:
+            x_thread = _read_again(
+                x_thread, config, metrics, articles=list(articles) + list(_grok_lead_sources),
+                episode_date=today, tracker=tracker)
         # And the opening line, beside its story as that story now stands
         # (engine/hook_fit.py, ``true_opening``).
         if getattr(config, "lead_writer", False) and not is_deep_dive:
@@ -8930,6 +8937,40 @@ def _write_essay(x_thread, config, metrics, *, articles, tokens, content_tracker
     claims_mod.restore_stashed_claims(lw.merge_ledger(
         claims_mod.peek_stashed_claims(), result.old_text, result.new_text, result.entries))
     return result.digest, result.pages
+
+
+def _read_again(x_thread, config, metrics, *, articles, episode_date, tracker=None):
+    """The digest with every line its own page contradicts put right or left
+    out: the lines the writers above did not write (engine/second_reading.py).
+    It stays as it was when the step fails. Never raises."""
+    if not x_thread:
+        return x_thread
+    try:
+        from functools import partial
+
+        from engine import claims as claims_mod
+        from engine import lead_writer as lw
+        from engine import second_reading as sr
+
+        no = _why_not_rewritten(sr.READING_DEADLINE_S)
+        if no:
+            logger.warning("Second reading: nothing is read (%s)", no)
+            return x_thread
+        ask = _story_askers(metrics, tracker, sr.READING_DEADLINE_S, "reread")
+        done = sr.read_again(
+            x_thread, claims=claims_mod.peek_stashed_claims(), articles=articles, show_name=config.name,
+            episode_date=episode_date, check=ask["check"], write=ask["write"],
+            fetch_more=partial(lw.read_more, pages=1))
+    except Exception as exc:  # noqa: BLE001 — the digest ships as the writers left it
+        logger.warning("Second reading failed (non-fatal): %s", exc)
+        return x_thread
+    # Consumer: the register entry second-reading-2026-12-30.
+    for key, value in done.metrics.items():
+        metrics.record(key, value)
+    for line in sr.report_lines(done):
+        logger.info("Second reading: %s", line)
+    claims_mod.restore_stashed_claims(done.claims)
+    return done.digest
 
 
 def _if_item_one_tells(story, x_thread, tokens):

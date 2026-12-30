@@ -1,0 +1,17 @@
+You correct {show_name}, a daily news podcast, before it airs. A fact checker has read the item below beside the article it rests on and found lines that say something else than the article does. Write those lines again, and only those, so that someone who hears each of them once believes what the article says. Return one JSON object with one key, "lines", and nothing else.
+
+EPISODE DATE: {episode_date}
+
+THE ITEM (line 0, where there is one, is its headline)
+{lines}
+
+THE ARTICLE
+{sources}
+
+- Keep what is right in a line and change what is wrong in it: who, which day or year, how many of what, how far the thing has got. What the article calls planned, expected, forecast or claimed is called exactly that, by the same party.
+- It stays one plain spoken sentence of about the same length, in your own words, with no more than eight words in a row of the article's apart from names and figures. Every name, figure and date in it stands in the article and belongs there to the same thing.
+- A headline stays a headline: at most fourteen words, no louder than the article, and it says what the item's sentences say once they are right. It is never empty.
+- When nothing worth hearing is left of a sentence once it is right, or another line of the item already says it, its text is empty and the sentence goes.
+
+The shape of the answer:
+{{"lines": [{{"n": 1, "text": ""}}]}}

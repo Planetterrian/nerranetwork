@@ -341,8 +341,14 @@ _SMALL = frozenset("""a an the in on at by for from with without to of as if whe
     federal state neither either""".split())
 
 
+#: "Warming the pack takes that heat from the grid".
+_GERUND_RE = re.compile(r"[A-Z][a-z]+ing (?:an?|the|its|their|his|her|your)\b")
+
+
 def _within(sentence: str, common: frozenset) -> str:
     """*sentence* as it stands after "according to X,"."""
+    if _GERUND_RE.match(sentence):
+        return sentence[0].lower() + sentence[1:]
     first = re.match(r"([A-Z][a-z]*)(?=[\s,-])(\s+[A-Z\d])?", sentence)
     if first and (first.group(1).lower() in _SMALL
                   or not first.group(2) and first.group(1).lower() in common):  # "Booster 24", "Model Y"
@@ -458,11 +464,13 @@ def _rounded(text: str) -> str:
         rest = m.group(3) or m.group(5) or ""
         value = float(whole + rest)
         before = text[:m.start()]
-        if (len((whole + rest[1:]).strip("0")) <= 3 and not m.group(3) or _EXACT_RE.search(before)
+        # "$15,000,000" is fifteen million; "11,100" is said as it stands.
+        plain = len((whole + rest[1:]).strip("0")) <= 3 and not m.group(3)
+        if (plain and (value < 1e6 or m.group(6)) or _EXACT_RE.search(before)
                 or any(a <= m.start() < b for a, b in quoted)):
             continue
         way = 1 if _AT_MOST_RE.search(before) else -1 if _AT_LEAST_RE.search(before) else 0
-        hedged = way or _ABOUT_RE.search(before) or _DETERMINED_RE.search(before)
+        hedged = plain or way or _ABOUT_RE.search(before) or _DETERMINED_RE.search(before)
         opens = not before.strip() or before.rstrip().endswith((".", "!", "?"))
         found.append((m, value, _near(value, way), "" if hedged else "About " if opens else "about "))
     out, at = [], 0

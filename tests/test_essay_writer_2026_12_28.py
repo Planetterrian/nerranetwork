@@ -278,7 +278,9 @@ class TestTheRewrite:
         before, after = DIGEST.split(OLD)
         assert res.digest.startswith(before) and res.digest.endswith(after)
         essay = res.digest[len(before):len(res.digest) - len(after)]
-        assert essay.endswith("Source: https://harbor.example/cranes") and essay.count("\n\n") == 1
+        # Dec 30 2026: the question it answers stands above it, and the host asks it.
+        assert essay.startswith(f"{QUESTION}\n\n") and essay.count("\n\n") == 2
+        assert essay.endswith("Source: https://harbor.example/cranes")
 
     def test_the_old_essays_page_is_not_a_source_of_the_new_one(self):
         res = _run(DIGEST.replace("economics of unloading.", "economics of unloading. Source: https://old.example/a"))
