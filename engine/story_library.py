@@ -13,12 +13,14 @@ the picture whose own words are being said:
 
 1. The day's own pictures come first, each on the story it was drawn for. The
    first opens the video.
-2. Every other cut takes the older picture that fits it best (:func:`_fits`):
-   what the picture opens with is said over the cut or in the story's headline,
-   and a second of its words is too, or the company or place it names. A word
-   counts by how particular it is (``data/spoken_words.json``). In the first
-   seconds only the headline counts: what is said there is the map of the day's
-   other stories.
+2. Every other cut takes the older picture that fits it best (:func:`_fits`),
+   the show's own or one of a show on the same subjects (:data:`KIN`): what the
+   picture opens with is said over the cut or in the story's headline, and a
+   second of its words is too, or the company or place it names. A word counts
+   by how particular it is (``data/spoken_words.json``), and the two have to be
+   near each other in meaning (``engine/word_sense.py``), so that a computer
+   mouse never tells of an experiment on mice. In the first seconds only the
+   headline counts: what is said there is the map of the day's other stories.
 3. A story with less than one picture for every four cuts gets the nearest
    there are.
 4. A cut that found none shows one of its story's again, framed another way
@@ -31,8 +33,9 @@ show the four pictures are of one story and tell it; an older one has to match
 far better. No picture is bought and no model is asked.
 
 ``youtube.long_form_library_body`` is the switch; a show that draws its own
-picture for every cut never comes here. Nothing raises: anything missing leaves
-the plan the caller had.
+picture for every cut never comes here. ``engine/short_library.py`` finds the
+older pictures of a Short by the same rules. Nothing raises: anything missing
+leaves the plan the caller had.
 """
 
 from __future__ import annotations
@@ -58,7 +61,7 @@ from typing import (
     Tuple,
 )
 
-from engine import story_body
+from engine import story_body, word_sense
 
 logger = logging.getLogger(__name__)
 
@@ -66,7 +69,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SPOKEN_WORDS = PROJECT_ROOT / "data" / "spoken_words.json"
 
 #: Until here the narration is the hook, the show's name and the map of the
-#: day's stories: a picture is chosen by the lead's headline, never by it.
+#: day's other stories: a word said there counts only if the lead says it again.
 OPENING_S = 25.0
 #: Narrower ones are from before the shows drew at full size (Sep 2026).
 MIN_WIDTH = 1920
@@ -74,11 +77,37 @@ MIN_WIDTH = 1920
 REST_EPISODES = 3
 #: A picture starts with its subject and ends with its light and its lens.
 SUBJECT_WORDS = 5
+#: Whose pictures may stand in where the show's own do not fit (Dec 30 2026:
+#: MAG 7 told a bill of Congress about chips for Taiwan with one lorry in six
+#: framings, while Omni View had painted the Capitol and Taipei the day before).
+#: A narrative show borrows only from the other one: its clothes, cars and
+#: buildings belong to a year.
+KIN: Dict[str, Tuple[str, ...]] = {
+    "mag7": ("omni_view", "ai_chips", "models_agents", "modern_investing", "tesla"),
+    "ai_chips": ("mag7", "omni_view", "models_agents", "modern_investing", "tesla"),
+    "omni_view": ("mag7", "ai_chips", "modern_investing", "tesla", "spacex",
+                  "fascinating_frontiers", "planetterrian"),
+    "planetterrian": ("fascinating_frontiers", "omni_view"),
+    "models_agents": ("ai_chips", "mag7", "models_agents_beginners"),
+    "models_agents_beginners": ("models_agents", "ai_chips"),
+    "modern_investing": ("mag7", "omni_view", "ai_chips", "tesla"),
+    "first_principles": ("unintended_consequences",),
+    "unintended_consequences": ("first_principles",),
+}
+#: What another show's picture is worth beside one of the show's own, and a
+#: dark one beside one in daylight.
+KIN_WORTH = 0.85
+DARK_WORTH = 0.85
 #: How well an older picture has to fit: two of its words on a news show, the
 #: one name it shows, and anything on a narrative show's one story.
 LEAST = 1.2
 NAMED_LEAST = 1.0
-NARRATIVE_LEAST = 3.5
+NARRATIVE_LEAST = 2.4
+#: How near it has to be in meaning (``engine/word_sense.py``), one of the show's
+#: own and one of another's: below it the words are shared by accident, a
+#: computer mouse over an experiment on mice.
+NEAR_LEAST = 0.45
+KIN_NEAR_LEAST = 0.55
 #: How particular a word has to be to say what a picture shows.
 PARTICULAR = 1.3
 
@@ -128,6 +157,10 @@ _CAMERA = (
 #: read: a plant's fence said "WANGER" five times over.
 _WRITTEN_ON = re.compile(
     r"\b(?:signs?(?! of\b)|placards?|banners?|posters?|billboards?|logos?)\b", re.I)
+#: A picture with little light in it: most of those from before Dec 28 2026.
+_DARK = re.compile(
+    r"\b(?:dark\w*|dim\w*|night\w*|midnight|dusk|twilight|shadow\w*|stark|moody|harsh|"
+    r"blue (?:light\w*|glow\w*|led)|glow\w*|dramatic\w*)\b", re.I)
 #: Said and written in capitals without being a name.
 _NOT_NAMES = frozenset(
     "ai gpu gpus cpu cpus dna rna mri led tv ct us x ev evs ceo llm api pc".split())
@@ -138,6 +171,7 @@ def _plain(text) -> str:
     """*text* with initials joined, and without what only looks like a subject."""
     out = _INITIALS.sub(lambda m: "".join(x for x in m.groups() if x), str(text or ""))
     out = out.replace("’", "'").replace("-", " ").replace("‑", " ")
+    out = re.sub(r"\bUnited States\b", "US", out)
     return re.sub(r"\b[Rr]are [Ee]arths?\b", "rareearth", _OUTLET.sub(" ", out))
 
 
@@ -175,6 +209,49 @@ def _content(plain: str) -> List[str]:
                 and root not in _CAMERA_ROOTS):
             out.append(root)
     return list(dict.fromkeys(out))
+
+
+#: One place by its names: a story of Taiwan is told by a picture of Taiwanese
+#: engineers. After the slash its capital: said, it stands for the country; a
+#: picture of it stands only for a country that the headline names.
+_ONE_PLACE = """
+america american / washington | britain british / london | canada canadian / ottawa
+china chinese / beijing | cuba cuban / havana | egypt egyptian / cairo
+europe european / brussels | finland finnish / helsinki | france french / paris
+germany german / berlin | greece greek / athens | india indian / delhi
+indonesia indonesian / jakarta | iran iranian / tehran | iraq iraqi / baghdad
+ireland irish / dublin | israel israeli | italy italian / rome | japan japanese / tokyo
+jordan jordanian / amman | kenya kenyan / nairobi | korea korean / seoul
+lebanon lebanese / beirut | malaysia malaysian | mexico mexican | netherlands dutch / amsterdam
+nigeria nigerian | norway norwegian / oslo | pakistan pakistani / islamabad
+palestine palestinian | philippines philippine filipino / manila | poland polish / warsaw
+qatar qatari / doha | russia russian / moscow kremlin | saudi / riyadh | serbia serbian / belgrade
+spain spanish / madrid | sudan sudanese / khartoum | sweden swedish / stockholm | switzerland swiss
+syria syrian / damascus | taiwan taiwanese / taipei | thailand thai / bangkok
+turkey turkish / ankara | ukraine ukrainian / kyiv | venezuela venezuelan / caracas
+vietnam vietnamese / hanoi | yemen yemeni / sanaa | congress congressional senate capitol
+"""
+
+
+def _places() -> Tuple[Dict[str, FrozenSet[str]], Dict[str, FrozenSet[str]]]:
+    names: Dict[str, FrozenSet[str]] = {}
+    whole: Dict[str, FrozenSet[str]] = {}
+    for row in re.split(r"[|\n]", _ONE_PLACE):
+        land, _slash, seat = (frozenset(_root(w) for w in part.split())
+                              for part in (row.partition("/")))
+        for root in land | seat:
+            names[root], whole[root] = land, land | seat
+    return names, whole
+
+
+_NAMES_OF, _PLACE_OF = _places()
+
+
+def _also(roots: Iterable[str], places: Mapping[str, FrozenSet[str]] = _NAMES_OF
+          ) -> FrozenSet[str]:
+    """*roots*, and the other names of the places among them."""
+    roots = frozenset(roots)
+    return roots.union(*(places[r] for r in roots if r in places))
 
 
 @lru_cache(maxsize=1)
@@ -233,6 +310,11 @@ class Picture:
     events: FrozenSet[str]
     #: Its gallery row; one of today's has none.
     entry: Optional[dict] = None
+    #: What it is worth beside another that fits as well.
+    worth: float = 1.0
+    #: What it is about (:func:`word_sense.sense`), and how near that has to be.
+    sense: object = None
+    least: float = NEAR_LEAST
 
     @property
     def id(self) -> str:
@@ -244,12 +326,16 @@ class Picture:
                 / (sum(self.weights.values()) or 1.0))
 
 
-def _picture(text: str, names: Iterable[str] = (), entry: Optional[dict] = None) -> Picture:
+def _picture(text: str, names: Iterable[str] = (), entry: Optional[dict] = None,
+             kin: bool = False) -> Picture:
     plain = _plain(text)
     content = [w for w in _content(plain) if particular(w) >= 0.5]
-    return Picture(text, {w: particular(w) for w in content},
+    weights = {w: particular(w) for w in content}
+    return Picture(text, weights,
                    frozenset(content[:SUBJECT_WORDS]), frozenset(names),
-                   _events(_roots(plain)), entry)
+                   _events(_roots(plain)), entry,
+                   (KIN_WORTH if kin else 1.0) * (DARK_WORTH if _DARK.search(text) else 1.0),
+                   word_sense.sense(weights), KIN_NEAR_LEAST if kin else NEAR_LEAST)
 
 
 def own_pictures(paths: Sequence[Path], stories: Sequence[str],
@@ -278,24 +364,38 @@ def _descriptions(prompts: Sequence[str], style: str) -> List[str]:
     return [", ".join(row).strip(" ,") for row in parts]
 
 
-def older_pictures(config, episode: int, manifest: Mapping, resting: Iterable[str] = ()
+def older_pictures(config, episode: int, manifest: Mapping, resting: Iterable[str] = (),
+                   *, use: str = "segment_card", seen: Optional[Set[str]] = None
                    ) -> List[Picture]:
-    """The show's full-size wide pictures of other episodes, newest first."""
+    """The full-size pictures that may be shown again: the show's own of other
+    episodes, then those of its :data:`KIN`. *use* ``social``: upright ones.
+    What has been *seen* is left out, and what is found is added to it."""
+    style = str(getattr(config.youtube, "grok_image_descriptor", "") or "").strip()
+    rest, out = set(resting), []
+    seen = set() if seen is None else seen
+    for show in (config.slug, *KIN.get(config.slug, ())):
+        mine = show == config.slug
+        out += _shows_pictures(show, manifest, use, style if mine else "", rest, seen,
+                               skip=f"ep{int(episode):03d}" if mine else None, kin=not mine)
+    return out
+
+
+def _shows_pictures(show: str, manifest: Mapping, use: str, style: str, rest: Set[str],
+                    seen: Set[str], *, skip: Optional[str], kin: bool) -> List[Picture]:
     from engine.gallery_library import _candidate_entries
     from engine.scene_briefs import _brief_ok
 
+    side = "width" if use == "segment_card" else "height"
     rows = [r for r in _candidate_entries(
-                dict(manifest), config.slug, intended_use="segment_card",
-                exclude_episode_id=f"ep{int(episode):03d}",
+                dict(manifest), show, intended_use=use, exclude_episode_id=skip,
                 min_episode_date=None, max_episode_date=None)
-            if int(r.get("width") or 0) >= MIN_WIDTH]
-    style = str(getattr(config.youtube, "grok_image_descriptor", "") or "").strip()
+            if int(r.get(side) or 0) >= MIN_WIDTH]
     texts = _descriptions([str(r.get("prompt") or "") for r in rows], style)
     # A name is written with a capital wherever it stands.
     tokens = [_TOKEN.findall(_plain(t)) for t in texts]
     small = {_root(w) for row in tokens for w in row if w[:1].islower()}
     inside = {_root(w) for row in tokens for w in row[1:] if w[:1].isupper()}
-    rest, seen, out = set(resting), set(), []
+    out: List[Picture] = []
     for row, text, words in zip(rows, texts, tokens):
         # Two of the same description are the same picture to a viewer.
         key = text.lower()[:60]
@@ -307,7 +407,7 @@ def older_pictures(config, episode: int, manifest: Mapping, resting: Iterable[st
             _root(w) for k, w in enumerate(words)
             if w[:1].isupper() and len(w) > 1 and w.lower() not in _NOT_NAMES
             and _root(w) not in small
-            and (k or _root(w) in inside or w.isupper())}, row))
+            and (k or _root(w) in inside or w.isupper())}, row, kin))
     return out
 
 
@@ -323,6 +423,8 @@ class Cut:
     #: Every word of it, and the ones it is about. Empty in the first seconds.
     all: FrozenSet[str] = frozenset()
     said: FrozenSet[str] = frozenset()
+    #: What is being talked about there (:func:`word_sense.sense`).
+    sense: object = None
 
 
 @dataclass
@@ -333,6 +435,24 @@ class Story:
     told: FrozenSet[str] = frozenset()
     spoken: FrozenSet[str] = frozenset()
     about: FrozenSet[str] = frozenset()
+
+
+def _spoken_cuts(shots: Iterable[Tuple[Optional[int], float]],
+                 words: Optional[Sequence[dict]]) -> List[Cut]:
+    """Every shot with what is said over it. In the first seconds only what its
+    story says again later: the rest is the map of the other stories."""
+    cuts: List[Cut] = []
+    at = 0.0
+    for story, seconds in shots:
+        plain = _plain(story_body._words_between(words, at, at + seconds))
+        cuts.append(Cut(story, at, seconds, _also(_roots(plain)), _also(_content(plain))))
+        at += seconds
+    for cut in cuts:
+        if cut.start < OPENING_S:
+            later = [c for c in cuts if c.story == cut.story and c.start >= OPENING_S]
+            cut.all &= frozenset().union(*(c.all for c in later))
+            cut.said &= frozenset().union(*(c.said for c in later))
+    return cuts
 
 
 def _stories(config, windows, cuts: Sequence[Cut]) -> Dict[int, Story]:
@@ -349,20 +469,26 @@ def _stories(config, windows, cuts: Sequence[Cut]) -> Dict[int, Story]:
         if story_body._norm_title(title) in sections or story_body.is_list(title):
             context, title = context.replace(title, "", 1), ""
         plain = _plain(f"{title} {context}")
-        told = frozenset(_content(plain))
+        told = _also(_content(plain), _PLACE_OF)
+        if cuts[0].story == i:          # the hook is the lead's headline too
+            told |= cuts[0].said
         said = Counter(word for c in cuts if c.story == i for word in c.said)
         often = max(2.0, sum(c.story == i for c in cuts) / 3)
-        out[i] = Story(_roots(plain), told, frozenset(said),
+        out[i] = Story(_also(_roots(plain), _PLACE_OF), told, frozenset(said),
                        told | {word for word, n in said.items() if n >= often})
     return out
 
 
-def _near(cuts: Sequence[Cut], k: int) -> Cut:
-    """What is said in the shots before and after *k* that tell its story."""
+def _near(cuts: Sequence[Cut], k: int, story: Optional[Story] = None) -> Cut:
+    """What is said in the shots before and after *k* that tell its story, and
+    what the three are about."""
     beside = [cuts[j] for j in (k - 1, k + 1)
               if 0 <= j < len(cuts) and cuts[j].story == cuts[k].story]
-    return Cut(cuts[k].story, 0.0, 0.0, frozenset().union(*(c.all for c in beside)),
-               frozenset().union(*(c.said for c in beside)))
+    said = frozenset().union(*(c.said for c in beside))
+    weights = {w: particular(w) * share for words, share in (
+        (story.about if story else (), 0.6), (said, 0.5), (cuts[k].said, 1.0)) for w in words}
+    return Cut(cuts[k].story, 0.0, 0.0, frozenset().union(*(c.all for c in beside)), said,
+               word_sense.sense(weights))
 
 
 def _may_stand(picture: Picture, words: FrozenSet[str]) -> bool:
@@ -380,6 +506,13 @@ def _on_headline(cut: Cut, near: Cut, story: Story) -> bool:
         particular(w) >= 1.5 and (w in cut.said or w in near.said) for w in story.told)
 
 
+def _nearness(picture: Picture, near: Cut) -> float:
+    """How near the two are in meaning: 0 when not near enough, 1 when nobody
+    can say."""
+    found = word_sense.nearness(picture.sense, near.sense)
+    return 1.0 if found is None else found if found >= picture.least else 0.0
+
+
 def _value(picture: Picture, *where: Tuple[FrozenSet[str], float]) -> float:
     """How much of it is found in those places, each word weighed by the first."""
     found = {w: weight * share for w, weight in picture.weights.items()
@@ -393,7 +526,11 @@ def _fits(picture: Picture, cut: Cut, near: Cut, story: Story,
 
     Something particular that it opens with is said there or stands in the
     headline, and so does a second word of it, or the company or place it
-    names. *known* is where else its names and events may be found."""
+    names; and the two are about the same thing. *known* is where else its
+    names and events may be found."""
+    close = _nearness(picture, near)
+    if not close:
+        return 0.0
     told = story.told if _on_headline(cut, near, story) else frozenset()
     if not _may_stand(picture, known | cut.all | near.all | (story.all if told else told)):
         return 0.0
@@ -405,7 +542,7 @@ def _fits(picture: Picture, cut: Cut, near: Cut, story: Story,
     named = strong & picture.names
     if ((len(here) >= 2 and value >= LEAST)
             or (named and (value >= NAMED_LEAST or named & story.about))):
-        return value
+        return value * close * picture.worth
     return 0.0
 
 
@@ -487,7 +624,7 @@ def _place_older(cuts: Sequence[Cut], stories: Mapping[int, Story],
                 shown.append(k)
                 most -= 1
 
-    beside = [_near(cuts, k) for k in range(len(cuts))]
+    beside = [_near(cuts, k, stories.get(cuts[k].story)) for k in range(len(cuts))]
     least = NARRATIVE_LEAST if narrative else 0.0
     take((-value, k, n) for k, cut in enumerate(cuts)
          if k not in placed and cut.story is not None
@@ -498,13 +635,14 @@ def _place_older(cuts: Sequence[Cut], stories: Mapping[int, Story],
     # framings): the nearest there are.
     for i, story in () if narrative else sorted(stories.items()):
         its = [k for k, c in enumerate(cuts) if c.story == i]
-        take(((-_value(p, (story.told | cuts[k].said, 1.0), (beside[k].said, 0.6),
-                       (story.about, 0.4)), k, n)
+        take(((-close * p.worth * _value(p, (story.told | cuts[k].said, 1.0),
+                                         (beside[k].said, 0.6), (story.about, 0.4)), k, n)
               for k in its if k not in placed
               for words in [story.told | cuts[k].said | beside[k].said | story.about]
               for n, p in enumerate(stock)
               if len(words.intersection(p.weights)) >= 2
-              and _may_stand(p, story.all | cuts[k].all | beside[k].all)),
+              for close in [_nearness(p, beside[k])]
+              if close and _may_stand(p, story.all | cuts[k].all | beside[k].all)),
              math.ceil(len(its) / (1 + len(story_body.FRAMINGS)))
              - sum(k in placed for k in its))
     if failed >= _MAX_CONSECUTIVE_DOWNLOAD_FAILURES:
@@ -529,8 +667,8 @@ def _again(cuts: Sequence[Cut], stories: Mapping[int, Story], placed: Placed,
     for k, cut in enumerate(cuts):
         if k in looks:
             continue
-        near = _near(cuts, k)
         story = stories.get(cut.story) if cut.story is not None else None
+        near = _near(cuts, k, story)
 
         def rank(j: int) -> int:
             picture = placed[j][0]
@@ -582,15 +720,9 @@ def plan(config, *, episode_num: int, chapters, audio_duration_s: float,
         told = [i for i, w in enumerate(windows) if w.shots]
         if len(told) < story_body.least_stories(config):
             return LibraryBody(reason=f"{len(told)} stories have a chapter")
-        cuts: List[Cut] = []
-        at = 0.0
-        for story, seconds in story_body._cuts(
-                windows, told, audio_duration_s, max_hold_s=story_body.MAX_HOLD_S,
-                min_hold_s=6.0, transcript_words=words, max_slots=story_body.MAX_SLOTS):
-            plain = ("" if at < OPENING_S else
-                     _plain(story_body._words_between(words, at, at + seconds)))
-            cuts.append(Cut(story, at, seconds, _roots(plain), frozenset(_content(plain))))
-            at += seconds
+        cuts = _spoken_cuts(story_body._cuts(
+            windows, told, audio_duration_s, max_hold_s=story_body.MAX_HOLD_S,
+            min_hold_s=6.0, transcript_words=words, max_slots=story_body.MAX_SLOTS), words)
         stories = _stories(config, windows, cuts)
         placed = _place_own(cuts, stories, today, narrative)
 

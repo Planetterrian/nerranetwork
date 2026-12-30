@@ -21,7 +21,8 @@ switch it; off, or on any failure, a Short renders as it did before.
 An episode whose English Short bought no pictures (``youtube.
 shorts_own_pictures: false``) has no upright ones to reuse: its dub Shorts are
 shown in upright windows of the long video's first picture, which is the
-hook's story (``engine.short_from_long``).
+hook's story (``engine.short_from_long``), and the hook Short in the older
+pictures that the English one showed as well (``engine.short_library``).
 """
 
 from __future__ import annotations
@@ -163,7 +164,7 @@ def short_visuals(
     source track. *headline* is the Short's story, in its language. *wide* are
     the long video's pictures, for an episode that has no upright ones.
     """
-    from engine import short_from_long
+    from engine import short_from_long, short_library
     from engine import short_storyboard as boards
     from engine.hook_motion_share import dub_short_kwargs, later_clips, photos_for_dub
     from engine.real_photos import ShortPhotos
@@ -199,7 +200,10 @@ def short_visuals(
                                  folder=work_dir, taken=clips,
                                  chosen=photos_for_dub(config, episode_num) or {})
             plan = dict(end_card_s=end_card_s, clips=clips, photos=photos)
-            shots = (short_from_long.shots_for(windows, words, start_s, duration_s, **plan)
+            older = short_library.for_dub(config, episode_num,
+                                          folder=Path(work_dir) / "short_library")
+            shots = (short_from_long.shots_for(windows, words, start_s, duration_s,
+                                               older=older, **plan)
                      if windows else
                      boards.shots_for(scenes, words, start_s, duration_s, **plan)
                      if whole else [])

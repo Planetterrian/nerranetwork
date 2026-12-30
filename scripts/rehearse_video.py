@@ -469,6 +469,7 @@ REPORT_KEYS = (
     "shorts_storyboard_beats", "shorts_storyboard_pictures", "shorts_storyboard_shots",
     "shorts_long_pictures", "long_form_repeat_share", "long_form_library_body",
     "long_form_library_body_reason", "long_form_library_pictures",
+    "shorts_library_pictures",
     "hook_short_motion", "hook_short_motion_clips", "hook_short_motion_cost_usd",
     "hook_short_motion_reason", "long_form_motion", "long_form_motion_cost_usd",
     "shorts_map_cut_s", "caption_names_respelled",

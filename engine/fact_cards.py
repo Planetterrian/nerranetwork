@@ -22,6 +22,12 @@ Rules that bind:
 * **Money, percentages and multiplier units outrank bare numbers**;
   a bare year, the episode number ("episode 600") and anything inside
   the opening hook window are never a card.
+* **A number that names a thing counts nothing** (Dec 30 2026: "2027
+  mission", "9 booster" and "1430" stood on SpaceX Shorts): a year before
+  any noun, "falcon 9", a catalogue number, a clock time. Before a
+  singular measure it is an adjective, "22-hour", and needs its noun.
+* **On a Short a card waits until the opening text is gone and never
+  repeats a figure of it** (``fact_cards_for_window(shown=...)``).
 * **Labels are never sliced here** — ``engine.titles.clip_words`` on
   ``FACT_CARD_LABEL_MAX``, then the dangling-tail rule from
   ``engine.chapters`` (never end on "for"/"of"/"the").
@@ -38,6 +44,7 @@ Rules that bind:
 from __future__ import annotations
 
 import logging
+import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -111,6 +118,9 @@ _COMPOUND_UNITS = {
     ("miles", "per hour"): "mph", ("mile", "per hour"): "mph",
     ("km", "per hour"): "km/h", ("kilometers", "per hour"): "km/h",
     ("kilometres", "per hour"): "km/h",
+    ("km", "per second"): "km/s", ("kilometers", "per second"): "km/s",
+    ("kilometres", "per second"): "km/s", ("meters", "per second"): "m/s",
+    ("metres", "per second"): "m/s",
     ("square", "feet"): "sq ft", ("square", "foot"): "sq ft",
     ("square", "meters"): "m²", ("square", "metres"): "m²",
 }
@@ -122,8 +132,26 @@ _AFTER_SCALE = frozenset({
     "tons", "tonnes", "kilometers", "kilometres", "miles", "people", "users",
     "vehicles", "units", "subscribers", "customers", "years", "light-years",
 })
-#: "in 2021 launches resumed" — a year before a count noun is still a year.
-_YEAR_PREPS = frozenset({"in", "since", "by", "from", "until", "of", "through"})
+#: Count nouns in the singular (Dec 30 2026). After any number but one they
+#: count nothing: a measure makes an adjective ("a 22 hour countdown"), a
+#: thing the end of a name ("the falcon 9 booster", "the 2027 mission").
+_ONE_MEASURE = frozenset({
+    "gigawatt", "megawatt", "kilowatt", "year", "month", "day", "hour", "mile",
+    "kilometer", "kilometre", "tonne", "ton", "kilogram", "light-year", "pound",
+    "foot", "meter", "metre", "euro",
+})
+_ONE_THING = frozenset({
+    "satellite", "launch", "flight", "mission", "engine", "booster", "employee",
+    "vehicle", "unit", "country", "patient", "sample", "orbit",
+})
+#: The word before a number that is part of a name, however it is written:
+#: Whisper heard "falcon 9 flight" and "starlink group 12" in small letters.
+_NAMED_BY_NUMBER = frozenset({
+    "falcon", "model", "raptor", "starlink", "group", "booster", "block", "ship",
+    "hardware", "hw", "flight", "crew", "artemis", "apollo", "soyuz", "pad",
+    "phase", "stage", "level", "series", "type", "generation", "gen", "expedition",
+    "version", "cargo", "progress", "ariane", "atlas", "unit", "area", "highway",
+})
 
 
 @dataclass(frozen=True)
@@ -155,7 +183,19 @@ def _dangling_tail() -> frozenset:
         return frozenset()
 
 
-def _fit_label(text: str) -> str:
+#: Words that open the next part of a phrase: a label too long for the card
+#: ends before one of them ("After 34 complaints", not "… of inoperative").
+_PHRASE_OPENERS = frozenset({
+    "of", "in", "on", "at", "for", "from", "to", "with", "by", "across",
+    "during", "before", "after", "into", "over", "under", "against", "between",
+    "among", "through", "until", "since", "per", "than", "as", "and", "or",
+    "but", "while", "which", "that", "because", "is", "are", "was", "were",
+})
+
+
+def _fit_label(text: str, *, then: str = "") -> str:
+    """*text* as a card's label. When it is too long for the card, or was
+    already cut before the word *then*, it ends where a phrase ends."""
     text = re.sub(r"\s+", " ", str(text or "")).strip(" ,;:-–—")
     # Whisper splits "$14.08" into "$14" ".8", "3.7%" into "3.7" "%" and
     # "end-to-end" into "end" "-to" "-end": re-join them in labels.
@@ -163,12 +203,19 @@ def _fit_label(text: str) -> str:
     text = join_split_text(text)
     if not text:
         return ""
-    clean = clip_words(text, FACT_CARD_LABEL_MAX, ellipsis="")
-    words = clean.split()
+    words, said = clip_words(text, FACT_CARD_LABEL_MAX, ellipsis="").split(), text.split()
+    then = said[len(words)] if len(words) < len(said) else then
+    if then and then.lower().strip(".,;:!?") not in _PHRASE_OPENERS:
+        while words and words[-1].lower() not in _PHRASE_OPENERS:
+            words.pop()
+        words = words[:-1]
+    low = [w.lower() for w in words]
+    if "between" in low and "and" not in low:   # "at speeds between 100"
+        words = words[:low.index("between")]
     tail = _dangling_tail()
     while words and words[-1].lower().strip(".,;:!?") in tail:
         words.pop()
-    if not words:
+    if len(" ".join(words)) < 4:        # "Out", of "out of the paused Gateway"
         return ""
     out = " ".join(words).rstrip(".,;:!?")
     return out[:1].upper() + out[1:]
@@ -182,17 +229,24 @@ def _score(figure: str, unit: str, prev_word: str) -> int:
         return 3
     if unit in ("million", "billion", "trillion", "thousand", "%", "$"):
         return 3
+    # "in 2021 launches resumed", "the 2027 mission": a year before any noun
+    # is still a year.
+    if _YEAR_RE.match(core):
+        return 0
+    if (prev_word.lower().strip(".,;:!?'") in _NAMED_BY_NUMBER
+            and core.count(".") < 2):       # "version 14.3.9" is judged below
+        return 0
     if unit in _COUNT_NOUNS:
-        if _YEAR_RE.match(core) and prev_word.lower().strip(".,;:!?") in _YEAR_PREPS:
-            return 0
         # "Falcon 9 booster", "Raptor 3 engines", "Model 3 units": a number
         # right after a capitalised word is a designation, not a count. A
         # count follows a verb, article or preposition (lowercase).
         if prev_word[:1].isupper():
             return 0
+        if unit in _ONE_THING and core != "1":
+            return 0
         return 2
-    if _YEAR_RE.match(core):
-        return 0
+    if core.isdigit() and len(core) > 4:
+        return 0        # "35829": a catalogue number; a count is "35,829"
     if core.count(".") > 1:
         # 14.3.9 — a version number; worth a card only with a "v".
         return 1 if prev_word.lower() in ("v", "version") else 0
@@ -295,6 +349,8 @@ def _merge_runs(words: Sequence[dict]) -> List[dict]:
         out.append({
             "start": start, "figure": figure, "unit": unit,
             "unit_display": display,
+            # "a 22 hour countdown", unless the hour went into "gigawatt hour"
+            "adjective": unit in _ONE_MEASURE and display == unit and figure != "1",
             "idx_from": i, "idx_to": j, "prev_word": prev_word,
             "ended": ended,
         })
@@ -303,8 +359,10 @@ def _merge_runs(words: Sequence[dict]) -> List[dict]:
 
 
 def _display_figure(figure: str, unit: str) -> str:
-    if unit in ("GWh", "MWh", "kWh", "mph", "km/h", "sq ft", "m²"):
+    if unit in ("GWh", "MWh", "kWh", "mph", "km/h", "km/s", "m/s", "sq ft", "m²"):
         return f"{figure} {unit}"
+    if unit.startswith("starlink"):
+        unit = unit.capitalize()
     if unit.endswith(" dollars"):
         scale = unit.split()[0]
         return f"{figure if figure.startswith('$') else '$' + figure} {scale}"
@@ -341,31 +399,34 @@ _LABEL_BAD_START = frozenset({
 })
 _TIME_WORDS = frozenset({
     "am", "pm", "a.m", "p.m", "a.m.", "p.m.", "evening", "morning",
-    "afternoon", "tonight", "eastern", "pacific", "central",
+    "afternoon", "tonight", "eastern", "pacific", "central", "utc", "gmt",
 })
 _LABEL_MIN_WORDS = 2
 
 
-def _label_words(words: Sequence[dict], run: dict) -> Tuple[List[str], bool]:
-    """The words after the figure, cut where its clause ends, and whether
-    the cut was a credit ("… Universe Today reports")."""
+def _label_words(words: Sequence[dict], run: dict) -> Tuple[List[str], bool, str]:
+    """The words after the figure, cut where its clause ends; whether the cut
+    was a credit ("… Universe Today reports"); and the next word, "" when the
+    clause is whole."""
     after: List[str] = []
     if run["ended"]:
-        return after, False
+        return after, False, ""
     k = run["idx_to"] + 1
-    while k < len(words) and len(after) < _LABEL_WORDS:
+    while k < len(words):
+        if len(after) == _LABEL_WORDS:
+            return after, False, _clean(words[k].get("word"))
         tok = _clean(words[k].get("word"))
         core = tok.rstrip(".,;:!?")
         low = core.lower()
         if low in _LABEL_STOP_BEFORE:
-            return after, True
+            return after, True, ""
         if low in _LABEL_JOINERS and after:
             break
         after.append(core)
         if tok.endswith(_SENTENCE_END) or tok.endswith((",", ";", ":")):
             break
         k += 1
-    return after, False
+    return after, False, ""
 
 
 def _label_reads(label_words: Sequence[str]) -> bool:
@@ -419,18 +480,20 @@ def _label_for(words: Sequence[dict], run: dict) -> Tuple[Optional[str], str]:
             label = _fit_label(" ".join(before))
             if label:
                 return label, ""
-        after, credited = [], False
+        after, credited, then = [], False, ""
     else:
-        after, credited = _label_words(words, run)
+        after, credited, then = _label_words(words, run)
     while after and after[-1].lower() in tail | _LABEL_JOINERS:
         after.pop()
     # Words that run straight into a credit are the outlet's name.
     if credited and len(after) <= 3:
         after = []
     if len(after) >= _LABEL_MIN_WORDS and _label_reads(after):
-        label = _fit_label(" ".join(after))
+        label = _fit_label(" ".join(after), then=then)
         if label:
             return label, ""
+    if run["adjective"]:
+        return None, ""
     # No label that reads: the figure may still stand alone when its unit
     # says what it counts ("$4.2 billion", "85%", "230 mph"), or when the
     # word after it is the thing counted ("700 cars").
@@ -544,15 +607,20 @@ def extract_fact_cards(
     max_cards: int = MAX_CARDS,
     min_gap_s: float = MIN_GAP_S,
     open_skip_s: float = OPEN_SKIP_S,
+    latest_s: float = math.inf,
+    skip: frozenset = frozenset(),
 ) -> List[FactCard]:
-    """Pick up to *max_cards* spoken figures worth a card, sorted by time."""
+    """Pick up to *max_cards* spoken figures worth a card, sorted by time.
+    None starts after *latest_s*, and none is made of the numbers in *skip*."""
     if not words:
         return []
     chapters = sorted(float(c) for c in chapter_starts or [] if c is not None)
     quoted = frozenset() if prices_shown() else _quote_word_indexes(words)
     candidates: List[FactCard] = []
     for run in _merge_runs(words):
-        if run["start"] < open_skip_s:
+        if not open_skip_s <= run["start"] <= latest_s:
+            continue
+        if _numbers(run["figure"]) <= skip:
             continue
         if run["idx_from"] in quoted:
             continue
@@ -561,7 +629,8 @@ def extract_fact_cards(
         score = _score(run["figure"], run["unit"], run["prev_word"])
         if score <= 0:
             continue
-        figure = _display_figure(run["figure"], run.get("unit_display") or run["unit"])
+        figure = (f'{run["figure"]}-{run["unit"]}' if run["adjective"] else
+                  _display_figure(run["figure"], run.get("unit_display") or run["unit"]))
         if run["prev_word"].lower() in ("v", "version") and run["figure"].count(".") > 1:
             figure = "v" + figure
         label, noun = _label_for(words, run)
@@ -622,12 +691,35 @@ def fact_cards_for_episode(
         return None
 
 
-#: Shorts cards (Sep 22 2026): the 0-3 s hook overlay owns the open, so
-#: a card may not start before this; the end card takes the tail.
-SHORT_OPEN_SKIP_S = 3.5
+#: Shorts cards (Sep 22 2026): the opening title and the hook own the first
+#: seconds, so a card may not start before this; the end card takes the tail.
+#: Dec 30 2026: it was 3.5, and behind an opening title the hook stays up to
+#: 4.25 s (``engine.video._HOOK_ENABLE_AFTER_PUNCH``): the two overlapped.
+SHORT_OPEN_SKIP_S = 4.5
 SHORT_TAIL_CLEAR_S = 3.0
 SHORT_MIN_GAP_S = 8.0
 SHORT_MAX_CARDS = 2
+
+
+def window_words(transcript_path, window_start: float, duration: float) -> List[dict]:
+    """The transcript's words inside one clip, on the clip's own timeline."""
+    from engine.visual_reuse import load_transcript_words
+
+    start, end = float(window_start), float(window_start) + float(duration)
+    inside: List[dict] = []
+    for w in load_transcript_words(transcript_path) or []:
+        try:
+            ws, we = float(w["start"]), float(w["end"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if ws >= start and we <= end:
+            inside.append({**w, "start": ws - start, "end": we - start})
+    return inside
+
+
+def _numbers(text: str) -> frozenset:
+    return frozenset(m.replace(",", "") for m in
+                     re.findall(r"\d[\d,]*(?:\.\d+)?", str(text or "")))
 
 
 def fact_cards_for_window(
@@ -639,6 +731,7 @@ def fact_cards_for_window(
     open_skip_s: float = SHORT_OPEN_SKIP_S,
     tail_clear_s: float = SHORT_TAIL_CLEAR_S,
     min_gap_s: float = SHORT_MIN_GAP_S,
+    shown: Sequence[str] = (),
 ) -> Optional[List[Tuple[float, str, str]]]:
     """Fact cards for ONE Shorts clip, on the clip's own t=0 timeline.
 
@@ -646,7 +739,8 @@ def fact_cards_for_window(
     timeline — the caller has already removed the music-intro offset,
     exactly as it does for the Shorts captions. Cards start no earlier
     than *open_skip_s* into the clip and finish before the last
-    *tail_clear_s* (the end card). Returns ``None`` on no usable
+    *tail_clear_s* (the end card). *shown* is the text the clip opens on: a
+    figure of it is not shown again. Returns ``None`` on no usable
     transcript so the caller ships the legacy render; never raises.
     """
     try:
@@ -654,30 +748,16 @@ def fact_cards_for_window(
             return None
         if not duration or float(duration) <= 0:
             return None
-        from engine.visual_reuse import load_transcript_words
-        words = load_transcript_words(transcript_path)
+        words = window_words(transcript_path, window_start, duration)
         if not words:
-            return None
-        start = float(window_start)
-        end = start + float(duration)
-        clip_words = []
-        for w in words:
-            try:
-                ws = float(w["start"])
-                we = float(w["end"])
-            except (KeyError, TypeError, ValueError):
-                continue
-            if ws < start or we > end:
-                continue
-            clip_words.append({**w, "start": ws - start, "end": we - start})
-        if not clip_words:
             return None
         latest = float(duration) - tail_clear_s - FACT_CARD_SECONDS
         cards = extract_fact_cards(
-            clip_words, max_cards=max_cards, min_gap_s=min_gap_s,
-            open_skip_s=open_skip_s,
+            words, max_cards=max_cards, min_gap_s=min_gap_s,
+            open_skip_s=open_skip_s, latest_s=latest,
+            skip=_numbers(" ".join(str(t or "") for t in shown)),
         )
-        return [c.as_tuple() for c in cards if c.start <= latest]
+        return [c.as_tuple() for c in cards]
     except Exception as exc:  # noqa: BLE001 — cards are best-effort
         logger.warning("fact_cards: Shorts window skipped (%s)", exc)
         return None

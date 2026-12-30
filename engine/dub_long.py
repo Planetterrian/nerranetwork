@@ -68,6 +68,30 @@ def _rows(path: Path) -> List[dict]:
         return []
 
 
+def row_of(path: Path, episode: int) -> Optional[dict]:
+    """The row of *episode* in the record at *path*."""
+    return next((r for r in _rows(path) if r.get("episode") == int(episode)), None)
+
+
+def rows_before(path: Path, episode: int, count: int) -> List[dict]:
+    """The *count* newest rows of the record at *path* before *episode*."""
+    rows = [r for r in _rows(path) if 0 < (r.get("episode") or 0) < int(episode)]
+    return sorted(rows, key=lambda r: r["episode"], reverse=True)[:count]
+
+
+def save_row(path: Path, row: dict) -> None:
+    """Put one episode's *row* into the record at *path*, the newest first."""
+    rows = [r for r in _rows(path) if r.get("episode") != row["episode"]] + [row]
+    rows.sort(key=lambda r: r.get("episode") or 0, reverse=True)
+    # A row a line: forty cuts a day are read by a program, not in a diff.
+    lines = ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows[:MAX_ROWS])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(f'{{"schema_version": {_SCHEMA_VERSION}, "episodes": [\n{lines}\n]}}\n',
+                   encoding="utf-8")
+    os.replace(tmp, path)
+
+
 def record(config, episode: int, schedule: Optional[Sequence[Tuple[Path, float]]],
            *, photos: Optional[Shown] = None, date: str = "",
            project_root: Optional[Path] = None) -> Optional[dict]:
@@ -102,16 +126,7 @@ def record(config, episode: int, schedule: Optional[Sequence[Tuple[Path, float]]
         row = {"episode": int(episode), "date": date,
                "recorded": _dt.datetime.now(_dt.timezone.utc).isoformat(),
                "seconds": round(total, 1), "cuts": cuts}
-        path = record_path(config, project_root)
-        rows = [r for r in _rows(path) if r.get("episode") != row["episode"]] + [row]
-        rows.sort(key=lambda r: r.get("episode") or 0, reverse=True)
-        # A row a line: forty cuts a day are read by a program, not in a diff.
-        lines = ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows[:MAX_ROWS])
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(".json.tmp")
-        tmp.write_text(f'{{"schema_version": {_SCHEMA_VERSION}, "episodes": [\n{lines}\n]}}\n',
-                       encoding="utf-8")
-        os.replace(tmp, path)
+        save_row(record_path(config, project_root), row)
         return row
     except Exception as exc:  # noqa: BLE001 — the dubs render as before
         logger.warning("[%s] the dubs cannot follow ep%s's long video: %s",
@@ -124,10 +139,8 @@ def shown_before(config, episode: int, count: int,
     """The gallery ids that the last *count* long videos before *episode*
     showed. Empty when nothing was written down. Never raises."""
     try:
-        rows = sorted((r for r in _rows(record_path(config, project_root))
-                       if (r.get("episode") or 0) < int(episode)),
-                      key=lambda r: r["episode"], reverse=True)
-        return {cut[1] for r in rows[:count] for cut in r.get("cuts") or []}
+        return {cut[1] for r in rows_before(record_path(config, project_root), episode, count)
+                for cut in r.get("cuts") or []}
     except Exception as exc:  # noqa: BLE001 — then any of them may come back
         logger.info("[%s] what the last long videos showed is unreadable: %s",
                     getattr(config, "slug", "?"), exc)
@@ -135,10 +148,8 @@ def shown_before(config, episode: int, count: int,
 
 
 def _row_for(config, episode: int, project_root: Optional[Path]) -> Optional[dict]:
-    if not wanted(config):
-        return None
-    return next((r for r in _rows(record_path(config, project_root))
-                 if r.get("episode") == int(episode) and r.get("cuts")), None)
+    row = row_of(record_path(config, project_root), episode) if wanted(config) else None
+    return row if row and row.get("cuts") else None
 
 
 def gallery_rows(config, episode: int, manifest_path: Path, *,
