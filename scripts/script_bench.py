@@ -14,10 +14,12 @@ aloud first, as a listener hears it, and only then beside the copy.
     python scripts/script_bench.py --models grok-4.6:low,grok-4.3:low
 
 Prints to the log only and writes nothing. Needs GROK_API_KEY and open
-network (Actions "Essay writer bench" with "scripts" on). The price, the
-memory blocks and the day's articles are not in the record, so the closing
-says a stand-in price, the memory is empty, and an outlet the digest does not
-name beside its story is named from ``NAMES`` below.
+network (Actions "Essay writer bench" with "scripts" on). A Sunday gets its
+week in review, from the week's committed digests. The price, the memory blocks
+and the day's articles are not in the record, so the closing says a stand-in
+price, the memory is empty, and an outlet the digest does not name beside its
+story is named from ``NAMES`` below. Digests before Dec 30 2026 do not print
+the question their essay answers; ``QUESTIONS`` has two from the runs' logs.
 """
 from __future__ import annotations
 
@@ -33,16 +35,19 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List, Tuple
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from engine import reading_copy as rc  # noqa: E402
 from engine.config import load_config  # noqa: E402
+from engine.essay_writer import find_essay  # noqa: E402
 from engine.generator import generate_podcast_script  # noqa: E402
 from engine.lead_writer import _lines  # noqa: E402
 from engine.pipeline import build_podcast_template_vars  # noqa: E402
 from engine.tracking import create_tracker  # noqa: E402
+from engine.weekly_recap import build_weekly_summary_segment  # noqa: E402
 
 DIGESTS = {"spacex": ROOT / "digests" / "spacex", "tesla": ROOT / "digests" / "tesla_shorts_time"}
 DAYS = "spacex:2026-12-28,spacex:2026-12-29,tesla:2026-12-28,tesla:2026-12-29"
@@ -53,6 +58,11 @@ NAMES = {
     "azcentral.com": "AZ Central", "mlq.ai": "MLQ.ai", "technology.org": "Technology.org",
     "teslanorth.com": "Tesla North", "emergent.sh": "Emergent", "finance.yahoo.com": "Yahoo Finance",
     "spaceflightnow.com": "Spaceflight Now", "spacenews.com": "SpaceNews", "hromadske.ua": "Hromadske",
+}
+QUESTIONS = {
+    ("spacex", "2026-12-29"): "How does the crawler keep a 212-foot rocket stack level while climbing the pad ramp?",
+    ("tesla", "2026-12-29"): "Why do electronic door latches run only on the 12-volt battery once the "
+                             "high-voltage pack is off?",
 }
 CLOSINGS = {
     "spacex": "That's the day at SpaceX. SPCX closed at one hundred fifty-four dollars and forty-seven cents, "
@@ -73,13 +83,44 @@ def handed_over(show: str, date: str) -> Tuple[rc.ReadingCopy, str, int]:
     """The reading copy, the opening line and the episode number of a day."""
     path = digest_path(show, date)
     digest = path.read_text(encoding="utf-8")
+    essay = find_essay(digest)
+    if essay and (show, date) in QUESTIONS and "?" not in essay.body[:200]:
+        lines = digest.split("\n")
+        digest = "\n".join([*lines[:essay.start], QUESTIONS[show, date], "", *lines[essay.start:]])
     ledger = path.with_name(f"{path.stem}_claims.json")
     claims = json.loads(ledger.read_text(encoding="utf-8")).get("claims", []) if ledger.exists() else []
     articles = [{"url": url, "source_name": name} for url in rc.urls_in(digest)
                 for host, name in NAMES.items() if re.search(rf"//(?:www\.)?{re.escape(host)}/", url)]
     copy = rc.build(digest, ledger=claims, articles=articles, date=dt.date.fromisoformat(date))
-    hook = re.search(r"^> \*\*(.+?)\*\*\s*$", digest, re.MULTILINE)
-    return copy, hook.group(1).strip() if hook else "", int(re.search(r"_Ep(\d+)_", path.name).group(1))
+    return copy, hook_of(digest), int(re.search(r"_Ep(\d+)_", path.name).group(1))
+
+
+def hook_of(digest: str) -> str:
+    found = re.search(r"^> \*\*(.+?)\*\*\s*$", digest, re.MULTILINE)
+    return found.group(1).strip() if found else ""
+
+
+def week_in_review(show: str, name: str, day: dt.date) -> str:
+    """What a Sunday run adds to the briefing (``run_show``), "" on any other day."""
+    if day.weekday() != 6:
+        return ""
+
+    def _episodes(_slug: str, first: str, last: str) -> List[dict]:
+        out, at = [], dt.date.fromisoformat(first)
+        while at <= dt.date.fromisoformat(last):
+            try:
+                path = digest_path(show, at.isoformat())
+            except FileNotFoundError:
+                path = None
+            if path:
+                digest = path.read_text(encoding="utf-8")
+                out.append({"date": at.isoformat(), "episode_num": re.search(r"_Ep(\d+)_", path.name).group(1),
+                            "hook": hook_of(digest), "digest_md": digest})
+            at += dt.timedelta(days=1)
+        return out
+
+    with patch("engine.content_lake.query_show_range", _episodes):
+        return build_weekly_summary_segment(show, name, day) or ""
 
 
 def _key(sentence: str) -> frozenset:
@@ -117,10 +158,12 @@ def report(show: str, date: str, model: str) -> str:
         config, episode_num=number, today_str=f"{day:%B} {day.day}, {day.year}", effective_hook=hook,
         extra_context=extra, args=SimpleNamespace(show=show))
     values.pop("_pod_vars", None)
-    values["digest"] = copy.text
+    week = week_in_review(show, config.name, day)
+    values["digest"] = "\n\n".join(filter(None, [copy.text, week]))
     tracker = create_tracker(config.name, number)
     out = [f"\n=== {show} {date} | {config.llm.podcast_model} {config.llm.podcast_reasoning_effort} | the copy: "
-           f"{copy.stories} stories, {copy.credits} credited, {len(copy.text.split())} words"]
+           f"{copy.stories} stories, {copy.credits} credited, {len(copy.text.split())} words"
+           + (f", and a week in review ({len(week.split())} words of notes)" if week else "")]
     t0 = time.time()
     try:
         script = generate_podcast_script(values, config, tracker=tracker)

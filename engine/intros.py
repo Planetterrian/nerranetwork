@@ -1262,7 +1262,7 @@ def build_cold_open_spec(show_slug: str = "", *, is_ru: bool = False,
             "stands, its digits in words, and nothing before it — no "
             "greeting, no date, no episode number, no host name.\n"
             "- ONLY AFTER it, the short identity line, exactly as given.\n"
-            + _NEWS_MAP
+            + _STORIES_MAP
         )
     banned = "; ".join(f'"{p}"' for p in _COLD_OPEN_BANNED)
     return (
@@ -1349,6 +1349,20 @@ _NEWS_MAP = (
     "the same sentence shape as yesterday's. A listener who hears it knows "
     "what comes next and hears each story change coming. Then the lead "
     "story, in full."
+)
+# Dec 30 2026: the essay of these shows begins with its question, and the map
+# says what it asks where the news map names a segment. "Then First Principles"
+# told the listener nothing, and the words were never spoken again.
+_STORIES_MAP = (
+    "- THE MAP comes right after the identity line: ONE sentence that "
+    "gives the listener the shape of the episode — the two or three "
+    "stories that follow the lead, never more than three, each in a few "
+    "plain words and in the order they will come, then what the closing "
+    "essay explains, in a few plain words of its question. It is a map, "
+    "not a tease: no count of items, no number from any story, no promise "
+    "language, no length or duration word, no segment's name, never the "
+    "lead story again (the open just told it), and never the same sentence "
+    "shape as yesterday's. Then the lead story, in full."
 )
 _NARRATIVE_MAP = (
     "- NO MAP on this show: after the identity line the story simply "

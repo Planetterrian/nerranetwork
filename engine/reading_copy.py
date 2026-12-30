@@ -20,7 +20,8 @@ opening line, which the prompt carries, the price line, links, Source lines, the
 sign-off) and puts in the one thing the sentences do not have: who reported the
 story, once, at the front of its second or third sentence, where a newsreader
 says it, by a name a person can say. The outlet is the one that sentence rests
-on in the episode's own claims ledger.
+on in the episode's own claims ledger. A figure no listener can hold (2,975,910)
+is rounded; the page keeps it whole.
 
 Deterministic, no model call. The caller falls back to the cleaned digest when
 anything here fails, and a show without the flag never comes here.
@@ -29,6 +30,7 @@ anything here fails, and a show without the flag never comes here.
 from __future__ import annotations
 
 import datetime
+import math
 import re
 from dataclasses import dataclass, field
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
@@ -411,14 +413,82 @@ def _credit(sentences: List[str], story: Story, outlets: Outlets, turn: int, las
 
 
 # ---------------------------------------------------------------------------
+# Figures for the ear
+# ---------------------------------------------------------------------------
+
+_FIGURE_RE = re.compile(r"(?<![\w.,-])((?:[A-Z]{1,3})?[$€£¥])?(\d{1,3}(?:,\d{3})+)(\.\d+)?(?![\w]|[.,]\d)")
+_QUOTED_RE = re.compile(r"“[^”]*”|\"[^\"]*\"")
+#: How far a rounded figure may stand from its own, and how far apart two of
+#: one sentence are when their difference is not what the sentence is about.
+SLACK = 0.01
+APART = 0.05
+#: What stands before a figure says on which side of it the rounded one stays.
+_AT_MOST_RE = re.compile(r"\b(?:less than|fewer than|under|below|up to|at most|no more than|nearly|almost|as many as)\s+$", re.I)
+_AT_LEAST_RE = re.compile(r"\b(?:more than|over|above|at least|exceed(?:s|ed|ing)?|past|passed|topp(?:ed|ing)|beyond|"
+                          r"as few as|no fewer than|upwards? of)\s+$", re.I)
+_ABOUT_RE = re.compile(r"\b(?:about|around|roughly|approximately|some|estimated|close to)\s+$", re.I)
+_EXACT_RE = re.compile(r"\b(?:exactly|precisely|No\.|number)\s+$", re.I)
+#: "the 2.7 million cars", "its current 1,250 megawatts": no "about" after these.
+_DETERMINED_RE = re.compile(
+    r"\b(?:the|an?|its|their|his|her|our|your|this|that|these|those|all|every|each)\s+(?:[\w-]+\s+)?$", re.I)
+
+
+def _near(value: float, way: int) -> float:
+    """*value* in as few digits as keep it, two or three; *way* -1 for one that
+    may not grow ("more than"), 1 for one that may not shrink ("nearly")."""
+    for digits in (2, 3):
+        step = 10.0 ** (math.floor(math.log10(value)) + 1 - digits)
+        steps = value / step
+        near = step * (math.floor(steps) if way < 0 else math.ceil(steps) if way > 0 else math.floor(steps + 0.5))
+        if abs(near - value) <= SLACK * value:
+            break
+    return near
+
+
+def _rounded(text: str) -> str:
+    """*text* with every figure of more than three digits that matter as a
+    person says it ("from 11,164 to 11,188" stays as it is)."""
+    quoted = [m.span() for m in _QUOTED_RE.finditer(text)]
+    found: List[Tuple[re.Match, float, float, str]] = []
+    for m in _FIGURE_RE.finditer(text):
+        whole = m.group(2).replace(",", "")
+        value = float(whole + (m.group(3) or ""))
+        before = text[:m.start()]
+        if (len(whole.rstrip("0")) <= 3 and not m.group(3) or _EXACT_RE.search(before)
+                or any(a <= m.start() < b for a, b in quoted)):
+            continue
+        way = 1 if _AT_MOST_RE.search(before) else -1 if _AT_LEAST_RE.search(before) else 0
+        hedged = way or _ABOUT_RE.search(before) or _DETERMINED_RE.search(before)
+        opens = not before.strip() or before.rstrip().endswith((".", "!", "?"))
+        found.append((m, value, _near(value, way), "" if hedged else "About " if opens else "about "))
+    out, at = [], 0
+    for m, value, near, about in found:
+        if any(0 < abs(value - other) <= APART * max(value, other) for _m, other, _n, _a in found):
+            continue
+        for size, name in ((1e9, " billion"), (1e6, " million"), (1.0, "")):
+            if near >= size:
+                said = f"{near / size:,.2f}".rstrip("0").rstrip(".") + name
+                break
+        out += [text[at:m.start()], about, m.group(1) or "", said]
+        at = m.end()
+    return "".join(out) + text[at:]
+
+
+# ---------------------------------------------------------------------------
 # The copy
 # ---------------------------------------------------------------------------
 
 def build(digest: str, *, ledger: Iterable[dict] = (), articles: Iterable[dict] = (),
-          date: Optional[datetime.date] = None) -> ReadingCopy:
+          date: Optional[datetime.date] = None, aired: Iterable[str] = ()) -> ReadingCopy:
     """What the host reads: every section by its name, every story by its
-    headline and its sentences, and who reported it said once in them."""
+    headline and its sentences, and who reported it said once in them.
+    *aired* are the headlines an earlier episode has told word for word."""
     sections, dropped = parse(digest)
+    before = {_flat(h) for h in aired} - {""}
+    for section in sections:
+        dropped += [f"told before: {s.headline}" for s in section.stories if _flat(s.headline) in before]
+        section.stories = [s for s in section.stories if _flat(s.headline) not in before]
+    sections = [s for s in sections if s.stories]
     outlets = Outlets(ledger, articles)
     prose = " ".join(s.text for sec in sections for s in sec.stories)
     words = _common_words(prose, " ".join(
@@ -430,7 +500,7 @@ def build(digest: str, *, ledger: Iterable[dict] = (), articles: Iterable[dict] 
         out.append(f"=== {section.title} ===")
         for story in section.stories:
             if section.title in ESSAYS:
-                out += story.paragraphs
+                out += [_rounded(p) for p in story.paragraphs]
                 continue
             sentences = _lines(story.text)
             short = section.title == ALSO_TODAY_SECTION
@@ -443,5 +513,5 @@ def build(digest: str, *, ledger: Iterable[dict] = (), articles: Iterable[dict] 
             label = f"{'ITEM' if short else 'STORY'} {n}"
             if story.headline:
                 label += f". HEADLINE: {story.headline}"
-            out.append(f"{label}\n{' '.join(sentences)}".rstrip())
+            out.append(f"{label}\n{' '.join(_rounded(x) for x in sentences)}".rstrip())
     return ReadingCopy("\n\n".join(out), stories=n, credits=credits, dropped=dropped)
