@@ -662,6 +662,40 @@ It takes 17 to 37 seconds and about nine cents a digest. Which lines it can judg
 depends on which pages open that day: on two runs over one SpaceX digest it found
 three faults and none, because a page that opened the first time did not the second.
 
+### Rehearsals of the two (Dec 30, nothing published)
+
+One of each show, read whole:
+[SpaceX](https://github.com/Planetterrian/nerranetwork/actions/runs/52664110309),
+[Tesla](https://github.com/Planetterrian/nerranetwork/actions/runs/52664113121).
+
+| | SpaceX | Tesla |
+|---|---|---|
+| Lines the second reading read | 21 | 39 |
+| ...found wrong, and put right from the page | 1 | 4 |
+| Claims verified | 30 of 30 | 45 of 45 |
+| Script | 951 words, 6:42 | 1,481 words, 9:45 |
+| Spoken-text gate | pass (0.90) | pass (0.97) |
+| Loudness, true peak | -16.3 LUFS, -1.1 dBTP | -16.5 LUFS, -1.8 dBTP |
+
+Every story was read in its order and to its end. The five lines put right would
+have aired: SpaceX "will add" 37% of the country's new data-center capacity where the
+analyst says it could, Tesla's plant "advances with tax incentives" that are only
+recommended, 13,000 yuan for first-time buyers that any individual buyer gets,
+after-tax pay called average wages, and (a small one) when the app asks about
+Bluetooth. SpaceX had a thin day of news, so its script is the shorter for it.
+
+What the copy itself did wrong was mended after them, each with a test on the
+sentence that showed it: an outlet's name put inside Musk's quotation; "$29,990"
+rounded to the $30,000 it was being compared with; "Tesla's proposed about 3.1
+billion dollar"; "the post states" and "the article examines", where a listener has
+no page in front of them; two posts with nothing in them; and a lead whose first
+sentence kept only the higher of the two figures the change ran between. On 119
+digests since November the mended copy reads 12 differently, all of them as meant.
+Four scripts written from it (run 52667296104) keep every story whole; one sentence
+of some 250 is missing. The year is now said one way: the scripts had alternated
+between "two thousand twenty-six" and "twenty twenty-six" from day to day, so code
+settles it.
+
 ## Instruments
 
 Per episode, from the next run: `lead_story_outlets`, `lead_story_full_text`
@@ -744,6 +778,13 @@ least 160 prose words; no lost episode; Repetitive no higher than Dec 14-27
 - Four slips of the digest writers' own grammar and dates aired on Dec 29 ("Reality
   View the visualization of the road", a launch "later this year" that is in 2027).
   Each sentence was true to its page; nothing reads them for sense alone.
+- **A sentence can lose its neighbour.** The checker takes out a sentence and
+  leaves the next one, which may have leaned on it ("Guided sales of $33 billion to
+  $37 billion", whose the refused sentence said). The second reading already knows
+  how to write a line again from its page; the item writer could ask it for these.
+- A corrected headline can lose its subject ("37% of 2027 U.S. additions").
+- The lead still takes a specification list whole (the names of six orbits), and an
+  essay said silicon where its page said quartz.
 - The opening line's three checks (too long, already told, says more than its
   story) run on the two flagships only. Modern Investing sends the most digests
   back for an over-long one (31 since Sep 22), and every other show still

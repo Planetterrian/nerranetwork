@@ -277,6 +277,20 @@ class TestFiguresForTheEar:
     def test_a_figure_beside_a_limit_keeps_its_side(self, written, spoken):
         assert rc._for_the_ear(written) == spoken
 
+    @pytest.mark.parametrize("copy, script, spoken", [
+        ("Model S from 2013 through 2026, seen in 2020.",
+         "Model S from two thousand thirteen through two thousand twenty-six, seen in two thousand twenty.",
+         "Model S from twenty thirteen through twenty twenty-six, seen in twenty twenty."),
+        ("In 2026, it sold 2,026 cars.", "In 2026, it sold two thousand twenty-six cars.",
+         "In 2026, it sold two thousand twenty-six cars."),
+        ("It has 2,013 stalls.", "It has two thousand thirteen stalls.", "It has two thousand thirteen stalls."),
+        ("It opened in 2009 and 2010.", "It opened in two thousand nine and Two thousand ten.",
+         "It opened in two thousand nine and Twenty ten."),
+        ("It cost $2026 in 2024.", "It cost two thousand twenty-six dollars in two thousand and twenty-four.",
+         "It cost two thousand twenty-six dollars in twenty twenty-four.")])
+    def test_a_year_is_said_in_its_two_halves(self, copy, script, spoken):
+        assert rc.years_as_said(script, copy) == spoken
+
     def test_no_rounded_figure_is_further_off_than_a_hundredth(self):
         for value in range(1_001, 9_999_999, 77_777):
             for way in (-1, 0, 1):

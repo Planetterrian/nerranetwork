@@ -4821,6 +4821,10 @@ def run(args: argparse.Namespace) -> None:
             if _script_stage_s is not None:
                 metrics.record_stage("generate_podcast_script", _script_stage_s)
 
+            if getattr(config, "reading_copy", False) and podcast_script:
+                from engine.reading_copy import years_as_said
+                podcast_script = years_as_said(podcast_script, clean_digest)
+
             # Strip mode, script side: every script sentence that tells a
             # digest sentence the gate removed goes too (the digest and the
             # script are written from the same facts, so the script carries

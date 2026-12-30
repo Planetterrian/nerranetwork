@@ -595,6 +595,24 @@ def _for_the_ear(sentences: Sequence[str]) -> str:
                     for x, inside in zip(sentences, _inside(sentences)))
 
 
+_YEAR_RE = re.compile(r"(?<![\d.,$€£¥])20[1-9]\d(?!\d|[.,]\d)")
+
+
+def years_as_said(script: str, copy: str) -> str:
+    """*script* with every year of the *copy* said in its two halves. Half the
+    episodes of December said "two thousand twenty-six" and the other half
+    "twenty twenty-six" (``assets.pronunciation`` says the second)."""
+    from assets.pronunciation import _year_to_words, number_to_words
+
+    for year in {int(y) for y in _YEAR_RE.findall(copy or "")}:
+        if f"{year:,}" in copy:
+            continue  # 2,026 of something as well
+        tail = re.sub(r"[- ]", "[- ]", number_to_words(year % 100))
+        script = re.sub(rf"\b(t)wo thousand (?:and )?{tail}\b(?![- ](?:one|two|three|four|five|six|seven|eight|nine)\b)",
+                        lambda m, said=_year_to_words(year): m.group(1) + said[1:], script, flags=re.IGNORECASE)
+    return script
+
+
 # ---------------------------------------------------------------------------
 # The copy
 # ---------------------------------------------------------------------------

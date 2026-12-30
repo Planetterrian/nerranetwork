@@ -174,7 +174,7 @@ def report(show: str, date: str, model: str) -> str:
            + (f", and a week in review ({len(week.split())} words of notes)" if week else "")]
     t0 = time.time()
     try:
-        script = generate_podcast_script(values, config, tracker=tracker)
+        script = rc.years_as_said(generate_podcast_script(values, config, tracker=tracker), copy.text)
     except Exception as exc:  # noqa: BLE001 - a bench reports, never raises
         return "\n".join(out + [f"--- FAILED {type(exc).__name__}: {str(exc)[:300]}"])
     used = tracker["services"]["grok_api"]["podcast_script_generation"]
