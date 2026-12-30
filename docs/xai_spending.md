@@ -28,8 +28,8 @@ within a day. Matched against the Actions runs of each day:
   rehearsal runs; 12 top-ups, $300), Dec 7 (38 branch rehearsals; $125),
   Dec 26-27 (208 Nerra Voices rehearsal and bench runs; $225), Dec 28 (44 bench
   runs, 46 video runs, 15 rehearsals; $100 before the stop) and Dec 16
-  ($175, with nothing unusual in this repository: unexplained, most likely the
-  private Nerra Personal batch or a use of the key outside the repo).
+  ($175, with nothing unusual in this repository: another key on the same
+  account, see the Dec 30 reading below).
 - **The 22 quiet days took $600** against about $275 recorded: about $15 a day
   that no file records. Part is the reasoning undercount; the rest is work that
   writes no credit file (the Producer inbox, which makes only about 12 model
@@ -60,6 +60,59 @@ nothing stopped them. That is most of what the console shows as text tokens.
 
 Prices per testing run are in `scripts/xai_test_budget.py` (measured where the
 comment says so, estimated otherwise). Correct them from the nightly report.
+
+## First reading of xAI's own books (Dec 30)
+
+The keys went in on Dec 29 and the report read the account for Dec 16-29
+(Vancouver days; the 29th was still running).
+
+| | 14 days |
+|---|---|
+| This repository's key | **$625.76** |
+| Other keys on the same account | $160.73, of it $149.53 one video model, about $140 in Dec 16-22 |
+| Committed credit files, same days | $252.01 |
+
+This repository's key, day by day: $23, $23, $37, $21, $19, $24, $30, $22, $23,
+$20, **$148, $70, $141** (Dec 26-28, the testing days), $24.
+
+- **The testing days are real and they are the December overspend**: three days
+  took $359, the other eleven $266, about **$24 a day**.
+- **Dec 16 is explained, and it was not this repository**: its key spent $23
+  that day. The $175 of top-ups followed another key on the account.
+- **A quiet day is still about $8 above its credit files** ($24 against $16).
+  By line item, this key against the files:
+
+| Line item | xAI's books | Credit files |
+|---|---|---|
+| Text models (4.3, 4.6, 4.7, 4.5), searches included | $431.74 | $105.36 (text $61.21, search $44.15) |
+| Pictures (both models) | $66.30 | $45.68 |
+| Mira's voice rooms | $50.94 | $39.75 |
+| Text-to-Speech | $50.59 | $30.25 |
+| Motion clips | $26.18 | $15.84 |
+| Translated tracks (text and speech, inside the first and fourth rows on xAI's side) | | $15.13 |
+
+  Text is the gap: over $300 in the fortnight, most of it on the three testing
+  days. What is left on quiet days is work that writes no credit file. One such
+  call is fixed here (below); the translated tracks are priced by a formula that
+  leaves out reasoning tokens (`engine/multilingual.py`), and the review agent,
+  the restocks, interview prep and the private Personal batch write none.
+
+What changed on Dec 30:
+
+- **The log is public, so it names only this repository's keys.** The first run
+  printed the name and a fragment of every key on the account. Keys listed in
+  the repo variable `XAI_SPEND_OWN_KEYS` (default `podcasts`) print by name;
+  every other key is one unnamed line, and no key fragment is printed.
+- **Which key bought what**: a second read grouped by key and line item, and a
+  day-by-day line for this repository's keys.
+- **A low balance opens one issue** (label `xai-credit`, closed when there is
+  room again). `NOTIFICATION_WEBHOOK_URL` is not set, so the workflow warning
+  alone reached nobody.
+- **The script's repetition redraw records itself**
+  (`podcast_script_repetition_retry`): a whole second script call at a lower
+  temperature that was billed and never reached the credit file.
+
+Guards: `tests/test_xai_spend_report_2026_12_30.py`.
 
 ## Savings Patrick picked (Dec 28)
 

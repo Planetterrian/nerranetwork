@@ -124,3 +124,39 @@ class TestTheRepetitionRedrawOfAScriptIsRecorded:
         assert record_llm_usage_from_meta(tracker, "podcast_script_repetition_retry", meta)
         line = tracker["services"]["grok_api"]["podcast_script_repetition_retry"]
         assert line["model"] == "grok-4.6" and line["estimated_cost_usd"] > 0
+
+
+class TestALowBalanceReachesTheOperator:
+    """No webhook is set, so a workflow warning alone reached nobody."""
+
+    def _state(self, monkeypatch, capsys, tmp_path, balance_cents):
+        out_file = tmp_path / "out.txt"
+        monkeypatch.setenv("GITHUB_OUTPUT", str(out_file))
+
+        def req(method, path, key, body=None):
+            if path.endswith("/prepaid/balance"):
+                return {"total": {"val": str(-balance_cents)}, "changes": []}
+            return _fake_req(method, path, key, body)
+
+        _run(monkeypatch, capsys, req=req)
+        return out_file.read_text(encoding="utf-8")
+
+    def test_under_three_days_says_low_with_the_message(self, monkeypatch, capsys, tmp_path):
+        text = self._state(monkeypatch, capsys, tmp_path, 4000)  # $40 at $20.50 a day
+        assert "state=low\n" in text and "message=xAI credit: about 2.0 days left" in text
+        assert "\n" not in text.split("message=", 1)[1].rstrip("\n")
+
+    def test_room_says_ok(self, monkeypatch, capsys, tmp_path):
+        assert "state=ok\nmessage=\n" in self._state(monkeypatch, capsys, tmp_path, 50000)
+
+    def test_the_workflow_keeps_one_issue_on_main_only(self):
+        import yaml
+        wf = yaml.safe_load((ROOT / ".github" / "workflows" / "xai-spend.yml").read_text(encoding="utf-8"))
+        assert wf["permissions"] == {"contents": "read", "issues": "write"}
+        steps = wf["jobs"]["report"]["steps"]
+        books = next(s for s in steps if s.get("id") == "books")
+        assert "XAI_SPEND_OWN_KEYS" in books["env"]
+        issue = steps[-1]
+        assert "github.ref == 'refs/heads/main'" in issue["if"]
+        assert "steps.books.outputs.state != ''" in issue["if"]
+        assert "labels=xai-credit" in issue["run"] and "state=closed" in issue["run"]

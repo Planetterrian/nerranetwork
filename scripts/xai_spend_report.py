@@ -194,6 +194,17 @@ def _notify(text: str) -> None:
         logger.warning("::warning::low-credit webhook failed: %s", exc)
 
 
+def _output(state: str, message: str) -> None:
+    """Tell the workflow whether credit is low (``low`` / ``ok`` / empty when
+    it could not be worked out), so its next step keeps ONE issue open while
+    it is: the warning reaches the operator with no webhook set."""
+    path = os.environ.get("GITHUB_OUTPUT")
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(f"state={state}\nmessage={message}\n")
+
+
 def _summary(lines: "list[str]") -> None:
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     text = "\n".join(lines) + "\n"
@@ -289,8 +300,10 @@ def main() -> int:
                  "maximum: console.x.ai, Billing, API spend management.")
         logger.warning("::warning::%s", msg)
         _notify(msg)
+        _output("low", msg)
+    else:
+        _output("ok" if left is not None else "", "")
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
