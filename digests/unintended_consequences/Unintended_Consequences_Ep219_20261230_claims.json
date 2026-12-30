@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 5,
+    "claims_anchored": 5,
+    "claims_verified": 3,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "1",
+        "url": "https://www.mdpi.com/2073-4441/12/2/390",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      },
+      {
+        "id": "4",
+        "url": "https://www.fao.org/3/x6896e/x6896e.htm",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "HTTP 404",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 3,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "A 1996 Prime Minister decision specifically promoted high dikes in An Giang province",
+      "Vietnam moved from rice rationing to becoming one of the world’s top exporters, shipping more than two million tons annually by the early 1990s"
+    ],
+    "flagged_count": 2,
+    "verified_count": 3
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "A 1996 Prime Minister decision promoted high dikes in An Giang province.",
+      "episode_span": "A 1996 Prime Minister decision specifically promoted high dikes in An Giang province",
+      "source_url": "https://www.mdpi.com/2073-4441/12/2/390",
+      "supporting_quote": "Decision 99/1996/QD-TTg promoted high dikes for triple rice cropping in An Giang",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    },
+    {
+      "id": "2",
+      "claim": "Phan Dinh Duc is a farmer in An Giang province who plants rice enabled by high dikes.",
+      "episode_span": "farmer Phan Dinh Duc stood beside sacks of harvested rice in An Giang province",
+      "source_url": "https://e360.yale.edu/features/in_mekong_delta_rice_boom_has_steep_environmental_cost",
+      "source_title": "In Mekong Delta, Rice Boom Has Steep Environmental Cost",
+      "supporting_quote": "Phan Dinh Duc leans against yellow sacks of freshly harvested rice. It’s a warm spring evening in Vietnam’s Mekong Delta, and Duc, a local farmer, is waiting for traders to arrive by truck to purchase his produce",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "Satellite comparison showed larger inundated area and longer flooding duration in 2011 than in 2000 downstream of full-dyke areas.",
+      "episode_span": "Satellite imagery from the Japan International Research Center for Agricultural Sciences compared the 2000 flood, before widespread full dikes, with the 2011 flood of similar magnitude; both inundated area and duration increased downstream",
+      "source_url": "https://www.jircas.go.jp/en/publication/research_results/2013_a04",
+      "source_title": "Hydrological impacts of full-dyke system in flood-prone rice granary areas in the Mekong Delta",
+      "supporting_quote": "The comparison of MODIS Terra images between flood in 2011 with 10 years of return period when full-dyke has widely spread in the study area and flood in 2000 with 60 years of return period when full-dyke has constructed only a little. Both inundated area and flooding period are shown larger in 2011 flood than those in 2000 in Kien Giang province",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "4",
+      "claim": "Vietnam exported more than two million tons of rice annually by the early 1990s after liberalization.",
+      "episode_span": "Vietnam moved from rice rationing to becoming one of the world’s top exporters, shipping more than two million tons annually by the early 1990s",
+      "source_url": "https://www.fao.org/3/x6896e/x6896e.htm",
+      "supporting_quote": "By 1992 Vietnam exported over two million tons of rice",
+      "status": "unverified_not_found",
+      "status_reason": "HTTP 404"
+    },
+    {
+      "id": "5",
+      "claim": "Yields in An Giang province rose fourfold within four decades after dike construction.",
+      "episode_span": "Yields in the province rose fourfold within four decades",
+      "source_url": "https://e360.yale.edu/features/in_mekong_delta_rice_boom_has_steep_environmental_cost",
+      "source_title": "In Mekong Delta, Rice Boom Has Steep Environmental Cost",
+      "supporting_quote": "yields have increased fourfold in the last four decades",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    }
+  ]
+}
