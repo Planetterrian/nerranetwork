@@ -4386,8 +4386,13 @@ def generate_podcast_script(
                 "original draft", config.name, exc,
             )
 
+    # Dec 30 2026: a script that reads finished stories says their phrases as
+    # often as they stand there, and a second draft reads the same stories.
+    # Only what it says far more often than the briefing is a loop.
+    _reads_from = str(template_vars.get("digest") or "") if getattr(config, "reading_copy", False) else ""
+
     # If the script has severe repetition, retry with lower temperature
-    if _rep_count >= 3:
+    if _rep_count >= 3 and not _reads_from:
         logger.warning(
             "High repetition in podcast script for '%s' (%d suspicious phrases) — "
             "retrying with lower temperature ...",
@@ -4453,10 +4458,10 @@ def generate_podcast_script(
     # Phrase-level repetition loop detection (e.g. "the kind of" x6).
     # One retry with anti-repetition instructions if any "critical" violation.
     try:
-        from engine.validation import detect_phrase_repetition
+        from engine.validation import beyond_source, detect_phrase_repetition
         _rep_exempt = tuple(getattr(config, "repetition_exempt_terms", ()) or ())
         reps = detect_phrase_repetition(text, exempt_terms=_rep_exempt)
-        critical_reps = [r for r in reps if r["severity"] == "critical"]
+        critical_reps = beyond_source([r for r in reps if r["severity"] == "critical"], text, _reads_from)
         if critical_reps:
             phrases_str = ", ".join(
                 f'"{r["phrase"]}" ({r["count"]}x)' for r in critical_reps[:5]
@@ -4497,7 +4502,8 @@ def generate_podcast_script(
                     except Exception:
                         pass
                 reps_rr = detect_phrase_repetition(text_rr, exempt_terms=_rep_exempt)
-                critical_rr = [r for r in reps_rr if r["severity"] == "critical"]
+                critical_rr = beyond_source(
+                    [r for r in reps_rr if r["severity"] == "critical"], text_rr, _reads_from)
                 orig_words = len(text.split())
                 retry_words = len(text_rr.split())
                 show_floor = (

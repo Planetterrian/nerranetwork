@@ -56,6 +56,22 @@ missed_stories: 3
 # what is spoken: read a change to it on the "Essay writer bench" workflow,
 # then rehearse. false turns it off.
 essay_writer: true
+# Dec 30 2026 (same review): the stories are finished by now, so the script
+# reads them instead of writing them again: the script call is handed a copy to
+# read from (engine/reading_copy.py: every story by its name, its sentences,
+# and who reported it said once in them) and the prompt asks for it to be read
+# (shows/prompts/_shared/finished_stories.txt). The two go together. Changes
+# what is spoken: read a change to either on the "Essay writer bench" workflow with "scripts" on, then
+# rehearse. false hands it the cleaned digest, and needs
+# _shared/content_discipline.txt back in the prompt.
+reading_copy: true
+# Dec 30 2026 (same review): what no writer told again (a short item, a post, a
+# headline) is read beside the page it cites, and a line the page contradicts
+# is put right from it or left out (engine/second_reading.py). Tesla Ep710 aired
+# "China has shipped 50,000 humanoid robots" from a page that expects it to.
+# Changes what is spoken: read a change to it on the "Item writer bench"
+# workflow with "standing" on. false turns it off.
+second_reading: true
 # Dec 28 2026 (same review): the digest's Top News item 1 is the hook's
 # story, told whole. The promoter moves the item that shares the hook's
 # words to the top when the model left it lower (replay: Ep191 item 4,
@@ -436,6 +452,10 @@ llm:
   # only on a GATE: PASS. Read the served model from the credit file, never
   # from this line (llm_script_model / llm_script_model_fallback).
   podcast_model: grok-4.6
+  # Dec 30 2026: reading finished stories takes little thought, and the time
+  # went into saying clear sentences differently (Dec 29: 283 s and 30,075
+  # tokens of it on SpaceX, 217 s and 18,467 on Tesla).
+  podcast_reasoning_effort: low
   # Oct 9 2026, afternoon: the 4.6 arm did not run on Ep125 — the
   # non-streaming script call dropped at 444 s and fell back to 4.3
   # (Omni View's did the same two days running). Playbook rule 7: a
@@ -494,7 +514,9 @@ llm:
   # item writer nothing to write. What is left is for a day with no news.
   min_digest_words: 500
   digest_expand_below_target: true
-  podcast_chain: true
+  # Dec 30 2026: off. The outline planned a script written from notes; the
+  # copy the script reads from is its own plan (reading_copy above).
+  podcast_chain: false
 
 tts: {}
 

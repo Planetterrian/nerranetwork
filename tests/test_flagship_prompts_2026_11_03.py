@@ -153,16 +153,18 @@ class TestTheLineRuleAndTheSpecimens:
                      "_shared/omni_desk_podcast_body.txt"):
             assert "a line break is not a pause" in _prompt(name), name
 
-    def test_tesla_and_spacex_name_the_source_inside_the_first_fact_sentence(self):
+    def test_tesla_and_spacex_do_not_ask_the_script_for_the_source(self):
+        """Dec 30 2026: "inside the sentence that carries the story's first
+        fact" put the outlet between two commas after the subject of sixteen
+        stories in one episode ("Matt Holm, CarScoops reports, is ..."). The
+        copy the script reads names it now (engine/reading_copy.py)."""
         tesla = _prompt("tesla_podcast.txt")
         spacex = _prompt("spacex_podcast.txt")
         for p in (tesla, spacex):
-            assert "inside the sentence that carries the story's first fact" in p
+            assert "the story's first fact" not in p
             assert "according to NASASpaceflight" not in p
-        # The spoken floors became "as many as the facts".
-        assert "at least two, at most six" not in tesla and "at least two, at most six" not in spacex
-        assert "(at most six — see CONTENT DISCIPLINE below)" in tesla
-        assert "(at most six; see CONTENT DISCIPLINE below)" in spacex
+            assert "at least two, at most six" not in p
+        assert "Leave it there and name no outlet anywhere else" in _prompt("_shared/finished_stories.txt")
         # Oct 14 pin: never a bare "(up to six sentences)" cap on the essay.
         assert "(up to six sentences)" not in tesla
 

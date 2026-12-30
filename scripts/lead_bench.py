@@ -22,6 +22,7 @@ item; the counts only say where to look.
     python scripts/lead_bench.py --hooks 30                    # over-long opening lines
     python scripts/lead_bench.py --other 24                    # a line on another story
     python scripts/lead_bench.py --openings 60                 # published lines beside their stories
+    python scripts/lead_bench.py --standing 6                  # published lines no writer wrote
 
 ``--items`` runs ``engine/item_writer.py`` on eleven days instead
 (``tests/fixtures/item_bench_2026_12.json``): every short item with its
@@ -35,7 +36,10 @@ versions the call wrote, what is wrong with each and the one a run would use.
 ``--other`` takes their latest digests as if each opened on a story told
 before, and prints the lines on other stories in the same way. ``--openings``
 has the checker read their latest opening lines as published, each beside the
-story it opens on.
+story it opens on. ``--standing`` runs ``engine/second_reading.py`` on their
+latest digests as published: the lines no writer told, each beside the page it
+cites, and what became of the ones that page contradicts (a post's text is not
+kept, so the posts are left out).
 
 A writer is ``model`` or ``model:effort``; ``researcher/writer`` names both,
 and ``+notes`` at the end shows the writer the notes and none of the articles.
@@ -127,9 +131,10 @@ def caller(ask: Callable, who: lw.Who, spent: Dict[str, float]):
             t0 = time.time()
             text, meta = ask(prompt, who)
         usage = meta.get("usage") or {}
+        # Reasoning is billed as output and stands outside the completion count.
         used = {"prompt": int(usage.get("prompt_tokens") or 0),
-                "completion": int(usage.get("completion_tokens") or 0)}
-        used["cost"] = _estimate_grok_cost(who[0], used["prompt"], used["completion"])
+                "completion": int(usage.get("completion_tokens") or 0) + int(usage.get("reasoning_tokens") or 0)}
+        used["cost"] = usage.get("cost_usd") or _estimate_grok_cost(who[0], used["prompt"], used["completion"])
         used.update(seconds=time.time() - t0, calls=1)
         for key, value in used.items():
             spent[key] = spent.get(key, 0) + value
@@ -366,14 +371,50 @@ def hook_report(path: Path) -> str:
     return "\n".join(out)
 
 
+def _show_and_day(path: Path) -> Tuple[str, dt.date]:
+    return (next(s for s in TRACKERS if path.stem.lower().startswith(s)),
+            dt.datetime.strptime(path.stem.rsplit("_", 1)[-1], "%Y%m%d").date())
+
+
+def standing_report(path: Path) -> str:
+    """What the second reading makes of one published digest."""
+    from engine import reading_copy as rc
+    from engine import second_reading as sr
+    from engine.config import load_config
+
+    show, day = _show_and_day(path)
+    digest = path.read_text(encoding="utf-8")
+    ledger = path.with_name(f"{path.stem}_claims.json")
+    claims = json.loads(ledger.read_text(encoding="utf-8"))["claims"] if ledger.is_file() else []
+    urls = dict.fromkeys(url for section in rc.parse(digest)[0] for story in section.stories
+                         for url in story.urls if "//x.com/" not in url)
+    # The page's own headline is not kept either; its address nearly always spells it.
+    articles = [{"url": url, "source_name": url, "title": max(url.rstrip("/").split("/")[3:] or [""], key=len)
+                 .partition(".html")[0].replace("-", " ").capitalize()} for url in urls]
+    spent: Dict[str, float] = {}
+    t0 = time.time()
+    done = sr.read_again(
+        digest, claims=claims, articles=articles, show_name=load_config(ROOT / "shows" / f"{show}.yaml").name,
+        episode_date=day, check=caller(lw.ask_checker, lw.CHECKER, spent),
+        write=caller(lw.ask_writer, lw.WRITER, spent), fetch_more=partial(lw.read_more, pages=1))
+    out = [f"\n=== {path.stem} | {time.time() - t0:.0f} s | {_spent(spent)}"]
+    out += [f"    {line}" for line in sr.report_lines(done)]
+    for s in done.stories:
+        beside = "its own sentences" if s.finished else ", ".join(f"{x.outlet} ({len(x.text)} characters)" for x in s.sources)
+        out.append(f"--- {s.name} | beside {beside}")
+        if not s.finished:
+            out += [f"    {'read' if line in s.unread else 'told by a writer'}"
+                    f"{', WRONG' if line in s.wrong else ''}: {line}" for line in s.lines]
+    return "\n".join(out)
+
+
 def _checked(path: Path, spent: Dict[str, float]) -> Tuple[str, str, Callable]:
     """The show and the date of the digest at *path*, and the checker that reads
     its opening lines (engine/hook_fit.py, ``untrue``), once each."""
     from engine import hook_fit
     from engine.config import load_config
 
-    show = next(s for s in TRACKERS if path.stem.lower().startswith(s))
-    day = dt.datetime.strptime(path.stem.rsplit("_", 1)[-1], "%Y%m%d").date()
+    show, day = _show_and_day(path)
     return show, day.isoformat(), partial(
         hook_fit.untrue, show_name=load_config(ROOT / "shows" / f"{show}.yaml").name, episode_date=day,
         check=lru_cache(maxsize=None)(caller(lw.ask_checker, lw.CHECKER, spent)))
@@ -457,6 +498,8 @@ def main() -> int:
                     help="open this many past digests on another of their stories instead")
     ap.add_argument("--openings", type=int, default=0,
                     help="read this many past opening lines beside their stories instead")
+    ap.add_argument("--standing", type=int, default=0,
+                    help="read the lines no writer told in this many past digests instead")
     ap.add_argument("--items", action="store_true",
                     help="write the short items of past days again instead")
     ap.add_argument("--exam", action="store_true",
@@ -466,10 +509,11 @@ def main() -> int:
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, stream=sys.stdout)
     writers = [m.strip() for m in args.writers.split(",") if m.strip()]
-    if args.hooks or args.other or args.openings:
+    if args.hooks or args.other or args.openings or args.standing:
         with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
             for text in (pool.map(hook_report, long_hooks(args.hooks)) if args.hooks
                          else pool.map(other_report, digests(args.other)) if args.other
+                         else pool.map(standing_report, digests(args.standing)) if args.standing
                          else pool.map(lambda p: opening_report(p, writers),
                                        digests(args.openings) + rehearsed_openings())):
                 print(text, flush=True)

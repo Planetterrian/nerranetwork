@@ -536,23 +536,29 @@ class TestPrompts:
     def test_the_script_tells_the_lead_whole(self, name):
         p = _p(name)
         assert "THE LEAD, TOLD WHOLE: the lead story" in p
-        assert "is the one exception to that count" in p
+        assert "is the first story after the map and is read to its last sentence" in p
         # The Dec 28 rehearsal: "filmed a gold Cybercab after Elon Musk wrote",
         # where the digest had the post sharing the film.
-        assert "Its facts keep the item's order and the item's links" in p
+        assert "<<include: _shared/finished_stories.txt>>" in p
+        assert "two facts that stand side by side are not joined by a because, so, after or while" in _p(
+            "_shared/finished_stories.txt")
 
     @pytest.mark.parametrize("name", ["spacex_podcast.txt", "tesla_podcast.txt"])
     def test_the_script_says_who_the_opening_line_meant_and_rounds_its_figures(self, name):
         """The first real Tesla episode of Dec 28: the hook sold "a private
         buyer", and the story began on a name and that person's club, never
-        saying that this was the buyer. It read 2,975,910 and $32,299.88 out in full."""
-        p = _p(name)
-        assert "the name comes in that sentence, tied to the very word the line used for them" in p
+        saying that this was the buyer. It read 2,975,910 and $32,299.88 out in
+        full. Since Dec 30 both flagships read one rule for it, and the copy
+        they read from comes with its figures rounded."""
+        assert "<<include: _shared/finished_stories.txt>>" in _p(name)
+        rule = _p("_shared/finished_stories.txt")
+        assert "gets the name there, tied to the very word the line used for them" in rule
         # The Dec 28 rehearsals: "Ukraine is the country where Space X...", "the
         # National Highway Traffic Safety Administration is the agency on the case".
-        assert "whoever or whatever that line left unnamed" not in p
-        assert "no sentence is there only to say who someone or where something is" in p
-        assert "one with more than three digits that matter is rounded" in p
+        assert "whoever or whatever that line left unnamed" not in _p(name) + rule
+        from engine.reading_copy import build
+        copy = build("### Top News\n1. **Cars counted** — CBS News\nThe agency counts 2,975,910 cars.\n").text
+        assert "about 3 million cars" in copy
 
     def test_teslas_last_word_is_about_tesla(self):
         # Dec 28: "Uber's early-February report is the next read on its rides business".

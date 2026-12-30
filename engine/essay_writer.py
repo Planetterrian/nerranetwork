@@ -23,6 +23,11 @@ bench (Dec 28 2026) the writer read twenty notes out one after another, every
 unit of the trade among them, because each was true and each had its place. The
 one who explains has to have understood the pages and leaves most of them out.
 
+Since Dec 30 2026 the essay begins with its question. "Why does the space station
+dump heat with ammonia instead of water?" was the best line this step had, and
+only the log ever saw it: the host went from the last story straight into
+"Electric cars still carry a small 12-volt battery".
+
 Opt-in per show (``essay_writer: true``); off is byte-identical. Like the two
 steps before it, it needs a script that is written after the digest. ⚠️ AUDIO:
 the script tells the essay whole.
@@ -265,6 +270,16 @@ def paragraphs(draft: lw.LeadDraft, story: Sequence[dict]) -> List[str]:
     return [" ".join(p) for p in out if p]
 
 
+def asked(question: str, known: str) -> str:
+    """*question* as the first line of the essay, "" when it names or counts
+    something that *known*, the day's stories and the essay, does not."""
+    question = question.strip().rstrip("?.! ")
+    if not question or lw.unsupported_names(question, known) or lw.unsupported_figures(
+            question, lw.known_figures(known)):
+        return ""
+    return f"{question[0].upper()}{question[1:]}?"
+
+
 def _why_not(draft: lw.LeadDraft, question: str) -> str:
     """Why the old essay is the better one, or ""."""
     if len(draft.sentences) < ESSAY.min_sentences:
@@ -337,7 +352,8 @@ def rewrite_essay(
         "essay_writer_outlets": len({lw._domain(f.source.url) for s in out.draft.sentences for f in s.facts} - {""}),
     })
     lines = digest.split("\n")
-    block = "\n\n".join(paragraphs(out.draft, story)).split("\n")
+    first = asked(out.question, " ".join([*told, out.new_text]))
+    block = "\n\n".join(filter(None, [first, *paragraphs(out.draft, story)])).split("\n")
     urls = list(dict.fromkeys(f.source.url for s in out.draft.sentences for f in s.facts if f.source.url))
     if urls:
         block.append("Source: " + ", ".join(urls))

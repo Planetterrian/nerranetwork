@@ -1,7 +1,9 @@
 # The closing analysis of the two flagships on past days (Dec 28 2026) - see
-# engine/essay_writer.py and scripts/essay_bench.py. Prints to the log only;
-# writes nothing. Runs only when asked, on the branch it is asked for: about
-# $0.90 of xAI credit a run.
+# engine/essay_writer.py and scripts/essay_bench.py - or, with "scripts" on,
+# the step that reads their finished stories aloud (Dec 30 2026,
+# scripts/script_bench.py). Prints to the log only; writes nothing. Runs only
+# when asked, on the branch it is asked for: about $0.90 of xAI credit a run,
+# $0.25 for the scripts.
 name: Essay writer bench
 
 on:
@@ -13,6 +15,14 @@ on:
         default: false
       days:
         description: 'show:date, comma separated (empty = every day)'
+        required: false
+        default: ''
+      scripts:
+        description: 'The spoken scripts of those days instead (scripts/script_bench.py)'
+        type: boolean
+        default: false
+      models:
+        description: 'With scripts: model:effort, comma separated (empty = the show''s own)'
         required: false
         default: ''
 
@@ -43,7 +53,15 @@ jobs:
           python-version: '3.14'
           requirements-file: 'requirements.txt'
           skip-checkout: 'true'
+      - name: Write the scripts of past days
+        if: ${{ inputs.scripts }}
+        env:
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY_TESTING || secrets.GROK_API_KEY }}
+          SCRIPT_BENCH_DAYS: ${{ inputs.days }}
+          SCRIPT_BENCH_MODELS: ${{ inputs.models }}
+        run: python scripts/script_bench.py
       - name: Write the closing analyses of past days
+        if: ${{ !inputs.scripts }}
         env:
           GROK_API_KEY: ${{ secrets.GROK_API_KEY_TESTING || secrets.GROK_API_KEY }}
           ESSAY_BENCH_DAYS: ${{ inputs.days }}

@@ -12,7 +12,8 @@ Register entries: `flagship-lead-depth-2026-12-28` (readout Jan 11),
 `item-writer-2026-12-28` (Jan 12); from the second half of the day
 `spacex-lists-its-day-2026-12-28`, `missed-stories-2026-12-28`,
 `essay-writer-2026-12-28`, `opening-line-alone-2026-12-28` and
-`map-names-its-segments-2026-12-28` (Jan 12).
+`map-names-its-segments-2026-12-28` (Jan 12); from Dec 30
+`finished-stories-read-2026-12-30` and `second-reading-2026-12-30` (Jan 13).
 
 ## The month in numbers
 
@@ -606,6 +607,95 @@ Read as someone who hears them once, the leads of the last complete pair hold th
 whole story and are still a flat run of facts, one sentence as long as the next.
 Tesla also told its British power licence twice in Also Today.
 
+## The first whole day (Dec 29)
+
+SpaceX Ep207 and Tesla Ep710 were the first to air with every step on.
+
+| | SpaceX Ep207 | Tesla Ep710 |
+|---|---|---|
+| The lead, before → after | 107 → 284 words, four facts → thirteen | 175 → 213 words, all 11 facts its articles hold |
+| Numbered stories | 5 (Ep206: 3) | 11 |
+| ...in 60 words or more | 4 | 10 (the month's median: 2) |
+| Short items written again | 4 of 5, 93 → 434 words | 7 of 8, 158 → 702 words |
+| Stories the digest had left out, added | 2 | 1 |
+| Script | 1,316 words | 1,614 words |
+| Claims | 38 of 40 verified | 53, all verified |
+
+On the page this is what Patrick asked for. Two things went wrong between the
+page and the listener.
+
+**The script wrote the finished stories again.** Its prompt still held the rule of
+the days when a digest was notes: source material, not a draft, write every
+sentence yourself. It thought for four minutes about how to say clear sentences
+differently. "The buyer is Matt Holm, a Texas real estate agent" aired as "Matt
+Holm, CarScoops reports, is a Texas real estate agent …, the private buyer who
+took that first steering-wheel-less Cybercab", and sixteen of Tesla's stories had
+their outlet wedged between two commas after the subject, the only place the rules
+had left it. The two flagships now hand the script a copy to read from
+(`engine/reading_copy.py`): every story by its sentences, who reported it said
+once in one of them, figures rounded to what an ear can hold, the day's fullest
+posts and no others. The prompt asks for it to be read
+(`_shared/finished_stories.txt`) and leaves the script its own few sentences: the
+map, the first of the lead, the teaser, a Sunday's look back. A digest's words in
+the script were a fault from Sep 5 to 12, when they were notes; here they are the
+point, so `script_digest_overlap_pct` goes from 10 and 22 to over 50 on these two
+shows. Four scripts of Dec 28 and 29 written that way (run 52660498741) told the
+stories in order and nearly word for word, in 21 to 45 seconds each.
+
+**What no writer had touched, nobody had read.** Tesla told its listeners that
+China has shipped 50,000 humanoid robots; the page says that many are expected to
+ship this year, and the checker had refused exactly that sentence in the writer's
+draft a minute before the old item, which said the same, was kept. It also gave
+BYD's 2.26 million electric cars to 2026; they were sold in 2025. (Both are
+corrected on every page and feed; the audio keeps them, with the correction in
+the next show notes.) The checker read only what the writers wrote. Now every
+other line of the finished digest is read beside the page it cites, headlines and
+posts included (`engine/second_reading.py`), and a line the page contradicts is
+written again from it, checked, and left out when that fails twice.
+
+On the digests of Dec 27 to 29 (run 52662242003) that was 145 lines, of which 22
+were found wrong. About fifteen would have left a listener with something false: a
+satellite of the Pentagon's network told as a Starlink, a facility "is rewriting"
+that was already rebuilt, an "oncoming" truck that was not, a first-ever claim the
+page does not make. Four were pedantic, and three came from pages rewritten since.
+It takes 17 to 37 seconds and about nine cents a digest. Which lines it can judge
+depends on which pages open that day: on two runs over one SpaceX digest it found
+three faults and none, because a page that opened the first time did not the second.
+
+### Rehearsals of the two (Dec 30, nothing published)
+
+One of each show, read whole:
+[SpaceX](https://github.com/Planetterrian/nerranetwork/actions/runs/52664110309),
+[Tesla](https://github.com/Planetterrian/nerranetwork/actions/runs/52664113121).
+
+| | SpaceX | Tesla |
+|---|---|---|
+| Lines the second reading read | 21 | 39 |
+| ...found wrong, and put right from the page | 1 | 4 |
+| Claims verified | 30 of 30 | 45 of 45 |
+| Script | 951 words, 6:42 | 1,481 words, 9:45 |
+| Spoken-text gate | pass (0.90) | pass (0.97) |
+| Loudness, true peak | -16.3 LUFS, -1.1 dBTP | -16.5 LUFS, -1.8 dBTP |
+
+Every story was read in its order and to its end. The five lines put right would
+have aired: SpaceX "will add" 37% of the country's new data-center capacity where the
+analyst says it could, Tesla's plant "advances with tax incentives" that are only
+recommended, 13,000 yuan for first-time buyers that any individual buyer gets,
+after-tax pay called average wages, and (a small one) when the app asks about
+Bluetooth. SpaceX had a thin day of news, so its script is the shorter for it.
+
+What the copy itself did wrong was mended after them, each with a test on the
+sentence that showed it: an outlet's name put inside Musk's quotation; "$29,990"
+rounded to the $30,000 it was being compared with; "Tesla's proposed about 3.1
+billion dollar"; "the post states" and "the article examines", where a listener has
+no page in front of them; two posts with nothing in them; and a lead whose first
+sentence kept only the higher of the two figures the change ran between. On 119
+digests since November the mended copy reads 12 differently, all of them as meant.
+Four scripts written from it (run 52667296104) keep every story whole; one sentence
+of some 250 is missing. The year is now said one way: the scripts had alternated
+between "two thousand twenty-six" and "twenty twenty-six" from day to day, so code
+settles it.
+
 ## Instruments
 
 Per episode, from the next run: `lead_story_outlets`, `lead_story_full_text`
@@ -677,13 +767,24 @@ least 160 prose words; no lost episode; Repetitive no higher than Dec 14-27
 - **The day's second-biggest story** gets an item's 110 words from up to five
   pages, not a lead's 260 from eight. On a day with two big stories the second
   could be told as a lead is.
-- The Counterpoint and Tesla's Short Spot are still the digest call's own text.
+- The Counterpoint and Tesla's Short Spot are still the digest call's own text,
+  read beside their page since Dec 30 and no longer than before.
 - About three short items in ten name a page the run cannot read. A search for
   another outlet on the same story could fill them.
 - The digest call still writes an essay that the essay writer then replaces. A
   shorter brief for it would leave the call more room for the stories.
-- The checker reads only the sentences the two steps write. The rest of the
-  digest still has the claims gate and nothing else.
+- A line whose page does not open is still read beside its headline only, about
+  one story in five.
+- Four slips of the digest writers' own grammar and dates aired on Dec 29 ("Reality
+  View the visualization of the road", a launch "later this year" that is in 2027).
+  Each sentence was true to its page; nothing reads them for sense alone.
+- **A sentence can lose its neighbour.** The checker takes out a sentence and
+  leaves the next one, which may have leaned on it ("Guided sales of $33 billion to
+  $37 billion", whose the refused sentence said). The second reading already knows
+  how to write a line again from its page; the item writer could ask it for these.
+- A corrected headline can lose its subject ("37% of 2027 U.S. additions").
+- The lead still takes a specification list whole (the names of six orbits), and an
+  essay said silicon where its page said quartz.
 - The opening line's three checks (too long, already told, says more than its
   story) run on the two flagships only. Modern Investing sends the most digests
   back for an over-long one (31 since Sep 22), and every other show still

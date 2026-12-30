@@ -131,6 +131,43 @@ def detect_phrase_repetition(
     violations.sort(key=lambda v: v["count"], reverse=True)
     return violations
 
+
+_NUMBER_WORDS = frozenset(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+    "seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million "
+    "billion trillion point percent dollars".split())
+
+
+def beyond_source(reps: List[Dict[str, Any]], text: str, source: str, *, least: int = 6) -> List[Dict[str, Any]]:
+    """Those of *reps* (:func:`detect_phrase_repetition` on *text*) that
+    *text* says at least *least* times more often than *source*, the finished
+    stories it reads aloud (Dec 30 2026, ``reading_copy`` shows).
+
+    Such a script says "according to" as often as its stories do, behind a
+    speaker label that made a loop of it ("patrick according to" 7x), and a
+    year in words has its digits in the source. Three of the first eight days
+    were drawn a second time for nothing. An empty *source* returns *reps*.
+    """
+    if not source:
+        return reps
+
+    def _run(t: str) -> str:
+        words = (re.sub(r"[^\w']+", "", w).lower() for w in re.sub(r"(?m)^\s*\w+:\s", "", t).split())
+        return f" {' '.join(w for w in words if w)} ".replace(" ", "  ")
+
+    said, read = _run(text), _run(source)
+
+    def _extra(phrase: str) -> int:
+        key = f" {phrase} ".replace(" ", "  ")
+        return said.count(key) - read.count(key)
+
+    def _a_number(phrase: str) -> bool:
+        words = phrase.split()
+        return 2 * sum(w in _NUMBER_WORDS for w in words) >= len(words)
+
+    return [r for r in reps if not _a_number(r["phrase"]) and _extra(r["phrase"]) >= least]
+
+
 logger = logging.getLogger(__name__)
 
 

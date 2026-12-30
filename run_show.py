@@ -1604,6 +1604,13 @@ def run(args: argparse.Namespace) -> None:
                     logger.info("Deep-dive model override: %s", _dd_cfg.model)
                 if getattr(_dd_cfg, "max_tokens", 0):
                     config.llm.max_tokens = _dd_cfg.max_tokens
+                if getattr(config, "reading_copy", False):
+                    # The daily script reads finished stories; a special is
+                    # written from its brief, with an outline and the thought
+                    # that takes, as before Dec 30 2026.
+                    config.reading_copy = False
+                    config.llm.podcast_chain = True
+                    config.llm.podcast_reasoning_effort = ""
                 logger.info(
                     "Deep-dive mode: topic %r (%s)%s",
                     deep_dive_topic.get("id"), deep_dive_topic.get("title"),
@@ -3835,6 +3842,13 @@ def run(args: argparse.Namespace) -> None:
                 x_thread, config, metrics, articles=articles, tokens=_lead_tokens,
                 content_tracker=content_tracker, episode_date=today, tracker=tracker)
             _grok_lead_sources = _grok_lead_sources + _essay_pages
+        # What none of those steps wrote is read beside its own page, and what
+        # the page contradicts is put right or left out
+        # (engine/second_reading.py, opt-in ``second_reading``).
+        if getattr(config, "second_reading", False) and not is_deep_dive:
+            x_thread = _read_again(
+                x_thread, config, metrics, articles=list(articles) + list(_grok_lead_sources),
+                episode_date=today, tracker=tracker)
         # And the opening line, beside its story as that story now stands
         # (engine/hook_fit.py, ``true_opening``).
         if getattr(config, "lead_writer", False) and not is_deep_dive:
@@ -4634,7 +4648,11 @@ def run(args: argparse.Namespace) -> None:
             # the digest before feeding it to the podcast script prompt.  The LLM
             # sometimes echoes these through to the script, and TTS reads them
             # aloud.  This is defense-in-depth alongside the prompt instructions.
-            clean_digest = _clean_digest_for_podcast(x_thread)
+            clean_digest = (
+                _finished_stories(x_thread, metrics, gate=_si_gate, articles=articles, episode_date=today,
+                                  aired=_exact_dups)
+                if getattr(config, "reading_copy", False)
+                else _clean_digest_for_podcast(x_thread))
 
             # Weekly-summary segment (July 2026): on Sunday, for shows that opt
             # in via ``weekly_summary_segment: true``, append a compact
@@ -4802,6 +4820,10 @@ def run(args: argparse.Namespace) -> None:
             _script_stage_s = (template_vars or {}).pop("_script_stage_s", None)
             if _script_stage_s is not None:
                 metrics.record_stage("generate_podcast_script", _script_stage_s)
+
+            if getattr(config, "reading_copy", False) and podcast_script:
+                from engine.reading_copy import years_as_said
+                podcast_script = years_as_said(podcast_script, clean_digest)
 
             # Strip mode, script side: every script sentence that tells a
             # digest sentence the gate removed goes too (the digest and the
@@ -8051,6 +8073,32 @@ def _clean_digest_for_podcast(digest: str) -> str:
     return cleaned
 
 
+def _finished_stories(digest, metrics, *, gate, articles, episode_date, aired=()) -> str:
+    """The digest as the host reads it on a show that finishes its stories
+    before its script (engine/reading_copy.py); the cleaned digest every other
+    show gets when that does not work out. Never raises."""
+    try:
+        from engine import reading_copy as rc
+        from engine.fetcher import credit_wire_datelines
+
+        credit_wire_datelines(articles)  # the writers have read more pages since
+        copy = rc.build(
+            digest, ledger=(getattr(gate, "ledger", None) or getattr(gate, "verified_claims", None) or []),
+            articles=articles, date=episode_date, aired=aired)
+    except Exception as exc:  # noqa: BLE001 — the cleaned digest still makes an episode
+        logger.warning("Reading copy failed (non-fatal): %s", exc)
+        metrics.record("reading_copy_stories", 0)
+        return _clean_digest_for_podcast(digest)
+    # Consumer: the register entry finished-stories-read-2026-12-30.
+    metrics.record("reading_copy_stories", copy.stories)
+    metrics.record("reading_copy_credits", copy.credits)
+    logger.info("Reading copy: %d stories, %d credited in their text, %d words",
+                copy.stories, copy.credits, len(copy.text.split()))
+    for line in copy.dropped:
+        logger.info("  not in it: %s", line[:200])
+    return copy.text if copy.stories else _clean_digest_for_podcast(digest)
+
+
 def _strip_trailing_sources_block(script: str) -> str:
     """Drop a sources / show-notes list the LLM appended after the script.
 
@@ -8895,6 +8943,40 @@ def _write_essay(x_thread, config, metrics, *, articles, tokens, content_tracker
     return result.digest, result.pages
 
 
+def _read_again(x_thread, config, metrics, *, articles, episode_date, tracker=None):
+    """The digest with every line its own page contradicts put right or left
+    out: the lines the writers above did not write (engine/second_reading.py).
+    It stays as it was when the step fails. Never raises."""
+    if not x_thread:
+        return x_thread
+    try:
+        from functools import partial
+
+        from engine import claims as claims_mod
+        from engine import lead_writer as lw
+        from engine import second_reading as sr
+
+        no = _why_not_rewritten(sr.READING_DEADLINE_S)
+        if no:
+            logger.warning("Second reading: nothing is read (%s)", no)
+            return x_thread
+        ask = _story_askers(metrics, tracker, sr.READING_DEADLINE_S, "reread")
+        done = sr.read_again(
+            x_thread, claims=claims_mod.peek_stashed_claims(), articles=articles, show_name=config.name,
+            episode_date=episode_date, check=ask["check"], write=ask["write"],
+            fetch_more=partial(lw.read_more, pages=1))
+    except Exception as exc:  # noqa: BLE001 — the digest ships as the writers left it
+        logger.warning("Second reading failed (non-fatal): %s", exc)
+        return x_thread
+    # Consumer: the register entry second-reading-2026-12-30.
+    for key, value in done.metrics.items():
+        metrics.record(key, value)
+    for line in sr.report_lines(done):
+        logger.info("Second reading: %s", line)
+    claims_mod.restore_stashed_claims(done.claims)
+    return done.digest
+
+
 def _if_item_one_tells(story, x_thread, tokens):
     """The day's most-carried story when item 1 of the digest tells it, else None."""
     from engine.lead_story import measure_lead_item
@@ -9026,7 +9108,7 @@ def _audit_podcast_script(podcast_script, x_thread, hook, config, metrics):
         "n/a" if audit.digest_overlap_pct is None else f"{audit.digest_overlap_pct:.0f}",
         audit.repeated_facts, audit.filler_pct, audit.hook_restated,
     )
-    for warning in audit.warnings():
+    for warning in audit.warnings(reads_digest=getattr(config, "reading_copy", False)):
         print(f"::warning::{config.slug}: {warning}")
 
 

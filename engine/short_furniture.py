@@ -63,9 +63,10 @@ MAP_MAX_WORDS = 60
 #: missed (Tesla Ep672 "... come after", FF Ep264 "... are next", Beginners
 #: Ep236/239/241 "Up next", "Still ahead", "are the later stops"), so those
 #: hook Shorts read a list of other stories before their own. Dec 28 2026:
-#: "sit next", "sit just behind it", "sits beside".
+#: "sit next", "sit just behind it", "sits beside". Dec 30 2026: "Next, ..."
+#: opens the maps of the shows that read their finished stories.
 _POSITION_MAP_CUE_RE = re.compile(
-    r"\b(?:comes? after|(?:are|is|comes?) up next|up next|(?:are|is) next"
+    r"^\W*next,|\b(?:comes? after|(?:are|is|comes?) up next|up next|(?:are|is) next"
     r"|still ahead|ahead (?:are|is|comes?)|later stops?|later on"
     r"|sits? (?:just )?(?:next|beside|behind|ahead of|with))\b",
     re.IGNORECASE)

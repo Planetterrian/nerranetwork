@@ -375,8 +375,11 @@ class TestPromptsCarryNoWorkedTransitionSentences:
 
 
 class TestContentDisciplineShared:
-    SHOWS = ("spacex", "tesla", "models_agents", "omni_view", "fascinating_frontiers",
+    SHOWS = ("models_agents", "omni_view", "fascinating_frontiers",
              "planetterrian", "modern_investing", "env_intel", "mab")
+    #: Dec 30 2026: the stories of these two are written for the ear and checked
+    #: before the script, which reads them (tests/test_reading_copy_2026_12_30.py).
+    READ_THEIR_STORIES = ("spacex", "tesla")
 
     def test_snippet_exists_and_is_shape_only(self):
         text = (ROOT / "shows/prompts/_shared/content_discipline.txt").read_text(encoding="utf-8")
@@ -396,9 +399,15 @@ class TestContentDisciplineShared:
         text = (ROOT / "shows/prompts" / f"{slug}_podcast.txt").read_text(encoding="utf-8")
         assert "<<include: _shared/content_discipline.txt>>" in text
 
+    @pytest.mark.parametrize("slug", READ_THEIR_STORIES)
+    def test_a_show_that_reads_its_stories_is_not_told_to_write_them_again(self, slug):
+        text = (ROOT / "shows/prompts" / f"{slug}_podcast.txt").read_text(encoding="utf-8")
+        assert "<<include: _shared/finished_stories.txt>>" in text
+        assert "content_discipline.txt" not in text
+
     def test_rendered_prompts_contain_the_rules(self):
         from engine.generator import load_prompt
-        text = load_prompt(ROOT / "shows/prompts/spacex_podcast.txt")
+        text = load_prompt(ROOT / "shows/prompts/models_agents_podcast.txt")
         assert "source material, not a draft" in text
         assert "<<include" not in text
 

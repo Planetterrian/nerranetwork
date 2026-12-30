@@ -739,6 +739,11 @@ def build_snapshot(slug: str, episodes: int = 10) -> str:
                      "appear word for word in the digest; facts×2 = numeric facts "
                      "spoken more than once; filler = sentences with no fact "
                      "(spectator / underscores / watch-for / announcing shapes).")
+        reads_digest = bool(show_cfg.get("reading_copy"))
+        if reads_digest:
+            lines.append("**This show reads its digest on purpose** (`reading_copy`, since Dec 30 2026: its stories are "
+                         "finished before the script), so a high digest-verbatim share and copied sections are the "
+                         "design. Coverage, facts×2 and names kept are what to read.")
         lines.append("copied sections = digest header blocks read aloud (sentence-level); "
                      "hook cov = share of the cold open's words the body speaks (<30% = "
                      "the opener sold a story the episode skipped).")
@@ -769,7 +774,7 @@ def build_snapshot(slug: str, episodes: int = 10) -> str:
             except Exception:  # noqa: BLE001
                 continue
             ovl = "n/a" if a.digest_overlap_pct is None else f"{a.digest_overlap_pct:.0f}%"
-            flag = " ⚠" if a.warnings() else ""
+            flag = " ⚠" if a.warnings(reads_digest=reads_digest) else ""
             secs = ", ".join(s.split(" (")[0][:28] for s in a.copied_sections) or "—"
             cov = "n/a" if a.hook_coverage is None else f"{100 * a.hook_coverage:.0f}%"
             ents = "n/a" if a.entity_retention is None else f"{100 * a.entity_retention:.0f}%"

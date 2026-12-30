@@ -1227,8 +1227,12 @@ _COLD_OPEN_BANNED = (
 
 
 def build_cold_open_spec(show_slug: str = "", *, is_ru: bool = False,
-                         narrative: bool = False) -> str:
+                         narrative: bool = False, reads_stories: bool = False) -> str:
     """The cold-open rules injected into every podcast prompt.
+
+    *reads_stories* (Dec 30 2026): a show whose script reads its finished
+    stories (``reading_copy``) is given its opening line finished too, so it
+    gets the order of the first minute and the map, not how to write a line.
 
     A single shared spec rather than fifteen hand-written variants, so
     the rule is identical everywhere and changes in one place.
@@ -1250,6 +1254,15 @@ def build_cold_open_spec(show_slug: str = "", *, is_ru: bool = False,
             "- Это должен быть настоящий факт из материала, а не обещание "
             "или интрига. Никогда не преувеличивай и не придумывай.\n"
             "- Только ПОСЛЕ этого — короткая строка с названием передачи."
+        )
+    if reads_stories:
+        return (
+            "COLD OPEN — the first words of the episode:\n"
+            "- The opening line is given below and is finished: say it as it "
+            "stands, its digits in words, and nothing before it — no "
+            "greeting, no date, no episode number, no host name.\n"
+            "- ONLY AFTER it, the short identity line, exactly as given.\n"
+            + _STORIES_MAP
         )
     banned = "; ".join(f'"{p}"' for p in _COLD_OPEN_BANNED)
     return (
@@ -1337,6 +1350,23 @@ _NEWS_MAP = (
     "what comes next and hears each story change coming. Then the lead "
     "story, in full."
 )
+# Dec 30 2026: the essay of these shows begins with its question, and the map
+# says what it asks where the news map names a segment. "Then First Principles"
+# told the listener nothing, and the words were never spoken again.
+_STORIES_MAP = (
+    "- THE MAP comes right after the identity line: ONE sentence that "
+    "gives the listener the shape of the episode. It opens on a word of "
+    "order (after that, next, still ahead) and names the two or three "
+    "stories that follow the lead, never more than three, in the order "
+    "they will come, each as the thing it is about, in at most eight plain "
+    "words that are not a headline's, with a comma after it. It ends on "
+    "what the closing essay explains, as a how or a why of at most ten "
+    "words. It is a map, not a tease: no count of items, no "
+    "number from any story, no promise language, no length or duration "
+    "word, no word for a segment or for the end of the show, never the "
+    "lead story again (the open just told it), and never the same sentence "
+    "shape as yesterday's. Then the lead story, in full."
+)
 _NARRATIVE_MAP = (
     "- NO MAP on this show: after the identity line the story simply "
     "begins. Never a sentence that lists the parts the listener will "
@@ -1358,8 +1388,13 @@ _SANCTIONED_TAGS = ("[pause]", "[long-pause]",
                     "<emphasis>...</emphasis>")
 
 
-def build_delivery_spec(show_slug: str = "", *, is_ru: bool = False) -> str:
+def build_delivery_spec(show_slug: str = "", *, is_ru: bool = False,
+                        reads_stories: bool = False) -> str:
     """Performance direction injected into every podcast prompt.
+
+    *reads_stories* (Dec 30 2026): the show's script reads finished stories
+    (``reading_copy``), so the rules on how to write a sentence are left out;
+    they had it rewrite clear ones.
 
     Why this exists and why it is shaped this way
     ---------------------------------------------
@@ -1406,6 +1441,7 @@ def build_delivery_spec(show_slug: str = "", *, is_ru: bool = False) -> str:
     tags = ", ".join(_SANCTIONED_TAGS)
     return (
         "DELIVERY — how this must sound read aloud:\n"
+        + ("" if reads_stories else
         "- Write for the ear. This is one person telling another person "
         "something worth knowing, not copy being read out. If a sentence "
         "would sound odd said out loud to a friend, rewrite it.\n"
@@ -1421,8 +1457,8 @@ def build_delivery_spec(show_slug: str = "", *, is_ru: bool = False) -> str:
         "a before-and-after. A number nobody can picture is noise.\n"
         "- Address the listener directly when it is earned, sparingly. "
         "Second person wakes an audience up; used every paragraph it "
-        "becomes a tic.\n"
-        "- Never narrate the structure of the episode out loud. No "
+        "becomes a tic.\n")
+        + "- Never narrate the structure of the episode out loud. No "
         "signposting what you are about to cover — just cover it.\n"
         f"- Speech tags are OPTIONAL and capped: at most 3 in the whole "
         f"episode, and ONLY these — {tags}. Every other tag is spoken "

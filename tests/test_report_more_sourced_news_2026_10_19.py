@@ -119,10 +119,14 @@ class TestDepthRulesRouteInsteadOfCutting:
         text = _prompt("_shared/content_discipline.txt")
         assert "The Also Today run is spoken, never skipped" in text
         assert "never introduced with a section name" in text
+        read = _prompt("_shared/finished_stories.txt")
+        assert "one sentence each as it stands, one after another, none left out" in read
+        assert "the run is never named" in read
         # Every show that includes the run also includes the rule.
         for slug in INCLUDED:
             pod = _prompt(f"{slug}_podcast.txt")
-            assert "<<include: _shared/content_discipline.txt>>" in pod, slug
+            rule = "finished_stories" if slug in ("tesla", "spacex") else "content_discipline"
+            assert f"<<include: _shared/{rule}.txt>>" in pod, slug
 
 
 class TestThePromptListsMore:

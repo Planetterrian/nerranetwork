@@ -130,13 +130,13 @@ class TestWiring:
             assert load_config(ROOT / "shows" / f"{slug}.yaml").frame_memory is False, slug
 
     def test_the_shared_snippets_render_the_block(self):
-        for rel in ("content_discipline.txt", "omni_desk_podcast_body.txt"):
+        for rel in ("content_discipline.txt", "omni_desk_podcast_body.txt", "finished_stories.txt"):
             text = (ROOT / "shows" / "prompts" / "_shared" / rel).read_text(encoding="utf-8")
             assert "{recent_frames_block}" in text, rel
 
     def test_every_opted_in_show_reaches_the_placeholder(self):
-        """A show that opts in but whose podcast prompt includes neither
-        snippet would compute a block nobody renders."""
+        """A show that opts in but whose podcast prompt includes none of
+        the snippets would compute a block nobody renders."""
         from engine.config import load_config
         for slug in self.OPTED_IN:
             cfg = load_config(ROOT / "shows" / f"{slug}.yaml")
@@ -145,7 +145,7 @@ class TestWiring:
                 prompt = ROOT / prompt
             text = prompt.read_text(encoding="utf-8")
             assert ("content_discipline.txt" in text or "omni_desk_podcast_body.txt" in text
-                    or "{recent_frames_block}" in text), slug
+                    or "finished_stories.txt" in text or "{recent_frames_block}" in text), slug
 
     def test_pipeline_sets_the_var_and_defaults_it_empty(self):
         src = (ROOT / "engine" / "pipeline.py").read_text(encoding="utf-8")
