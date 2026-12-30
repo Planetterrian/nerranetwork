@@ -92,6 +92,21 @@ _OTHER_ROCKETS = re.compile(
     r"|Soyuz|Proton|Angara|Electron|Neutron|Shuttle|Saturn|LVM3|GSLV|Vega|Antares|Zhuque)\b", re.I)
 
 
+#: The first day whose pictures were drawn with these descriptions, and the first
+#: one that knew NASA's Moon rocket.
+_TOLD_SINCE = "2026-12-29"
+_MOON_ROCKET_SINCE = "2026-12-30"
+
+
+def drawn_as_it_looks(prompt: str, day: str) -> bool:
+    """Whether a picture that was drawn from *prompt* on *day* shows its machines
+    as they are. An older one of a Cybercab is a four-door saloon, so nobody
+    shows it again (``engine/story_library.py``)."""
+    told = with_looks(prompt)
+    since = _MOON_ROCKET_SINCE if "The SLS " in told else _TOLD_SINCE
+    return told == (prompt or "") or str(day or "")[:10] >= since
+
+
 def with_looks(prompt: str) -> str:
     """*prompt*, and what each machine it names looks like. A prompt that names
     none is returned as it is."""

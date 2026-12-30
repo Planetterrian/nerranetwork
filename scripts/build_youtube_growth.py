@@ -358,6 +358,12 @@ STORY_ARMS = ("story_body", "story_body_control")
 #: The body is past the opening: read the curve at 60 s and 120 s and the
 #: average view percentage. The story arm must hold this much more at 120 s.
 STORY_MIN_POINTS = 0.03
+#: Dec 30 2026: from this day the same test's other days are told with the
+#: pictures the show owns (engine/story_library.py), free and under a label of
+#: their own. So the videos since then ask what the first test could not: do new
+#: pictures, about 58 cents a video, hold more of the audience than owned ones?
+NEW_OR_OWNED_ARMS = ("story_body", "story_body_library")
+NEW_OR_OWNED_SINCE = "2026-12-30"
 
 
 def story_body_ab(reach: Optional[dict], stats: Optional[dict],
@@ -368,6 +374,21 @@ def story_body_ab(reach: Optional[dict], stats: Optional[dict],
     the map (parity) and motion (hash) arms; ``by_map_arm`` reads it inside
     each map arm so one experiment is never credited with another's effect.
     """
+    return _body_ab(reach, stats, age, STORY_ARMS, ("story_ahead", "control_ahead"))
+
+
+def new_or_owned_ab(reach: Optional[dict], stats: Optional[dict],
+                    age: int = LONG_AGE) -> dict:
+    """The same reading of new pictures against owned ones, on the videos
+    published since the owned ones began."""
+    out = _body_ab(reach, stats, age, NEW_OR_OWNED_ARMS, ("new_ahead", "owned_ahead"),
+                   since=NEW_OR_OWNED_SINCE)
+    out.pop("by_map_arm")               # the map test ended on Dec 11
+    return {"since": NEW_OR_OWNED_SINCE, **out}
+
+
+def _body_ab(reach: Optional[dict], stats: Optional[dict], age: int,
+             names: Tuple[str, str], ahead: Tuple[str, str], since: str = "") -> dict:
     curves = {}
     for show in ((stats or {}).get("shows") or {}).values():
         for v in show.get("videos") or []:
@@ -375,7 +396,8 @@ def story_body_ab(reach: Optional[dict], stats: Optional[dict],
                 curves[v.get("video_id")] = v
     longs = [(vid, v) for vid, v in ((reach or {}).get("videos") or {}).items()
              if v.get("kind") == "long" and (v.get("channel") or "en") == "en"
-             and v.get("story_body") in STORY_ARMS
+             and v.get("story_body") in names
+             and str(v.get("published") or "") >= since
              and _at_age(v, "views_by_age", age) is not None]
 
     def cell(rows):
@@ -390,17 +412,17 @@ def story_body_ab(reach: Optional[dict], stats: Optional[dict],
             "median_avp": _median(_at_age(v, "avp_by_age", age) for _, v in rows),
         }
 
-    arms = {a: cell([r for r in longs if r[1].get("story_body") == a]) for a in STORY_ARMS}
+    arms = {a: cell([r for r in longs if r[1].get("story_body") == a]) for a in names}
     by_map = {m: {a: cell([r for r in longs if r[1].get("story_body") == a
-                           and r[1].get("variant") == m]) for a in STORY_ARMS}
+                           and r[1].get("variant") == m]) for a in names}
               for m in ARMS}
-    sb, co = arms["story_body"], arms["story_body_control"]
+    sb, co = (arms[a] for a in names)
     verdict = None
     if (min(sb["curves"], co["curves"]) >= AB_MIN_N
             and sb["retention_120s"] is not None and co["retention_120s"] is not None):
         diff = sb["retention_120s"] - co["retention_120s"]
-        verdict = ("story_ahead" if diff >= STORY_MIN_POINTS
-                   else "control_ahead" if diff <= -STORY_MIN_POINTS else "no_difference")
+        verdict = (ahead[0] if diff >= STORY_MIN_POINTS
+                   else ahead[1] if diff <= -STORY_MIN_POINTS else "no_difference")
     return {"age_days": age, "min_n_per_arm": AB_MIN_N, "arms": arms,
             "by_map_arm": by_map, "verdict": verdict}
 
@@ -831,6 +853,7 @@ def build(root: Path = ROOT, today: Optional[_dt.date] = None) -> dict:
         "long_form_map_ab": map_ab(reach, stats),
         "long_form_motion_ab": motion_ab(reach, stats),
         "long_form_story_body_ab": story_body_ab(reach, stats),
+        "long_form_new_or_owned_ab": new_or_owned_ab(reach, stats),
         "release_ab": release_ab(reach),
         "shorts_pill_ab": pill_ab(reach),
         "shorts_identity_ab": identity_ab(reach),

@@ -152,6 +152,45 @@ class TestReachStatus:
                                    "videos": {"v": {}}})["blocked"] is False
 
 
+class TestNewPicturesAgainstOwnedOnes:
+    """Dec 30 2026: the story test's other days show the pictures the show owns,
+    so its hash now asks whether new ones are worth their price."""
+
+    @staticmethod
+    def _files(new_hold=0.30, owned_hold=0.30, n=20):
+        """*n* videos an arm since that day, the same an arm before it, and as
+        many of the first test's control."""
+        videos, rows = {}, []
+        for arm, hold, day in (("story_body", new_hold, "2027-01-02"),
+                               ("story_body_library", owned_hold, "2027-01-03"),
+                               ("story_body", 0.90, "2026-12-29"),
+                               ("story_body_control", 0.10, "2026-12-29")):
+            for i in range(n):
+                vid = f"{arm}-{day}-{i}"
+                videos[vid] = {"kind": "long", "channel": "en", "published": day,
+                               "story_body": arm, "views_by_age": {"7": 18}, "avp_by_age": {"7": 14.0}}
+                rows.append({"video_id": vid, "average_view_duration_s": 60,
+                             "average_view_percentage": 10.0,
+                             "retention_curve": [{"t": 0.0, "ratio": 1.0}, {"t": 0.2, "ratio": hold}]})
+        return {"videos": videos}, {"shows": {"tesla": {"videos": rows}}}
+
+    def test_only_the_videos_since_are_read(self):
+        out = g.new_or_owned_ab(*self._files())
+        assert {a: c["n"] for a, c in out["arms"].items()} == {
+            "story_body": 20, "story_body_library": 20}
+        assert out["verdict"] == "no_difference" and out["arms"]["story_body"]["retention_120s"] == 0.30
+
+    def test_what_it_says(self):
+        assert g.new_or_owned_ab(*self._files(new_hold=0.34))["verdict"] == "new_ahead"
+        assert g.new_or_owned_ab(*self._files(owned_hold=0.34))["verdict"] == "owned_ahead"
+        assert g.new_or_owned_ab(*self._files(n=19))["verdict"] is None
+
+    def test_the_first_test_never_reads_an_owned_day(self):
+        out = g.story_body_ab(*self._files())
+        assert set(out["arms"]) == {"story_body", "story_body_control"}
+        assert out["verdict"] == "story_ahead"
+
+
 class TestWiring:
     def test_the_nightly_writes_and_commits_the_readout(self):
         wf = (ROOT / ".github" / "workflows" / "nightly-maintenance.yml").read_text(encoding="utf-8")
@@ -172,5 +211,7 @@ class TestWiring:
                              # story, and hook Shorts in clips throughout.
                              "shorts_storyboard", "hook_full_motion_ab",
                              # and Shorts that buy no pictures of their own.
-                             "shorts_from_long"}
+                             "shorts_from_long",
+                             # Dec 30 2026: new pictures against owned ones.
+                             "long_form_new_or_owned_ab"}
         assert data["long_form_map_ab"]["min_n_per_arm"] == g.AB_MIN_N

@@ -58,7 +58,11 @@ VARIANT_FALLBACK = "story_body_fallback"
 #: so a show taken out of the experiment (UC and FPD, Patrick, Dec 2 2026)
 #: never credits the story arm with its own audience.
 VARIANT_ON = "story_body_on"
-VARIANTS = (VARIANT_STORY, VARIANT_CONTROL, VARIANT_FALLBACK, VARIANT_ON)
+#: A control day whose cuts show the pictures the show owns (Dec 30 2026,
+#: engine/story_library.py). The first test's control is the chapter plan, so
+#: this is a label of its own, read against the story arm from that day on.
+VARIANT_LIBRARY = "story_body_library"
+VARIANTS = (VARIANT_STORY, VARIANT_CONTROL, VARIANT_FALLBACK, VARIANT_ON, VARIANT_LIBRARY)
 STORY_LED = (VARIANT_STORY, VARIANT_ON)
 
 #: A chapter shorter than this is not a story with pictures of its own. Until

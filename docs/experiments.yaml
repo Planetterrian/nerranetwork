@@ -10157,7 +10157,11 @@ experiments:
       map_kept cell has not grown since the map test ended on Dec 11, and there
       the story arm's median views read 17.0 against 20.5, so a strict HIT
       cannot be reached any more.
-      On Jan 5 set it to "on" unless the verdict is control_ahead.
+      Dec 30 2026: the last control videos of this test are Dec 29's. The other
+      days of the shows still in it are told with the pictures they own, under a
+      label of their own (story_body_library), so on Jan 5 close this one and
+      leave the switch at "ab": new-or-owned-pictures-2026-12-30 reads on with
+      the same hash, and says on Jan 21 whether new pictures go on every day.
   - id: caption-names-2026-12-01
     title: "Captions spell names the way the script does, never Whisper's mishearing"
     area: youtube
@@ -13298,8 +13302,9 @@ experiments:
       wanted, repeating a look on 9 to 29% of its cuts until its new pictures
       add up. Guards tests/test_network_picture_library_2026_12_30.py. Switch
       youtube.long_form_library_body (true in shows/_defaults.yaml; it acts
-      only where long_form_story_body is off). Guards
-      tests/test_story_library_2026_12_29.py.
+      where long_form_story_body is off and, since Dec 30, on the days its test
+      draws nothing: new-or-owned-pictures-2026-12-30, whose videos the metric
+      above holds too). Guards tests/test_story_library_2026_12_29.py.
   - id: picture-direction-2026-12-28
     title: "Eleven shows say what belongs in their pictures: daylight, places and things, no screens or suits"
     area: youtube
@@ -13597,7 +13602,7 @@ experiments:
       sheets (from digests/<show>/short_pictures.json, for nothing); the Shorts
       themselves by eye, from the video_url in youtube_videos.json.
     notes: >
-      Patrick, Dec 28 2026: "use tokens more efficiently and effectively". The
+      Patrick, Dec 28 2026: "using tokens more efficiently and effectively". The
       stock is already paid for: 8,695 wide and 5,234 upright pictures at full
       size. engine/short_library.py asks the same library as the long videos of
       long-form-library-body-2026-12-29, upright pictures first; the opening and
@@ -13612,3 +13617,46 @@ experiments:
       youtube.shorts_library_pictures (true in shows/_defaults.yaml; it acts
       only where shorts_own_pictures is false). Guards
       tests/test_network_picture_library_2026_12_30.py.
+  - id: new-or-owned-pictures-2026-12-30
+    title: "Tesla, SpaceX, Fascinating Frontiers and Models & Agents: a new picture for every cut, or the pictures the show owns"
+    area: youtube
+    shipped: 2026-12-30
+    readout: 2027-01-21
+    status: reading
+    metric: null
+    criteria: >
+      Read on Jan 21 from api/youtube_growth.json long_form_new_or_owned_ab: the
+      long videos since Dec 30 at age 7, 20 retention curves an arm (four shows
+      and fifteen days give about 30). no_difference or owned_ahead: set
+      youtube.long_form_story_body "off" on those shows too, which keeps their
+      videos as they are on the owned days and saves about $35 a month.
+      new_ahead: "on" for them, about $35 a month more. Under 20 curves an arm
+      the verdict is null: read it again on Feb 4. Whatever it says, look at two
+      videos an arm a show first; a picture that tells something the words do
+      not is a fault to fix, not a result.
+    baseline: "The first test, Dec 2 to 26 at age 7: the story arm held 0.24 of its audience at 120 s and the plan with seven pictures 0.22 (95 and 86 videos), 18 views in the middle on both. On Dec 29 that plan repeated a look on 69% of the cuts of Tesla Ep710 and Models & Agents Ep279 and on 53% of SpaceX Ep207"
+    readout_plan: >
+      long_form_new_or_owned_ab in api/youtube_growth.json
+      (scripts/build_youtube_growth.py new_or_owned_ab, the index's story_body
+      field: story_body against story_body_library, published since Dec 30). What
+      each video showed, for nothing: python scripts/shown_pictures.py
+      tesla:711 spacex:208 --out sheets. Its repeats: long_form_repeat_share in
+      digests/*/metrics_ep*.json. The price: image_api in the credit files.
+    notes: >
+      Patrick, Dec 28 2026: "using tokens more efficiently and effectively". Half
+      of these shows' long videos buy a picture for every cut
+      (long-form-story-body-2026-12-01), about 58 cents each; the other half
+      had stayed on the plan of before, eleven pictures for 36 cuts, and were the
+      poorest videos of the network once the six shows of
+      long-form-library-body-2026-12-29 had left it. They are told with owned
+      pictures now, at no cost, by the same rules (engine/story_library.py), and
+      the test asks what is worth paying for. Five days replayed: Tesla 25 to 52
+      pictures a video, SpaceX 20 to 33, Fascinating Frontiers 28 to 37, no look
+      twice; Models & Agents 6 to 8, because its own rules (robots, by day, no
+      dark room, no row of servers) leave little of what it drew before Dec 30,
+      and 41 to 56% of its cuts repeat a look, framed another way. A machine
+      drawn before the image model was told what it looks like stays out: 17% of
+      Tesla's pictures and 8% of SpaceX's (engine/picture_looks.py
+      drawn_as_it_looks). Guards tests/test_story_library_2026_12_29.py
+      TestWhichVideos, tests/test_youtube_growth_2026_11_24.py
+      TestNewPicturesAgainstOwnedOnes, tests/test_picture_looks_2026_12_28.py.

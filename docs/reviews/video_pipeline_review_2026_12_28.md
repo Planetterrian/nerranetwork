@@ -608,6 +608,34 @@ committed files and the gallery's public previews, so a look costs nothing.
 Guards `tests/test_network_picture_library_2026_12_30.py`,
 `tests/test_fact_cards.py`, `tests/test_picture_looks_2026_12_28.py`.
 
+**The poorest videos were then the flagships' (Dec 30).** Tesla, SpaceX,
+Fascinating Frontiers and Models & Agents buy a picture for every cut on half of
+their episodes, for the test. The other half had stayed on the plan of before:
+on Dec 29 Tesla Ep710 told 36 cuts with 11 pictures and repeated a look on 69%
+of them, Models & Agents Ep279 on 69% and SpaceX Ep207 on 53%. Those days now
+use the library too, at no cost, and so would a day whose picture plan broke
+before it bought anything. The last five days replayed:
+
+| | pictures a video | cuts that repeat a look |
+| --- | --- | --- |
+| Tesla | 25-52 (37) | 0% |
+| SpaceX | 20-33 (26) | 0% |
+| Fascinating Frontiers | 28-37 (33) | 0% |
+| Models & Agents | 6-8 (7) | 41-56%, framed another way |
+
+- *Machines drawn before the image model was told what they look like stay out*
+  (`drawn_as_it_looks`): a Cybercab that is a four-door saloon, a Powerwall that
+  is a television, a Starship with wings. That is 17% of Tesla's older pictures
+  and 8% of SpaceX's, and MAG 7 and AI Chips borrow from Tesla.
+- *Models & Agents gets little back*, because its own words now ask for robots at
+  work by day and rule out dark rooms and rows of servers, which is what it had
+  drawn until then. Four robot scenes in four framings beat a dark circuit board.
+- *The test asks a better question from here.* Its first one, a picture for every
+  story against seven pictures shown whole, found no difference in 181 videos at
+  a week old. Since Dec 30 it is new pictures, about 58 cents a video, against
+  owned ones for nothing (`new-or-owned-pictures-2026-12-30`, Jan 21). If the
+  audience cannot tell them apart, the four shows stop buying: $35 a month.
+
 **The name on screen was often another story's.** The label on a long video
 names the chapter, and a story with no chapter of its own plays under the name
 of the story before it, in podcast apps and in YouTube's chapter list too. On
@@ -673,7 +701,8 @@ like can be looked at before it ships.
 
 - Thumbnail v2 A/B: Dec 31.
 - Hook-Short image-to-video: Dec 31.
-- Story body A/B: Jan 5.
+- Story body A/B: Jan 5 (its videos end with Dec 29). New pictures or the ones
+  a show owns, on the same four shows: Jan 21.
 - Planetterrian dubs: Jan 8.
 - Long-form motion open and the Shorts identity cut: Jan 12.
 - EN long-form narrowing (MIT, Beginners): Jan 22.
