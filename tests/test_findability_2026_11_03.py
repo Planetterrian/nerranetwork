@@ -166,8 +166,9 @@ class TestNewsArticleOnANewsPost:
         expected = B._episode_og_image(meta, G.NETWORK_SHOWS["tesla"], meta["episode_num"])
         assert _article(page)["image"] == expected
 
-    def test_date_modified_is_the_published_date_when_nothing_was_corrected(self, tesla):
-        page, meta = tesla
+    def test_date_modified_is_the_published_date_when_nothing_was_corrected(self, tmp_path):
+        # A copy: the show's newest episode may carry a correction of its own.
+        page, meta = _render("tesla", _scratch_copy(tmp_path, "tesla", _newest_digest("tesla")))
         article = _article(page)
         assert article["datePublished"] == meta["date_iso"]
         assert article["dateModified"] == article["datePublished"]
