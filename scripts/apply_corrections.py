@@ -66,6 +66,8 @@ def _show_dir_and_rss(slug: str):
     ):
         if cand and cand.is_file() and cand not in rss:
             rss.append(cand)
+    # The video feed's notes carry the whole digest (Tesla Ep710, Dec 29 2026).
+    rss += [p.with_name(f"{p.stem}.video.rss") for p in rss]
     return digests, [p for p in rss if p.is_file()]
 
 

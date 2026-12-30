@@ -40,7 +40,7 @@ It is a plain list:
 | `noted_in` | Optional. Pin the episode whose show notes carry the next-episode line, instead of deriving it from the dates. |
 | `amend_headline` | Optional, default `false`. When true, the episode page's title (the `<h1>`, `<title>` and social card) is prefixed with "Corrected:" and the correction box renders above it. |
 | `headline` | Optional. New hook/headline text. With `replacements`, applied to the digest blockquote, feed titles, chapters and plain-text openers. |
-| `replacements` | Optional list of `{find, replace}` pairs. Applied in order to the digest, reader/TTS scripts, transcripts, chapters JSON, summaries and RSS item. |
+| `replacements` | Optional list of `{find, replace}` pairs. Applied in order to the digest, reader/TTS scripts, transcripts, chapters JSON, summaries and the RSS item, in the video feed too. |
 
 Entries are validated on read (`engine/corrections.py`): a bad entry is logged
 and skipped, never raised, because a build or a feed update must not fail

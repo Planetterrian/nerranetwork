@@ -155,6 +155,18 @@ class TestCorrectionReachesTheRecord:
         ac = importlib.import_module("apply_corrections")
         assert ac.amend_episode_record("tesla", 1, [], apply=True) == 0
 
+    def test_the_video_feed_is_corrected_with_the_audio_feed(self, tmp_path, monkeypatch):
+        """Its notes carry the whole digest (Tesla Ep710, Dec 29 2026)."""
+        ac = importlib.import_module("apply_corrections")
+        (tmp_path / "shows").mkdir()
+        for name in ("tesla.yaml", "_defaults.yaml"):
+            (tmp_path / "shows" / name).write_text((ROOT / "shows" / name).read_text(encoding="utf-8"),
+                                                   encoding="utf-8")
+        for name in ("podcast.rss", "podcast.video.rss"):
+            (tmp_path / name).write_text("<rss/>", encoding="utf-8")
+        monkeypatch.setattr(ac, "ROOT", tmp_path)
+        assert [p.name for p in ac._show_dir_and_rss("tesla")[1]] == ["podcast.rss", "podcast.video.rss"]
+
 
 class TestEchoLabelsAreNeverReactions:
     def test_the_three_rooms_reactions(self):
