@@ -131,9 +131,10 @@ def caller(ask: Callable, who: lw.Who, spent: Dict[str, float]):
             t0 = time.time()
             text, meta = ask(prompt, who)
         usage = meta.get("usage") or {}
+        # Reasoning is billed as output and stands outside the completion count.
         used = {"prompt": int(usage.get("prompt_tokens") or 0),
-                "completion": int(usage.get("completion_tokens") or 0)}
-        used["cost"] = _estimate_grok_cost(who[0], used["prompt"], used["completion"])
+                "completion": int(usage.get("completion_tokens") or 0) + int(usage.get("reasoning_tokens") or 0)}
+        used["cost"] = usage.get("cost_usd") or _estimate_grok_cost(who[0], used["prompt"], used["completion"])
         used.update(seconds=time.time() - t0, calls=1)
         for key, value in used.items():
             spent[key] = spent.get(key, 0) + value

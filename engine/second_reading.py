@@ -37,7 +37,6 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set,
 from engine import lead_writer as lw
 from engine import reading_copy as rc
 from engine.digest_overlap import _renumber, _split_blocks
-from engine.titles import X_ITEM_TITLE_MAX, whole_clause
 
 logger = logging.getLogger(__name__)
 
@@ -104,7 +103,7 @@ class Reread:
 
     @property
     def metrics(self) -> Dict[str, int]:
-        changes = [new for s in self.stories for new in s.mended.values()]
+        changes = [s.mended[line] for s in self.stories for line in s.wrong if line in s.mended]
         return {
             "second_reading_lines": sum(len(s.unread) for s in self.stories),
             "second_reading_unseen": len(self.unseen),
@@ -120,19 +119,27 @@ def vouched(claims: Iterable[dict]) -> Set[str]:
             if _WRITERS_ID_RE.fullmatch(str((c or {}).get("id") or ""))} - {""}
 
 
+def _unread(line: str, known: Set[str]) -> bool:
+    """False when the writers' sentences make up *line* ("… of a Saturn V.
+    After the load …" is one line here and two of theirs)."""
+    rest = f" {rc._flat(line)} "
+    for told in sorted((k for k in known if f" {k} " in rest), key=len, reverse=True):
+        rest = rest.replace(f" {told} ", " ")
+    return bool(rest.strip())
+
+
 def _source(number: int, article: dict) -> Optional[lw.LeadSource]:
-    """*article* as the checker reads it, None when it holds no more than its
-    headline."""
+    """*article* as the checker reads it, None when it holds next to nothing.
+    Its headline alone is something: it can show a year to be wrong."""
+    from engine.article_text import clip_text
     text = lw._article_text(article)
     title = str(article.get("title") or "").strip()
-    post = lw._is_post(article)
-    if len(text.split()) < 4 if post else not lw._adds_to_title(text, title):
+    if len(f"{title} {text}".split()) < 4:
         return None
-    from engine.article_text import clip_text
     url = str(article.get("url") or "")
     return lw.LeadSource(
         number=number, title=title, url=url, outlet=lw._outlet(str(article.get("source_name") or ""), url),
-        text=clip_text(text, lw.SOURCE_CHARS), published=lw._article_date(article), post=post)
+        text=clip_text(text, lw.SOURCE_CHARS), published=lw._article_date(article), post=lw._is_post(article))
 
 
 def _pages_of(story: rc.Story, by_url: Dict[str, dict]) -> List[dict]:
@@ -159,7 +166,7 @@ def to_read(digest: str, *, claims: Iterable[dict], articles: Sequence[dict],
     stories = [s for section in rc.parse(digest)[0] for s in section.stories]
     for story in stories:
         sentences = lw._lines(story.text)
-        unread = {s for s in sentences if rc._flat(s) not in known}
+        unread = {s for s in sentences if _unread(s, known)}
         head = {story.headline} - {""}
         lead = story is stories[0]
         if unread:
@@ -247,30 +254,31 @@ def _not_usable(new: str, old: str, s: Standing, episode_date: _dt.date) -> str:
 
 def _mend(s: Standing, *, show_name: str, episode_date: _dt.date, check: Callable[[str], str],
           write: Callable[[str], str]) -> None:
-    """Every wrong line of *s* put right, or gone."""
+    """Every wrong line of *s* put right, or gone. A headline is never gone: it
+    stays when no better one comes. One that was not found wrong may be written
+    again with its sentences, since it says in short what they say."""
     answer = write(put_right_prompt(s, show_name=show_name, episode_date=episode_date))
     texts = {lw._int(e.get("n")): " ".join(str(e.get("text") or "").split())
              for e in lw.parse_answer(answer, "lines")}
     new: Dict[str, str] = {}
     for n, line in _numbered(s):
-        if line not in s.wrong:
-            continue
         text = texts.get(n, "")
+        if line not in s.wrong and (n or text in ("", line)):
+            continue
         why = _not_usable(text, line, s, episode_date) if text and text != line else "no better line came"
         if why:
             s.refused.append((text, why))
         new[line] = "" if why else text
     if any(new.values()):
-        draft = _draft([replace(s, headline=new.get(s.headline, s.headline), sentences=[
+        draft = _draft([replace(s, headline=new.get(s.headline) or s.headline, sentences=[
             text for text in (new.get(line, line) for line in s.sentences) if text])])
         again = _faults(check(lw.check_prompt(draft, show_name=show_name, episode_date=episode_date)), draft)
         for old, text in new.items():
             if text in again:
                 s.refused.append((text, f"the page still says something else: {again[text][0]}"))
                 new[old] = ""
-    if new.get(s.headline) == "":  # what is left of the story says what is so
-        standing = [text for text in (new.get(line, line) for line in s.sentences) if text]
-        new[s.headline] = whole_clause(standing[0], X_ITEM_TITLE_MAX).rstrip(".") if standing else ""
+    if not new.get(s.headline):
+        new.pop(s.headline, None)
     s.mended = new
 
 
@@ -288,15 +296,13 @@ def _swap(digest: str, old: str, new: str, *, headline: bool = False) -> str:
     return re.sub(rf"{_pattern(old)}[ \t]*", "", digest)
 
 
-def _without(digest: str, headline: str, urls: Sequence[str]) -> str:
-    """*digest* without the story under *headline*, and without its section
-    when nothing else stands in it."""
-    blocks = _split_blocks(digest)
+def _without(digest: str, s: Standing) -> str:
+    """*digest* without the story *s*, none of whose sentences stands, and
+    without its section when nothing else stands in it."""
+    marks = [_pattern(line) for line in s.sentences] + ([rf"\*\*{_pattern(s.headline)}:?\*\*"] if s.headline else [])
     out: List[str] = []
-    for block in blocks:
-        here = (re.search(rf"\*\*{_pattern(headline)}:?\*\*", block) if headline
-                else urls and any(u in block for u in urls) and not re.search(r"^\s*\d+[.)]", block, re.M))
-        if here:
+    for block in _split_blocks(digest):
+        if any(re.search(mark, block) for mark in marks):
             block = "\n".join(x for x in block.split("\n") if rc._HEADER_RE.match(x) or rc._RULE_RE.match(x))
             if not block:
                 continue
@@ -352,12 +358,11 @@ def _apply(digest: str, claims: Optional[List[dict]], s: Standing) -> Tuple[str,
             logger.warning("Second reading: nothing of the lead holds up, and it stays: %s", s.name)
             s.mended = {}
             return digest, claims
-        return (_without(digest, s.headline, [x.url for x in s.sources]),
-                lw.merge_ledger(claims, " ".join(s.lines), "", []))
-    for n, old in enumerate(s.lines, 0 if s.headline else 1):
-        new = s.mended.get(old, old)
-        if new == old or (n == 0 and not new):
+        return _without(digest, s), lw.merge_ledger(claims, " ".join(s.lines), "", [])
+    for n, old in _numbered(s):
+        if old not in s.mended:
             continue
+        new = s.mended[old]
         changed = _swap(digest, old, new, headline=n == 0)
         if changed == digest:
             logger.warning("Second reading: a wrong line was not found in the digest and stays: %s", old)
@@ -384,7 +389,9 @@ def report_lines(done: Reread) -> List[str]:
            + (f"; no page for: {' | '.join(x[:60] for x in done.unseen)}" if done.unseen else "")]
     for s in done.stories:
         for line, (why, quote) in s.wrong.items():
-            now = s.mended.get(line, line)
-            out.append(f"WRONG: {line} | {why} (“{quote}”) | " + (f"now: {now}" if now else "left out"))
+            out.append(f"WRONG: {line} | {why} (“{quote}”) | " + (
+                "it stays" if line not in s.mended else f"now: {s.mended[line]}" if s.mended[line] else "left out"))
+        if s.mended.get(s.headline) and s.headline not in s.wrong:
+            out.append(f"  with its headline: {s.headline} | now: {s.mended[s.headline]}")
         out += [f"  not used ({why}): {text}" for text, why in s.refused if text]
     return out
