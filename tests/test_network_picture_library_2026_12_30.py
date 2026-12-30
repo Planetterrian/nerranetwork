@@ -1,0 +1,391 @@
+"""The network's own pictures, shared, and shown in the Shorts too
+(Dec 30 2026).
+
+Read on the published videos of Dec 29, the first whole day on which six shows
+told their long videos with pictures they already had (engine/story_library.py):
+MAG 7 told a bill of Congress with one lorry while Omni View had painted the
+Capitol the day before, a shared word brought a picture of something else, and
+nine shows' Shorts stood on one picture for 35 seconds. So shows on the same
+subjects share theirs, a table of meanings says what a word is about
+(engine/word_sense.py), and a Short asks the same library
+(engine/short_library.py). Nothing is bought.
+
+Every fixture is this file's own and nothing here touches the network.
+"""
+from __future__ import annotations
+
+import json
+import random
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+import yaml
+from PIL import Image, ImageDraw, ImageFilter
+
+from engine import dub_shorts, word_sense
+from engine import short_from_long as sfl
+from engine import short_library as lib
+from engine import story_library as sl
+from engine.config import YouTubeConfig, load_config
+from engine.short_storyboard import Beat
+
+ROOT = Path(__file__).resolve().parents[1]
+STYLE = "photorealistic editorial news photography"
+HOOK = "Harbour pilots in Rotterdam walk out"
+
+SAID = ["Harbour pilots in Rotterdam have walked out this morning.",
+        "Container ships wait at anchor, and the cranes on the quay stand still.",
+        "Growers say the refrigerated bananas will spoil before Friday.",
+        "Rail freight is going to Antwerp on extra trains instead.",
+        "The pilots want more hours of sleep between two tides.",
+        "Lorry drivers queue for miles at the terminal gate.",
+        "Talks with the harbour master go on tonight."]
+CRANES = "Container cranes standing idle over ships at a quay"
+BANANAS = "Refrigerated bananas stacked in crates in a cargo hold"
+TRAINS = "Freight trains loaded with containers leaving a rail yard"
+LORRIES = "Lorry drivers queuing at a harbour terminal gate"
+
+
+def _show(slug: str = "mag7", output_dir="digests/show", **youtube) -> SimpleNamespace:
+    yt = YouTubeConfig()
+    for key, value in {"shorts_library_pictures": True, "shorts_own_pictures": False,
+                       "grok_image_descriptor": STYLE, **youtube}.items():
+        setattr(yt, key, value)
+    return SimpleNamespace(slug=slug, name="Show", youtube=yt, narrative_mode=False,
+                           episode=SimpleNamespace(output_dir=str(output_dir)))
+
+
+def _row(n: int, scene: str, show: str = "mag7", use: str = "social", **fields) -> dict:
+    wide = use == "segment_card"
+    return {"image_id": f"id{n}", "show_slug": show, "episode_id": f"ep{n + 1:03d}",
+            "episode_date": f"2026-11-{n + 1:02d}", "intended_use": use,
+            "original_url": f"https://pictures.example/id{n}.png",
+            "width": 2816 if wide else 1584, "height": 1584 if wide else 2816,
+            "prompt": f"{scene}, {STYLE}", **fields}
+
+
+def _gallery(*rows) -> dict:
+    return {"images": list(rows)}
+
+
+def _beats(said=SAID, each: float = 5.0) -> list:
+    return [Beat(start=i * each, end=(i + 1) * each, visible_end=(i + 1) * each, text=text)
+            for i, text in enumerate(said)]
+
+
+@pytest.fixture()
+def by_words(monkeypatch):
+    """The words alone decide: what the table of meanings holds is not the point."""
+    monkeypatch.setattr(word_sense, "nearness", lambda one, other: 1.0)
+
+
+@pytest.fixture()
+def stored(tmp_path):
+    """A gallery that hands over a small file for every row, and keeps count."""
+    def fetch(entry):
+        fetch.asked.append(entry["image_id"])
+        wide = entry["intended_use"] == "segment_card"
+        im = Image.new("RGB", (640, 360) if wide else (360, 640), (40, 50, 70))
+        ImageDraw.Draw(im).rectangle((400, 90, 520, 260) if wide else (90, 180, 260, 420),
+                                     fill=(240, 220, 60))
+        path = tmp_path / f"{entry['image_id']}.png"
+        im.save(path)
+        return path
+    fetch.asked = []
+    return fetch
+
+
+# ------------------------------------------------------------ whose pictures --
+class TestWhoShares:
+    def _found(self, show, *rows) -> dict:
+        return {p.id: p for p in sl.older_pictures(show, 40, _gallery(*rows))}
+
+    def test_a_show_on_the_same_subjects_lends_and_another_does_not(self):
+        found = self._found(
+            _show("mag7"), _row(1, CRANES, "mag7", "segment_card"),
+            _row(2, TRAINS, "omni_view", "segment_card"),
+            _row(3, BANANAS, "fascinating_frontiers", "segment_card"))
+        assert list(found) == ["id1", "id2"]
+        # Its own first: a lent one is worth less, and has to be nearer.
+        assert found["id1"].worth == 1.0 and found["id2"].worth == sl.KIN_WORTH < 1.0
+        assert found["id1"].least < found["id2"].least
+
+    def test_one_scene_is_one_picture_whoever_drew_it(self):
+        scene = f"{CRANES} in bright morning light"
+        assert list(self._found(
+            _show("mag7"), _row(1, scene, "omni_view", "segment_card"),
+            _row(2, scene, "mag7", "segment_card"), _row(3, scene, "mag7", "segment_card"))) == ["id2"]
+
+    def test_today_s_own_are_no_older_ones_and_a_lender_s_of_that_number_are(self):
+        assert list(self._found(
+            _show("mag7"), _row(1, CRANES, "mag7", "segment_card", episode_id="ep040"),
+            _row(2, TRAINS, "omni_view", "segment_card", episode_id="ep040"))) == ["id2"]
+
+    def test_an_iphone_is_a_name_though_it_begins_small(self):
+        """A picture of one stood in a story on SK Hynix: both were in Korea."""
+        found = self._found(
+            _show("mag7"), _row(1, "Close view of an iPhone in a Korean office", use="segment_card"),
+            _row(2, "iPhones packed in a Korean harbour", use="segment_card"),
+            _row(3, "Phones packed in a Korean harbour", use="segment_card"))
+        assert [found[i].names for i in ("id1", "id2", "id3")] == [
+            {sl._root("iPhone"), "korean"}, {sl._root("iPhones"), "korean"}, {"korean"}]
+
+    def test_a_dark_picture_gives_way_to_one_in_daylight(self):
+        found = self._found(_show("mag7"), _row(1, f"{CRANES} at midnight", use="segment_card"),
+                            _row(2, TRAINS, use="segment_card"))
+        assert found["id1"].worth == sl.DARK_WORTH < found["id2"].worth
+
+    def test_the_table_names_shows_there_are_and_a_period_piece_stays_among_its_own(self):
+        narrative = {"first_principles", "unintended_consequences"}
+        for show, lenders in sl.KIN.items():
+            assert (ROOT / "shows" / f"{show}.yaml").exists(), show
+            assert show not in lenders and len(set(lenders)) == len(lenders), show
+            for lender in lenders:
+                assert (ROOT / "shows" / f"{lender}.yaml").exists(), (show, lender)
+                assert (show in narrative) == (lender in narrative), (show, lender)
+
+
+# ------------------------------------------------------------------ meanings --
+class TestWhatAWordIsAbout:
+    def _near(self, picture: str, said: str) -> float:
+        def sense(text):
+            return word_sense.sense({w: sl.particular(w) for w in sl._content(sl._plain(text))})
+        return word_sense.nearness(sense(picture), sense(said))
+
+    @pytest.mark.parametrize("said, right, wrong", [
+        ("TSMC will make the chips in Arizona, and the wafers are cut there",
+         "Silicon wafers in a chip factory clean room", "Chef adding chips to a plate of fish"),
+        ("In mouse experiments the compound slowed the tumour",
+         "Laboratory mice in a research cage", "Computer mouse and keyboard on an office desk"),
+        ("The central bank held its interest rate and said inflation is falling",
+         "Traders watching interest rates at a bank", "Bank of a river with reeds and herons"),
+    ])
+    def test_the_same_word_twice(self, said, right, wrong):
+        assert self._near(right, said) > self._near(wrong, said) + 0.15
+        assert self._near(right, said) >= sl.KIN_NEAR_LEAST
+        assert self._near(wrong, said) < sl.KIN_NEAR_LEAST
+
+    @pytest.mark.parametrize("near, own, lent", [(0.6, True, True), (0.5, True, False),
+                                                 (0.4, False, False), (None, True, True)])
+    def test_a_shared_word_is_not_enough(self, near, own, lent, monkeypatch):
+        monkeypatch.setattr(word_sense, "nearness", lambda one, other: near)
+        said = frozenset(sl._content(sl._plain(SAID[1])))
+        cut = sl.Cut(0, 40.0, 5.0, said, said)
+        story = sl.Story(said, said, said, said)
+        for kin, fits in ((False, own), (True, lent)):
+            picture = sl._picture(CRANES, entry={"image_id": "x"}, kin=kin)
+            assert (sl._fits(picture, cut, cut, story) > 0) is fits
+
+    def test_without_the_table_the_words_decide_alone(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(word_sense, "TABLE", tmp_path / "gone.npz")
+        word_sense._table.cache_clear()
+        try:
+            assert word_sense.sense({"harbour": 2.0}) is None
+            assert word_sense.nearness(None, None) is None
+        finally:
+            word_sense._table.cache_clear()
+
+    def test_a_text_of_words_nobody_knows_has_no_meaning(self):
+        assert word_sense.sense({"qwertzuiop": 3.0}) is None and word_sense.sense({}) is None
+
+    def test_the_table_is_small_and_plain(self):
+        """It is in git, and read in every video job."""
+        import numpy as np
+
+        assert word_sense.TABLE.stat().st_size < 1_000_000
+        with np.load(word_sense.TABLE, allow_pickle=False) as data:
+            words = str(data["words"]).split("\n")
+            assert data["rows"].shape == (len(words), 48) and data["rows"].dtype == np.int8
+        assert len(words) > 5000 and not any(" " in w for w in words)
+
+
+# -------------------------------------------------------------------- shorts --
+class TestAShortWithOlderPictures:
+    def _looks(self, manifest, stored, show=None, **kw) -> lib.ShortLooks:
+        return lib.ShortLooks(show or _show(), episode_num=40, folder=Path("/nowhere"),
+                              headline=HOOK, story=" ".join(SAID), manifest=manifest,
+                              fetch=stored, **kw)
+
+    def test_each_stands_where_its_words_are_said(self, by_words, stored):
+        looks = self._looks(_gallery(_row(1, BANANAS), _row(2, TRAINS), _row(3, CRANES),
+                                     _row(4, "Surgeons at work in an operating theatre")), stored)
+        shots = looks(_beats())
+        assert looks.on == {1: "id3", 2: "id1", 3: "id2"} and list(shots) == [1, 2, 3]
+        assert "id4" not in stored.asked
+
+    def test_the_day_s_own_picture_opens_it_and_closes_it(self, by_words, stored):
+        """The end card stands on the last beat, and the first is the poster."""
+        looks = self._looks(_gallery(_row(1, "Harbour pilots boarding a ship off Rotterdam"),
+                                     _row(2, "Harbour master in talks on a quay")), stored)
+        looks(_beats([SAID[0], "Nobody knows how long.", SAID[6]]))
+        assert not {0, 2} & set(looks.on)
+
+    def test_a_clip_or_a_photograph_keeps_its_place(self, by_words, stored):
+        manifest = _gallery(_row(1, BANANAS), _row(2, TRAINS))
+        assert set(self._looks(manifest, stored)(_beats(), {0, 2})) == {3}
+
+    def test_an_upright_one_is_whole_and_a_wide_one_travels_to_its_subject(self, by_words, stored):
+        looks = self._looks(_gallery(_row(1, BANANAS), _row(2, TRAINS, use="segment_card")), stored)
+        shots = looks(_beats())
+        assert shots[2].pan is None and shots[2].zoom == 1.0
+        start, end = shots[3].pan
+        assert end == sfl.windows(shots[3].path, 2)[0] != start
+
+    def test_a_scene_drawn_upright_and_wide_is_shown_once(self, by_words, stored):
+        looks = self._looks(_gallery(_row(1, CRANES), _row(2, CRANES, use="segment_card")), stored)
+        looks(_beats([SAID[0], SAID[1], SAID[1], SAID[6]]))
+        assert list(looks.on.values()) == ["id1"]
+
+    def test_the_shots_add_up_with_them_between_the_day_s_looks(self, by_words, stored, tmp_path):
+        wide = tmp_path / "grok_00.jpeg"
+        im = Image.new("RGB", (1408, 792), (36, 36, 42))
+        for x in (250, 700, 1180):
+            ImageDraw.Draw(im).ellipse((x - 80, 250, x + 80, 410), fill=(230, 220, 200))
+        im.save(wide, quality=92)
+        words, t = [], 0.0
+        for text in SAID:
+            for token in text.split():
+                words.append({"word": f" {token}", "start": round(t, 3), "end": round(t + 0.4, 3)})
+                t += 0.4
+            t += 0.3
+        looks = self._looks(_gallery(_row(1, BANANAS), _row(2, TRAINS), _row(3, CRANES),
+                                     _row(4, LORRIES)), stored)
+        shots = sfl.shots_for(sfl.cut_windows([wide], tmp_path / "cut"), words, 0.0, 35.0,
+                              end_card_s=3.0, older=looks)
+        assert sum(s.seconds for s in shots) == pytest.approx(35.0, abs=0.01)
+        older = [i for i, s in enumerate(shots) if s.path.stem.startswith("id")]
+        assert len(older) == len(looks.on) >= 3 and 0 not in older and len(shots) - 1 not in older
+
+    def test_trouble_leaves_the_day_s_own(self, by_words):
+        def broken(_entry):
+            raise OSError("the store is away")
+        looks = self._looks(_gallery(_row(1, BANANAS)), broken)
+        assert looks(_beats()) == {} and looks.on == {}
+        away = self._looks(_gallery(_row(1, BANANAS)), lambda _entry: None)
+        assert away(_beats()) == {} and away.on == {}
+
+
+class TestWhatAShortShowed:
+    @pytest.fixture()
+    def show(self, tmp_path):
+        return _show(output_dir=tmp_path / "digests" / "show")
+
+    def _record(self, show, episode: int, on: dict) -> None:
+        looks = lib.ShortLooks(show, episode_num=episode, folder=Path("/nowhere"))
+        looks.on = on
+        assert looks.record(date="2026-12-30")["episode"] == episode
+
+    def test_rests_for_the_next_three(self, show):
+        for episode in range(36, 40):
+            self._record(show, episode, {1: f"id{episode}"})
+        assert lib.shown_before(show, 40) == {"id39", "id38", "id37"}
+        assert lib.shown_before(show, 38) == {"id37", "id36"}
+        # A second run of the same episode replaces the first; one that showed
+        # none is one of the three.
+        self._record(show, 39, {})
+        assert lib.shown_before(show, 40) == {"id38", "id37"}
+        rows = json.loads(lib.record_path(show).read_text(encoding="utf-8"))["episodes"]
+        assert [r["episode"] for r in rows] == [39, 38, 37, 36]
+
+    def test_is_not_shown_again_while_it_rests(self, show, by_words, stored, tmp_path, monkeypatch):
+        monkeypatch.setattr("engine.gallery_library.load_manifest",
+                            lambda *a, **k: _gallery(_row(1, BANANAS), _row(2, TRAINS)))
+        monkeypatch.setattr("engine.gallery_library._download_entry", lambda e, _f: stored(e))
+        self._record(show, 39, {2: "id1"})
+        looks = lib.for_episode(show, 40, folder=tmp_path / "s", headline=HOOK, story="")
+        assert set(looks(_beats())) == {3}
+
+    def test_a_dub_shows_the_same_at_the_same_beats(self, show, stored, tmp_path, monkeypatch):
+        monkeypatch.setattr("engine.gallery_library.load_manifest",
+                            lambda *a, **k: _gallery(_row(1, BANANAS), _row(2, TRAINS)))
+        monkeypatch.setattr("engine.gallery_library._download_entry", lambda e, _f: stored(e))
+        self._record(show, 40, {2: "id2", 3: "id1", 9: "id1"})
+        looks = lib.for_dub(show, 40, folder=tmp_path / "s")
+        shots = looks(_beats(["Слова на другом языке."] * 7), {0})
+        assert {i: s.path.stem for i, s in shots.items()} == {2: "id2", 3: "id1"}
+
+    def test_a_dub_of_one_that_showed_none_shows_none(self, show, tmp_path):
+        assert lib.for_dub(show, 40, folder=tmp_path) is None       # nothing written down
+        self._record(show, 40, {})
+        assert lib.for_dub(show, 40, folder=tmp_path) is None
+        lib.record_path(show).write_text("not a record", encoding="utf-8")
+        assert lib.for_dub(show, 40, folder=tmp_path) is None and lib.shown_before(show, 41) == set()
+
+    def test_the_switch(self, show, tmp_path):
+        self._record(show, 40, {2: "id2"})
+        assert lib.for_dub(show, 40, folder=tmp_path) is not None
+        show.youtube.shorts_library_pictures = False
+        assert lib.for_dub(show, 40, folder=tmp_path) is None
+        assert lib.for_episode(show, 41, folder=tmp_path) is None
+
+
+# ------------------------------------------------------------------- windows --
+class TestAWindowHoldsItsSubjectWhole:
+    @staticmethod
+    def _sharp(im, box, seed=1) -> None:
+        """Something with fine detail, as a face or a machine in focus has."""
+        rng, draw = random.Random(seed), ImageDraw.Draw(im)
+        x0, y0, x1, y1 = box
+        for _ in range(900):
+            x, y, r = rng.randint(x0, x1), rng.randint(y0, y1), rng.randint(2, 7)
+            draw.rectangle((x, y, x + r, y + r), fill=tuple(rng.randint(20, 245) for _ in "rgb"))
+
+    def test_a_blurred_room_behind_it_draws_no_window(self, tmp_path):
+        """Beginners, Dec 29: a pupil at a desk, and the Short spent eight
+        seconds on the blurred class beside him."""
+        im = Image.new("RGB", (1408, 792), (120, 110, 100))
+        draw = ImageDraw.Draw(im)
+        for i in range(9):
+            tone = 235 if i % 2 else 25
+            draw.rectangle((40 + 80 * i, 200, 110 + 80 * i, 520), fill=(tone, tone, tone))
+        im = im.filter(ImageFilter.GaussianBlur(14))
+        self._sharp(im, (900, 180, 1180, 560))
+        im.save(tmp_path / "pupil.png")
+        centres = sfl.windows(tmp_path / "pupil.png")
+        subject, half = 1040 / 1408, 792 * 9 / 16 / 1408 / 2
+        assert abs(centres[0] - subject) < 0.05
+        # Whole in the first, and at least half of it in every other.
+        assert all(abs(c - subject) <= half for c in centres), centres
+
+    def test_between_two_things_there_is_nothing_to_see(self, tmp_path):
+        """The middle of what stands out can fall between a turbine and the
+        next: half of each, and a bare floor."""
+        im = Image.new("RGB", (1408, 792), (70, 70, 74))
+        self._sharp(im, (250, 200, 470, 520), seed=2)
+        self._sharp(im, (940, 200, 1160, 520), seed=3)
+        im.save(tmp_path / "two.png")
+        centres = sfl.windows(tmp_path / "two.png")
+        assert min(abs(centres[0] - x) for x in (360 / 1408, 1050 / 1408)) < 0.05
+        assert {0, 1} == {min((0, 1), key=lambda i: abs(c - (360, 1050)[i] / 1408))
+                          for c in centres[:2]}
+
+
+# -------------------------------------------------------------------- wiring --
+class TestWiring:
+    def test_on_for_the_network_and_only_where_a_short_buys_none(self):
+        assert YouTubeConfig().shorts_library_pictures is False
+        defaults = yaml.safe_load((ROOT / "shows" / "_defaults.yaml").read_text(encoding="utf-8"))
+        assert defaults["youtube"]["shorts_library_pictures"] is True
+        assert load_config(ROOT / "shows" / "mag7.yaml").youtube.shorts_library_pictures is True
+        source = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        asked = source.index("short_library.for_episode(")
+        assert source.rindex("if _short_windows:", 0, asked) > source.rindex("\n    def ", 0, asked)
+        assert asked < source.index("older=_short_older", asked) < source.index(
+            "_short_older.record(date=", asked)
+
+    def test_a_dub_reads_what_the_english_one_wrote(self):
+        import inspect
+
+        source = inspect.getsource(dub_shorts.short_visuals)
+        assert "short_library.for_dub(config, episode_num" in source and "older=older" in source
+
+    def test_what_it_did_is_a_metric(self):
+        from engine.metrics import PipelineMetrics
+        from engine.pipeline import record_youtube_outcomes
+
+        m = PipelineMetrics(show_slug="s", episode_num=1)
+        record_youtube_outcomes(m, {"shorts_library_pictures": 4}, 1.0, config=_show())
+        assert m.counters["shorts_library_pictures"] == 4
+        report = (ROOT / "scripts" / "rehearse_video.py").read_text(encoding="utf-8")
+        assert '"shorts_library_pictures",' in report.split("REPORT_KEYS = (")[1].split("\n)")[0]

@@ -391,10 +391,10 @@ def _shows_pictures(show: str, manifest: Mapping, use: str, style: str, rest: Se
                 min_episode_date=None, max_episode_date=None)
             if int(r.get(side) or 0) >= MIN_WIDTH]
     texts = _descriptions([str(r.get("prompt") or "") for r in rows], style)
-    # A name is written with a capital wherever it stands.
+    # A name is written with a capital wherever it stands, an iPhone's inside.
     tokens = [_TOKEN.findall(_plain(t)) for t in texts]
-    small = {_root(w) for row in tokens for w in row if w[:1].islower()}
-    inside = {_root(w) for row in tokens for w in row[1:] if w[:1].isupper()}
+    small = {_root(w) for row in tokens for w in row if w.islower()}
+    inside = {_root(w) for row in tokens for w in row[1:] if not w.islower()}
     out: List[Picture] = []
     for row, text, words in zip(rows, texts, tokens):
         # Two of the same description are the same picture to a viewer.
@@ -405,9 +405,9 @@ def _shows_pictures(show: str, manifest: Mapping, use: str, style: str, rest: Se
         seen.add(key)
         out.append(_picture(text, {
             _root(w) for k, w in enumerate(words)
-            if w[:1].isupper() and len(w) > 1 and w.lower() not in _NOT_NAMES
+            if not w.islower() and len(w) > 1 and w.lower() not in _NOT_NAMES
             and _root(w) not in small
-            and (k or _root(w) in inside or w.isupper())}, row, kin))
+            and (k or _root(w) in inside or w[1:] != w[1:].lower())}, row, kin))
     return out
 
 

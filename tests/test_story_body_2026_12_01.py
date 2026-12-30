@@ -286,14 +286,20 @@ class TestSomethingHappens:
         assert sb.SOMETHING_HAPPENS in sb._several_shots([("Mars rover", 3)])
         assert "last resort" in sb.SOMETHING_HAPPENS
 
-    @pytest.mark.parametrize("slug", ["mag7", "models_agents"])
-    def test_a_story_with_nothing_to_see_gets_one_world_of_its_own(self, slug):
+    @pytest.mark.parametrize("slug, world, stays", [
+        ("mag7", "one bold physical comparison",
+         "Stay in that one world through all of the story's pictures"),
+        # Dec 30 2026: a comparison alone came out as lorries, ports and gates,
+        # and nothing in them said AI. Now robots play it.
+        ("models_agents", "choose one such job and the real, busy place where it is done",
+         "Keep the same robots in that place through all of the story's pictures"),
+    ])
+    def test_a_story_with_nothing_to_see_gets_one_world_of_its_own(self, slug, world, stays):
         from engine.config import load_config
 
         path = Path(__file__).resolve().parent.parent / "shows" / f"{slug}.yaml"
         direction = load_config(path).youtube.picture_direction
-        assert "one bold physical comparison" in direction
-        assert "Stay in that one world through all of the story's pictures" in direction
+        assert world in direction and stays in direction
 
 
 class TestRender:

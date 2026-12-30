@@ -28,6 +28,7 @@ back to the show's library pictures, as it does when a picture fails.
 
 from __future__ import annotations
 
+import itertools
 import logging
 import math
 import re
@@ -149,31 +150,28 @@ def windows(picture: Path, count: int = 3) -> List[float]:
         def sharp(place: range) -> float:
             return sum(crisp[x] for x in place) / max(1.0, sum(drawn[x] for x in place))
 
-        gap = MIN_APART
-
-        def apart(p: range, q: range) -> bool:
-            return abs(p.start - q.start) >= gap * w
-
         first = max(places, key=worth)
+
+        def again(place: range) -> float:
+            return sum(columns[x] for x in place if x in first)
+
         full = [p for p in places if worth(p) >= MIN_CONTENT * worth(first)
                 and sharp(p) >= MIN_SHARP * sharp(first)]
-        rest = [p for p in full if apart(p, first)]
-        if len(rest) < min(count, 2) - 1 or (count > 2 and not any(
-                apart(p, q) for p in rest for q in rest)):
-            gap = NEAR_APART
-            rest = [p for p in full if apart(p, first)] or [
-                p for p in places if apart(p, first)]
-        chosen = [first]
-        if count == 2 and rest:
-            chosen.append(max(rest, key=lambda p: worth(first, p)))
-        elif count > 2:
-            pairs = [(p, q) for i, p in enumerate(rest) for q in rest[i + 1:] if apart(p, q)]
-            if pairs:
-                chosen += sorted(max(pairs, key=lambda pq: worth(first, *pq)),
-                                 key=worth, reverse=True)
-            elif rest:
-                chosen.append(max(rest, key=lambda p: worth(first, p)))
-        return [round((p.start + size / 2) / w, 3) for p in chosen]
+        same = [p for p in places if again(p) >= MIN_CONTENT * again(first)]
+        # The others show something new, further off or nearer by; where there
+        # is nothing else to see, the subject again from its two sides.
+        ways = ((full, MIN_APART, lambda s: worth(first, *s)),
+                (full, NEAR_APART, lambda s: worth(first, *s)),
+                (same, NEAR_APART, lambda s: sum(again(p) for p in s)))
+        for more in range(min(count, 3) - 1, 0, -1):
+            for among, gap, value in ways:
+                sets = [s for s in itertools.combinations(among, more)
+                        if all(abs(p.start - q.start) >= gap * w
+                               for p, q in itertools.combinations((first, *s), 2))]
+                if sets:
+                    others = sorted(max(sets, key=value), key=worth, reverse=True)
+                    return [round((p.start + size / 2) / w, 3) for p in (first, *others)]
+        return [round((first.start + size / 2) / w, 3)]
     except Exception as exc:  # noqa: BLE001 — the caller has a fallback
         logger.warning("Short from the long video: no windows in %s (%s)", picture, exc)
         return []
