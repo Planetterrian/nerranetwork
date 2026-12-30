@@ -54,6 +54,7 @@ _NUMBER_RE = re.compile(r"^\s*(?:\d+[.)]|[-•*])\s+")
 _OUTLET_RE = re.compile(r"^\s*(?:[—–:-]\s*)?[^!?]{0,60}$")
 #: "The update is live at the official site." is the story, "24/7 Wall St." is not.
 _SENTENCE_RE = re.compile(r"(?:\S+\s+){4,}\S+[.!?][”\"]?\s*$")
+_OPENS_NAMED_RE = re.compile(r"^([^:!?]{2,45}?):\s+([^\s].*)$", re.DOTALL)
 _NAMED_BODY_RE = re.compile(r"^\s*[—–-]\s*([^:.!?]{2,45}(?:\.\w[^:.!?]{0,30})?):\s+(\S.*)$")
 _SOURCE_RE = re.compile(
     r"\s*\*{0,2}\b(?:Sources?|Post|Read more)\s*:\*{0,2}\s*(?=\[|https?://|www\.|[\w-]+\.[a-z]{2,}).*$",
@@ -69,6 +70,9 @@ class Story:
     headline: str = ""
     #: What the digest prints beside the headline.
     outlet: str = ""
+    #: The outlet opened the text ("Visual Capitalist: It ranks 41 markets"),
+    #: so a sentence that begins with "It" means the outlet.
+    speaks: bool = False
     #: One entry per paragraph; only an essay has more than one.
     paragraphs: List[str] = field(default_factory=list)
     urls: List[str] = field(default_factory=list)
@@ -91,6 +95,16 @@ class ReadingCopy:
     credits: int = 0
     #: Lines with words in them that the copy leaves out, for the log.
     dropped: List[str] = field(default_factory=list)
+
+
+def _names_page(name: str, urls: Sequence[str], links: Sequence[str]) -> bool:
+    """Whether *name* is what one of the story's pages is called, by its link's
+    text or its address ("The result:" names none)."""
+    squeezed = re.sub(r"[\W_]+", "", name.lower())
+    labels = [re.sub(r"[\W_]+", "", x.lower()) for x in links]
+    for url in urls:
+        labels += [p for p in _host(url).split(".")[:-1] if len(p) > 2 and p not in _CARRIERS]
+    return any(len(x) > 2 and (x in squeezed or squeezed in x) for x in labels)
 
 
 def _plain(text: str) -> str:
@@ -125,18 +139,22 @@ def _section(title: str, lines: Sequence[str], dropped: List[str]) -> Section:
     out = Section(title=name)
     cur: Optional[Story] = None
     raw: List[str] = []
+    links: List[str] = []
     ruled = False
 
     def _close() -> None:
-        nonlocal cur, raw
+        nonlocal cur, raw, links
         if cur is not None:
             paragraphs = [" ".join(p.split()) for p in "\n".join(raw).split("\n\n")]
             cur.paragraphs = [p for p in paragraphs if p]
             if not essay:
                 cur.paragraphs = [" ".join(cur.paragraphs)] if cur.paragraphs else []
+                named = _OPENS_NAMED_RE.match(cur.text)
+                if named and not cur.outlet and _names_page(named.group(1), cur.urls, links):
+                    cur.outlet, cur.paragraphs, cur.speaks = named.group(1), [named.group(2)], True
             if cur.paragraphs or cur.headline:
                 out.stories.append(cur)
-        cur, raw = None, []
+        cur, raw, links = None, [], []
 
     for line in lines:
         if _RULE_RE.match(line):
@@ -176,6 +194,7 @@ def _section(title: str, lines: Sequence[str], dropped: List[str]) -> Section:
             raw.append(_plain(_NUMBER_RE.sub("", body) if not (essay or head) else body))
         cur.urls += [u for u in urls if u not in cur.urls]
         if source:
+            links += _LINK_RE.findall(source.group(0))
             _close()
     _close()
     if len(out.stories) > 1 and out.stories[1].headline and not (out.stories[0].headline or out.stories[0].urls):
@@ -374,6 +393,48 @@ def _own_words(sentence: str) -> bool:
     return bool(_OWN_WORDS_RE.search(re.sub(r"[“\"][^”\"]*[”\"]", "", sentence)))
 
 
+#: "The post states that ...", "The article examines ...": a page speaking of
+#: itself. A listener has no page, so the one who wrote it takes its place.
+_ITSELF_RE = re.compile(
+    r"(?P<who>(?:The|This) (?:article|piece|post|story|column|explainer|guide|ranking|analysis|author|outlet)|It) "
+    r"(?P<verb>states|says|notes|claims|argues|suggests|mentions|adds|reports|warns|predicts|estimates|finds|asks|"
+    r"examines|calculates|explores|lists|compares|explains|outlines|reviews|ranks|looks|describes|details|discusses|"
+    r"covers|considers|weighs|highlights|shows|shares|tracks|traces|walks|breaks|offers|gives|names|tests|rates)\b"
+    r"(?P<rest>\s+\S.*)$", re.DOTALL)
+
+
+def _itself(story: Story) -> Optional[re.Match]:
+    """The first sentence of *story* where a page speaks of itself in it."""
+    found = _ITSELF_RE.match(story.text)
+    return found if found and (found.group("who") != "It" or story.speaks) else None
+
+
+def _told_in(story: Story) -> str:
+    """What the first sentence tells, without the page that tells it."""
+    found = _itself(story)
+    return re.sub(r"^that\s+", "", found.group("rest").strip()) if found else story.text
+
+
+def _without_page(sentence: str, name: str, post: bool, again: bool) -> str:
+    """*sentence*, of which a page is the subject, with *name* in its place."""
+    itself = _ITSELF_RE.match(sentence)
+    verb = {"states": "says", "notes": "says"}.get(itself.group("verb"), itself.group("verb"))
+    lead = name[:1].upper() + name[1:]
+    who = f"{lead} also" if again else f"On X, {name}" if post else lead
+    return f"{who} {verb}{itself.group('rest')}"
+
+
+def _inside(sentences: Sequence[str]) -> List[bool]:
+    """Which sentences begin inside someone's words: a quotation of two
+    sentences is split between them, and only its speaker says the second."""
+    out, open_ = [], 0
+    for sentence in sentences:
+        out.append(open_ > 0)
+        straight = sentence.count('"') % 2 * (-1 if open_ else 1)
+        open_ = max(0, open_ + sentence.count("“") - sentence.count("”") + straight)
+    return out
+
+
 def _credited(sentence: str, name: str, post: bool, turn: int, common: frozenset) -> str:
     rest = _within(sentence, common)
     if post:
@@ -407,11 +468,17 @@ def _credit(sentences: List[str], story: Story, outlets: Outlets, turn: int, las
 
     if not sentences or "according to" in sentences[0].lower() and len(sentences) == 1:
         return ""
+    if story.urls and _itself(story):
+        name, post = outlets.name(story.urls[0], story)
+        if name:
+            sentences[0] = _without_page(sentences[0], name, post, name == last)
+            return name
     # What rests on a post alone says so before anything else.
     if len(sentences) == 1 or story.urls and all(_is_post(u, "") for u in story.urls):
         return _place(0)
+    inside = _inside(sentences)
     free = [i for i in range(1, len(sentences)) if len(sentences[i].split()) >= MIN_WORDS
-            and not _POINTS_BACK_RE.match(sentences[i])]
+            and not inside[i] and not _POINTS_BACK_RE.match(sentences[i])]
     open_ = [i for i in free if not _ATTRIBUTED_RE.search(sentences[i])][:3]
     order = open_[1:2] + open_[:1] if turn % 2 and len(sentences) > 3 else open_
     for i in order + open_ + free[:3] + [0]:
@@ -441,25 +508,49 @@ _ABOUT_RE = re.compile(r"\b(?:about|around|roughly|approximately|some|estimated|
 _EXACT_RE = re.compile(r"\b(?:exactly|precisely|No\.|number)\s+$", re.I)
 #: "the 2.7 million cars", "its current 1,250 megawatts": no "about" after these.
 _DETERMINED_RE = re.compile(
-    r"\b(?:the|an?|its|their|his|her|our|your|this|that|these|those|all|every|each)\s+(?:[\w-]+\s+)?$", re.I)
+    r"(?:\b(?:the|an?|its|their|his|her|our|your|this|that|these|those|all|every|each)|\w['’]s|\ws['’])"
+    r"\s+(?:[\w-]+\s+)?$", re.I)
+#: "for $30,000 or less", "the limit of 5,000": beside it $29,990 is said as it
+#: stands, because which side of the limit it falls on is the news.
+_OR_LESS_RE = re.compile(r"\s*(?:\w+\s+)?or\s+(?:less|more|fewer|under|below|above|over|lower|higher|cheaper)\b", re.I)
+_LIMIT_RE = re.compile(r"\b(?:limit|cap|target|goal|threshold|promise|ceiling|floor|bar)\s+(?:of|at|to)\s+$", re.I)
+_ANY_FIGURE_RE = re.compile(r"(?<![\w.,-])[$€£¥]?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(?:\s+(million|billion|trillion)\b)?")
 
 
-def _near(value: float, way: int) -> float:
-    """*value* in as few digits as keep it, two or three; *way* -1 for one that
-    may not grow ("more than"), 1 for one that may not shrink ("nearly")."""
-    for digits in (2, 3):
+def _near(value: float, way: int, limits: frozenset = frozenset(), unit: float = 1.0) -> float:
+    """*value* in as few digits as keep it, two or three, and in more where
+    those make it one of the story's *limits*; *way* -1 for one that may not
+    grow ("more than"), 1 for one that may not shrink ("nearly")."""
+    for digits in range(2, 12):
         step = 10.0 ** (math.floor(math.log10(value)) + 1 - digits)
         steps = value / step
         near = step * (math.floor(steps) if way < 0 else math.ceil(steps) if way > 0 else math.floor(steps + 0.5))
-        if abs(near - value) <= SLACK * value:
-            break
-    return near
+        if abs(near - value) <= SLACK * value and round(near * unit, 2) not in limits:
+            return near
+    return value
 
 
-def _rounded(text: str) -> str:
+def _limits(text: str) -> frozenset:
+    """The figures *text* names as a limit something stays under or passes."""
+    found = set()
+    for m in _ANY_FIGURE_RE.finditer(text):
+        before = text[:m.start()]
+        if (_OR_LESS_RE.match(text[m.end():]) or _LIMIT_RE.search(before)
+                or _AT_MOST_RE.search(before) or _AT_LEAST_RE.search(before)):
+            value = float(m.group(1).replace(",", "") + (m.group(2) or ""))
+            found.add(round(value * _UNITS.get(m.group(3) or "", 1.0), 2))
+    return frozenset(found)
+
+
+def _rounded(text: str, *, inside: bool = False, limits: frozenset = frozenset()) -> str:
     """*text* with every figure of more than three digits that matter as a
-    person says it ("from 11,164 to 11,188" stays as it is)."""
+    person says it ("from 11,164 to 11,188" stays as it is). *inside*: it
+    begins in the middle of a quotation, which is never rounded."""
     quoted = [m.span() for m in _QUOTED_RE.finditer(text)]
+    if inside:
+        quoted.append((0, next((i for i, c in enumerate(text) if c in "”\""), len(text))))
+    if text.rfind("“") > text.rfind("”"):
+        quoted.append((text.rfind("“"), len(text)))
     found: List[Tuple[re.Match, float, float, str]] = []
     for m in _FIGURE_RE.finditer(text):
         whole = (m.group(2) or m.group(4)).replace(",", "")
@@ -472,9 +563,13 @@ def _rounded(text: str) -> str:
                 or any(a <= m.start() < b for a, b in quoted)):
             continue
         way = 1 if _AT_MOST_RE.search(before) else -1 if _AT_LEAST_RE.search(before) else 0
+        unit = _UNITS.get(m.group(6) or "", 1.0)
+        near = _near(value, way, limits - {round(value * unit, 2)}, unit)
+        if not plain and math.isclose(near, value):
+            continue
         hedged = plain or way or _ABOUT_RE.search(before) or _DETERMINED_RE.search(before)
         opens = not before.strip() or before.rstrip().endswith((".", "!", "?"))
-        found.append((m, value, _near(value, way), "" if hedged else "About " if opens else "about "))
+        found.append((m, value, near, "" if hedged else "About " if opens else "about "))
     out, at = [], 0
     whole_value = [value * _UNITS.get(m.group(6) or "", 1.0) for m, value, _n, _a in found]
     for (m, _value, near, about), value in zip(found, whole_value):
@@ -494,8 +589,10 @@ _BUILD_RE = re.compile(r"\b(20\d\d\.\d{1,2})(?:\.\d{1,3})+\b(?!\s+(?:or|and)\s+(
 _FILE_RE = re.compile(r"\S+\.(?:pdf|docx?|xlsx?|html?|php|csv|zip)\b", re.IGNORECASE)
 
 
-def _for_the_ear(sentence: str) -> str:
-    return _rounded(_BUILD_RE.sub(r"\1", sentence))
+def _for_the_ear(sentences: Sequence[str]) -> str:
+    limits = _limits(" ".join(sentences))
+    return " ".join(_rounded(_BUILD_RE.sub(r"\1", x), inside=inside, limits=limits)
+                    for x, inside in zip(sentences, _inside(sentences)))
 
 
 # ---------------------------------------------------------------------------
@@ -517,10 +614,21 @@ _LEANS_RE = re.compile(
 
 #: A story no longer than this that is shorter than its headline is a pointer.
 POINTER_WORDS = 10
+#: "It is good news for Tesla Energy", "There is no need to pivot plans": a
+#: post in so few words that opens like this answers something nobody told.
+_ANSWERS_RE = re.compile(r"(?:it|there|this|that|these|those|they|he|she)\b", re.IGNORECASE)
+
+
+def _quoted_before(story: Story, heard: str) -> bool:
+    """A post that is little more than a quotation an earlier story has read."""
+    quotes = [_flat(q) for q in re.findall(r"[“\"]([^”\"]{12,})[”\"]", story.text)]
+    around = re.sub(r"[“\"][^”\"]*[”\"]", "", story.text)
+    return bool(quotes) and len(around.split()) < POINTER_WORDS and all(q in heard for q in quotes)
 
 
 def _most_said(stories: List[Story], most: int) -> List[Story]:
-    said_most = sorted(stories, key=lambda s: -len((s.text or s.headline).split()))[:most]
+    saying = [s for s in stories if len(_told_in(s).split()) >= POINTER_WORDS or not _ANSWERS_RE.match(_told_in(s))]
+    said_most = sorted(saying, key=lambda s: -len((s.text or s.headline).split()))[:most]
     return [s for s in stories if any(s is kept for kept in said_most)]
 
 
@@ -531,16 +639,19 @@ def build(digest: str, *, ledger: Iterable[dict] = (), articles: Iterable[dict] 
     *aired* are the headlines an earlier episode has told word for word."""
     sections, dropped = parse(digest)
     before = {_flat(h) for h in aired} - {""}
+    heard = ""
     lead = sections[0].stories[0] if sections else None  # the opening line sells it
     for section in sections:
         told = [s for s in section.stories if s is not lead and _flat(s.headline) in before]
         dropped += [f"told before: {s.headline}" for s in told]
         section.stories = [s for s in section.stories if not any(s is t for t in told)]
         if section.title in POSTS_READ:
-            read = _most_said(section.stories, POSTS_READ[section.title])
+            read = _most_said([s for s in section.stories if not _quoted_before(s, heard)],
+                              POSTS_READ[section.title])
             dropped += [f"on the page only: {s.headline or s.text[:80]}"
                         for s in section.stories if not any(s is kept for kept in read)]
             section.stories = read
+        heard += " " + _flat(" ".join(s.text for s in section.stories))
     sections = [s for s in sections if s.stories]
     outlets = Outlets(ledger, articles)
     prose = " ".join(s.text for sec in sections for s in sec.stories)
@@ -553,14 +664,15 @@ def build(digest: str, *, ledger: Iterable[dict] = (), articles: Iterable[dict] 
         out.append(f"=== {section.title} ===")
         for story in section.stories:
             if section.title in ESSAYS:
-                out += [_for_the_ear(p) for p in story.paragraphs]
+                out += [_for_the_ear(_lines(p)) for p in story.paragraphs]
                 continue
             sentences = []
             for sentence in _lines(story.text):
                 (dropped if _FILE_RE.search(sentence) else sentences).append(sentence)
             words_told = len(" ".join(sentences).split())
             leans = n and (  # the opening line has told the lead's news
-                words_told < min(POINTER_WORDS + 1, len(story.headline.split())) or _LEANS_RE.match(sentences[0]))
+                words_told < min(POINTER_WORDS + 1, len(story.headline.split()))
+                or _LEANS_RE.match(_told_in(story) if _itself(story) else sentences[0]))
             short = section.title == ALSO_TODAY_SECTION
             name = _credit(sentences, story, outlets, turn, last, words, posts_only=short)
             if name and name != last:
@@ -571,5 +683,5 @@ def build(digest: str, *, ledger: Iterable[dict] = (), articles: Iterable[dict] 
             label = f"{'ITEM' if short else 'STORY'} {n}"
             if story.headline and leans:
                 label += f". HEADLINE: {story.headline}"
-            out.append(f"{label}\n{' '.join(_for_the_ear(x) for x in sentences)}".rstrip())
+            out.append(f"{label}\n{_for_the_ear(sentences)}".rstrip())
     return ReadingCopy("\n\n".join(out), stories=n, credits=credits, dropped=dropped)

@@ -11,7 +11,11 @@ aloud first, as a listener hears it, and only then beside the copy.
 
     python scripts/script_bench.py
     python scripts/script_bench.py --days spacex:2026-12-29,tesla:2026-12-29
+    python scripts/script_bench.py --days spacex:2026-12-30r,tesla:2026-12-30r
     python scripts/script_bench.py --models grok-4.6:low,grok-4.3:low
+
+An "r" after the date is the digest a rehearsal of that day wrote
+(``tests/fixtures/flagship_rehearsals``).
 
 Prints to the log only and writes nothing. Needs GROK_API_KEY and open
 network (Actions "Essay writer bench" with "scripts" on). A Sunday gets its
@@ -50,6 +54,8 @@ from engine.tracking import create_tracker  # noqa: E402
 from engine.weekly_recap import build_weekly_summary_segment  # noqa: E402
 
 DIGESTS = {"spacex": ROOT / "digests" / "spacex", "tesla": ROOT / "digests" / "tesla_shorts_time"}
+REHEARSED = ROOT / "tests" / "fixtures" / "flagship_rehearsals"
+PREFIX = {"spacex": "SpaceX_", "tesla": "Tesla_"}
 DAYS = "spacex:2026-12-28,spacex:2026-12-29,tesla:2026-12-28,tesla:2026-12-29"
 #: What the feeds call the outlets of these days (a run has its articles).
 NAMES = {
@@ -73,7 +79,9 @@ CLOSINGS = {
 
 
 def digest_path(show: str, date: str) -> Path:
-    found = [p for p in sorted(DIGESTS[show].glob(f"*_{date.replace('-', '')}.md")) if "_formatted" not in p.name]
+    folder = REHEARSED if date.endswith("r") else DIGESTS[show]
+    found = [p for p in sorted(folder.glob(f"{PREFIX[show]}*_{date.strip('r').replace('-', '')}.md"))
+             if "_formatted" not in p.name]
     if not found:
         raise FileNotFoundError(f"no committed digest of {show} on {date}")
     return found[-1]
@@ -91,7 +99,7 @@ def handed_over(show: str, date: str) -> Tuple[rc.ReadingCopy, str, int]:
     claims = json.loads(ledger.read_text(encoding="utf-8")).get("claims", []) if ledger.exists() else []
     articles = [{"url": url, "source_name": name} for url in rc.urls_in(digest)
                 for host, name in NAMES.items() if re.search(rf"//(?:www\.)?{re.escape(host)}/", url)]
-    copy = rc.build(digest, ledger=claims, articles=articles, date=dt.date.fromisoformat(date))
+    copy = rc.build(digest, ledger=claims, articles=articles, date=dt.date.fromisoformat(date.strip("r")))
     return copy, hook_of(digest), int(re.search(r"_Ep(\d+)_", path.name).group(1))
 
 
@@ -148,7 +156,7 @@ def report(show: str, date: str, model: str) -> str:
     if model:
         config.llm.podcast_model, _, config.llm.podcast_reasoning_effort = model.partition(":")
     copy, hook, number = handed_over(show, date)
-    day = dt.date.fromisoformat(date)
+    day = dt.date.fromisoformat(date.strip("r"))
     extra = {"tone_hint": "steady day, natural and conversational", "closing_block": CLOSINGS[show]}
     if show == "spacex":
         from shows.hooks.spacex import _ENGINEERING_ANCHORS

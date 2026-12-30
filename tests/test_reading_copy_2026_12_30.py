@@ -123,6 +123,17 @@ class TestTheCopy:
         kept = [int(n) for n in re.findall(r"Number(\d)", text)]
         assert kept == [3, 4, 5, 6] and len(kept) == rc.POSTS_READ["Tesla X Takeover"]
 
+    def test_a_post_that_tells_nothing_new_stays_on_the_page(self):
+        copy = rc.build(
+            "### Top 12 News Items\n1. **A car arrives**\n   Musk replied, “Hope you’re enjoying your new car.” "
+            "Source: [a.example](https://a.example/a)\n\n## Tesla X Takeover\n"
+            "**Energy gets a boost** — Fan (X)\nThe post notes it is good news for Tesla Energy. Source: [x.com](https://x.com/fan/status/1)\n\n"
+            "**Musk hopes** — Musk (X)\nMusk posted “Hope you’re enjoying your new car.” Source: [x.com](https://x.com/m/status/2)\n\n"
+            "**A plant opens** — Fan (X)\nThe plant opens in May. Source: [x.com](https://x.com/fan/status/3)\n")
+        assert "the plant opens in May." in copy.text and copy.stories == 2
+        assert [x for x in copy.dropped if x.startswith("on the page only")] == [
+            "on the page only: Energy gets a boost", "on the page only: Musk hopes"]
+
     def test_a_sentence_with_a_file_name_stays_on_the_page(self):
         copy = built(DIGEST.replace("The trip took nine hours.", "The draft is ECE-TRANS-WP.29_2026-86e.pdf on its site."))
         assert "ECE-TRANS" not in copy.text and any("ECE-TRANS" in x for x in copy.dropped)
@@ -132,6 +143,29 @@ class TestTheCopy:
             for path in sorted((ROOT / "digests" / name).glob("*_Ep???_202612*.md"))[-5:]:
                 copy = rc.build(path.read_text(encoding="utf-8"))
                 assert copy.stories >= 3 and "http" not in copy.text and "**" not in copy.text, path.name
+
+
+class TestWhatTheRehearsalsRead:
+    """The two whole rehearsals of Dec 30, by the digests they wrote."""
+
+    @staticmethod
+    def _copy(name, articles=()):
+        path = next((ROOT / "tests" / "fixtures" / "flagship_rehearsals").glob(f"{name}_*.md"))
+        return rc.build(path.read_text(encoding="utf-8"), articles=articles).text
+
+    def test_spacex(self):
+        text = self._copy("SpaceX", [article("https://teslanorth.com/2026/12/29/musk-spacex-nvidia-same-price-vera-rubin-starmind/",
+                                             "Tesla North")])
+        assert "as everyone else. Nvidia is rigorous about consistent pricing.”" in text and "Tesla North" in text
+
+    def test_tesla(self):
+        text = self._copy("Tesla")
+        for said in ("are $29,990 before taxes", "Tesla’s proposed $3.1 billion polysilicon plant",
+                     "On X, Teslarati says that being on Quiet Screen Mode", "\nCoinpaper examines conditions",
+                     "\nAOL calculates real ownership", "\nVisual Capitalist ranks 41 markets"):
+            assert said in text, said
+        for gone in ("The post", "The article", "The piece", "good news for Tesla Energy", "pivot plans"):
+            assert gone not in text, gone
 
 
 class TestWhoReportedIt:
@@ -166,6 +200,46 @@ class TestWhoReportedIt:
     def test_a_sentence_loses_its_capital_only_where_it_should(self, sentence, after):
         assert rc._within(sentence, frozenset({"crews"})) == after
 
+    def test_no_outlet_stands_inside_what_someone_said(self):
+        """"we're paying the same price as everyone else. According to Tesla
+        North, Nvidia is rigorous about consistent pricing" (rehearsal, Dec 30)."""
+        for a, b in ("“”", '""'):
+            digest = DIGEST.replace("The trip took nine hours.",
+                                    f"Musk wrote, {a}We pay the same price as everyone. Nvidia is rigorous about prices. "
+                                    f"It took 2,975,910 days.{b} The trip took nine hours.")
+            text = built(digest).text
+            assert f"{a}We pay the same price as everyone. Nvidia is rigorous about prices. It took 2,975,910 days.{b}" in text
+            assert text.count("Space Daily") == 1
+
+    @pytest.mark.parametrize("said_so, spoken", [
+        ("The post states that Cybercab will be a chauffeur for everyone.",
+         "On X, Ann Lee says that Cybercab will be a chauffeur for everyone."),
+        ("The post shares an image of the official sticker on a car.",
+         "On X, Ann Lee shares an image of the official sticker on a car."),
+        ("The post office states that the letter was lost in the storm.",
+         "According to Ann Lee on X, the post office states that the letter was lost in the storm.")])
+    def test_a_page_that_speaks_of_itself_gives_way_to_who_wrote_it(self, said_so, spoken):
+        text = rc.build("### Top News\n1. **A**\n   A thing happened today. Source: [a.example](https://a.example/a)\n\n"
+                        f"### Community Buzz\n**A car with a sticker** — Ann Lee (X)\n{said_so} "
+                        "Source: [x.com](https://x.com/annlee/status/1)\n",
+                        articles=[article("https://x.com/annlee/status/1", "Ann Lee")]).text
+        assert spoken in text
+
+    @pytest.mark.parametrize("line, outlet, spoken", [
+        ("Visual Capitalist: It ranks 41 markets by months of pay. Source: [visualcapitalist.com](https://www.visualcapitalist.com/a)",
+         "Visual Capitalist", "Visual Capitalist ranks 41 markets by months of pay."),
+        ("Coinpaper: The article examines what could lift the price to $500. Source: [Coinpaper](https://news.google.com/rss/a)",
+         "Coinpaper", "Coinpaper examines what could lift the price to $500."),
+        ("PCMag Middle East: The plan will cost $112 per month. Source: [me.pcmag.com](https://me.pcmag.com/a)",
+         "PCMag Middle East", "The plan will cost $112 per month."),
+        ("The result: a plan that costs $112 per month. Source: [me.pcmag.com](https://me.pcmag.com/a)",
+         "", "The result: a plan that costs $112 per month.")])
+    def test_an_outlet_that_opens_the_line_is_told_from_the_line(self, line, outlet, spoken):
+        digest = ("### Top News\n1. **A**\n   A thing happened today. Source: [a.example](https://a.example/a)\n\n"
+                  f"### Also Today\n**A headline of its own today** {line}\n")
+        assert rc.parse(digest)[0][1].stories[0].outlet == outlet
+        assert f"\n{spoken}" in rc.build(digest).text
+
     def test_a_post_is_a_post(self):
         text = rc.build("### Top News\n1. **A**\n   A thing happened today. Source: [a.example](https://a.example/a)\n\n"
                         "### Community Buzz\n**The catch was close** — Ann Lee (X)\nThe tower caught it a second late. "
@@ -189,6 +263,18 @@ class TestFiguresForTheEar:
         ("Update 2026.44.25.15 is out.", "Update 2026.44 is out."),
         ("It needs 2026.44.25 or later.", "It needs 2026.44.25 or later.")])
     def test_a_long_figure_is_one_a_listener_can_hold(self, written, spoken):
+        assert rc._for_the_ear([written]) == spoken
+
+    @pytest.mark.parametrize("written, spoken", [
+        # He shaves his head if it sells for $30,000 or less: $29,990 is the news.
+        (["He bet it would cost $30,000 or less.", "It costs $29,990."],
+         "He bet it would cost $30,000 or less. It costs $29,990."),
+        (["The limit of 5,000 cars holds.", "It sold 4,985 cars."], "The limit of 5,000 cars holds. It sold about 4,990 cars."),
+        # The same quantity twice is not a limit it could cross.
+        (["Nearly 3 million cars are hit.", "China recalled 2,975,910 cars."],
+         "Nearly 3 million cars are hit. China recalled about 2.98 million cars."),
+        (["Tesla’s proposed $3.108 billion plant advances."], "Tesla’s proposed $3.1 billion plant advances.")])
+    def test_a_figure_beside_a_limit_keeps_its_side(self, written, spoken):
         assert rc._for_the_ear(written) == spoken
 
     def test_no_rounded_figure_is_further_off_than_a_hundredth(self):
