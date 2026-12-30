@@ -36,9 +36,12 @@ the country (:func:`_shows_the_place`). On a narrative show the four pictures
 are of one story and tell it; an older one has to match far better. No picture
 is bought and no model is asked.
 
-``youtube.long_form_library_body`` is the switch; a show that draws its own
-picture for every cut never comes here. ``engine/short_library.py`` finds the
-older pictures of a Short by the same rules. Nothing raises: anything missing
+``youtube.long_form_library_body`` is the switch, and a video that has a new
+picture for every cut never comes here. Since Dec 30 2026 the four shows still in
+that test do on its other days, which had gone on showing eleven pictures over 36
+cuts (Tesla Ep710). A machine drawn before the image model was told what it looks
+like stays out (``engine/picture_looks.py``). ``engine/short_library.py`` finds
+the older pictures of a Short by the same rules. Nothing raises: anything missing
 leaves the plan the caller had.
 """
 
@@ -66,6 +69,7 @@ from typing import (
 )
 
 from engine import story_body, word_sense
+from engine.picture_looks import drawn_as_it_looks
 
 logger = logging.getLogger(__name__)
 
@@ -116,11 +120,12 @@ KIN_NEAR_LEAST = 0.55
 PARTICULAR = 1.3
 
 
-def enabled(config) -> bool:
-    """Whether the show's long video is told with the pictures it has."""
+def enabled(config, today: Optional[story_body.StoryBody] = None) -> bool:
+    """Whether a long video of the show is told with the pictures it has. *today*
+    is what the story body made of this one: not when it drew for its cuts."""
     return (bool(getattr(getattr(config, "youtube", None),
                          "long_form_library_body", False))
-            and story_body.mode(config) == "off")
+            and not (today is not None and today.active))
 
 
 # ------------------------------------------------------------------ words
@@ -192,12 +197,12 @@ _LEFT_OUT = tuple((re.compile(rf"\b(?:{said})\b", re.I),
     ("electronics", r"""
         circuit\ boards? | motherboards? | cables? | cabling | routers?
       | graphics\ cards? | pc\ (?:case|tower)"""),
-    ("server", r"""
+    ("server|row of servers", r"""
         servers? | racks? | gpu\ towers? | cloud\ facility | hard\ drives? | computing\ units?
       | storage\ (?:arrays?|units?) | (?<!outside\s)data\ cent(?:er|re)s?"""),
     ("coins|banknotes", "coins? | banknotes? | cash"),
 ))
-#: A row of servers is ruled out for being dark. A data centre is welcome from
+#: An aisle of servers is ruled out for being dark. A data centre is welcome from
 #: outside, in its landscape, and a desk where a parliament or a court sits.
 _SERVERS = re.compile(r"\b(?:servers?|racks?)\b", re.I)
 _WELCOME = (
@@ -228,10 +233,10 @@ def _never(direction: str) -> Callable[[str], bool]:
     """Whether a picture shows what *direction* says never belongs in one."""
     named = " ".join(_NEVER.findall(str(direction or "")))
     kinds = [shown for said, shown in _LEFT_OUT if said.search(named)]
-    dark = bool(re.search(r"\bservers\b", named))
+    dark, servers = (re.search(rf"\b{said}\b", named) for said in ("dark room", "servers"))
 
     def left_out(text: str) -> bool:
-        if dark and _SERVERS.search(text) and _DARK.search(text):
+        if _DARK.search(text) and (dark or (servers and _SERVERS.search(text))):
             return True
         shows = {found.lower() for shown in kinds for found in shown.findall(text)}
         for where, welcome in _WELCOME:
@@ -485,7 +490,8 @@ def _shows_pictures(show: str, manifest: Mapping, use: str, style: str, rest: Se
         # Two of the same description are the same picture to a viewer.
         key = text.lower()[:60]
         if (key in seen or row.get("image_id") in rest or not _brief_ok(text)
-                or _WRITTEN_ON.search(text)):
+                or _WRITTEN_ON.search(text)
+                or not drawn_as_it_looks(text, row.get("episode_date"))):
             continue
         seen.add(key)
         out.append(_picture(text, {
@@ -657,14 +663,19 @@ class LibraryBody:
     def __bool__(self) -> bool:
         return len(self.schedule) >= 2
 
-    def as_metric(self) -> dict:
+    def as_metric(self, arm: str = "") -> dict:
+        """*arm* is what the story-body test calls this video. Its control is
+        the plan this one replaces, so a control day gets a label of its own."""
         if not self:
             return {"long_form_library_body": "fallback",
                     "long_form_library_body_reason": self.reason}
-        return {"long_form_library_body": "on",
-                "long_form_library_pictures": len(self.older),
-                "long_form_story_slots": len(self.schedule),
-                "long_form_story_labels": len(self.labels)}
+        out = {"long_form_library_body": "on",
+               "long_form_library_pictures": len(self.older),
+               "long_form_story_slots": len(self.schedule),
+               "long_form_story_labels": len(self.labels)}
+        if arm == story_body.VARIANT_CONTROL:
+            out["long_form_story_body"] = story_body.VARIANT_LIBRARY
+        return out
 
 
 #: Which picture stands in which cut, and where its file is.

@@ -122,18 +122,40 @@ def _when(body, name) -> list:
     return [at for at, picture, _how in _shown(body) if picture == name]
 
 
-class TestWhichShows:
-    def test_the_six_whose_story_body_patrick_turned_off(self):
-        """His pick B of Dec 28. The A/B's own shows never come here."""
-        on = {p.stem for p in (ROOT / "shows").glob("*.yaml") if not p.stem.startswith("_")
-              for cfg in [load_config(p)] if cfg.youtube.enabled and sl.enabled(cfg)}
-        assert on == {"ai_chips", "first_principles", "mag7", "omni_view", "planetterrian",
-                      "unintended_consequences"}
+class TestWhichVideos:
+    def test_every_show_has_it_on(self):
+        """The six whose story body Patrick turned off (his pick B of Dec 28) on
+        every episode, the others on the days that draw nothing for their cuts."""
+        for path in (ROOT / "shows").glob("*.yaml"):
+            if not path.stem.startswith("_") and load_config(path).youtube.enabled:
+                assert sl.enabled(load_config(path)), path.stem
 
-    def test_a_show_that_draws_for_every_cut_does_not(self):
+    @pytest.mark.parametrize("variant, briefs, owned", [
+        (story_body.VARIANT_CONTROL, [], True),       # the test's other days
+        (story_body.VARIANT_FALLBACK, [], True),      # it broke before it drew
+        (story_body.VARIANT_STORY, ["a", "b"], False),
+        (story_body.VARIANT_ON, ["a", "b"], False),
+    ])
+    def test_not_one_with_a_new_picture_for_every_cut(self, variant, briefs, owned):
+        today = story_body.StoryBody(variant=variant, briefs=briefs)
+        assert sl.enabled(_show(), today) is owned
         assert sl.enabled(_show())
-        assert not sl.enabled(_show(long_form_story_body="ab"))
-        assert not sl.enabled(_show(long_form_library_body=False))
+        assert not sl.enabled(_show(long_form_library_body=False), today)
+
+    def test_a_control_day_told_this_way_is_not_the_first_test_s_control(self, today, tmp_path):
+        """That test's control is the plan with seven pictures. Its videos since
+        Dec 30 are read against the new pictures on their own."""
+        from scripts.build_youtube_growth import NEW_OR_OWNED_ARMS, STORY_ARMS
+
+        body = _plan(_show(), today, tmp_path, _manifest(PANELS, SHIPS))
+        label = body.as_metric(story_body.VARIANT_CONTROL)["long_form_story_body"]
+        assert label in NEW_OR_OWNED_ARMS and label not in STORY_ARMS
+        assert label in story_body.VARIANTS and label not in story_body.STORY_LED
+        # A plan that fell short ships the control's, and the six are in no test.
+        assert "long_form_story_body" not in sl.LibraryBody(reason="x").as_metric(
+            story_body.VARIANT_CONTROL)
+        assert "long_form_story_body" not in body.as_metric("")
+        assert "long_form_story_body" not in body.as_metric(story_body.VARIANT_FALLBACK)
 
 
 class TestAnOlderPicture:
@@ -353,6 +375,8 @@ class TestWiring:
 
     def test_the_video_job_asks_before_photographs_and_the_record(self):
         src = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        assert "story_library.enabled(config, _story_body)" in src
+        assert '_library_body.as_metric(result.get("long_form_story_body", ""))' in src
         at = src.index("story_library.plan(")
         assert src.index("_visual_plan = long_form_visual_plan(") < at
         assert at < src.index('_visual_plan["scene_schedule"] = weave(') < src.index("dub_long.record(")

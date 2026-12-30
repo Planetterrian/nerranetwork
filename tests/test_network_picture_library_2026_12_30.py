@@ -149,8 +149,8 @@ class TestWhoShares:
 
 # ------------------------------------------------------------ what stays out --
 class TestWhatADirectionLeavesOut:
-    """62% of the older pictures that MAG 7 got back on its first day were
-    desks, monitors, papers and dark servers, which its direction rules out."""
+    """83% of the older pictures that MAG 7 got back were desks, monitors,
+    papers and dark servers, which its direction rules out."""
 
     DIRECTION = ("Show the place itself, by day, with its people. "
                  "Never a screen, a desk, paperwork or people in suits.")
@@ -180,10 +180,15 @@ class TestWhatADirectionLeavesOut:
     def test_servers_and_data_centres(self):
         hall, bright = "Server racks in a dark aisle", "Server racks in a sunlit hall"
         inside, outside = "Vast data center at work", "Data center building beside a river"
-        never, only_dark = (sl._never(d) for d in (
-            "Never a server or a cable.", "Never a dark aisle of servers."))
+        never, no_row, only_dark = (sl._never(d) for d in (
+            "Never a server or a cable.", "Never a dark room or a row of servers.",
+            "Never a dark aisle of servers."))
         assert [never(t) for t in (hall, bright, inside, outside)] == [True, True, True, False]
+        assert [no_row(t) for t in (hall, bright, inside, outside)] == [True, True, True, False]
         assert [only_dark(t) for t in (hall, bright, inside, outside)] == [True, False, False, False]
+        # A dark room is one with anything in it (Models & Agents' own words).
+        boards, robots = "Circuit boards under dim blue light", "Robots unloading fish at noon"
+        assert no_row(boards) and not no_row(robots) and not never(boards)
 
     def test_the_library_does_not_offer_it(self):
         rows = _gallery(_row(1, "A clerk sorting stamps at a wooden desk", use="segment_card"),

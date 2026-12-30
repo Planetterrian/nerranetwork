@@ -10849,19 +10849,20 @@ def _publish_youtube(
             result["long_form_story_body_reason"] = f"schedule raised: {exc}"
 
     # ---- The pictures the show already has (Dec 29 2026, engine/story_library) ----
-    # A show that draws four pictures a day (its story body is off): every cut
-    # shows one of them, or an older one whose words are said over it. Nothing
-    # is bought, and anything missing leaves the chapter plan above.
+    # A day that draws four pictures (the story body is off, or it is one of its
+    # test's other days): every cut shows one of them, or an older one whose
+    # words are said over it. Nothing is bought, and anything missing leaves the
+    # chapter plan above.
     from engine import story_library
     if (_policy_publish_long and image_provider == "grok" and video_provider != "grok"
-            and not recap_pool_used and story_library.enabled(config)):
+            and not recap_pool_used and story_library.enabled(config, _story_body)):
         _library_body = story_library.plan(
             config, episode_num=episode_num, chapters=_sb_chapters,
             audio_duration_s=_ep_duration, headlines=_scene_contexts,
             digest_text=digest_text or "", words=_sb_words, folder=work_dir,
             own=story_library.own_pictures(
                 fresh_long_scenes, _brief_stories, _scene_briefs))
-        result.update(_library_body.as_metric())
+        result.update(_library_body.as_metric(result.get("long_form_story_body", "")))
         if _library_body:
             scene_library_count += (len(_library_body.older)
                                     - int(_visual_plan.get("library_count") or 0))

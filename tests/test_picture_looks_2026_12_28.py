@@ -20,7 +20,12 @@ sys.path.insert(0, str(ROOT))
 
 from engine import grok_imagine, scene_briefs  # noqa: E402
 from engine.config import load_config  # noqa: E402
-from engine.picture_looks import _INSIDE_A_CYBERCAB, LOOKS, with_looks  # noqa: E402
+from engine.picture_looks import (  # noqa: E402
+    _INSIDE_A_CYBERCAB,
+    LOOKS,
+    drawn_as_it_looks,
+    with_looks,
+)
 
 STYLE = ", press photograph, natural light"
 
@@ -106,6 +111,29 @@ def test_a_look_says_what_is_there():
         assert not re.search(r"\b(?:no|not|never|without|lacks?|minus)\b|less\b", look), look
         assert len(look.split()) <= 45 and not look.endswith("."), look
         assert not scene_briefs._TEXTY.search(look), look
+
+
+@pytest.mark.parametrize("scene, day, shown", [
+    ("A Cybercab on a wet street in Austin", "2026-12-28", False),      # a saloon
+    ("A Cybercab on a wet street in Austin", "2026-12-29", True),
+    ("Booster 24 rolling along a road at dusk", "2026-12-11", False),   # it had wings
+    ("The SLS core stage and boosters on their pad", "2026-12-29", False),    # a Shuttle
+    ("The SLS core stage and boosters on their pad", "2026-12-30", True),
+    ("A Model Y on a mountain road", "2026-09-07", True),
+    ("A Cybercab on a wet street in Austin", "", False),
+])
+def test_a_machine_drawn_before_that_is_not_shown_again(scene, day, shown):
+    """One in six of Tesla's older pictures (``engine/story_library.py``)."""
+    from engine import story_library
+
+    assert drawn_as_it_looks(scene, day) is shown
+    manifest = {"images": [{
+        "image_id": "one", "show_slug": "tesla", "episode_id": "ep700", "episode_date": day,
+        "intended_use": "segment_card", "original_url": "https://pictures.example/one.png",
+        "width": 2816, "height": 1584, "prompt": scene + STYLE}]}
+    config = SimpleNamespace(slug="tesla", youtube=SimpleNamespace(
+        grok_image_descriptor=STYLE.strip(", "), picture_direction=""))
+    assert bool(story_library.older_pictures(config, 711, manifest)) is shown
 
 
 def test_the_image_model_is_told_and_the_record_is_not(tmp_path, monkeypatch):
