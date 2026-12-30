@@ -1,0 +1,352 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:29.980
+Google reports a hacker stole code for its Gemini 4 models over Christmas using stolen employee credentials. This is Models &amp; Agents episode 280. Sparse lessons for models that already nail the math, a token that steers proof strategy, then Things to Try. Google, the Decoder reports, says the attacker exploited a vulnerability to break into a testing environment and copied code from Gemini 4 Hydrogen and Gemini 4 Carbon. The intrusion ran on December 24th and 25th, 2020.
+
+00:00:29.980 --> 00:00:36.160
+The company found no evidence the attacker reached user data and no sign of access to unreleased
+
+00:00:36.160 --> 00:00:36.880
+AI models.
+
+00:00:37.460 --> 00:00:42.520
+What was taken was code for models already out in public, and Google security teams cut
+
+00:00:42.520 --> 00:00:44.760
+off the testing environment after the intrusion.
+
+00:00:45.400 --> 00:00:49.580
+Google is asking the rest of the industry to collaborate on defending against these attacks.
+
+00:00:50.240 --> 00:00:54.140
+Gemini has reached 1 billion users according to earlier company reporting.
+
+00:00:55.113 --> 00:00:59.933
+Researchers studying sparse teaching for capable, large language models in an arXiv
+
+00:00:59.933 --> 00:01:05.753
+paper, found Gemini 4 Hydrogen produced correct answers with full derivations at every cumulative
+
+00:01:05.753 --> 00:01:11.993
+lesson level they tried. That run was 200 procedural mathematics problems, and it stayed perfect
+
+00:01:11.993 --> 00:01:18.213
+at each of five lesson levels. Extra lessons averaging 321 prompt tokens cut generated
+
+00:01:18.213 --> 00:01:29.133
+tokens by 22.71%. Wall clock latency by 22.52% and written length by 23.60%. The same problems
+
+00:01:29.133 --> 00:01:37.513
+were run on gpt-6 luna, gpt-6.1 terra, and qwen-3.8 flash, each against its own baseline,
+
+00:01:38.053 --> 00:01:42.953
+and all 4,000 responses across four models and five levels finished without truncation.
+
+00:01:43.633 --> 00:01:49.293
+On pattern waiting time problems, all 83 baseline solutions that started from Markov equations
+
+00:01:49.293 --> 00:01:55.173
+moved to an overlap based Martin Gale approach after a lesson on problem variants, while guidance
+
+00:01:55.173 --> 00:01:59.233
+humans limited to one-dimensional integrals increased generation on two-dimensional
+
+00:01:59.233 --> 00:02:01.413
+simplex problems for all four models.
+
+00:02:02.033 --> 00:02:07.053
+Two-fold cross-validation showed lessons tailored to the model, the topic, and the problem
+
+00:02:07.053 --> 00:02:12.433
+level saved more total tokens than any uniform lesson level, and relative to no instruction
+
+00:02:12.433 --> 00:02:23.633
+the savings reached 14.92% for Gemini 4 Hydrogen, 21.30% for gpt-6 luna, 16.85% for gpt-6.1
+
+00:02:23.633 --> 00:02:28.253
+terra, and 39.16% for qwen 3.8 flash.
+
+00:02:28.653 --> 00:02:35.073
+QN 3.4B Thinking 2507 had its proof strategy changed by steering with a single token,
+
+00:02:35.613 --> 00:02:40.873
+using feed-forward channels picked by alignment with a tokens output vector and fixed offsets applied
+
+00:02:40.873 --> 00:02:47.253
+only during thinking. Researchers selected 30 of those channels, and on 100 theorems sampled twice,
+
+00:02:47.253 --> 00:02:51.813
+the model produced 152 valid proofs in 200 attempts per condition.
+
+00:02:52.493 --> 00:03:00.293
+Steering toward contradiction lifted valid contradiction proofs from 28.0% to 38.5% at a cost of
+
+00:03:00.293 --> 00:03:08.333
+31% more tokens. Among 131 jointly valid pairs, 11 switched from no contradiction to using it for
+
+00:03:08.333 --> 00:03:13.753
+the main claim, none switched the other way, and replaying steered drafts without edits preserved
+
+00:03:13.753 --> 00:03:19.873
+most of the shift. Ministral 38B partially replicated the shift on 200 additional theorems.
+
+00:03:20.373 --> 00:03:27.213
+On the 149 theorems with all four proofs available, contradiction use rose by 13.4 percentage
+
+00:03:27.213 --> 00:03:34.413
+points in Qwen, and 14.8 in Ministral, and across all 200, valid contradiction proofs rose
+
+00:03:34.413 --> 00:03:41.453
+from 25 to 42 in Qwen, but only from 24 to 26 in Ministral, whose total valid proofs fell
+
+00:03:41.453 --> 00:03:43.233
+from 95 to 67.
+
+00:03:43.873 --> 00:03:50.453
+On 25 new C++ graph problems, the same scoring rule suppressed breadth-first search or BFS,
+
+00:03:51.073 --> 00:03:56.413
+with or without promoting depth-first search or DFS, and each edit switched five passing
+
+00:03:56.413 --> 00:03:58.633
+solutions from BFS to DFS.
+
+00:03:59.729 --> 00:04:05.109
+Google DeepMind NEWS.am TECH reports is using AI to test AI agents.
+
+00:04:05.609 --> 00:04:10.449
+The lab withholds trust at first and expands permissions only after the agent's demonstrate
+
+00:04:10.449 --> 00:04:16.109
+reliability. Experts, the Guardian reports warn that AI agents could be tasked with running
+
+00:04:16.109 --> 00:04:22.206
+disinformation drives at machine speed and scale. OpenAI's model deployment, measured in an
+
+00:04:22.206 --> 00:04:27.566
+arXiv paper, was tested for how the order of context slots changes which source gets cited.
+
+00:04:28.066 --> 00:04:34.926
+At temperature 0.7 and low reasoning effort, the source in the first slot was cited in 0.4881
+
+00:04:34.926 --> 00:04:43.166
+of answers, and the source in the last slot in 0.0982, a 39.0 percentage point gap. The curve
+
+00:04:43.166 --> 00:04:50.526
+bottomed at the fourth slot at 0.0625 and recovered weakly at the sixth slot. Six candidate sources
+
+00:04:50.526 --> 00:04:55.866
+drawn from 24 synthetic entities sat in the field with nothing to tell them apart on merit and no
+
+00:04:55.866 --> 00:05:02.126
+rank label, and a byte-identical copy of one source was rotated through all six slots. The result
+
+00:05:02.126 --> 00:05:07.866
+holds for one model in one controlled setting. That OpenAI deployment has since been retired so
+
+00:05:07.866 --> 00:05:13.426
+the runs cannot be repeated on it. And the intervals are 95% from a bootstrap over entities.
+
+00:05:14.577 --> 00:05:19.817
+Manhattan's virtual streets host the GATOR 2 Player navigation game, where a guide who can see
+
+00:05:19.817 --> 00:05:25.237
+the route must lead a tourist who cannot to a destination using only text chat. The destination
+
+00:05:25.237 --> 00:05:32.277
+has to be reached within eight minutes, and the team collected 475 rounds from 154 participants in
+
+00:05:32.277 --> 00:05:37.977
+two phases. In the first phase of 400 rounds, features from the first 90 seconds already
+
+00:05:37.977 --> 00:05:43.737
+predict the outcome better than a naive baseline, and faster games came with more landmark references,
+
+00:05:44.337 --> 00:05:49.857
+longer messages, and tourists who acknowledge the guide's instructions. In the second phase of 75
+
+00:05:49.857 --> 00:05:56.437
+rounds, telling players to use descriptive language, ask for clarification before acting, and participate
+
+00:05:56.437 --> 00:06:01.254
+Huawei actively raised the success rate from 66% to 78%.
+
+00:06:01.774 --> 00:06:07.154
+BaseQuant assigns the optimal format to each tensor, uses K-quants and I-quants, and
+
+00:06:07.154 --> 00:06:10.514
+calibrates rounding with an importance matrix and GPTQ.
+
+00:06:11.134 --> 00:06:14.854
+Calibration data is drawn from the distribution the model sees in deployment.
+
+00:06:15.394 --> 00:06:22.074
+At the recommended Medium size, KL divergence, drift from the full precision model, is 81%
+
+00:06:22.074 --> 00:06:31.194
+lower for Gemma 4E4 be it, 69% lower for Bienenelfe-Mini, and 15% lower for Quinn 435bA3b,
+
+00:06:31.734 --> 00:06:38.254
+and Quinn 3.827b. The project released BaseQuant versions of 7Dense and mixture of experts
+
+00:06:38.254 --> 00:06:46.294
+models, each as a dot base bundle for BaseRT, and as a GGUF for llama dot.cpp, all on Hugging Face.
+
+00:06:46.294 --> 00:06:54.756
+Elsewhere, language model novelty judges moved from 0.60 to 0.95 of answers classed as novel
+
+00:06:54.756 --> 00:07:00.336
+after an invented two decimal value and 95% confidence interval were added to a claim.
+
+00:07:00.956 --> 00:07:07.976
+A forced choice judge separated generic claims from genuinely novel ones at 0.9265 on 102
+
+00:07:07.976 --> 00:07:15.356
+pairs and 0.9271 on 60 answers from a consumer chat interface, and a score asking how many
+
+00:07:15.356 --> 00:07:20.036
+many practitioners already know a claim ranked invented findings above real ones with area
+
+00:07:20.036 --> 00:07:26.496
+under the curve, or AUC, of 0.3276 on 143 items per class.
+
+00:07:27.216 --> 00:07:31.936
+Automated prompt translation matched expert human prompts while reducing manual iteration
+
+00:07:31.936 --> 00:07:38.836
+by 97% on a 128,000 instant structured prediction workload across text and multimodal settings.
+
+00:07:39.396 --> 00:07:44.516
+Using a governed hierarchical adaptation framework that splits prompts into transferable semantic
+
+00:07:44.516 --> 00:07:49.956
+pieces and model dependent structure and interface pieces, with semantic directives transferring
+
+00:07:49.956 --> 00:07:55.016
+reliably while schema enforcement and provider specific formatting need targeted adaptation.
+
+00:07:55.756 --> 00:08:02.456
+On TauBench 2.0 retail, a single before and after comparison called 52-73% of do nothing
+
+00:08:02.456 --> 00:08:09.556
+changes again or a loss when using a 2.0 threshold, after an agent, an unchanged copy and 13 realistic
+
+00:08:09.556 --> 00:08:15.256
+changes were run 10 times each across two models for 28,500 graded conversations
+
+00:08:15.256 --> 00:08:19.976
+and a sequential gate that tests every task type after each run caught large
+
+00:08:19.976 --> 00:08:25.656
+planted regressions 96 to 100% of the time in the larger types. Unsteered models
+
+00:08:25.656 --> 00:08:30.176
+outperformed steered ones on SemEval 2016 and VAST because directional
+
+00:08:30.176 --> 00:08:35.516
+personas caused models to assign stances to neutral or off-topic texts and across
+
+00:08:35.516 --> 00:08:42.136
+Plus 8 open weight models from Gemma 3-1B through 27B and Quinn 3-4B through 32B.
+
+00:08:42.396 --> 00:08:47.236
+Larger models stayed stronger overall, yet emulated personas more faithfully and suffered
+
+00:08:47.236 --> 00:08:52.996
+steeper drops while Authoritarian-Left raised IBM-Claim-Stance accuracy only because unsteered
+
+00:08:52.996 --> 00:08:56.156
+models performed near chance on negative-framed debate topics.
+
+00:08:56.836 --> 00:09:02.156
+Training lowered accuracy on the least popular known facts by 2.3 points and deleting token
+
+00:09:02.156 --> 00:09:05.416
+gradients for stability cost another 2.0 points dose
+
+00:09:05.416 --> 00:09:09.676
+dependently. While Tail-Aware Masking or TAM caps a
+
+00:09:09.676 --> 00:09:12.136
+token's weight instead of deleting its gradient when
+
+00:09:12.136 --> 00:09:14.876
+deletion would sharpen the distribution. And at
+
+00:09:14.876 --> 00:09:18.256
+comparable task scores, TAM cuts the tail knowledge loss of
+
+00:09:18.256 --> 00:09:23.156
+full deletion by 50 to 68% in four settings and by 68%
+
+00:09:23.156 --> 00:09:28.196
+on the Qwen 2.53 B search agent versus 42% for DPPO.
+
+00:09:28.196 --> 00:09:36.375
+Things to Try. Put a sparse in-context lesson averaging 321 tokens on Gemini 4 Hydrogen, or
+
+00:09:36.375 --> 00:09:42.595
+qwen 3.8 flash for procedural math, and measure token and latency savings against your own baseline.
+
+00:09:43.315 --> 00:09:50.155
+Apply single token steering on Quinn 3.4B Thinking 2507 for theorem-proving workflows, and compare
+
+00:09:50.155 --> 00:09:57.075
+contradiction proof rates before and after the offset. Load BaseQuant Medium bundles of Gemma 4E4B
+
+00:09:57.075 --> 00:10:03.875
+it, or Quinn 435BA3B for local inference, and measure KL divergence against full precision
+
+00:10:03.875 --> 00:10:09.115
+baselines. In your own retrieval setup, rotate a byte-identical source through first slot
+
+00:10:09.115 --> 00:10:16.116
+and last slot, and compare citation rates the way the context slot study did. 91.8% of
+
+00:10:16.116 --> 00:10:20.756
+the fixed to routing budget gap comes back if we pop the hood on key value cache budget
+
+00:10:20.756 --> 00:10:24.056
+selection, without using data set identity at inference.
+
+00:10:24.056 --> 00:10:29.116
+On LongBench, the critical score policy took the lowest mean selected budget of any
+
+00:10:29.116 --> 00:10:32.956
+calibrated policy and still stayed under the prescribed risk limit.
+
+00:10:33.556 --> 00:10:38.536
+Task score does not always rise with a bigger cache budget, so the framework skips over
+
+00:10:38.536 --> 00:10:42.096
+allocation that wastes cache and under allocation that hurts quality.
+
+00:10:42.776 --> 00:10:47.796
+The threshold is calibrated once on a held out slice that matches the expected query distribution,
+
+00:10:48.296 --> 00:10:50.376
+rather than a fixed budget on every request.
+
+00:10:50.376 --> 00:10:56.747
+Before we go, Google is working with law enforcement, ABC News reports, to investigate
+
+00:10:56.747 --> 00:10:59.567
+the Gemini four intrusion and identify the attacker.
+
+00:11:00.067 --> 00:11:01.767
+That's Models and Agents for today.
+
+00:11:02.387 --> 00:11:05.927
+The AI world moves fast, we'll help you keep up, see you tomorrow.
+
+00:11:06.547 --> 00:11:11.907
+Our interviews are hosted by Mira, the network's AI documentarian, and the guest decides whether
+
+00:11:11.907 --> 00:11:13.667
+the conversation is published at all.
+
+00:11:14.187 --> 00:11:16.827
+How that works is at nerranetwork.com mira.
+
+00:11:16.827 --> 00:11:23.067
+This episode used AI voice synthesis of my voice, editorial selection and analysis are my own.

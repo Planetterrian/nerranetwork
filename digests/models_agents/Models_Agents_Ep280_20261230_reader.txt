@@ -1,0 +1,107 @@
+Google reports a hacker stole code for its Gemini four models over Christmas using stolen employee credentials.
+
+This is Models and Agents, episode 280.
+
+Sparse lessons for models that already nail the math, a token that steers proof strategy, then Things to Try.
+
+Google, The Decoder reports, says the attacker exploited a vulnerability to break into a testing environment and copied code from Gemini four Hydrogen and Gemini four Carbon.
+
+The intrusion ran on December twenty-fourth and twenty-fifth, twenty twenty-six.
+
+The company found no evidence the attacker reached user data and no sign of access to unreleased AI models.
+
+What was taken was code for models already out in public, and Google security teams cut off the testing environment after the intrusion.
+
+Google is asking the rest of the industry to collaborate on defending against these attacks.
+
+Gemini has reached one billion users according to earlier company reporting.
+
+Researchers studying sparse teaching for capable large language models, in an arXiv paper, found Gemini four Hydrogen produced correct answers with full derivations at every cumulative lesson level they tried.
+
+That run was two hundred procedural mathematics problems, and it stayed perfect at each of five lesson levels.
+
+Extra lessons averaging three hundred twenty-one prompt tokens cut generated tokens by twenty-two point seven one percent, wall-clock latency by twenty-two point five two percent, and written length by twenty-three point six zero percent.
+
+The same problems were run on gpt six luna, gpt six point one terra, and qwen three point eight flash, each against its own baseline, and all four thousand responses across four models and five levels finished without truncation.
+
+On pattern waiting-time problems, all eighty-three baseline solutions that started from Markov equations moved to an overlap-based martingale approach after a lesson on problem variants, while guidance limited to one-dimensional integrals increased generation on two-dimensional simplex problems for all four models.
+
+Two-fold cross-validation showed lessons tailored to the model, the topic, and the problem level saved more total tokens than any uniform lesson level, and relative to no instruction the savings reached fourteen point nine two percent for Gemini four Hydrogen, twenty-one point three zero percent for gpt six luna, sixteen point eight five percent for gpt six point one terra, and thirty-nine point one six percent for qwen three point eight flash.
+
+Qwen three-four B Thinking twenty-five oh seven had its proof strategy changed by steering with a single token, using feed-forward channels picked by alignment with a token's output vector and fixed offsets applied only during thinking.
+
+Researchers selected thirty of those channels, and on one hundred theorems sampled twice the model produced one hundred fifty-two valid proofs in two hundred attempts per condition.
+
+Steering toward contradiction lifted valid contradiction proofs from twenty-eight point zero percent to thirty-eight point five percent at a cost of thirty-one percent more tokens.
+
+Among one hundred thirty-one jointly valid pairs, eleven switched from no contradiction to using it for the main claim, none switched the other way, and replaying steered drafts without edits preserved most of the shift.
+
+Ministral three eight B partially replicated the shift on two hundred additional theorems.
+
+On the one hundred forty-nine theorems with all four proofs available, contradiction use rose by thirteen point four percentage points in Qwen and fourteen point eight in Ministral, and across all two hundred, valid contradiction proofs rose from twenty-five to forty-two in Qwen but only from twenty-four to twenty-six in Ministral, whose total valid proofs fell from ninety-five to sixty-seven.
+
+On twenty-five new C plus plus graph problems, the same scoring rule suppressed breadth-first search, or BFS, with or without promoting depth-first search, or DFS, and each edit switched five passing solutions from BFS to DFS.
+
+Google DeepMind, NEWS.am TECH reports, is using AI to test AI agents.
+
+The lab withholds trust at first and expands permissions only after the agents demonstrate reliability.
+
+Experts, The Guardian reports, warn that AI agents could be tasked with running disinformation drives at machine speed and scale.
+
+OpenAI's model deployment, measured in an arXiv paper, was tested for how the order of context slots changes which source gets cited.
+
+At temperature zero point seven and low reasoning effort, the source in the first slot was cited in zero point four eight eight one of answers and the source in the last slot in zero point zero nine eight two, a thirty-nine point zero percentage point gap.
+
+The curve bottomed at the fourth slot at zero point zero six two five and recovered weakly at the sixth slot.
+
+Six candidate sources drawn from twenty-four synthetic entities sat in the field with nothing to tell them apart on merit and no rank label, and a byte-identical copy of one source was rotated through all six slots.
+
+The result holds for one model in one controlled setting, that OpenAI deployment has since been retired so the runs cannot be repeated on it, and the intervals are ninety-five percent from a bootstrap over entities.
+
+Manhattan's virtual streets host the GATOR two-player navigation game, where a guide who can see the route must lead a tourist who cannot to a destination using only text chat.
+
+The destination has to be reached within eight minutes, and the team collected four hundred seventy-five rounds from one hundred fifty-four participants in two phases.
+
+In the first phase of four hundred rounds, features from the first ninety seconds already predict the outcome better than a naive baseline, and faster games came with more landmark references, longer messages, and tourists who acknowledge the guide's instructions.
+
+In the second phase of seventy-five rounds, telling players to use descriptive language, ask for clarification before acting, and participate actively raised the success rate from sixty-six percent to seventy-eight percent.
+
+BaseQuant assigns the optimal format to each tensor, uses K-quants and i-quants, and calibrates rounding with an importance matrix and GPTQ.
+
+Calibration data is drawn from the distribution the model sees in deployment.
+
+At the recommended Medium size, KL divergence — drift from the full-precision model — is eighty-one percent lower for Gemma four E four B-it, sixty-nine percent lower for Bienenelfe-Mini, and fifteen percent lower for Qwen four thirty-five B A three B and Qwen three point eight twenty-seven B.
+
+The project released BaseQuant versions of seven dense and mixture-of-experts models, each as a dot base bundle for BaseRT and as a GGUF for llama dot cpp, all on Hugging Face.
+
+Elsewhere, language-model novelty judges moved from zero point six zero to zero point nine five of answers classed as novel after an invented two-decimal value and ninety-five percent confidence interval were added to a claim, a forced-choice judge separated generic claims from genuinely novel ones at zero point nine two six five on one hundred two pairs and zero point nine two seven one on sixty answers from a consumer chat interface, and a score asking how many practitioners already know a claim ranked invented findings above real ones with area under the curve, or AUC, of zero point three two seven six on one hundred forty-three items per class.
+
+Automated prompt translation matched expert human prompts while reducing manual iteration by ninety-seven percent on a one hundred twenty-eight thousand-instance structured prediction workload across text and multimodal settings, using a governed hierarchical adaptation framework that splits prompts into transferable semantic pieces and model-dependent structure and interface pieces, with semantic directives transferring reliably while schema enforcement and provider-specific formatting need targeted adaptation.
+
+On tau-bench two point zero retail, a single before-and-after comparison called fifty-two to seventy-three percent of do-nothing changes a gain or a loss when using a two-point threshold, after an agent, an unchanged copy, and thirteen realistic changes were run ten times each across two models for twenty-eight thousand five hundred graded conversations, and a sequential gate that tests every task type after each run caught large planted regressions ninety-six to one hundred percent of the time in the larger types.
+
+Unsteered models outperformed steered ones on SemEval twenty sixteen and VAST because directional personas caused models to assign stances to neutral or off-topic texts, and across eight open-weight models from Gemma three one B through twenty-seven B and Qwen three four B through thirty-two B, larger models stayed stronger overall yet emulated personas more faithfully and suffered steeper drops, while Authoritarian-Left raised IBM-Claim-Stance accuracy only because unsteered models performed near chance on negative-framed debate topics.
+
+Training lowered accuracy on the least popular known facts by two point three points and deleting token gradients for stability cost another two point zero points dose-dependently, while Tail-Aware Masking, or TAM, caps a token's weight instead of deleting its gradient when deletion would sharpen the distribution, and at comparable task scores TAM cuts the tail-knowledge loss of full deletion by fifty to sixty-eight percent in four settings and by sixty-eight percent on the Qwen two point five three B search agent versus forty-two percent for DPPO.
+
+Things to Try — put a sparse in-context lesson averaging three hundred twenty-one tokens on Gemini four Hydrogen or qwen three point eight flash for procedural math, and measure token and latency savings against your own baseline.
+
+Apply single-token steering on Qwen three-four B Thinking twenty-five oh seven for theorem-proving workflows and compare contradiction-proof rates before and after the offset.
+
+Load BaseQuant Medium bundles of Gemma four E four B-it or Qwen four thirty-five B A three B for local inference and measure KL divergence against full-precision baselines.
+
+In your own retrieval setup, rotate a byte-identical source through first slot and last slot and compare citation rates the way the context-slot study did.
+
+Ninety-one point eight percent of the fixed-to-routing budget gap comes back if we pop the hood on key-value cache budget selection, without using dataset identity at inference.
+
+On LongBench, the critical-score policy took the lowest mean selected budget of any calibrated policy and still stayed under the prescribed risk limit.
+
+Task score does not always rise with a bigger cache budget, so the framework skips overallocation that wastes cache and underallocation that hurts quality.
+
+The threshold is calibrated once on a held-out slice that matches the expected query distribution rather than a fixed budget on every request.
+
+Before we go — Google is working with law enforcement, ABC News reports, to investigate the Gemini four intrusion and identify the attacker.
+
+That's Models and Agents for today. The AI world moves fast. We'll help you keep up. See you tomorrow. Our interviews are hosted by Mira, the network's AI documentarian, and the guest decides whether the conversation is published at all — how that works is at nerranetwork.com/mira.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.
