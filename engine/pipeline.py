@@ -350,7 +350,10 @@ def record_youtube_outcomes(
                     # Dec 29 2026 (engine/story_library.py): the older
                     # pictures a long-form shows beside the day's four.
                     "long_form_library_body", "long_form_library_body_reason",
-                    "long_form_library_pictures"):
+                    "long_form_library_pictures",
+                    # Dec 30 2026 (engine/short_library.py): the same in a
+                    # hook Short that buys no pictures of its own.
+                    "shorts_library_pictures"):
             if youtube_urls.get(key) is not None:
                 metrics.record(key, youtube_urls[key])
         if youtube_urls.get("thumbnail_design"):

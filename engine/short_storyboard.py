@@ -524,14 +524,53 @@ _CENTRE = (0.5, 0.44)
 _CAPTION_BAND = 0.76
 
 
-def _standout(path: Path) -> Tuple[List[float], int, int]:
-    """``(weights, w, h)``: how much every spot of a small copy of the picture
-    stands out, by contrast and by detail, near the middle of the frame."""
+def _in_focus(grey, size: Tuple[int, int]) -> Tuple[List[float], bytes]:
+    """``(sharp, drawn)`` for every spot of *grey* (a small copy, 640 px long):
+    how sharp it is beside the picture's sharpest, 0 to 1, and how much is
+    drawn there at all. An out of focus edge has coarse contrast and no fine
+    one, so a blurred classroom behind a pupil weighs next to nothing and a
+    picture that is sharp from end to end weighs the same all over."""
+    from PIL import Image, ImageChops, ImageFilter
+
+    def spots(a, b, gain: int) -> bytes:
+        return (ImageChops.difference(a, b).point(lambda v: min(255, v * gain))
+                .resize(size, Image.Resampling.BOX)
+                .filter(ImageFilter.GaussianBlur(1.2)).tobytes())
+
+    soft, softer = (grey.filter(ImageFilter.GaussianBlur(r)) for r in (1, 4))
+    fine, coarse = spots(grey, soft, 8), spots(soft, softer, 4)
+    ratio = [f / (c + 6) for f, c in zip(fine, coarse)]
+    drawn = sorted(r for r, c in zip(ratio, coarse) if c >= 12)
+    sharpest = drawn[int(len(drawn) * 0.9)] if drawn else 0.0
+    if sharpest <= 0:
+        return [1.0] * len(ratio), coarse
+    return [min(1.0, max(0.0, (r / sharpest - 0.25) / 0.35)) for r in ratio], coarse
+
+
+@dataclass(frozen=True)
+class Standout:
+    """A small copy of a picture, read spot by spot (row after row)."""
+
+    w: int
+    h: int
+    #: How much a spot stands out: contrast and detail, near the middle of the
+    #: frame and in focus.
+    weights: List[float]
+    #: As :func:`_in_focus` gives them.
+    sharp: List[float]
+    drawn: bytes
+
+
+def standout(path: Path) -> Standout:
+    """What stands out in the picture at *path*."""
     from PIL import Image, ImageFilter
 
     with Image.open(path) as im:
-        small = im.convert("L").resize((36, 64) if im.height >= im.width else (64, 36))
+        upright = im.height >= im.width
+        grey = im.convert("L").resize((360, 640) if upright else (640, 360))
+        small = im.convert("L").resize((36, 64) if upright else (64, 36))
     w, h = small.size
+    sharp, drawn = _in_focus(grey, small.size)
     luma = small.filter(ImageFilter.GaussianBlur(1)).tobytes()
     edge = small.filter(ImageFilter.FIND_EDGES).filter(
         ImageFilter.GaussianBlur(2)).tobytes()
@@ -545,8 +584,9 @@ def _standout(path: Path) -> Tuple[List[float], int, int]:
                        - ((cy - _CENTRE[1]) / 0.55) ** 2)
             if cy > _CAPTION_BAND:
                 near *= 0.2
-            weights.append((abs(luma[i] - ground) + 1.5 * edge[i]) * near)
-    return weights, w, h
+            weights.append((abs(luma[i] - ground) + 1.5 * edge[i]) * near
+                           * (0.1 + 0.9 * sharp[i]))
+    return Standout(w, h, weights, sharp, drawn)
 
 
 def subject_point(path: Path, zoom: float = CLOSE_ZOOM) -> Tuple[float, float]:
@@ -556,7 +596,8 @@ def subject_point(path: Path, zoom: float = CLOSE_ZOOM) -> Tuple[float, float]:
     :data:`_CENTRE` when the picture cannot be read."""
     half = 0.5 / max(1.0, float(zoom))
     try:
-        weights, w, h = _standout(path)
+        seen = standout(path)
+        weights, w, h = seen.weights, seen.w, seen.h
         # Only what stands out: the strongest quarter of the picture.
         floor = sorted(weights)[int(len(weights) * 0.75)]
         mass = sx = sy = 0.0

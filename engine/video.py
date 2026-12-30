@@ -2112,8 +2112,10 @@ def _long_form_chapter_cards_stage(
 # / chapter cards (top-left) and of YouTube's caption box (bottom
 # centre, now that long-form captions are the uploaded track).
 _FACT_CARD_SECONDS = 4.0
-# Shorts fact cards (Sep 22 2026): the hook overlay owns 0-3.05 s.
-_SHORT_FACT_CARD_MIN_START_S = 3.5
+# Shorts fact cards (Sep 22 2026): the opening title and the hook own the
+# frame until 4.25 s (``_HOOK_ENABLE_AFTER_PUNCH``); a figure at 3.6 s was
+# drawn over the hook's last words (Tesla Ep710, Dec 29 2026).
+_SHORT_FACT_CARD_MIN_START_S = 4.5
 
 
 def _usable_fact_cards(
@@ -2421,7 +2423,7 @@ def _short_form_fact_cards_stage(
 
     Cards are clip-relative (``engine.fact_cards.fact_cards_for_window``).
     The block sits at ~62% of the frame height: under the hook band
-    (gone by 3.05 s; cards start no earlier than
+    (gone by 4.25 s; cards start no earlier than
     ``_SHORT_FACT_CARD_MIN_START_S``) and above the caption card
     (top ≈ 1480 px at MarginV=340). A card that would run into the end
     card is dropped. Empty input returns ``("", post_label)`` so the

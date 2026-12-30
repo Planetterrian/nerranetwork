@@ -1389,6 +1389,10 @@ class YouTubeConfig:
     # hook Shorts that would have reused its pictures. Register
     # shorts-from-long-pictures-2026-12-28.
     shorts_own_pictures: bool = True
+    # Dec 30 2026 — a Short that buys none also shows older pictures of the
+    # network whose own words are being said (engine/short_library.py), so it
+    # does not stand on one picture for 35 seconds. Nothing is bought.
+    shorts_library_pictures: bool = False
     # Dec 28 2026 — a dub's long video shows the English one's pictures at the
     # same moments (engine/dub_long.py), at no cost. False = the episode's
     # pictures on a timer, from the first again when they run out.

@@ -546,6 +546,68 @@ machine) also showed that the closer and sideways crops would have been
 committed every day. A render's folder now keeps only the two pictures the site
 shows (`.gitignore`), whatever a later step leaves in it.
 
+**The first whole day, looked at (Dec 29).** All 14 video jobs and six dub runs
+finished. Pictures cost $3.57 and clips $2.75, $6.32 in all against $7.53 the
+day before. Read from the published files, for nothing: the six shows' long
+videos cut by cut beside their words, and nine shows' Shorts.
+
+- *A library of one show is too small.* MAG 7 told a bill of Congress with a
+  lorry while Omni View had drawn the Capitol the day before. Shows on the same
+  subjects now share (`KIN` in `engine/story_library.py`); a lent picture is
+  worth a little less than the show's own and has to be nearer.
+- *A shared word is not a shared subject.* A river bank answered for the central
+  bank. `engine/word_sense.py` reads what a word is about from the company it
+  keeps in the network's own texts (13,369 words, 565 KB, rebuilt in half a
+  minute by `scripts/build_word_sense.py`, no model call), and a picture that
+  shares words and not meaning is refused.
+- *The library brought back what the new look rules out.* Each show's direction
+  (row 7 above) names what never belongs in its pictures, and 83% of the older
+  ones that MAG 7 showed were just that: desks, monitors, papers, rows of dark
+  servers. The library now reads the same sentence (`_never`), so a show gets
+  back only what it would draw today. MAG 7 has fewer pictures for it, all of
+  them wanted, and gains one with every day drawn in the new look.
+- *A country is not a subject either.* A story on chips for China got a Turkish
+  prison door, cars in a Korean port and crates of food being inspected: other
+  shows' pictures that shared a country's name with it. A lent picture that fits
+  by its place alone has to be of the place. Of rooms where a parliament or a
+  court sits, which all look alike, a story shows one.
+
+  The same five days, before and after:
+
+  | | pictures a video before | older ones the show's direction rules out | pictures now |
+  | --- | --- | --- | --- |
+  | MAG 7 | 13-25 (18) | 83% | 8-14 (11) |
+  | AI Chips | 23-32 (29) | 17% | 30-34 (32) |
+  | Omni View | 29-35 (31) | 19% | 30-41 (34) |
+  | Planetterrian | 8-17 (13) | 7% | 10-20 (15) |
+
+- *Nine shows' Shorts stood on one picture for 35 seconds.* They now ask the
+  same library, upright pictures first, for the beats between the first and the
+  last look (`engine/short_library.py`, register
+  `shorts-library-pictures-2026-12-30`). Five days replayed, older pictures
+  among the seven looks: Omni View 3 to 5, AI Chips 2 to 5, Planetterrian 1 to
+  5, MAG 7 and Beginners 0 to 4, none on the narrative shows and hardly any on
+  Models & Agents, whose own rules leave little of its old look. The dubs show
+  the same ones at the same places.
+- *The upright windows cut people in half and showed blur.* What is out of focus
+  counts for little now, the first window holds its subject whole, and where
+  nothing else is in focus the others stay with it.
+- *Half of the 53 figure cards on 45 days of Shorts told nothing*: a year, a
+  serial number, a clock time, or the number the opening text had just shown.
+  29 cards now, none while that text is up and none that repeats it.
+- *NASA's Moon rocket was two Space Shuttles and an Ariane.* `picture_looks.py`
+  says what it looks like, whole and in parts.
+- *Nothing in Models & Agents' pictures said AI.* Its one comparison a story had
+  become lorries, ports and gates. Robots now play each story at a job people
+  know, in a real place that changes with the story. Two past episodes on the
+  scene bench (about 4 cents in all): robots in 64 of 64 scenes.
+
+`python scripts/shown_pictures.py mag7 --out sheets` draws what the newest
+published video showed, each picture above the words said over it. It reads
+committed files and the gallery's public previews, so a look costs nothing.
+Guards `tests/test_network_picture_library_2026_12_30.py`,
+`tests/test_fact_cards.py`, `tests/test_picture_looks_2026_12_28.py`.
+
 **The name on screen was often another story's.** The label on a long video
 names the chapter, and a story with no chapter of its own plays under the name
 of the story before it, in podcast apps and in YouTube's chapter list too. On

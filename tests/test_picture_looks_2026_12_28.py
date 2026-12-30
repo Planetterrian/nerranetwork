@@ -138,3 +138,24 @@ def test_every_picture_the_network_draws_goes_through_it():
     assert '"prompt": with_looks(prompt)' in source and source.count('"prompt": ') == 1
     for name in ("thumbnail_v2.py", "book_art.py"):
         assert "_request_one_image(" in (ROOT / "engine" / name).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("scene, sent_as, looks", [
+    ("The SLS rocket on its crawler at dawn", "The SLS rocket on its crawler", "a slimmer white booster"),
+    ("NASA's Moon rocket leaving the hangar", "SLS rocket leaving the hangar", "a slimmer white booster"),
+    ("Engineers beside the short stack in a tall hall", "beside the SLS short stack", "a flat top"),
+    ("A core stage lifted off a barge", "A SLS core stage lifted", "four engine bells at its foot"),
+])
+def test_nasa_s_moon_rocket_is_orange(scene, sent_as, looks):
+    """Dec 29 2026: one Short drew it as two Space Shuttles and an Ariane.
+    NASA's own page says what it looks like."""
+    sent = with_looks(scene + STYLE)
+    assert sent_as in sent and looks in sent and "orange" in sent
+    # One of the three descriptions, and never a second.
+    assert sent.count("orange") == 1
+
+
+@pytest.mark.parametrize("scene", ["Ariane 6 core stage on a quay in Kourou",
+                                   "A Falcon Heavy core stage beside its two boosters"])
+def test_another_rocket_s_stage_is_its_own(scene):
+    assert with_looks(scene) == scene
