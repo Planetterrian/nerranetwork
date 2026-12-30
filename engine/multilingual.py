@@ -351,6 +351,10 @@ def generate_for_episode(
     ml_cost = 0.0
     ml_chars = 0
     ml_langs_done: list[str] = []
+    # Dec 30 2026: the translation calls are recorded at what xAI billed
+    # (reasoning included), a rejected attempt too; the formula below prices
+    # a track's text only when the replies carried no usage.
+    ml_llm: dict = {"services": {"grok_api": {}}}
     for lang in languages:
         prior = existing.get(lang) if isinstance(existing.get(lang), dict) else {}
         if lang in existing and not force:
@@ -376,6 +380,7 @@ def generate_for_episode(
         except translate.TranslationError as exc:
             logger.error("Ep%s [%s]: translation rejected — %s", episode_num, lang, exc)
             results[lang] = "rejected"
+            ml_cost += _take_translation_usage(ml_llm) or 0.0
             if not dry_run:
                 upsert_translation(summaries_path, episode_num, lang, {
                     "status": "rejected",
@@ -472,15 +477,48 @@ def generate_for_episode(
             "generated_at": datetime.now(timezone.utc).isoformat(),
         })
         results[lang] = "done"
-        ml_cost += _estimate_track_cost(len(english_script), len(translated))
+        billed = _take_translation_usage(ml_llm)
+        ml_cost += (_estimate_track_cost(len(english_script), len(translated))
+                    if billed is None else _tts_cost(len(translated)) + billed)
         ml_chars += len(translated)
         ml_langs_done.append(lang)
         logger.info("Ep%s [%s]: done → %s", episode_num, lang, public_url)
 
-    if ml_langs_done and not dry_run:
+    if (ml_langs_done or ml_cost > 0) and not dry_run:
         _write_ml_usage(output_dir, config, episode_num, rec.get("date", ""),
-                        ml_cost, ml_chars, ml_langs_done)
+                        ml_cost, ml_chars, ml_langs_done,
+                        llm=ml_llm["services"]["grok_api"].get("translation"))
     return results
+
+
+def _take_translation_usage(mini: dict) -> Optional[float]:
+    """Move what the translation calls since the last take were billed into
+    *mini* (a tracker's ``services.grok_api``, step ``translation``) and
+    return the dollars added; None when no reply carried usage, so the
+    caller falls back to the formula. Never raises."""
+    try:
+        from engine.tracking import record_llm_usage_from_meta
+        metas = translate.drain_usage()
+        if not metas:
+            return None
+        step = mini["services"]["grok_api"].get("translation") or {}
+        before = float(step.get("estimated_cost_usd") or 0.0)
+        took = False
+        for meta in metas:
+            took = record_llm_usage_from_meta(mini, "translation", meta) or took
+        if not took:
+            return None
+        step = mini["services"]["grok_api"]["translation"]
+        step["calls"] = int(step.get("calls") or 0) + len(metas)
+        return float(step.get("estimated_cost_usd") or 0.0) - before
+    except Exception as exc:  # noqa: BLE001 - accounting never breaks a track
+        logger.warning("multilingual: translation usage not recorded: %s", exc)
+        return None
+
+
+def _tts_cost(translated_chars: int) -> float:
+    from engine.tracking import GROK_TTS_COST_PER_1K_CHARS
+    return (translated_chars / 1000.0) * GROK_TTS_COST_PER_1K_CHARS
 
 
 def _estimate_track_cost(english_chars: int, translated_chars: int) -> float:
@@ -500,7 +538,8 @@ def _estimate_track_cost(english_chars: int, translated_chars: int) -> float:
 
 
 def _write_ml_usage(output_dir, config, episode_num: int, date_str: str,
-                    cost: float, chars: int, langs: list) -> None:
+                    cost: float, chars: int, langs: list,
+                    llm: Optional[dict] = None) -> None:
     """Write a per-episode multilingual credit_usage file. The dashboard's
     aggregate_multilingual reads services.multilingual.estimated_cost_usd; the
     network episode-cost aggregator reads only grok_api/tts_api, so this file
@@ -514,6 +553,11 @@ def _write_ml_usage(output_dir, config, episode_num: int, date_str: str,
         "tracks": len(langs),
         "tts_chars": chars,
     }}
+    if llm:
+        # What the translation calls were billed (already inside the total
+        # above): model, calls and tokens by kind, reasoning included.
+        services["multilingual"]["llm"] = {
+            k: (round(v, 6) if isinstance(v, float) else v) for k, v in llm.items()}
     try:
         # The dub Shorts' pictures share this file (engine/dub_shorts.py).
         images = json.loads(path.read_text(encoding="utf-8"))["services"]["image_api"]

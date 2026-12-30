@@ -713,7 +713,34 @@ def _generate(prompt: str, model: str, max_tokens: int) -> str:
         prompt, model=model, temperature=0.4, max_tokens=max_tokens,
         timeout=_translation_timeout_seconds(), stream=True,
     )
+    _keep_usage(_meta, model)
     return (text or "").strip()
+
+
+# What this process's translation calls were billed, until the caller that
+# owns a credit file takes it. Dec 30 2026: the reply's usage was thrown away
+# here and a track's text was recorded by a formula (characters / 4 at list
+# price, no reasoning). xAI's own books showed the real figure at about
+# fifteen times that, most of it reasoning: about $2 a day recorded nowhere.
+_USAGE: List[dict] = []
+
+
+def _keep_usage(meta: object, model: str) -> None:
+    try:
+        usage = meta.get("usage") if isinstance(meta, dict) else None
+        if isinstance(usage, dict) and usage:
+            _USAGE.append({"model": str(meta.get("model") or model), "usage": dict(usage)})
+    except Exception:  # noqa: BLE001 - accounting never breaks a translation
+        pass
+
+
+def drain_usage() -> List[dict]:
+    """The ``_call_grok`` metas (``model`` + ``usage``) of every translation
+    call since the last drain, for ``engine.tracking.record_llm_usage_from_meta``.
+    Taking them empties the list, so a call is recorded once."""
+    taken = list(_USAGE)
+    _USAGE.clear()
+    return taken
 
 
 def _build_script_prompt(english_script: str, lang: str) -> str:
