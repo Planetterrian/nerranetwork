@@ -1604,6 +1604,13 @@ def run(args: argparse.Namespace) -> None:
                     logger.info("Deep-dive model override: %s", _dd_cfg.model)
                 if getattr(_dd_cfg, "max_tokens", 0):
                     config.llm.max_tokens = _dd_cfg.max_tokens
+                if getattr(config, "reading_copy", False):
+                    # The daily script reads finished stories; a special is
+                    # written from its brief, with an outline and the thought
+                    # that takes, as before Dec 30 2026.
+                    config.reading_copy = False
+                    config.llm.podcast_chain = True
+                    config.llm.podcast_reasoning_effort = ""
                 logger.info(
                     "Deep-dive mode: topic %r (%s)%s",
                     deep_dive_topic.get("id"), deep_dive_topic.get("title"),
@@ -4634,7 +4641,10 @@ def run(args: argparse.Namespace) -> None:
             # the digest before feeding it to the podcast script prompt.  The LLM
             # sometimes echoes these through to the script, and TTS reads them
             # aloud.  This is defense-in-depth alongside the prompt instructions.
-            clean_digest = _clean_digest_for_podcast(x_thread)
+            clean_digest = (
+                _finished_stories(x_thread, metrics, gate=_si_gate, articles=articles, episode_date=today)
+                if getattr(config, "reading_copy", False)
+                else _clean_digest_for_podcast(x_thread))
 
             # Weekly-summary segment (July 2026): on Sunday, for shows that opt
             # in via ``weekly_summary_segment: true``, append a compact
@@ -8051,6 +8061,32 @@ def _clean_digest_for_podcast(digest: str) -> str:
     return cleaned
 
 
+def _finished_stories(digest, metrics, *, gate, articles, episode_date) -> str:
+    """The digest as the host reads it on a show that finishes its stories
+    before its script (engine/reading_copy.py); the cleaned digest every other
+    show gets when that does not work out. Never raises."""
+    try:
+        from engine import reading_copy as rc
+        from engine.fetcher import credit_wire_datelines
+
+        credit_wire_datelines(articles)  # the writers have read more pages since
+        copy = rc.build(
+            digest, ledger=(getattr(gate, "ledger", None) or getattr(gate, "verified_claims", None) or []),
+            articles=articles, date=episode_date)
+    except Exception as exc:  # noqa: BLE001 — the cleaned digest still makes an episode
+        logger.warning("Reading copy failed (non-fatal): %s", exc)
+        metrics.record("reading_copy_stories", 0)
+        return _clean_digest_for_podcast(digest)
+    # Consumer: the register entry finished-stories-read-2026-12-30.
+    metrics.record("reading_copy_stories", copy.stories)
+    metrics.record("reading_copy_credits", copy.credits)
+    logger.info("Reading copy: %d stories, %d credited in their text, %d words",
+                copy.stories, copy.credits, len(copy.text.split()))
+    for line in copy.dropped:
+        logger.info("  not in it: %s", line[:200])
+    return copy.text if copy.stories else _clean_digest_for_podcast(digest)
+
+
 def _strip_trailing_sources_block(script: str) -> str:
     """Drop a sources / show-notes list the LLM appended after the script.
 
@@ -9026,7 +9062,7 @@ def _audit_podcast_script(podcast_script, x_thread, hook, config, metrics):
         "n/a" if audit.digest_overlap_pct is None else f"{audit.digest_overlap_pct:.0f}",
         audit.repeated_facts, audit.filler_pct, audit.hook_restated,
     )
-    for warning in audit.warnings():
+    for warning in audit.warnings(reads_digest=getattr(config, "reading_copy", False)):
         print(f"::warning::{config.slug}: {warning}")
 
 

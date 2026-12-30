@@ -1723,6 +1723,12 @@ class ShowConfig:
     # story opens (``item_writer`` then tells it), else a sentence in Also
     # Today. 0 = byte-identical.
     missed_stories: int = 0
+    # Dec 30 2026 (same review, engine/reading_copy.py): what the script call is
+    # handed when those steps have finished the stories. True = every section and
+    # story by its name, its sentences, and who reported it said once in them,
+    # for a prompt that reads them (``_shared/finished_stories.txt``). False =
+    # the cleaned digest, byte-identical.
+    reading_copy: bool = False
     # Oct 19 2026: how many fetched articles the digest prompt lists after
     # the relevance sort (run_show's MAX_ARTICLES_FOR_LLM — a literal 40
     # since May 2026). The operator asked that sourced news be REPORTED
@@ -2100,6 +2106,7 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         item_writer=int(data.get("item_writer", 0) or 0),
         essay_writer=bool(data.get("essay_writer", False)),
         missed_stories=int(data.get("missed_stories", 0) or 0),
+        reading_copy=bool(data.get("reading_copy", False)),
         max_prompt_articles=int(data.get("max_prompt_articles", 0) or 0),
         absence_sentence_filter=bool(data.get("absence_sentence_filter", False)),
         host_experience_filter=bool(data.get("host_experience_filter", False)),

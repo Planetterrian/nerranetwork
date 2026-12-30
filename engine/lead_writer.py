@@ -261,14 +261,16 @@ def _article_date(article: dict) -> Optional[_dt.date]:
     return None
 
 
-#: Where one sentence ends and the next begins; "Dr. Ruiz", "U.S. Space Force"
-#: and "a.m. on Friday" are inside one.
+#: Where one sentence ends and the next begins; "Dr. Ruiz", "U.S. Space Force",
+#: "a.m. on Friday" and "on Dec. 23 a rule" are inside one.
 _END_RE = re.compile(
     "".join(rf"(?<!\b{a}\.)" for a in (
         "Dr", "Mr", "Ms", "Mrs", "Sen", "Sens", "Rep", "Reps", "Gov", "Gen", "Lt", "Col", "Capt",
-        "Sgt", "Maj", "Adm", "Prof", "St", "Jr", "Sr", "No", "vs", "Inc", "Corp", "Co", "Ltd",
+        "Sgt", "Maj", "Adm", "Prof", "St", "Jr", "Sr", "No", "vs", "Inc", "Corp", "Co", "Ltd", "ID",
         "[A-Z]", "[ap]\\.m"))
-    + r"(?:(?<=[.!?])|(?<=[.!?][”\"]))\s+|\n+")
+    + "".join(rf"(?!(?<=\b{m}\.)\s+\d)" for m in (
+        "Jan", "Feb", "Mar", "Apr", "Jun", "Jul", "Aug", "Sep", "Sept", "Oct", "Nov", "Dec"))
+    + r"(?:(?<=[.!?])|(?<=[.!?][”\"])(?!\s+[a-z]))\s+|\n+")
 
 
 def _lines(text: str) -> List[str]:

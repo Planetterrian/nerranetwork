@@ -844,13 +844,14 @@ def build_podcast_template_vars(
         getattr(args, "show", "") if args is not None else ""
     )
     _spec_is_ru = _spec_slug in _RUSSIAN_SPOKEN_SHOWS
+    _reads = bool(getattr(config, "reading_copy", False))  # finished stories (Dec 30 2026)
     pod_vars.setdefault(
         "cold_open_spec", build_cold_open_spec(
             _spec_slug, is_ru=_spec_is_ru,
-            narrative=bool(getattr(config, "narrative_mode", False))),
+            narrative=bool(getattr(config, "narrative_mode", False)), reads_stories=_reads),
     )
     pod_vars.setdefault(
-        "delivery_spec", build_delivery_spec(_spec_slug, is_ru=_spec_is_ru),
+        "delivery_spec", build_delivery_spec(_spec_slug, is_ru=_spec_is_ru, reads_stories=_reads),
     )
 
     # Resolve the show slug once — Ask A (SpaceX) and the network promo

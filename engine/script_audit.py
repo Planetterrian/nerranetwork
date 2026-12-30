@@ -285,9 +285,12 @@ class ScriptAudit:
             m["script_caveat_sentence_pct"] = round(self.caveat_sentence_pct, 1)
         return m
 
-    def warnings(self) -> List[str]:
+    def warnings(self, *, reads_digest: bool = False) -> List[str]:
+        """*reads_digest*: the show's stories are finished before its script,
+        and the script reads them (``reading_copy``, Dec 30 2026): the digest's
+        sentences in it are the design, not a copy to warn of."""
         out = []
-        if self.copied_sections:
+        if self.copied_sections and not reads_digest:
             out.append(
                 "digest section(s) read aloud rather than written: "
                 + "; ".join(self.copied_sections[:4])
@@ -302,7 +305,8 @@ class ScriptAudit:
                 f"the script tells only {100 * self.digest_coverage:.0f}% of the digest's sentences "
                 f"(warn < {WARN_DIGEST_COVERAGE_PCT:.0f}%) — stories or facts were dropped"
             )
-        if self.digest_overlap_pct is not None and self.digest_overlap_pct >= WARN_DIGEST_OVERLAP_PCT:
+        if (not reads_digest and self.digest_overlap_pct is not None
+                and self.digest_overlap_pct >= WARN_DIGEST_OVERLAP_PCT):
             out.append(
                 f"script copies the digest: {self.digest_overlap_pct:.0f}% of its "
                 f"8-word phrases appear verbatim in the digest (warn >= {WARN_DIGEST_OVERLAP_PCT:.0f}%)"

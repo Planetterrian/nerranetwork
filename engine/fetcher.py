@@ -1674,11 +1674,15 @@ def collect_feed_freshness(sources) -> str:
 # 790 KFGO", a Fargo radio station carrying the Reuters copy). The page's
 # own dateline names the wire; when it does, the article is credited to the
 # wire and the affiliate stays on ``syndicated_via``. Deterministic; a page
-# without a dateline is untouched.
+# without a dateline is untouched. Dec 30 2026: a page the run read has its
+# headline, its byline and its date above the dateline, and its feed entry has
+# none, so Tesla Ep710 led on a Reuters story "kfgo reported".
 
-_DATELINE_WIRE_RE = re.compile(
-    r"^.{0,120}?\((?P<wire>AP|Reuters|AFP|The Canadian Press|CP|Bloomberg)\)\s*[—–-]",
-    re.DOTALL)
+_WIRE = r"\((?P<wire>AP|Reuters|AFP|The Canadian Press|CP|Bloomberg)\)\s*[—–-]"
+_DATELINE_WIRE_RE = re.compile(r"^.{0,120}?" + _WIRE, re.DOTALL)
+#: How far down a page that was read its dateline may stand.
+DATELINE_WITHIN = 800
+_PAGE_DATELINE_WIRE_RE = re.compile(r"^.{0,%d}?%s" % (DATELINE_WITHIN, _WIRE), re.DOTALL)
 _WIRE_NAMES = {"AP": "Associated Press", "CP": "The Canadian Press"}
 
 _X_POST_HOSTS_RE = re.compile(r"^https?://(?:www\.|mobile\.)?(?:x\.com|twitter\.com)/", re.I)
@@ -1690,7 +1694,8 @@ def credit_wire_datelines(articles: List[Dict]) -> int:
     n = 0
     for art in articles or []:
         text = str(art.get("content_text") or art.get("description") or "")
-        m = _DATELINE_WIRE_RE.match(text.lstrip())
+        page = str(art.get("lead_text") or art.get("full_text") or "")
+        m = _DATELINE_WIRE_RE.match(text.lstrip()) or _PAGE_DATELINE_WIRE_RE.match(page.lstrip())
         if not m:
             continue
         wire = _WIRE_NAMES.get(m.group("wire"), m.group("wire"))

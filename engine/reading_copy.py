@@ -1,0 +1,447 @@
+"""The copy the host reads from (Dec 30 2026, SpaceX Daily and Tesla Shorts Time).
+
+Since Dec 28 2026 a flagship's stories are finished before its script is
+written: ``engine/lead_writer.py``, ``engine/item_writer.py`` and
+``engine/essay_writer.py`` tell each of them for the ear from its own articles,
+and a checker reads every sentence beside those articles. The first whole run
+of that, on Dec 29, then lost much of it on the way to the microphone. The
+script step still ran the rule of the days when a digest was notes ("source
+material, not a draft: write every sentence yourself"), and thought for four
+minutes about how to say clear sentences differently. "The buyer is Matt Holm,
+a Texas real estate agent" aired as "Matt Holm, CarScoops reports, is a Texas
+real estate agent ..., the private buyer who took that first steering-wheel-less
+Cybercab"; sixteen stories of Tesla Ep710 had their outlet wedged between two
+commas after the subject, because the rule let it stand nowhere else.
+
+A show with ``reading_copy: true`` is handed this copy instead of the cleaned
+digest, and its script prompt (``_shared/finished_stories.txt``) asks for it to
+be read, not told again. Code takes away what is never spoken (the title, the
+opening line, which the prompt carries, the price line, links, Source lines, the
+sign-off) and puts in the one thing the sentences do not have: who reported the
+story, once, at the front of its second or third sentence, where a newsreader
+says it, by a name a person can say. The outlet is the one that sentence rests
+on in the episode's own claims ledger.
+
+Deterministic, no model call. The caller falls back to the cleaned digest when
+anything here fails, and a show without the flag never comes here.
+"""
+
+from __future__ import annotations
+
+import datetime
+import re
+from dataclasses import dataclass, field
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from urllib.parse import urlsplit
+
+from engine.digest_lint import ALSO_TODAY_SECTION, DEEP_DIVE_DISTINCT_SECTIONS, urls_in
+from engine.lead_writer import _lines, _norm_url
+from engine.listener_noise import strip_reader_only_sections
+
+ESSAYS = frozenset(DEEP_DIVE_DISTINCT_SECTIONS)
+#: The section of the closing price, which the closing block speaks. What
+#: stands there with a source of its own is a story.
+QUOTE_SECTION = "Market Watch"
+
+_HEADER_RE = re.compile(r"^\s*#{2,6}\s+(.+?)\s*$")
+_RULE_RE = re.compile(r"^\s*(?:━+|[-─═=*_]{3,})\s*$")
+_HEAD_RE = re.compile(r"^\s*(?:\d+[.)]\s*)?\*\*(.+?)\*\*(.*)$")
+_NUMBER_RE = re.compile(r"^\s*(?:\d+[.)]|[-•*])\s+")
+#: What stands beside a headline when it is the outlet, not the story.
+_OUTLET_RE = re.compile(r"^\s*(?:[—–:-]\s*)?[^!?]{0,60}$")
+_NAMED_BODY_RE = re.compile(r"^\s*[—–-]\s*([^:.!?]{2,45}(?:\.\w[^:.!?]{0,30})?):\s+(\S.*)$")
+_SOURCE_RE = re.compile(
+    r"\s*\*{0,2}\b(?:Sources?|Post|Read more)\s*:\*{0,2}\s*(?=\[|https?://|www\.|[\w-]+\.[a-z]{2,}).*$",
+    re.IGNORECASE)
+_SIGN_OFF_RE = re.compile(r"^\s*\**(?:one[- ]sentence\s+)?sign[- ]?off\b", re.IGNORECASE)
+_LINK_RE = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+_SYMBOL_RE = re.compile(
+    r"[\U0001F000-\U0001FAFF☀-➿⭐⭕■-◿─-▟]+")
+
+
+@dataclass
+class Story:
+    headline: str = ""
+    #: What the digest prints beside the headline.
+    outlet: str = ""
+    #: One entry per paragraph; only an essay has more than one.
+    paragraphs: List[str] = field(default_factory=list)
+    urls: List[str] = field(default_factory=list)
+
+    @property
+    def text(self) -> str:
+        return " ".join(self.paragraphs)
+
+
+@dataclass
+class Section:
+    title: str
+    stories: List[Story] = field(default_factory=list)
+
+
+@dataclass
+class ReadingCopy:
+    text: str
+    stories: int = 0
+    credits: int = 0
+    #: Lines with words in them that the copy leaves out, for the log.
+    dropped: List[str] = field(default_factory=list)
+
+
+def _plain(text: str) -> str:
+    text = _LINK_RE.sub(r"\1", text)
+    text = re.sub(r"https?://\S+", "", text)
+    text = re.sub(r"\*{1,3}([^*]+)\*{1,3}", r"\1", text)
+    return " ".join(_SYMBOL_RE.sub(" ", text).split())
+
+
+# ---------------------------------------------------------------------------
+# The digest, section by section
+# ---------------------------------------------------------------------------
+
+def parse(digest: str) -> Tuple[List[Section], List[str]]:
+    """The digest's sections and their stories, and the lines left out."""
+    blocks: List[Tuple[str, List[str]]] = [("", [])]
+    for line in strip_reader_only_sections(digest or "").split("\n"):
+        header = _HEADER_RE.match(line)
+        if header:
+            blocks.append((_plain(header.group(1)), []))
+        else:
+            blocks[-1][1].append(line)
+    # Above the first section: the title, the price line and the opening line.
+    dropped = [_plain(x) for x in blocks[0][1] if x.strip() and not _RULE_RE.match(x)]
+    sections = [_section(title, lines, dropped) for title, lines in blocks[1:]]
+    return [s for s in sections if s.stories], dropped
+
+
+def _section(title: str, lines: Sequence[str], dropped: List[str]) -> Section:
+    name = title.split(":")[0].strip()
+    essay = name in ESSAYS
+    out = Section(title=name)
+    cur: Optional[Story] = None
+    raw: List[str] = []
+    ruled = False
+
+    def _close() -> None:
+        nonlocal cur, raw
+        if cur is not None:
+            paragraphs = [" ".join(p.split()) for p in "\n".join(raw).split("\n\n")]
+            cur.paragraphs = [p for p in paragraphs if p]
+            if not essay:
+                cur.paragraphs = [" ".join(cur.paragraphs)] if cur.paragraphs else []
+            if cur.paragraphs or cur.headline:
+                out.stories.append(cur)
+        cur, raw = None, []
+
+    for line in lines:
+        if _RULE_RE.match(line):
+            _close()
+            ruled = True
+            continue
+        if not line.strip():
+            raw.append("")
+            continue
+        source = _SOURCE_RE.search(line)
+        urls = urls_in(source.group(0)) if source else []
+        body = line[:source.start()] if source else line
+        head = None if essay else _HEAD_RE.match(body)
+        if head:
+            _close()
+            ruled = False
+            cur = Story(headline=_plain(head.group(1)).rstrip(":").strip())
+            rest = head.group(2)
+            named = _NAMED_BODY_RE.match(rest)
+            if named:  # "**Headline** — CNBC: Uber shares ended ..."
+                cur.outlet, body = named.group(1), named.group(2)
+            elif _OUTLET_RE.match(rest):
+                cur.outlet, body = rest.strip(), ""
+            else:
+                body = rest.lstrip(" —–:-")
+        elif (_SIGN_OFF_RE.match(line) or "@teslashortstime" in line
+              or (not source and (ruled or (cur is None and out.stories)
+                                  or name == QUOTE_SECTION))):
+            # After a rule, or after a story whose Source line closed it, words
+            # without a source of their own are the digest's sign-off. The
+            # price is the closing's to say.
+            dropped.append(_plain(line))
+            continue
+        if cur is None:
+            cur = Story()
+        if body.strip():
+            raw.append(_plain(_NUMBER_RE.sub("", body) if not (essay or head) else body))
+        cur.urls += [u for u in urls if u not in cur.urls]
+        if source:
+            _close()
+    _close()
+    if len(out.stories) > 1 and out.stories[1].headline and not (out.stories[0].headline or out.stories[0].urls):
+        dropped.append(out.stories.pop(0).text)  # "What's breaking in the Tesla world today!"
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Who reported it
+# ---------------------------------------------------------------------------
+
+#: What an outlet is called on air, where its feed or its address says less.
+SAID_AS = {
+    "wsj": "The Wall Street Journal",
+    "associated press": "the Associated Press",
+    "ap": "the Associated Press",
+    "24/7 wall st.": "24/7 Wall Street",
+    "tikr": "Tikr",  # said "ticker"
+    "marketscreener": "MarketScreener",
+    "supercarblondie": "Supercar Blondie",
+    "notateslaapp": "Not A Tesla App",
+    "driveteslacanada": "Drive Tesla Canada",
+    "teslanorth": "Tesla North",
+    "insideevs": "InsideEVs",
+    "thecooldown": "The Cool Down",
+    "cbsnews": "CBS News",
+    "nasaspaceflight": "NASASpaceflight",
+    "spaceflightnow": "Spaceflight Now",
+    "spacenews": "SpaceNews",
+    "arstechnica": "Ars Technica",
+    "carnewschina": "CarNewsChina",
+    "techcrunch": "TechCrunch",
+}
+#: Where a page was found is not who reported it.
+_CARRIERS = frozenset("howl google googlenews youtube facebook instagram tiktok x t msn unknown web".split())
+#: Sites whose name without its ending is a word of the sentence it stands in.
+_WORDS = frozenset("""technology investing investors space electric energy business motor cars driving drive money
+                      science fortune time guardian independent engineering news region watchers securities astronomy
+                      vietnam newspress""".split())
+_SECOND_LEVEL = frozenset("co com org net gov ac go or ne edu".split())
+_DOMAIN_RE = re.compile(r"^(?:https?://)?(?:www\.)?([\w-]+(?:\.[\w-]+)+)/?$", re.IGNORECASE)
+#: Longest address label printed as a name: past it the words run together.
+MAX_LABEL = 11
+MAX_NAME_WORDS = 6
+REDDIT = "a post on Reddit"
+
+
+def _host(url: str) -> str:
+    try:
+        return urlsplit(url or "").hostname or ""
+    except ValueError:
+        return ""
+
+
+def _site_name(host: str) -> str:
+    """``TIKR.com`` is Tikr, ``kfgo.com`` KFGO, ``technology.org`` itself."""
+    labels = [p for p in host.split(".") if p and p.lower() != "www"]
+    if len(labels) < 2:
+        return ""
+    ending = labels.pop()
+    if len(labels) > 1 and labels[-1].lower() in _SECOND_LEVEL:
+        ending = labels.pop()
+    label = labels[-1]
+    if label.lower() in SAID_AS:
+        return SAID_AS[label.lower()]
+    if label.lower() in _WORDS:
+        return f"{label[:1].upper()}{label[1:]}.{ending.lower()}"
+    if label != label.lower():
+        return label
+    if re.fullmatch(r"[kw][a-z]{3}|[a-z]{1,3}|[^aeiouy\d]{1,5}", label):
+        return label.upper()  # a station's call sign, or initials
+    # "qoo10" is said "Q ten", and past eleven letters the words run together.
+    return "" if len(label) > MAX_LABEL or re.search(r"\d", label) else label.replace("-", " ").title()
+
+
+def said(name: str, url: str = "") -> str:
+    """The outlet by the name a person would say, "" when there is none: a feed
+    can name itself in Korean, by its address, or as "The Mighty 790 KFGO"."""
+    name = re.sub(r"(?:\s*\([^)]*\))+\s*$", "", _plain(name or "").strip(" —–:-"))
+    if re.match(r"/?r/\w+$", name) or name.lower() == "reddit":
+        return REDDIT
+    name = re.split(r"\s+[|–—-]\s+|\s*\|\s*|:\s", name)[0].strip().lstrip("@")
+    name = re.sub(r"\s+Official$", "", name)
+    domain = _DOMAIN_RE.match(name)
+    if domain or not re.search(r"[A-Za-z]", name) or name.lower() in _WORDS:
+        name = _site_name(domain.group(1) if domain else _host(url))
+    name = SAID_AS.get(name.lower(), name)
+    if name in SAID_AS.values():
+        return name
+    words = name.split()
+    if (len(re.sub(r"[^A-Za-z]", "", name)) < 3 and not name.isupper()) or len(words) > MAX_NAME_WORDS or "," in name:
+        return ""  # with a comma it is a list of outlets, and which of them this is stands nowhere
+    if name.lower().replace(" ", "") in _CARRIERS or any(re.fullmatch(r"[\d./]+", w) for w in words):
+        return ""
+    # "Ming highlights Tesla's confidence level" stood where an outlet stands.
+    if len(words) > 1 and any(w.islower() and len(w) > 4 for w in words):
+        return ""
+    return name
+
+
+def _is_post(url: str, outlet: str) -> bool:
+    return bool(re.search(r"\(X\)", outlet) or re.match(r"https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/", url))
+
+
+class Outlets:
+    """Which outlet a sentence of the digest rests on, and what it is called."""
+
+    def __init__(self, ledger: Iterable[dict] = (), articles: Iterable[dict] = ()):
+        self.names: Dict[str, str] = {}
+        for a in articles or ():
+            for key in ("url", "x_url", "resolved_url"):
+                url = _norm_url(str(a.get(key) or ""))
+                if url:
+                    self.names.setdefault(url, str(a.get("source_name") or ""))
+        self.spans: List[Tuple[str, str]] = []
+        for c in ledger or ():
+            span = _flat(str((c or {}).get("episode_span") or ""))
+            url = str((c or {}).get("source_url") or "")
+            if len(span) >= 20 and url:
+                self.spans.append((span, url))
+
+    def under(self, sentence: str, story: Story) -> List[str]:
+        """The addresses of the pages *sentence* rests on, the story's own when
+        the ledger has none for it and the story names a single one."""
+        flat = _flat(sentence)
+        found = [url for span, url in self.spans if span in flat or flat in span]
+        return list(dict.fromkeys(found)) or (story.urls[:1] if len(story.urls) == 1 else [])
+
+    def name(self, url: str, story: Story) -> Tuple[str, bool]:
+        """What the outlet at *url* is called, and whether it is a post on X."""
+        own = not story.urls or _norm_url(url) == _norm_url(story.urls[0])
+        listed = self.names.get(_norm_url(url), "")
+        beside = story.outlet if own else ""
+        post = _is_post(url, listed or beside)
+        for name in filter(None, (listed, beside)):
+            if said(name, url):
+                return said(name, url), post
+        # Named nowhere: only a site whose name is known.
+        return "" if post else next(
+            (SAID_AS[p] for p in _host(url).split(".") if p in SAID_AS), ""), post
+
+
+def _flat(text: str) -> str:
+    return " ".join(re.findall(r"[^\W_]+", (text or "").lower()))
+
+
+#: Shorter than this a sentence is a fragment, and carries no credit.
+MIN_WORDS = 5
+#: A sentence that says who it is from needs no second one in front.
+_ATTRIBUTED_RE = re.compile(
+    r"\b(?:said|says|told|tells|wrote|writes|posted|posts|tweeted|announced|reported|according to|estimated|"
+    r"estimates|claims|claimed|notes|noted|argued|confirmed|described|(?<!is )(?<!are )(?<!was )(?<!were )called)\b"
+    r"|\w+ report\b(?! (?:on|of|names|lists|says|from|does))", re.IGNORECASE)
+#: After an outlet's name "it may only run in Miami" is the outlet's.
+_POINTS_BACK_RE = re.compile(
+    r"(?:he|she|it|they|his|her|its|their|this|that|these|those|both|such|but|and|so|yet|or|however|still|then|"
+    r"also|instead|meanwhile)\b|[“\"'‘(]", re.IGNORECASE)
+#: Words that lose their capital in the middle of a sentence.
+_SMALL = frozenset("""a an the in on at by for from with without to of as if when while where after before since
+    until during under over about around nearly almost more most less many some all each every no not one two three
+    four five six seven eight nine ten last next early late once only another other any few several there what how
+    who because although though despite between among across through against within eleven twelve twenty owners
+    drivers engineers staff crews workers officials regulators researchers scientists analysts investors users
+    customers police observers critics groups sponsors residents reports journalists local special limited solar
+    federal state neither either""".split())
+
+
+def _within(sentence: str, common: frozenset) -> str:
+    """*sentence* as it stands after "according to X,"."""
+    first = re.match(r"([A-Z][a-z]*)(?=[\s,-])(\s+[A-Z\d])?", sentence)
+    if first and (first.group(1).lower() in _SMALL
+                  or not first.group(2) and first.group(1).lower() in common):  # "Booster 24", "Model Y"
+        return sentence[0].lower() + sentence[1:]
+    return sentence
+
+
+def _common_words(prose: str, pages: str = "") -> frozenset:
+    """Words the digest or its articles write in lower case, and the digest
+    never with a capital in the middle of a sentence ("House Democrats")."""
+    lower = set(re.findall(r"\b[a-z][a-z]+\b", f"{prose} {pages}"))
+    names = re.findall(r"(?<=[a-z,;] )[A-Z][a-z]+\b", prose)
+    return frozenset(lower - {n.lower() for n in names})
+
+
+#: Someone's own words, which stand after a colon and never after "according to".
+_OWN_WORDS_RE = re.compile(r"\b(?:I|I['’]m|I['’]ve|[Ww]e|[Oo]ur|us|[Mm]y)\b|\?\s*$")
+
+
+def _own_words(sentence: str) -> bool:
+    return bool(_OWN_WORDS_RE.search(re.sub(r"[“\"][^”\"]*[”\"]", "", sentence)))
+
+
+def _credited(sentence: str, name: str, post: bool, turn: int, common: frozenset) -> str:
+    rest = _within(sentence, common)
+    if post:
+        own = _own_words(sentence) or re.match(r"Your?\b", sentence)
+        return f"{name} wrote on X: {sentence}" if own else f"According to {name} on X, {rest}"
+    lead = name[:1].upper() + name[1:]
+    if _ATTRIBUTED_RE.search(sentence) or "report" in sentence.lower():
+        turn = 1  # never "reports that the final report"
+    return (f"{lead} reports that {rest}", f"According to {name}, {rest}", f"{lead} says {rest}")[turn % 3]
+
+
+def _credit(sentences: List[str], story: Story, outlets: Outlets, turn: int, last: str, common: frozenset,
+            *, posts_only: bool = False) -> str:
+    """Says who reported *story* in one of its *sentences* (changed in place).
+    Returns the name, "" when the story has none to say or says it already."""
+    text = " ".join(sentences).lower()
+    for name, post in (outlets.name(u, story) for u in story.urls):
+        # "CBS News called the trip 4.2 miles"; a company's own post, whose
+        # headline names it.
+        if name and re.sub(r"^the ", "", name.lower()) in (f"{story.headline} {text}".lower() if post else text):
+            return ""
+
+    def _place(i: int) -> str:
+        for url in outlets.under(sentences[i], story):
+            name, post = outlets.name(url, story)
+            if name and (post or not posts_only and not _own_words(sentences[i])):
+                if name != last:
+                    sentences[i] = _credited(sentences[i], name, post, turn, common)
+                return name
+        return ""
+
+    if not sentences or "according to" in sentences[0].lower() and len(sentences) == 1:
+        return ""
+    # What rests on a post alone says so before anything else.
+    if len(sentences) == 1 or story.urls and all(_is_post(u, "") for u in story.urls):
+        return _place(0)
+    free = [i for i in range(1, len(sentences)) if len(sentences[i].split()) >= MIN_WORDS
+            and not _POINTS_BACK_RE.match(sentences[i])]
+    open_ = [i for i in free if not _ATTRIBUTED_RE.search(sentences[i])][:3]
+    order = open_[1:2] + open_[:1] if turn % 2 and len(sentences) > 3 else open_
+    for i in order + open_ + free[:3] + [0]:
+        name = _place(i)
+        if name:
+            return name
+    return ""
+
+
+# ---------------------------------------------------------------------------
+# The copy
+# ---------------------------------------------------------------------------
+
+def build(digest: str, *, ledger: Iterable[dict] = (), articles: Iterable[dict] = (),
+          date: Optional[datetime.date] = None) -> ReadingCopy:
+    """What the host reads: every section by its name, every story by its
+    headline and its sentences, and who reported it said once in them."""
+    sections, dropped = parse(digest)
+    outlets = Outlets(ledger, articles)
+    prose = " ".join(s.text for sec in sections for s in sec.stories)
+    words = _common_words(prose, " ".join(
+        str(a.get(key) or "") for a in articles or () for key in ("full_text", "content_text", "description")))
+    out: List[str] = [f"DATE: {date:%A, %B} {date.day}, {date.year}"] if date else []
+    n = turn = credits = 0
+    last = ""
+    for section in sections:
+        out.append(f"=== {section.title} ===")
+        for story in section.stories:
+            if section.title in ESSAYS:
+                out += story.paragraphs
+                continue
+            sentences = _lines(story.text)
+            short = section.title == ALSO_TODAY_SECTION
+            name = _credit(sentences, story, outlets, turn, last, words, posts_only=short)
+            if name and name != last:
+                credits += 1
+                turn += 1
+            last = name or last if short else name
+            n += 1
+            label = f"{'ITEM' if short else 'STORY'} {n}"
+            if story.headline:
+                label += f". HEADLINE: {story.headline}"
+            out.append(f"{label}\n{' '.join(sentences)}".rstrip())
+    return ReadingCopy("\n\n".join(out), stories=n, credits=credits, dropped=dropped)
