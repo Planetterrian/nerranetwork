@@ -559,20 +559,36 @@ videos cut by cut beside their words, and nine shows' Shorts.
   bank. `engine/word_sense.py` reads what a word is about from the company it
   keeps in the network's own texts (13,369 words, 565 KB, rebuilt in half a
   minute by `scripts/build_word_sense.py`, no model call), and a picture that
-  shares words and not meaning is refused. The same five days, before and after:
+  shares words and not meaning is refused.
+- *The library brought back what the new look rules out.* Each show's direction
+  (row 7 above) names what never belongs in its pictures, and 83% of the older
+  ones that MAG 7 showed were just that: desks, monitors, papers, rows of dark
+  servers. The library now reads the same sentence (`_never`), so a show gets
+  back only what it would draw today. MAG 7 has fewer pictures for it, all of
+  them wanted, and gains one with every day drawn in the new look.
+- *A country is not a subject either.* A story on chips for China got a Turkish
+  prison door, cars in a Korean port and crates of food being inspected: other
+  shows' pictures that shared a country's name with it. A lent picture that fits
+  by its place alone has to be of the place. Of rooms where a parliament or a
+  court sits, which all look alike, a story shows one.
 
-  | | pictures a video before | after |
-  | --- | --- | --- |
-  | MAG 7 | 13-25 (18) | 18-33 (25) |
-  | AI Chips | 23-32 (29) | 34-39 (37) |
-  | Omni View | 29-35 (31) | 33-42 (37) |
-  | Planetterrian | 8-17 (13) | 10-21 (16) |
+  The same five days, before and after:
+
+  | | pictures a video before | older ones the show's direction rules out | pictures now |
+  | --- | --- | --- | --- |
+  | MAG 7 | 13-25 (18) | 83% | 8-14 (11) |
+  | AI Chips | 23-32 (29) | 17% | 30-34 (32) |
+  | Omni View | 29-35 (31) | 19% | 30-41 (34) |
+  | Planetterrian | 8-17 (13) | 7% | 10-20 (15) |
 
 - *Nine shows' Shorts stood on one picture for 35 seconds.* They now ask the
   same library, upright pictures first, for the beats between the first and the
   last look (`engine/short_library.py`, register
-  `shorts-library-pictures-2026-12-30`): three to five on five of the shows,
-  none on the two narrative ones. The dubs show the same ones at the same places.
+  `shorts-library-pictures-2026-12-30`). Five days replayed, older pictures
+  among the seven looks: Omni View 3 to 5, AI Chips 2 to 5, Planetterrian 1 to
+  5, MAG 7 and Beginners 0 to 4, none on the narrative shows and hardly any on
+  Models & Agents, whose own rules leave little of its old look. The dubs show
+  the same ones at the same places.
 - *The upright windows cut people in half and showed blur.* What is out of focus
   counts for little now, the first window holds its subject whole, and where
   nothing else is in focus the others stay with it.

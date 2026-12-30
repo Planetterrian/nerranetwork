@@ -146,6 +146,109 @@ class TestWhoShares:
                 assert (show in narrative) == (lender in narrative), (show, lender)
 
 
+# ------------------------------------------------------------ what stays out --
+class TestWhatADirectionLeavesOut:
+    """62% of the older pictures that MAG 7 got back on its first day were
+    desks, monitors, papers and dark servers, which its direction rules out."""
+
+    DIRECTION = ("Show the place itself, by day, with its people. "
+                 "Never a screen, a desk, paperwork or people in suits.")
+
+    @pytest.mark.parametrize("scene, out", [
+        ("Monitors glowing in an empty trading room", True),
+        ("Lines of code on a wall", True),
+        ("Stack of folders beside a window in morning light", True),
+        ("A clerk at a wooden desk", True),
+        ("Officials in dark suits on the steps of a bank", True),
+        ("Container cranes standing over ships at a quay", False),
+        ("A steel lever lit by a desk lamp", False),
+        ("Engineers around a quantum computer in a gold frame", False),
+        ("Rows of desks in an empty Senate hearing room", False),
+        ("Panels meeting at a joint in a plywood floor", False),
+    ])
+    def test_it_is_read_from_the_show_s_own_words(self, scene, out):
+        assert sl._never(self.DIRECTION)(scene) is out
+        # A show that says nothing about its pictures is refused none.
+        assert sl._never("")(scene) is False
+
+    def test_what_a_show_asks_for_is_not_what_it_rules_out(self):
+        left_out = sl._never("Show a phone in a hand under an open sky. Never a chart; no paper.")
+        assert not left_out("A phone in a hand on a mountain")
+        assert left_out("A chart on a wall") and left_out("Papers in the wind")
+
+    def test_servers_and_data_centres(self):
+        hall, bright = "Server racks in a dark aisle", "Server racks in a sunlit hall"
+        inside, outside = "Vast data center at work", "Data center building beside a river"
+        never, only_dark = (sl._never(d) for d in (
+            "Never a server or a cable.", "Never a dark aisle of servers."))
+        assert [never(t) for t in (hall, bright, inside, outside)] == [True, True, True, False]
+        assert [only_dark(t) for t in (hall, bright, inside, outside)] == [True, False, False, False]
+
+    def test_the_library_does_not_offer_it(self):
+        rows = _gallery(_row(1, "A clerk sorting stamps at a wooden desk", use="segment_card"),
+                        _row(2, CRANES, use="segment_card"),
+                        _row(3, "Papers on a desk", "omni_view", "segment_card"))
+        for direction, found in ((self.DIRECTION, ["id2"]), ("", ["id1", "id2", "id3"])):
+            assert [p.id for p in sl.older_pictures(
+                _show(picture_direction=direction), 40, rows)] == found
+
+    def test_every_kind_is_one_that_some_show_rules_out(self):
+        """A row that no direction names would never do anything."""
+        named = [" ".join(sl._NEVER.findall(yaml.safe_load(path.read_text(encoding="utf-8"))
+                                            .get("youtube", {}).get("picture_direction") or ""))
+                 for path in (ROOT / "shows").glob("*.yaml") if not path.name.startswith("_")]
+        for said, _shown in sl._LEFT_OUT:
+            assert any(said.search(text) for text in named), said.pattern
+
+
+class TestAPlaceByItsNameAlone:
+    """A story on chips for China was told with a Turkish prison door, cars in
+    a Korean port and crates of food being inspected."""
+
+    SAID = "Korea will test the new export rule for memory chips in January"
+
+    def _fits(self, scene: str, kin: bool) -> bool:
+        said = sl._also(sl._content(sl._plain(self.SAID)))
+        cut = sl.Cut(0, 40.0, 5.0, said, said)
+        picture = sl._picture(scene, {"korean"}, {"image_id": "x"}, kin)
+        return sl._fits(picture, cut, cut, sl.Story(said, said, said, said)) > 0
+
+    @pytest.mark.parametrize("scene, lent", [
+        ("Shipping containers stacked at a Korean port in dawn light", True),
+        ("Government building in a Korean city with crowds in the square", True),
+        ("Saloon cars and motorcycles queuing for a Korean ferry", False),
+        ("Crates of cabbages under inspection in a Korean kitchen", False),
+    ])
+    def test_another_show_s_picture_has_to_be_of_the_place(self, scene, lent, by_words):
+        assert self._fits(scene, kin=True) is lent
+        assert self._fits(scene, kin=False)
+
+    def test_with_a_second_word_of_the_story_it_may_show_anything(self, by_words):
+        assert self._fits("Memory chips and motorcycles on a Korean ferry", kin=True)
+
+    def test_a_vote_in_congress_opens_no_prison(self):
+        """Courts and the Congress were in one row with jails."""
+        prison = sl._picture("Door of a Turkish prison", {"turkish"}, {"image_id": "x"})
+        for said, fits in (("Congress and a Turkish judge", False), ("A Turkish jail", True)):
+            assert sl._may_stand(prison, sl._also(sl._roots(sl._plain(said)))) is fits
+
+
+class TestOneHallAStory:
+    """Five empty chambers stood in a row in one Short: they all look alike."""
+
+    HALLS = ("Empty Senate hearing room with rows of wooden seats",
+             "Senate hearing room before a vote, benches in afternoon sun")
+
+    def test_a_story_shows_one(self, by_words, stored):
+        looks = lib.ShortLooks(
+            _show(), episode_num=40, folder=Path("/nowhere"),
+            headline="Senate votes on the harbour bill", story="", fetch=stored,
+            manifest=_gallery(*(_row(n, h) for n, h in enumerate(self.HALLS, 1)), _row(3, CRANES)))
+        looks(_beats(["The Senate votes tonight.", "A Senate hearing on the vote was full.",
+                      "The Senate hearing went on for hours before the vote.", SAID[1], SAID[6]]))
+        assert len(looks.on) == 2 and "id3" in looks.on.values()
+
+
 # ------------------------------------------------------------------ meanings --
 class TestWhatAWordIsAbout:
     def _near(self, picture: str, said: str) -> float:

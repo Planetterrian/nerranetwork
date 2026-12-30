@@ -28,9 +28,13 @@ the picture whose own words are being said:
    look twice in a row.
 
 A name in the picture has to be named in the story, and a picture of a wreck, a
-fire, soldiers or a court needs one there (:data:`_EVENTS`). On a narrative
-show the four pictures are of one story and tell it; an older one has to match
-far better. No picture is bought and no model is asked.
+fire, soldiers or a court needs one there (:data:`_EVENTS`). What a show's own
+picture direction rules out ("never screens, papers or people at desks") stays
+out of its library too (:func:`_never`): 83% of what MAG 7 had got back was
+that. Another show's picture that fits by a country's name alone has to be of
+the country (:func:`_shows_the_place`). On a narrative show the four pictures
+are of one story and tell it; an older one has to match far better. No picture
+is bought and no model is asked.
 
 ``youtube.long_form_library_body`` is the switch; a show that draws its own
 picture for every cut never comes here. ``engine/short_library.py`` finds the
@@ -97,7 +101,7 @@ KIN: Dict[str, Tuple[str, ...]] = {
 #: What another show's picture is worth beside one of the show's own, and a
 #: dark one beside one in daylight.
 KIN_WORTH = 0.85
-DARK_WORTH = 0.85
+DARK_WORTH = 0.7
 #: How well an older picture has to fit: two of its words on a news show, the
 #: one name it shows, and anything on a narrative show's one story.
 LEAST = 1.2
@@ -161,6 +165,51 @@ _WRITTEN_ON = re.compile(
 _DARK = re.compile(
     r"\b(?:dark\w*|dim\w*|night\w*|midnight|dusk|twilight|shadow\w*|stark|moody|harsh|"
     r"blue (?:light\w*|glow\w*|led)|glow\w*|dramatic\w*)\b", re.I)
+#: A show's ``picture_direction`` (Dec 28 2026) names what never belongs in its
+#: pictures, and many of those drawn before it show just that. What the direction
+#: says after "never", and how a picture says that it shows it.
+_NEVER = re.compile(r"\b[Nn]ever\b[^.;]*|;\s*no\b[^.;]*")
+_LEFT_OUT = tuple((re.compile(rf"\b(?:{said})\b", re.I),
+                   re.compile(rf"\b(?:{shown})\b", re.I | re.X)) for said, shown in (
+    ("screen|monitor|chart", r"""
+        screens? | monitors? | desktops? | laptops? | keyboards? | holograms? | holographic
+      | interfaces? | dashboards? | charts? | graphs? | workstations? | control\ rooms?
+      | (?<!quantum\s)computers? | (?:glowing|dark)\ terminals?
+      | (?:lines\ of|source|glowing|runs?)\ code | code\ (?:editor|on|running|scroll\w*)"""),
+    ("paper|paperwork", r"""
+        papers | paperwork | documents? | folders? | contracts? | envelopes?
+      | notebooks? | binders? | briefcases? | certificates?"""),
+    ("books|cards", r"books? | manuals? | letters? | (?<!graphics\s)(?<!probe\s)cards?"),
+    ("desk|meeting|boardroom", r"""
+        desks?(?!\ lamp) | podiums? | lecterns? | boardrooms? | conferences?
+      | meeting\ (?:rooms?|tables?|halls?) | (?:a|the|board|cabinet|formal)\ meeting
+      | (?:round|negotiat\w+)\ tables? | (?:seated|sits?|sitting)\b[^,]*\ tables?"""),
+    ("suits?", r"(?:business|dark|tailored|navy|gr[ae]y|in)\ suits? | suited | executives?"),
+    ("phone", "(?:smart)?phones? | tablets?"),
+    ("office", "offices?"),
+    ("object lying", r"""
+        (?:on|across)\ (?:[\w-]+\ ){0,4}(?:tables?|tabletops?|(?:work)?bench|shelf|shelves|surface)"""),
+    ("electronics", r"""
+        circuit\ boards? | motherboards? | cables? | cabling | routers?
+      | graphics\ cards? | pc\ (?:case|tower)"""),
+    ("server", r"""
+        servers? | racks? | gpu\ towers? | cloud\ facility | hard\ drives? | computing\ units?
+      | storage\ (?:arrays?|units?) | (?<!outside\s)data\ cent(?:er|re)s?"""),
+    ("coins|banknotes", "coins? | banknotes? | cash"),
+))
+#: A row of servers is ruled out for being dark. A data centre is welcome from
+#: outside, in its landscape, and a desk where a parliament or a court sits.
+_SERVERS = re.compile(r"\b(?:servers?|racks?)\b", re.I)
+_WELCOME = (
+    (re.compile(r"\b(?:exterior|outside|aerial|building|campus|construction|landscape|"
+                r"substations?|cooling towers|turbines?|power lines?|desert|fields?|river|lake|"
+                r"hills?|coast|city)\b", re.I),
+     frozenset({"data center", "data centre", "data centers", "data centres"})),
+    (_HALL := re.compile(
+        r"\b(?:senate|parliament\w*|legislat(?:ive|ure)|(?:committee|hearing) room|courtroom|"
+        r"(?:council|assembly) (?:hall|chamber)|classroom)\b", re.I),
+     frozenset({"desk", "desks", "podium", "lectern"})),
+)
 #: Said and written in capitals without being a name.
 _NOT_NAMES = frozenset(
     "ai gpu gpus cpu cpus dna rna mri led tv ct us x ev evs ceo llm api pc".split())
@@ -173,6 +222,24 @@ def _plain(text) -> str:
     out = out.replace("’", "'").replace("-", " ").replace("‑", " ")
     out = re.sub(r"\bUnited States\b", "US", out)
     return re.sub(r"\b[Rr]are [Ee]arths?\b", "rareearth", _OUTLET.sub(" ", out))
+
+
+def _never(direction: str) -> Callable[[str], bool]:
+    """Whether a picture shows what *direction* says never belongs in one."""
+    named = " ".join(_NEVER.findall(str(direction or "")))
+    kinds = [shown for said, shown in _LEFT_OUT if said.search(named)]
+    dark = bool(re.search(r"\bservers\b", named))
+
+    def left_out(text: str) -> bool:
+        if dark and _SERVERS.search(text) and _DARK.search(text):
+            return True
+        shows = {found.lower() for shown in kinds for found in shown.findall(text)}
+        for where, welcome in _WELCOME:
+            if where.search(text):
+                shows -= welcome
+        return bool(shows)
+
+    return left_out
 
 
 def _root(word: str) -> str:
@@ -215,8 +282,11 @@ def _content(plain: str) -> List[str]:
 #: engineers. After the slash its capital: said, it stands for the country; a
 #: picture of it stands only for a country that the headline names.
 _ONE_PLACE = """
-america american / washington | britain british / london | canada canadian / ottawa
-china chinese / beijing | cuba cuban / havana | egypt egyptian / cairo
+africa african | america american / washington | argentina argentine / buenos
+australia australian / canberra | austria austrian / vienna | bangladesh bangladeshi / dhaka
+belgium belgian | brazil brazilian | britain british / london | canada canadian / ottawa
+chile chilean | china chinese / beijing | colombia colombian / bogota | cuba cuban / havana
+denmark danish / copenhagen | egypt egyptian / cairo | ethiopia ethiopian
 europe european / brussels | finland finnish / helsinki | france french / paris
 germany german / berlin | greece greek / athens | india indian / delhi
 indonesia indonesian / jakarta | iran iranian / tehran | iraq iraqi / baghdad
@@ -225,7 +295,8 @@ jordan jordanian / amman | kenya kenyan / nairobi | korea korean / seoul
 lebanon lebanese / beirut | malaysia malaysian | mexico mexican | netherlands dutch / amsterdam
 nigeria nigerian | norway norwegian / oslo | pakistan pakistani / islamabad
 palestine palestinian | philippines philippine filipino / manila | poland polish / warsaw
-qatar qatari / doha | russia russian / moscow kremlin | saudi / riyadh | serbia serbian / belgrade
+portugal portuguese / lisbon | qatar qatari / doha | russia russian / moscow kremlin
+saudi / riyadh | serbia serbian / belgrade | singapore singaporean
 spain spanish / madrid | sudan sudanese / khartoum | sweden swedish / stockholm | switzerland swiss
 syria syrian / damascus | taiwan taiwanese / taipei | thailand thai / bangkok
 turkey turkish / ankara | ukraine ukrainian / kyiv | venezuela venezuelan / caracas
@@ -245,6 +316,16 @@ def _places() -> Tuple[Dict[str, FrozenSet[str]], Dict[str, FrozenSet[str]]]:
 
 
 _NAMES_OF, _PLACE_OF = _places()
+#: What a picture of a place shows when it is only that.
+_SCENERY = frozenset(_root(w) for w in """
+    building office house apartment residential skyline street road avenue boulevard highway
+    traffic crowd commuter district neighborhood suburb suburban village town city capital
+    square plaza park garden tree tower bridge gate wall flag column steps stone dome facade
+    rooftop market temple station airport port harbor harbour dock pier wharf crane cargo ship
+    shipping container river sea ocean water coast coastline shore beach bay island border
+    landscape hill mountain field farm countryside parliament capitol legislative chamber seat
+    palace ministry embassy government administrative central national state foreign bank
+    quarter uplighting""".split())
 
 
 def _also(roots: Iterable[str], places: Mapping[str, FrozenSet[str]] = _NAMES_OF
@@ -283,8 +364,9 @@ _EVENTS: Dict[str, Tuple[str, Tuple[str, ...]]] = {
               "commander guard barracks patrol convoy armored artillery war combat",
               ("fire",)),
     "police": ("police riot protest protester clash arrest demonstrator rally handcuffs", ()),
-    "court": ("gavel court courtroom judge jail prison trial lawsuit lawyer indictment jury "
+    "court": ("gavel court courtroom judge trial lawsuit lawyer indictment jury "
               "hearing congress congressional senate", ()),
+    "jail": ("jail prison prisoner inmate sentenced", ()),
     "outage": ("outage emergency blackout", ()),
     "death": ("funeral coffin grave mourner memorial body corpse ambulance injured wounded "
               "victim refugee", ("fire", "ruin")),
@@ -315,6 +397,8 @@ class Picture:
     #: What it is about (:func:`word_sense.sense`), and how near that has to be.
     sense: object = None
     least: float = NEAR_LEAST
+    #: Whether another show drew it.
+    kin: bool = False
 
     @property
     def id(self) -> str:
@@ -335,7 +419,7 @@ def _picture(text: str, names: Iterable[str] = (), entry: Optional[dict] = None,
                    frozenset(content[:SUBJECT_WORDS]), frozenset(names),
                    _events(_roots(plain)), entry,
                    (KIN_WORTH if kin else 1.0) * (DARK_WORTH if _DARK.search(text) else 1.0),
-                   word_sense.sense(weights), KIN_NEAR_LEAST if kin else NEAR_LEAST)
+                   word_sense.sense(weights), KIN_NEAR_LEAST if kin else NEAR_LEAST, kin)
 
 
 def own_pictures(paths: Sequence[Path], stories: Sequence[str],
@@ -371,13 +455,14 @@ def older_pictures(config, episode: int, manifest: Mapping, resting: Iterable[st
     episodes, then those of its :data:`KIN`. *use* ``social``: upright ones.
     What has been *seen* is left out, and what is found is added to it."""
     style = str(getattr(config.youtube, "grok_image_descriptor", "") or "").strip()
+    left_out = _never(getattr(config.youtube, "picture_direction", ""))
     rest, out = set(resting), []
     seen = set() if seen is None else seen
     for show in (config.slug, *KIN.get(config.slug, ())):
         mine = show == config.slug
         out += _shows_pictures(show, manifest, use, style if mine else "", rest, seen,
                                skip=f"ep{int(episode):03d}" if mine else None, kin=not mine)
-    return out
+    return [p for p in out if not left_out(p.text)]
 
 
 def _shows_pictures(show: str, manifest: Mapping, use: str, style: str, rest: Set[str],
@@ -520,6 +605,15 @@ def _value(picture: Picture, *where: Tuple[FrozenSet[str], float]) -> float:
     return sum(found.values()) * (0.4 + 0.6 * picture.share(found))
 
 
+def _shows_the_place(picture: Picture, words: FrozenSet[str]) -> bool:
+    """Whether another show's picture of a place is of that place, not of what
+    that show had to tell from there: a story on chips for China got a Turkish
+    prison door, cars in a Korean port and crates of food being inspected."""
+    return not picture.kin or sum(
+        weight >= PARTICULAR and w not in words and w not in picture.names
+        and w not in _SCENERY for w, weight in picture.weights.items()) <= 1
+
+
 def _fits(picture: Picture, cut: Cut, near: Cut, story: Story,
           known: FrozenSet[str] = frozenset()) -> float:
     """How well *picture* shows what is said over *cut* (0: not at all).
@@ -541,7 +635,9 @@ def _fits(picture: Picture, cut: Cut, near: Cut, story: Story,
     value = _value(picture, (cut.said, 1.0), (told, 0.7), (near.said, 0.5))
     named = strong & picture.names
     if ((len(here) >= 2 and value >= LEAST)
-            or (named and (value >= NAMED_LEAST or named & story.about))):
+            or (named and (value >= NAMED_LEAST or named & story.about)
+                and (named - _PLACE_OF.keys()
+                     or _shows_the_place(picture, cut.all | near.all | story.all)))):
         return value * close * picture.worth
     return 0.0
 
@@ -615,6 +711,11 @@ def _place_older(cuts: Sequence[Cut], stories: Mapping[int, Story],
         for _value_, k, n in sorted(found):
             if (most <= 0 or k in placed or n in used
                     or failed >= _MAX_CONSECUTIVE_DOWNLOAD_FAILURES):
+                continue
+            # All of those rooms look alike: a story shows one.
+            if _HALL.search(stock[n].text) and any(
+                    p.entry and _HALL.search(p.text) and cuts[j].story == cuts[k].story
+                    for j, (p, _path) in placed.items()):
                 continue
             used.add(n)
             path = fetch(stock[n].entry)
