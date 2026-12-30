@@ -422,11 +422,8 @@ today's work, not just explain yesterday's):
 
 - **FF and PT** are "nearly identical twins" — same structure, same functions,
   different news topics and X account
-- **TST** shares most patterns with FF/PT but adds: complex pronunciation
-  fixes, content tracking, chunked TTS, x_search stock data, TST-specific
-  emoji formatting via `engine.publisher.format_tst_digest_for_x()`
-- **OV** is structurally different — different TTS approach (no streaming, uses
-  env vars for voice settings), simpler functions.
+- **TST** adds to those: pronunciation fixes, x_search stock data, emoji
+  formatting via `engine.publisher.format_tst_digest_for_x()`
 - **EI** runs exclusively via `run_show.py` + `shows/env_intel.yaml`; no legacy script.
 - **M&A** (Models & Agents) runs exclusively via `run_show.py` +
   `shows/models_agents.yaml`; no legacy script.
@@ -1918,8 +1915,8 @@ Guards `tests/test_seo_push_2026_12_08.py`. **A template with no JSON-LD gets `e
 
 ### The lead, told whole (Dec 28 2026)
 
-[review](docs/reviews/flagship_depth_review_2026_12_28.md); guards `tests/test_{flagship_lead_depth,lead_writer,item_writer,missed_stories,essay_writer,hook_fit,story_notes_follow_articles}_2026_12_28.py`.
-**On SpaceX and Tesla, after the digest: `engine/missed_stories.py` adds what it left out, `lead_writer.py` writes item 1 from every outlet, `item_writer.py` and `essay_writer.py` the rest from their pages, `hook_fit.py` the opening line. Read a change to one or its prompts on its bench first. A story note belongs to its article, never to a list position.** ⚠️ AUDIO.
+[review](docs/reviews/flagship_depth_review_2026_12_28.md); guards `tests/test_{flagship_lead_depth,lead_writer,item_writer,missed_stories,essay_writer,hook_fit,story_notes_follow_articles}_2026_12_28.py`, `tests/test_{reading_copy,second_reading}_2026_12_30.py`.
+**On SpaceX and Tesla, after the digest: `engine/missed_stories.py` adds what it left out, `lead_writer.py` writes item 1 from every outlet, `item_writer.py` and `essay_writer.py` the rest from their pages, `hook_fit.py` the opening line. Read a change to one or its prompts on its bench first. A story note belongs to its article, never to a list position. Then `second_reading.py` checks every other line, and the script READS the stories, never rewrites them (`reading_copy.py`).** ⚠️ AUDIO.
 
 ### xAI spend (Dec 28)
 

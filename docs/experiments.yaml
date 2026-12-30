@@ -13462,3 +13462,92 @@ experiments:
       grok_leads off on models_agents and ai_chips. Fascinating Frontiers and
       Planetterrian were fetching X posts their digest prompts forbid using.
       Guard tests/test_x_sourcing_flagships_only_2026_12_30.py.
+  - id: finished-stories-read-2026-12-30
+    title: "SpaceX and Tesla: the script reads the finished stories instead of writing them again"
+    area: shows
+    shipped: 2026-12-30
+    readout: 2027-01-13
+    status: reading
+    metric: null
+    criteria: >
+      Read over the 14 days from the first slate on this change. HIT when, on
+      both shows, reading_copy_stories is above 0 on every episode, the daily
+      audit flags at most two episodes INCOHERENT, its REPETITIVE flag is no
+      more frequent than on Dec 16-29, no episode is lost to
+      podcast_script_too_thin or the spoken-text gate, AND two scripts per
+      show, read beside their reading copies, move no name, cause or figure
+      from one sentence into another. MISS when INCOHERENT is as frequent as
+      before on both shows, or REPETITIVE rises by three or more episodes on
+      either, or an episode is lost to it. Else INCONCLUSIVE. A MISS turns
+      reading_copy off and puts _shared/content_discipline.txt back.
+    baseline: >
+      Daily audit, Dec 16-29 (13 scored episodes a show): INCOHERENT on 4 of
+      SpaceX's and 6 of Tesla's, REPETITIVE on 8 and 6. On Dec 29, the first
+      day whose stories were finished before the script, SpaceX Ep207 aired
+      its clear sentences joined and turned round and sixteen stories of Tesla
+      Ep710 had their outlet wedged between two commas after the subject; the
+      script call thought for four minutes. The bench (run 52660498741, both
+      shows, Dec 28 and 29): stories in their order and nearly word for word,
+      21 to 45 s and about $0.04 a script.
+    readout_plan: >
+      reading_copy_stories, reading_copy_credits, podcast_script_word_count
+      and script_repeated_facts from digests/spacex/metrics_ep*.json and
+      digests/tesla_shorts_time/metrics_ep*.json; the flags from
+      api/editorial_score_history.json; lost days from digests/<dir>/.skip_*.json.
+      The run log prints what the copy left out. Listen to one episode per
+      show for whether the sentences run in one rhythm.
+    notes: >
+      Review docs/reviews/flagship_depth_review_2026_12_28.md, "The first whole
+      day (Dec 29)". engine/reading_copy.py hands the script call every story
+      by its sentences, with who reported it said once in them, figures
+      rounded for the ear and the day's fullest posts only;
+      shows/prompts/_shared/finished_stories.txt asks for them to be read. It
+      reverses, for these two shows and on purpose, the rule of Sep 5-12 that a
+      script never speaks its digest's sentences: that was written when a
+      digest was notes. script_digest_overlap_pct therefore rises from about
+      10 and 22 to over 50 and is no fault here; leave both shows out of any
+      median of it from Dec 30. The script moved to grok-4.6 at low effort
+      without an outline call (podcast_chain false). Shares its window with
+      second-reading-2026-12-30 and the Dec 28 entries. Guards
+      tests/test_reading_copy_2026_12_30.py. ⚠️ AUDIO.
+  - id: second-reading-2026-12-30
+    title: "SpaceX and Tesla: a line no writer told is read beside its page before it airs"
+    area: shows
+    shipped: 2026-12-30
+    readout: 2027-01-13
+    status: reading
+    metric: null
+    criteria: >
+      Read over the 14 days from the first slate on this change. HIT when, on
+      both shows, the step ran on at least 12 of 14 days (second_reading_lines
+      recorded), no factual error the daily audit quotes stands in a line it
+      read, at most one in four of the changes in four logs per show was wrong
+      to make, AND no episode is lost to it. MISS when two such errors aired,
+      or half of the changes read were wrong to make, or an episode is lost to
+      it. Else INCONCLUSIVE.
+    baseline: >
+      Tesla Ep710 aired two lines their own pages contradict (China "has
+      shipped" 50,000 robots that are expected to ship; BYD's 2025 sales told
+      as 2026; both in digests/tesla_shorts_time/corrections.yaml). The bench
+      on the six digests of Dec 27-29 (run 52662242003): 145 lines no writer
+      had read, 22 found wrong; about fifteen were errors a listener would
+      have taken away, four pedantic, three from pages rewritten since. 17 to
+      37 s and about $0.09 a digest.
+    readout_plan: >
+      second_reading_lines, second_reading_unseen, second_reading_wrong,
+      second_reading_corrected and second_reading_left_out from
+      digests/spacex/metrics_ep*.json and
+      digests/tesla_shorts_time/metrics_ep*.json; quoted errors from
+      api/editorial_score_history.json; the run log prints each wrong line,
+      the page's words and what stands there now.
+    notes: >
+      Review docs/reviews/flagship_depth_review_2026_12_28.md, "The first whole
+      day (Dec 29)". engine/second_reading.py runs after the essay and before
+      the opening line is read beside its story: short items the writers left,
+      the posts, the quick run, the Short Spot, the Counterpoint and every
+      headline. The writers' checker reads them, one call per story and one
+      for all posts; shows/prompts/_shared/put_right.txt writes a wrong line
+      again, code holds it to the page's figures and names, and it is read
+      once more. Bench: Actions "Item writer bench" with "standing" set. Its
+      findings vary with which pages open on the day. Guards
+      tests/test_second_reading_2026_12_30.py. ⚠️ AUDIO.
