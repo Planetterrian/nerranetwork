@@ -168,6 +168,35 @@ class TestWhatTheRehearsalsRead:
             assert gone not in text, gone
 
 
+class TestWhatTheFirstEpisodesRead:
+    """Tesla Ep711, Dec 30: "The poster believes" aired without a name, and a
+    figure the opening line had given was cut out of the middle of a sentence
+    ("The agency estimates that as nearly every Tesla sold")."""
+
+    POST = """## Tesla X Takeover: What's Hot Right Now
+
+1. **FSD Navigation in Thai Traffic** — TSLAming
+   {} Source: [x.com](https://x.com/tslaming/status/21) Source: [x.com](https://x.com/{}/status/22)
+"""
+
+    def test_whoever_posted_it_is_named(self):
+        text = rc.build(self.POST.format("The poster believes FSD can handle Bangkok traffic.", "tslaming")).text
+        assert "On X, TSLAming believes FSD can handle Bangkok traffic." in text and "poster" not in text
+
+    def test_two_posts_of_one_account_are_one_source(self):
+        told = "Full Self-Driving can handle the traffic of Bangkok."
+        assert "According to TSLAming on X, " in rc.build(self.POST.format(told, "TSLAming")).text
+        assert "TSLAming" not in rc.build(self.POST.format(told, "elonmusk")).text
+
+    def test_an_account_that_is_no_poster_stays(self):
+        text = "The account holders wait for a refund of their deposits."
+        assert text in rc.build(self.POST.format(text, "elonmusk")).text
+
+    def test_a_sentence_with_something_new_is_read_whole(self):
+        prompt = (ROOT / "shows/prompts/_shared/finished_stories.txt").read_text(encoding="utf-8")
+        assert "keep only the part" not in prompt and "nothing is cut out of the middle of a sentence" in prompt
+
+
 class TestWhoReportedIt:
     def test_it_is_said_once_after_the_first_sentence(self):
         text = built().text

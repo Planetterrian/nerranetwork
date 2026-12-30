@@ -696,6 +696,27 @@ of some 250 is missing. The year is now said one way: the scripts had alternated
 between "two thousand twenty-six" and "twenty twenty-six" from day to day, so code
 settles it.
 
+### The first episodes read from their finished stories (Dec 30)
+
+| | SpaceX Ep208 | Tesla Ep711 |
+|---|---|---|
+| The lead | 245 words, 10 facts, five outlets | 240 words, 8 facts, three outlets |
+| Short items written again | 1 of 3 | 5 of 6, 129 → 552 words |
+| Lines the second reading found wrong, all put right | 0 of 20 | 6 of 37 |
+| Claims verified | 28 of 28 | 48 of 48 |
+| Script | 1,006 words, 6:53 | 1,591 words, 10:42 |
+
+Both read their stories in order, in the digest's own sentences. Two slips aired on
+Tesla. The prompt let the reader keep "only the part that is new" of a sentence that
+repeats something, and it cut the 3.7 million the opening line had given out of the
+middle of one: "The agency estimates that as nearly every Tesla sold". A sentence
+with anything new in it is now read whole. And "the poster believes" was read without
+a name; the copy now says whose post it is. Both hold in a test script of each
+episode (run 52748266885, about 7 cents).
+
+Still thin: two SpaceX items stayed at one or two sentences, because the page of one
+gave no facts and the other rests on a single post on X.
+
 ## Instruments
 
 Per episode, from the next run: `lead_story_outlets`, `lead_story_full_text`
