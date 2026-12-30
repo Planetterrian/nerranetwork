@@ -712,9 +712,30 @@ def _generate(prompt: str, model: str, max_tokens: int) -> str:
     text, _meta = _call_grok(
         prompt, model=model, temperature=0.4, max_tokens=max_tokens,
         timeout=_translation_timeout_seconds(), stream=True,
+        **_effort_kwargs(),
     )
     _keep_usage(_meta, model)
     return (text or "").strip()
+
+
+#: The environment variable a REHEARSAL sets to try the translation calls at
+#: another reasoning effort (Dec 30 2026). Unset, the request is the one it
+#: has always been: no effort is sent and the model thinks at its default.
+EFFORT_ENV = "NERRA_TRANSLATION_REASONING_EFFORT"
+
+
+def _effort_kwargs() -> Dict[str, str]:
+    """``reasoning_effort`` for a translation call, or nothing.
+
+    Dec 30 2026: xAI's own books showed translation thinking for about
+    300,000 tokens a day to write about 60,000 (four fifths of what these
+    calls cost). Whether a translation needs that is a question for a
+    rehearsal read by a person, so the published path sends nothing and only
+    a run that sets ``EFFORT_ENV`` (``scripts/rehearse_translation.py
+    --efforts``) asks for less.
+    """
+    effort = (os.getenv(EFFORT_ENV) or "").strip().lower()
+    return {"reasoning_effort": effort} if effort in ("low", "medium", "high") else {}
 
 
 # What this process's translation calls were billed, until the caller that

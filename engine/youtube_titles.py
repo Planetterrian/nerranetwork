@@ -26,6 +26,7 @@ Design contract:
 from __future__ import annotations
 
 import logging
+import os
 
 # Canonical title limit + clipper live in engine/titles.py (the module
 # that owns every title cap — see CLAUDE.md). Aliased for existing
@@ -107,6 +108,17 @@ def _performance_hint(perf_dir: Optional[Path], *, channel: str = "en") -> str:
                 f"{hint}\n") if hint else ""
     except Exception:
         return ""
+
+
+#: Set by a REHEARSAL to try the title call at another reasoning effort
+#: (Dec 30 2026: the call thought for about 75,000 tokens a day to write
+#: about 1,000). Unset, the request is unchanged: no effort is sent.
+EFFORT_ENV = "NERRA_YOUTUBE_TITLES_REASONING_EFFORT"
+
+
+def _effort_kwargs() -> dict:
+    effort = (os.getenv(EFFORT_ENV) or "").strip().lower()
+    return {"reasoning_effort": effort} if effort in ("low", "medium", "high") else {}
 
 
 def generate_youtube_titles(
@@ -223,8 +235,12 @@ def generate_title_bundle(
     short_window_texts: Optional[List[str]] = None,
     channel: str = "en",
     tracker: Optional[dict] = None,
+    usage_out: Optional[dict] = None,
 ) -> dict:
     """One Grok call → long-form titles + thumbnail punch + Short titles.
+
+    *usage_out* (Dec 30 2026): a dict a rehearsal passes to be handed the
+    call's ``model`` and ``usage``; ``None`` changes nothing.
 
     *tracker* (Oct 2 2026): the episode's credit tracker; when given, the
     call is recorded as the ``youtube_titles`` step. ``None`` is
@@ -269,9 +285,13 @@ def generate_title_bundle(
             model=model,
             temperature=0.8,
             max_tokens=500,
+            **_effort_kwargs(),
         )
         from engine.tracking import record_llm_usage_from_meta
         record_llm_usage_from_meta(tracker, "youtube_titles", _meta)
+        if isinstance(usage_out, dict) and isinstance(_meta, dict):
+            usage_out.update(model=_meta.get("model") or model,
+                             usage=dict(_meta.get("usage") or {}))
     except Exception as exc:  # noqa: BLE001 — never block an upload
         logger.warning("YouTube title bundle generation failed: %s", exc)
         return empty

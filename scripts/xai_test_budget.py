@@ -81,7 +81,17 @@ def _video_price(run: dict) -> float:
     return VIDEO_REHEARSAL_USD if "new pictures" in title else 0.10
 
 
+DUB_REHEARSAL_USD = 0.60    # multilingual rehearse_episode: two tracks translated and voiced (estimate)
+
+
+def _dub_price(run: dict) -> float:
+    # Only a rehearsal is a test; the sweep's real tracks are in credit files.
+    title = str(run.get("display_title") or "")
+    return DUB_REHEARSAL_USD if title.startswith("Dub rehearsal") else 0.0
+
+
 PRICES: "dict[str, float | Callable[[dict], float]]" = {
+    "multilingual.yml": _dub_price,
     "run-show.yml": _show_price,
     "render-video.yml": _video_price,
     "nerra_voices_rehearsal.yml": _voices_price,
