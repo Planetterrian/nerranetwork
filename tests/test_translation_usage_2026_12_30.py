@@ -127,3 +127,32 @@ class TestTheDubPublish:
         data = json.loads(path.read_text())
         assert data["services"]["image_api"]["estimated_cost_usd"] == pytest.approx(0.029, abs=1e-6)
         assert translate.drain_usage() == []
+
+
+class TestAWeeklyLimitNeverCountsIt:
+    """The limits (``max_weekly_cost_usd``) were chosen against the old
+    figures and a show over its limit skips its episode: what is counted for
+    the first time goes into ``newly_counted_usd``, which the breaker
+    subtracts."""
+
+    def test_the_show_run_marks_the_whole_call(self):
+        tracker = create_tracker("Demo", 1)
+        _pend()
+        record_translation_usage(tracker, "short_title")
+        cost = tracker["services"]["grok_api"]["short_title"]["estimated_cost_usd"]
+        assert tracker["newly_counted_usd"] == pytest.approx(cost, abs=1e-6)
+
+    def test_the_track_file_marks_what_the_formula_missed(self, tmp_path):
+        cfg = types.SimpleNamespace(name="Demo", slug="demo")
+        multilingual._write_ml_usage(tmp_path, cfg, 7, "2026-12-30", 0.4, 100, ["fr"],
+                                     newly_counted=0.25)
+        data = json.loads((tmp_path / "credit_usage_2026-12-30_ep007_multilingual.json").read_text())
+        assert data["newly_counted_usd"] == 0.25
+
+    def test_the_dub_publish_marks_its_title_calls(self, tmp_path):
+        from engine.dub_shorts import DubSpend
+
+        spend = DubSpend(tracker=create_tracker("Demo", 7))
+        _pend()
+        data = json.loads(spend.save(tmp_path, "2026-12-30", 7).read_text())
+        assert data["newly_counted_usd"] == pytest.approx(0.029, abs=1e-6)

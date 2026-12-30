@@ -355,6 +355,7 @@ def generate_for_episode(
     # (reasoning included), a rejected attempt too; the formula below prices
     # a track's text only when the replies carried no usage.
     ml_llm: dict = {"services": {"grok_api": {}}}
+    ml_new = 0.0  # what the formula would have missed (weekly limits skip it)
     for lang in languages:
         prior = existing.get(lang) if isinstance(existing.get(lang), dict) else {}
         if lang in existing and not force:
@@ -380,7 +381,9 @@ def generate_for_episode(
         except translate.TranslationError as exc:
             logger.error("Ep%s [%s]: translation rejected — %s", episode_num, lang, exc)
             results[lang] = "rejected"
-            ml_cost += _take_translation_usage(ml_llm) or 0.0
+            rejected_cost = _take_translation_usage(ml_llm) or 0.0
+            ml_cost += rejected_cost
+            ml_new += rejected_cost
             if not dry_run:
                 upsert_translation(summaries_path, episode_num, lang, {
                     "status": "rejected",
@@ -478,8 +481,12 @@ def generate_for_episode(
         })
         results[lang] = "done"
         billed = _take_translation_usage(ml_llm)
-        ml_cost += (_estimate_track_cost(len(english_script), len(translated))
-                    if billed is None else _tts_cost(len(translated)) + billed)
+        formula = _estimate_track_cost(len(english_script), len(translated))
+        if billed is None:
+            ml_cost += formula
+        else:
+            ml_cost += _tts_cost(len(translated)) + billed
+            ml_new += max(0.0, _tts_cost(len(translated)) + billed - formula)
         ml_chars += len(translated)
         ml_langs_done.append(lang)
         logger.info("Ep%s [%s]: done → %s", episode_num, lang, public_url)
@@ -487,7 +494,8 @@ def generate_for_episode(
     if (ml_langs_done or ml_cost > 0) and not dry_run:
         _write_ml_usage(output_dir, config, episode_num, rec.get("date", ""),
                         ml_cost, ml_chars, ml_langs_done,
-                        llm=ml_llm["services"]["grok_api"].get("translation"))
+                        llm=ml_llm["services"]["grok_api"].get("translation"),
+                        newly_counted=ml_new)
     return results
 
 
@@ -539,7 +547,7 @@ def _estimate_track_cost(english_chars: int, translated_chars: int) -> float:
 
 def _write_ml_usage(output_dir, config, episode_num: int, date_str: str,
                     cost: float, chars: int, langs: list,
-                    llm: Optional[dict] = None) -> None:
+                    llm: Optional[dict] = None, newly_counted: float = 0.0) -> None:
     """Write a per-episode multilingual credit_usage file. The dashboard's
     aggregate_multilingual reads services.multilingual.estimated_cost_usd; the
     network episode-cost aggregator reads only grok_api/tts_api, so this file
@@ -565,12 +573,17 @@ def _write_ml_usage(output_dir, config, episode_num: int, date_str: str,
     except (OSError, ValueError, KeyError, TypeError):
         pass
     try:
-        path.write_text(json.dumps({
+        record = {
             "date": ds,
             "show": getattr(config, "name", None) or getattr(config, "slug", ""),
             "episode_number": episode_num,
             "services": services,
-        }, ensure_ascii=False, indent=2), encoding="utf-8")
+        }
+        if newly_counted > 0:
+            # The weekly spending limits were chosen against the formula's
+            # figures; the breaker subtracts this (engine.tracking).
+            record["newly_counted_usd"] = round(newly_counted, 6)
+        path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
     except OSError as exc:  # noqa: BLE001 — cost record must never block a run
         logger.warning("Ep%s: could not write multilingual usage: %s", episode_num, exc)
 

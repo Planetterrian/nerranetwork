@@ -502,8 +502,17 @@ def record_translation_usage(tracker: dict | None, step: str) -> int:
     try:
         from engine import translate
 
-        return sum(1 for meta in translate.drain_usage()
-                   if record_llm_usage_from_meta(tracker, step, meta))
+        grok = tracker["services"]["grok_api"]
+        cost_before = float((grok.get(step) or {}).get("estimated_cost_usd") or 0.0)
+        new_before = float(tracker.get("newly_counted_usd", 0.0) or 0.0)
+        count = sum(1 for meta in translate.drain_usage()
+                    if record_llm_usage_from_meta(tracker, step, meta))
+        if count:
+            # None of it was counted before, so none of it may trip a weekly
+            # spending limit chosen against the old figures.
+            added = float(grok[step].get("estimated_cost_usd") or 0.0) - cost_before
+            tracker["newly_counted_usd"] = round(new_before + added, 6)
+        return count
     except Exception as exc:  # noqa: BLE001 — accounting never breaks a call
         logger.warning("translation usage accounting failed for %s (non-fatal): %s", step, exc)
         return 0

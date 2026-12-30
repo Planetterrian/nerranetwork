@@ -112,6 +112,10 @@ class DubSpend:
             row["images_generated"] = int(row.get("images_generated") or 0) + self.images
             row["estimated_cost_usd"] = round(
                 float(row.get("estimated_cost_usd") or 0.0) + spent, 6)
+            newly = float(self.tracker.get("newly_counted_usd") or 0.0)
+            if newly > 0:
+                data["newly_counted_usd"] = round(
+                    float(data.get("newly_counted_usd") or 0.0) + newly, 6)
             path.write_text(json.dumps(data, ensure_ascii=False, indent=2),
                             encoding="utf-8")
             return path
