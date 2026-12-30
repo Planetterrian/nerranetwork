@@ -1337,6 +1337,30 @@ class TestOneAskClosing:
         kept = len(f"{body} {sign_off}".split()) * 0.35
         assert hit["raw_seconds"] >= kept - 0.5, hit
 
+    def test_a_sibling_ask_whose_lead_was_not_heard_still_anchors(self):
+        # Dec 29 2026 (MAG 7 Ep098): Whisper heard none of "I'm Patrick in
+        # Vancouver, see you tomorrow. If you want another show, try" and
+        # wrote "A.I." in both the show name and the disclosure.
+        body = "The contract paid for the thing it could count. " * 12
+        last = "Nothing in this show is financial advice."
+        heard = ("I'm A.I. chips and data centers daily, the daily on "
+                 "accelerators, memory, and the data centers being built to "
+                 "run them, free at narennetwork.com.")
+        disclosure = ("This episode used A.I. voice synthesis of my voice, "
+                      "editorial selection, and analysis are my own.")
+        hit = find_promo_cut(self._transcript(f"{body} {last} {heard} {disclosure}"))
+        assert hit and hit.get("anchor") == "one_ask", hit
+        kept = len(f"{body} {last}".split()) * 0.35
+        assert kept - 0.5 <= hit["raw_seconds"] <= kept + 0.5, hit
+
+    def test_a_tagline_in_the_body_is_not_an_ask(self):
+        # The tagline without "free at" right behind it is story words.
+        text = ("The daily on accelerators is a phrase a story may use. "
+                + "The story went on for a long while after that. " * 3
+                + "This episode used AI voice synthesis of my voice.")
+        hit = find_promo_cut(self._transcript(text))
+        assert hit is None or hit.get("anchor") != "one_ask"
+
     def test_a_body_mention_far_from_the_end_is_not_an_ask(self):
         text = ("If you want another show, try this one. "
                 + "The story went on for a long while after that. " * 20
