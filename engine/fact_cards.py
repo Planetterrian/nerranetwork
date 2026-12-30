@@ -484,11 +484,13 @@ def _label_for(words: Sequence[dict], run: dict) -> Tuple[Optional[str], str]:
     else:
         after, credited, then = _label_words(words, run)
     while after and after[-1].lower() in tail | _LABEL_JOINERS:
-        after.pop()
+        then = after.pop()
     # Words that run straight into a credit are the outlet's name.
     if credited and len(after) <= 3:
         after = []
-    if len(after) >= _LABEL_MIN_WORDS and _label_reads(after):
+    # "22-hour" is said of the one word after it: "countdown".
+    least = 1 if run["adjective"] else _LABEL_MIN_WORDS
+    if len(after) >= least and _label_reads(after):
         label = _fit_label(" ".join(after), then=then)
         if label:
             return label, ""

@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
 import yaml
 
 from engine import fact_cards as fc
@@ -142,6 +143,38 @@ class TestCountNouns:
                      ["three", "Raptor", "3", "engines", "fired."],
                      ["the", "Model", "3", "units", "shipped."]):
             assert fc.extract_fact_cards(_w(toks), open_skip_s=0) == [], toks
+
+    @pytest.mark.parametrize("said", [
+        "NASA's 2027 mission to the south pole of the Moon.",       # "2027 mission"
+        "This was a falcon 9 booster on its tenth flight.",          # "9 booster"
+        "Next up is starlink group 12 flight 4 from the Cape.",
+        "Lift off is set for 14 30 utc from pad 39 on the coast.",
+        "Catalogue object 35829 passed over the ocean at noon.",
+        "A Raptor 3 engine burned for the full test.",
+    ])
+    def test_a_number_that_names_a_thing_counts_nothing(self, said):
+        """Dec 30 2026: all of these stood on SpaceX Shorts."""
+        assert fc.extract_fact_cards(_w(said.split()), open_skip_s=0) == []
+
+    @pytest.mark.parametrize("said, figure, label", [
+        ("They flew 24 Starlink satellites to a low orbit.", "24 Starlink", "Satellites to a low orbit"),
+        ("After a 22 hour countdown, it left the pad.", "22-hour", "Countdown"),
+        ("The probe moves at 14 kilometers per second now.", "14 km/s", ""),
+        ("Recalled 35,829 cars after 34 complaints of inoperative wipers.",
+         "35,829", "Cars after 34 complaints"),              # was "... of inoperative"
+        ("It ran at speeds between 100 and 230 miles per hour on the track.", "230 mph", "On the track"),
+        ("Taking $280 million out of the paused Gateway program for the base.",
+         "$280 million", "Out of the paused Gateway program"),
+        ("Taking $280 million out of a long paused lunar space station program.",
+         "$280 million", ""),                                # was "Out"
+    ])
+    def test_a_count_and_a_measure_do_and_the_label_is_a_whole_phrase(self, said, figure, label):
+        got = fc.extract_fact_cards(_w(said.split()), open_skip_s=0)
+        assert [(c.figure, c.label) for c in got] == [(figure, label)]
+
+    def test_a_measure_of_nothing_is_no_card(self):
+        """"22-hour" of what?"""
+        assert fc.extract_fact_cards(_w("It was a 22 hour.".split()), open_skip_s=0) == []
 
     def test_spelled_out_numbers_stay_out_of_scope(self):
         words = _w(["it", "flew", "five", "missions", "last", "year."])
@@ -297,6 +330,26 @@ class TestWindow:
         assert "$1 billion" not in figs   # under the hook band
         assert "$4 billion" not in figs   # would run into the end card
         assert len(cards) <= fc.SHORT_MAX_CARDS
+
+    def test_a_card_waits_for_the_opening_text_to_go(self):
+        """Tesla Ep710 (Dec 29 2026): the figure at 3.6 s was drawn over the
+        last words of the hook, which stay until 4.25 s behind an opening title."""
+        from engine import video
+
+        gone = float(re.search(r"([\d.]+)\)$", video._HOOK_ENABLE_AFTER_PUNCH).group(1))
+        assert gone < fc.SHORT_OPEN_SKIP_S == video._SHORT_FACT_CARD_MIN_START_S
+
+    def test_a_figure_of_the_opening_text_is_not_shown_again(self, tmp_path):
+        """21 of 53 cards on 45 days of Shorts said what the title had just
+        said."""
+        t = _transcript(tmp_path, _w("They recalled 1,234 cars. It cost $9 billion.".split(),
+                                     start=108.0, step=2.0))
+
+        def figures(*shown):
+            return [f for _, f, _ in fc.fact_cards_for_window(t, 100.0, 35.0, shown=shown)]
+        assert figures("", None) == figures("A recall") == ["1,234 cars", "$9 billion"]
+        assert figures("Tesla pays $9 billion", "RECALL") == ["1,234 cars"]
+        assert figures("1234 CARS, $9 billion") == []
 
     def test_no_transcript_or_no_words_is_none(self, tmp_path):
         assert fc.fact_cards_for_window(tmp_path / "missing.json", 0.0, 35.0) is None
