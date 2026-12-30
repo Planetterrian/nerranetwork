@@ -52,6 +52,8 @@ _HEAD_RE = re.compile(r"^\s*(?:\d+[.)]\s*)?\*\*(.+?)\*\*(.*)$")
 _NUMBER_RE = re.compile(r"^\s*(?:\d+[.)]|[-•*])\s+")
 #: What stands beside a headline when it is the outlet, not the story.
 _OUTLET_RE = re.compile(r"^\s*(?:[—–:-]\s*)?[^!?]{0,60}$")
+#: "The update is live at the official site." is the story, "24/7 Wall St." is not.
+_SENTENCE_RE = re.compile(r"(?:\S+\s+){4,}\S+[.!?][”\"]?\s*$")
 _NAMED_BODY_RE = re.compile(r"^\s*[—–-]\s*([^:.!?]{2,45}(?:\.\w[^:.!?]{0,30})?):\s+(\S.*)$")
 _SOURCE_RE = re.compile(
     r"\s*\*{0,2}\b(?:Sources?|Post|Read more)\s*:\*{0,2}\s*(?=\[|https?://|www\.|[\w-]+\.[a-z]{2,}).*$",
@@ -156,7 +158,7 @@ def _section(title: str, lines: Sequence[str], dropped: List[str]) -> Section:
             named = _NAMED_BODY_RE.match(rest)
             if named:  # "**Headline** — CNBC: Uber shares ended ..."
                 cur.outlet, body = named.group(1), named.group(2)
-            elif _OUTLET_RE.match(rest):
+            elif _OUTLET_RE.match(rest) and not _SENTENCE_RE.search(rest):
                 cur.outlet, body = rest.strip(), ""
             else:
                 body = rest.lstrip(" —–:-")
@@ -515,6 +517,7 @@ _LEANS_RE = re.compile(
 def _most_said(stories: List[Story], most: int) -> List[Story]:
     said_most = sorted(stories, key=lambda s: -len((s.text or s.headline).split()))[:most]
     return [s for s in stories if any(s is kept for kept in said_most)]
+
 
 def build(digest: str, *, ledger: Iterable[dict] = (), articles: Iterable[dict] = (),
           date: Optional[datetime.date] = None, aired: Iterable[str] = ()) -> ReadingCopy:

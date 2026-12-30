@@ -254,16 +254,17 @@ def _not_usable(new: str, old: str, s: Standing, episode_date: _dt.date) -> str:
 
 def _mend(s: Standing, *, show_name: str, episode_date: _dt.date, check: Callable[[str], str],
           write: Callable[[str], str]) -> None:
-    """Every wrong line of *s* put right, or gone. A headline is never gone: it
-    stays when no better one comes. One that was not found wrong may be written
-    again with its sentences, since it says in short what they say."""
+    """Every wrong line of *s* put right, or gone. The corrector may say
+    another unread line again when it holds the same mistake (a year stands in
+    the headline and in the sentence); that one stays as it is when the new one
+    is no good, and so does a headline, since a story needs one."""
     answer = write(put_right_prompt(s, show_name=show_name, episode_date=episode_date))
     texts = {lw._int(e.get("n")): " ".join(str(e.get("text") or "").split())
              for e in lw.parse_answer(answer, "lines")}
     new: Dict[str, str] = {}
     for n, line in _numbered(s):
         text = texts.get(n, "")
-        if line not in s.wrong and (n or text in ("", line)):
+        if line not in s.wrong and (line not in s.unread or text in ("", line)):
             continue
         why = _not_usable(text, line, s, episode_date) if text and text != line else "no better line came"
         if why:
@@ -277,9 +278,7 @@ def _mend(s: Standing, *, show_name: str, episode_date: _dt.date, check: Callabl
             if text in again:
                 s.refused.append((text, f"the page still says something else: {again[text][0]}"))
                 new[old] = ""
-    if not new.get(s.headline):
-        new.pop(s.headline, None)
-    s.mended = new
+    s.mended = {old: text for old, text in new.items() if text or old in s.wrong and old != s.headline}
 
 
 def _pattern(line: str) -> str:
@@ -372,11 +371,12 @@ def _apply(digest: str, claims: Optional[List[dict]], s: Standing) -> Tuple[str,
         digest = changed
         if n == 0:
             continue
-        said = lw._flat(s.wrong[old][1])
-        source = next((x for x in s.sources if said in lw._flat(f"{x.title}. {x.text}")), s.sources[0])
+        # What showed the mistake bears out the line that mends it.
+        quote = (s.wrong.get(old) or next(iter(s.wrong.values())))[1]
+        source = next((x for x in s.sources if lw._flat(quote) in lw._flat(f"{x.title}. {x.text}")), s.sources[0])
         claims = lw.merge_ledger(claims, old, new, [{
             "id": f"reread{n}", "claim": new, "episode_span": new, "source_url": source.url,
-            "source_title": source.title, "supporting_quote": s.wrong[old][1], "confidence": "high",
+            "source_title": source.title, "supporting_quote": quote, "confidence": "high",
         }] if new and source.url else [])
     return digest, claims
 
@@ -391,7 +391,6 @@ def report_lines(done: Reread) -> List[str]:
         for line, (why, quote) in s.wrong.items():
             out.append(f"WRONG: {line} | {why} (“{quote}”) | " + (
                 "it stays" if line not in s.mended else f"now: {s.mended[line]}" if s.mended[line] else "left out"))
-        if s.mended.get(s.headline) and s.headline not in s.wrong:
-            out.append(f"  with its headline: {s.headline} | now: {s.mended[s.headline]}")
+        out += [f"  and with it: {line} | now: {now}" for line, now in s.mended.items() if line not in s.wrong]
         out += [f"  not used ({why}): {text}" for text, why in s.refused if text]
     return out
