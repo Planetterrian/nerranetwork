@@ -117,9 +117,13 @@ class TestBlock:
 
 class TestWiring:
     def test_four_deep_dive_shows_opt_in(self):
+        # Dec 30 2026: only SpaceX and Tesla still search @grok questions
+        # (operator decision, xAI spend); M&A and AI Chips keep their
+        # topics so the switch can be flipped back.
         for slug in SHOWS:
             cfg = load_config(ROOT / "shows" / f"{slug}.yaml").grok_leads
-            assert cfg.enabled and cfg.topics and cfg.min_sources >= 2, slug
+            assert cfg.topics and cfg.min_sources >= 2, slug
+            assert cfg.enabled is (slug in ("spacex", "tesla")), slug
         assert load_config(ROOT / "shows" / "omni_view.yaml").grok_leads.enabled is False
 
     def test_grok_is_never_an_x_source(self):

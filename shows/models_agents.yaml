@@ -117,6 +117,9 @@ web_search_queries:
 - large language model LLM news
 - AI agent framework news
 - OpenAI Anthropic Google AI news
+# Dec 30 2026: X sourcing OFF. Only SpaceX and Tesla read X accounts (operator
+# decision, xAI spend); the list below is kept so it can be switched back on.
+x_fetch_enabled: false
 x_accounts:
 - handle: sama
   label: Sam Altman (OpenAI)
@@ -507,7 +510,9 @@ apple_show_ids:
 # source or a Source line; the claims gate reads only the fetched pages.
 # ~1 x_search + up to 2 web searches a run. Off = delete the block.
 grok_leads:
-  enabled: true
+  # Dec 30 2026: OFF. Only SpaceX and Tesla search @grok questions (operator
+  # decision, xAI spend).
+  enabled: false
   topics: "how AI models and agents work — model architecture, training and inference, benchmarks and evaluation, context windows, tool use and agent frameworks, open-weight models"
   max_leads: 2
   min_sources: 2

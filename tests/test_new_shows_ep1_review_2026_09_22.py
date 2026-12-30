@@ -235,7 +235,9 @@ class TestXSourcing:
         from engine.config import load_config
 
         cfg = load_config(ROOT / "shows" / f"{slug}.yaml")
-        assert cfg.x_fetch_enabled is True
+        # Dec 30 2026: X sourcing is off outside SpaceX and Tesla (operator
+        # decision, xAI spend); the curated list stays for a switch back.
+        assert cfg.x_fetch_enabled is False
         assert len(cfg.x_accounts) >= 5
         # Oct 11 2026: reading these accounts never depended on posting;
         # the second wave posts on @nerranetwork (never to these accounts)
