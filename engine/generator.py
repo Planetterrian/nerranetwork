@@ -4395,7 +4395,7 @@ def generate_podcast_script(
         )
         lower_temp = max(0.1, config.llm.podcast_temperature * 0.7)
         try:
-            text_retry, _ = _call_grok(
+            text_retry, meta_rep = _call_grok(
                 prompt,
                 model=script_model,
                 system_prompt=system_prompt,
@@ -4405,6 +4405,13 @@ def generate_podcast_script(
                 reasoning_effort=_script_reasoning_effort(config, script_model),
                 stream=_llm_stream(config),
             )
+            # Dec 30 2026: billed whether or not the retry wins, and until
+            # now absent from the credit file (the digest's retry of the same
+            # kind has recorded itself since July). A whole second script on
+            # the script model, recorded under its own step and that model.
+            from engine.tracking import record_llm_usage_from_meta
+            record_llm_usage_from_meta(
+                tracker, "podcast_script_repetition_retry", meta_rep)
             _rep_retry = _validate_llm_output(
                 text_retry, stage="podcast_script", show_name=config.name,
                 min_podcast_words=min_words,
