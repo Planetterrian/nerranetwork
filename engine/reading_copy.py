@@ -321,7 +321,8 @@ class Outlets:
         the ledger has none for it and the story names a single one."""
         flat = _flat(sentence)
         found = [url for span, url in self.spans if span in flat or flat in span]
-        return list(dict.fromkeys(found)) or (story.urls[:1] if len(story.urls) == 1 else [])
+        whose = {u.split("/status/")[0].lower() for u in story.urls}  # two posts of one account are one source
+        return list(dict.fromkeys(found)) or (story.urls[:1] if len(whose) == 1 else [])
 
     def name(self, url: str, story: Story) -> Tuple[str, bool]:
         """What the outlet at *url* is called, and whether it is a post on X."""
@@ -403,9 +404,20 @@ _ITSELF_RE = re.compile(
     r"(?P<rest>\s+\S.*)$", re.DOTALL)
 
 
-def _itself(story: Story) -> Optional[re.Match]:
+#: A post told as "the poster believes…": who that is stands in no sentence
+#: ("The poster believes FSD can handle Bangkok" aired so on Tesla Ep711).
+_POSTER_RE = re.compile(
+    r"(?P<who>The (?:poster|account|user)) (?P<verb>believes|thinks|expects|hopes|wants|says|said|writes|wrote|posted|"
+    r"states|notes|noted|adds|added|argues|argued|asks|asked|claims|claimed|suggests|describes|described|details|"
+    r"highlights|highlighted|shows|shared|shares|stressed|emphasizes|emphasized|recommended|points|framed)\b"
+    r"(?P<rest>\s+\S.*)$", re.DOTALL)
+
+
+def _itself(story: Story, sentence: str = "") -> Optional[re.Match]:
     """The first sentence of *story* where a page speaks of itself in it."""
-    found = _ITSELF_RE.match(story.text)
+    sentence = sentence or story.text
+    found = _ITSELF_RE.match(sentence) or (
+        _POSTER_RE.match(sentence) if story.urls and _is_post(story.urls[0], "") else None)
     return found if found and (found.group("who") != "It" or story.speaks) else None
 
 
@@ -415,9 +427,8 @@ def _told_in(story: Story) -> str:
     return re.sub(r"^that\s+", "", found.group("rest").strip()) if found else story.text
 
 
-def _without_page(sentence: str, name: str, post: bool, again: bool) -> str:
-    """*sentence*, of which a page is the subject, with *name* in its place."""
-    itself = _ITSELF_RE.match(sentence)
+def _without_page(itself: re.Match, name: str, post: bool, again: bool) -> str:
+    """The sentence of which a page is the subject, with *name* in its place."""
     verb = {"states": "says", "notes": "says"}.get(itself.group("verb"), itself.group("verb"))
     lead = name[:1].upper() + name[1:]
     who = f"{lead} also" if again else f"On X, {name}" if post else lead
@@ -471,7 +482,7 @@ def _credit(sentences: List[str], story: Story, outlets: Outlets, turn: int, las
     if story.urls and _itself(story):
         name, post = outlets.name(story.urls[0], story)
         if name:
-            sentences[0] = _without_page(sentences[0], name, post, name == last)
+            sentences[0] = _without_page(_itself(story, sentences[0]), name, post, name == last)
             return name
     # What rests on a post alone says so before anything else.
     if len(sentences) == 1 or story.urls and all(_is_post(u, "") for u in story.urls):
