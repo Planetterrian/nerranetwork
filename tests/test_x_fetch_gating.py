@@ -42,19 +42,19 @@ def test_explicit_override_can_disable_fetch_while_posting():
     assert x_fetch_allowed(["@a"], True, False) is False
 
 
-def test_mab_resolves_to_fetch_enabled_from_yaml():
-    """MAB posts to nobody (x_enabled False) but opts into X sourcing
-    (x_fetch_enabled True), so the gate now ALLOWS the fetch — reversing
-    the dormant-accounts behaviour for this show specifically."""
+def test_mab_keeps_its_accounts_but_sourcing_is_off():
+    """MAB opted into X sourcing in May 2026; since Dec 30 2026 only SpaceX
+    and Tesla read X (operator decision, xAI spend). The curated list stays
+    so the switch can be flipped back; the fetch is off."""
     from engine.config import load_config
 
     cfg = load_config("shows/models_agents_beginners.yaml")
     assert cfg.publishing.x_enabled is False
-    assert cfg.x_fetch_enabled is True
-    assert cfg.x_accounts, "MAB must keep its curated X accounts"
+    assert cfg.x_fetch_enabled is False
+    assert cfg.x_accounts, "MAB keeps its curated X accounts"
     assert x_fetch_allowed(
         cfg.x_accounts, cfg.publishing.x_enabled, cfg.x_fetch_enabled
-    ) is True
+    ) is False
 
 
 def test_other_non_posting_shows_stay_dormant():

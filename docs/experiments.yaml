@@ -13436,3 +13436,29 @@ experiments:
       and ai_chips: read long-form-story-body-2026-12-01 on the other shows,
       and never mix episodes from Dec 29 on for these four. Guards
       tests/test_xai_savings_2026_12_28.py.
+  - id: x-sourcing-flagships-only-2026-12-30
+    title: "Only SpaceX and Tesla read X accounts and search @grok questions"
+    area: cost
+    shipped: 2026-12-30
+    readout: 2027-01-20
+    status: reading
+    metric: null
+    criteria: >
+      Read on Jan 20 over the 14 days to Jan 19. HIT when both hold: (1) the
+      search_api cost in the credit files of the 18 shows switched off is at
+      least $1.50 a day under the Dec 22-28 week ($14.69 for the week); (2) no
+      episode of those shows skips on min_articles_skip or
+      podcast_script_too_thin that did not in the 14 days before. MISS when
+      (2) fails once.
+    baseline: "Dec 22-28 credit files, search_api on the 18 shows: $14.69 (ai_chips $3.52 and models_agents $3.50 carry the @grok search too); x.com was 21% of MIT's December source links, 14% of MAB's, 9% of M&A's, 0-3% elsewhere"
+    readout_plan: >
+      digests/<show>/credit_usage_*.json (services.search_api billed_usd,
+      x_api.search_calls), digests/<show>/.skip_*.json and metrics_ep*.json
+      (article_count) over the window against Dec 22-28.
+    notes: >
+      Patrick, Dec 29: "cut out A searching and following X accounts except for
+      SpaceX daily and Tesla shorts time". x_fetch_enabled: false on every
+      other show that read X (the lists stay, so a show can be switched back);
+      grok_leads off on models_agents and ai_chips. Fascinating Frontiers and
+      Planetterrian were fetching X posts their digest prompts forbid using.
+      Guard tests/test_x_sourcing_flagships_only_2026_12_30.py.
