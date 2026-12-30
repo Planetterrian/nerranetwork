@@ -18,8 +18,9 @@ writers' checker; the day's posts are read together, and so are the headlines
 that stand over the writers' own stories, each beside its story. A line counts
 as wrong only when the words that show it stand in the page. It is then put
 right from the page (``shows/prompts/_shared/put_right.txt``), held to the
-page's figures, names and quotations in code, and read once more. What cannot
-be put right goes, and a story with nothing left goes with its headline.
+page's figures, names and quotations in code, and read once more with its whole
+story. What is still wrong goes back once; after that a sentence goes, and a
+story with nothing left goes with its headline.
 
 Opt-in per show (``second_reading: true``); without it nothing here runs.
 ⚠️ AUDIO: the script reads what the digest says.
@@ -53,6 +54,8 @@ MOST_PAGES = 2
 #: page's wording it may hold (more only where the old line held more).
 MORE_WORDS = 14
 MOST_COPIED = 14
+#: Goes the corrector has at a story: what is still wrong goes back once.
+ROUNDS = 2
 #: The entries the writers put in the claims ledger (``lead_writer.ledger_entries``).
 _WRITERS_ID_RE = re.compile(r"(?:lead|item\d+-|essay|reread)\d+(?:-\d+)?")
 
@@ -252,33 +255,66 @@ def _not_usable(new: str, old: str, s: Standing, episode_date: _dt.date) -> str:
     return f"copied: {copied} words" if copied > max(MOST_COPIED, lw.copied_run(old, s.sources)) else ""
 
 
-def _mend(s: Standing, *, show_name: str, episode_date: _dt.date, check: Callable[[str], str],
-          write: Callable[[str], str]) -> None:
-    """Every wrong line of *s* put right, or gone. The corrector may say
-    another unread line again when it holds the same mistake (a year stands in
-    the headline and in the sentence); that one stays as it is when the new one
-    is no good, and so does a headline, since a story needs one."""
-    answer = write(put_right_prompt(s, show_name=show_name, episode_date=episode_date))
+def _go(s: Standing, *, show_name: str, episode_date: _dt.date, check: Callable[[str], str],
+        write: Callable[[str], str]) -> Tuple[Dict[str, str], Dict[str, Tuple[str, str]]]:
+    """One go at the wrong lines of *s*: ``(line -> what stands there now, what
+    of that is wrong)``. The corrector may say any unread line again with them:
+    a year stands in the headline and in the sentence, and the checker names
+    one of the two."""
+    ask = {"show_name": show_name, "episode_date": episode_date}
     texts = {lw._int(e.get("n")): " ".join(str(e.get("text") or "").split())
-             for e in lw.parse_answer(answer, "lines")}
+             for e in lw.parse_answer(write(put_right_prompt(s, **ask)), "lines")}
     new: Dict[str, str] = {}
+    wrong: Dict[str, Tuple[str, str]] = {}
     for n, line in _numbered(s):
-        text = texts.get(n, "")
-        if line not in s.wrong and (line not in s.unread or text in ("", line)):
-            continue
-        why = _not_usable(text, line, s, episode_date) if text and text != line else "no better line came"
+        text, fault = texts.get(n), s.wrong.get(line)
+        why = _not_usable(text, line, s, episode_date) if text and text != line and line in s.unread else ""
         if why:
-            s.refused.append((text, why))
-        new[line] = "" if why else text
+            s.refused.append((text or "", why))
+            if fault:
+                wrong[line] = (f"{fault[0]} And not this either ({why}): {text}", fault[1])
+        elif text and line in s.unread and text != line or fault and text == "" and line != s.headline:
+            new[line] = text or ""
+        elif fault:
+            wrong[line] = fault
     if any(new.values()):
-        draft = _draft([replace(s, headline=new.get(s.headline) or s.headline, sentences=[
-            text for text in (new.get(line, line) for line in s.sentences) if text])])
-        again = _faults(check(lw.check_prompt(draft, show_name=show_name, episode_date=episode_date)), draft)
-        for old, text in new.items():
+        draft = _draft([_with(s, new)])
+        again = _faults(check(lw.check_prompt(draft, **ask)), draft)
+        for line in s.unread:
+            text = new.get(line, line)
             if text in again:
-                s.refused.append((text, f"the page still says something else: {again[text][0]}"))
-                new[old] = ""
-    s.mended = {old: text for old, text in new.items() if text or old in s.wrong and old != s.headline}
+                wrong[text] = again[text]
+                if line in new:
+                    s.refused.append((text, f"the page still says something else: {again[text][0]}"))
+    return new, wrong
+
+
+def _with(s: Standing, new: Dict[str, str], wrong: Optional[Dict[str, Tuple[str, str]]] = None) -> Standing:
+    """*s* as it reads with *new* in it."""
+    return replace(s, headline=new.get(s.headline, s.headline), wrong=wrong or {},
+                   sentences=[x for x in (new.get(line, line) for line in s.sentences) if x],
+                   unread={new.get(line, line) for line in s.unread} - {""})
+
+
+def _mend(s: Standing, **ask) -> None:
+    """Every wrong line of *s* put right, or gone. A headline is never empty: it
+    keeps the last wording that came for it."""
+    now, item = {line: line for line in s.lines}, s
+    for _ in range(ROUNDS):
+        try:
+            new, wrong = _go(item, **ask)
+        except Exception as exc:  # noqa: BLE001 - a line known to be wrong does not ship
+            logger.warning("Second reading: %s not put right (%s)", s.name, exc)
+            break
+        now = {line: new.get(text, text) for line, text in now.items()}
+        item = _with(item, new, wrong)
+        for line in s.unread:  # one that only the second look found
+            if now[line] == line and line in wrong:
+                s.wrong.setdefault(line, wrong[line])
+        if not wrong:
+            break
+    s.mended = {line: "" if text in item.wrong and line != s.headline else text for line, text in now.items()}
+    s.mended = {line: text for line, text in s.mended.items() if text != line}
 
 
 def _pattern(line: str) -> str:
@@ -334,16 +370,10 @@ def read_again(digest: str, *, claims: Optional[List[dict]], articles: Sequence[
         except Exception as exc:  # noqa: BLE001 - the rest is still read
             logger.warning("Second reading: %s not read (%s)", group[0].name, exc)
 
-    def _put_right(s: Standing) -> None:
-        try:
-            _mend(s, show_name=show_name, episode_date=episode_date, check=check, write=write)
-        except Exception as exc:  # noqa: BLE001 - a line known to be wrong does not ship
-            logger.warning("Second reading: %s not put right (%s)", s.name, exc)
-            s.mended = {line: "" for line in s.wrong}
-
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         list(pool.map(_read, groups))
-        list(pool.map(_put_right, [s for s in stories if s.wrong]))
+        list(pool.map(lambda s: _mend(s, show_name=show_name, episode_date=episode_date, check=check, write=write),
+                      [s for s in stories if s.wrong]))
     for s in stories:
         out.digest, out.claims = _apply(out.digest, out.claims, s)
     return out

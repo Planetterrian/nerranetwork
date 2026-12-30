@@ -183,6 +183,51 @@ class TestWhatIsPutRight:
         done = read(check, writer({"humanoid": [(1, self.GOOD)]}))
         assert self.GOOD not in done.digest and SHIPPED not in done.digest
 
+    def test_what_is_still_wrong_goes_back_once(self):
+        """A trial line put the robots right and kept "years from public sales",
+        which the page puts at one; the story was lost with it."""
+        still = "China is expected to ship about 50,000 humanoid robots this year, and Optimus is years away."
+        asked = []
+
+        def _write(prompt):
+            asked.append(prompt)
+            return json.dumps({"lines": [{"n": 1, "text": self.GOOD if still in prompt else still}]})
+
+        done = read(Checker({SHIPPED: EXPECTED, still: EXPECTED}), _write)
+        assert self.GOOD in done.digest and still not in done.digest and len(asked) == sr.ROUNDS == 2
+        assert f"1. {still} [WRONG:" in asked[1] and SHIPPED not in asked[1]
+
+    def test_a_line_that_cannot_be_used_goes_back_with_the_reason(self):
+        asked = []
+
+        def _write(prompt):
+            asked.append(prompt)
+            return json.dumps({"lines": [{"n": 1, "text": self.GOOD if asked[1:] else self.GOOD.replace("50", "60")}]})
+
+        assert self.GOOD in read(Checker({SHIPPED: EXPECTED}), _write).digest
+        assert "And not this either (figure: 60,000): China is expected to ship about 60,000" in asked[1]
+
+    def test_the_same_mistake_in_another_line_goes_with_it(self):
+        """The checker names a mistake once: BYD's headline lost its wrong year
+        and the sentence under it kept one."""
+        headline = "BYD overtakes Tesla with 2.26 million vehicles in 2026"
+
+        def _check(prompt):
+            lines = the_lines(prompt)
+            return Checker({next((x for x in (headline, SOLD) if x in lines), ""): YEAR})(prompt)
+
+        def _write(prompt):
+            line = 0 if headline in prompt else 1
+            return json.dumps({"lines": [{"n": line, "text": (headline, SOLD)[line].replace("2026", "2025")}]})
+
+        done = read(_check, _write)
+        assert "**BYD overtakes Tesla with 2.26 million vehicles in 2025** — gadget" not in done.digest  # not the page's figure
+        page = [dict(a, title=f"{YEAR} with 2.26 million") if a["url"] == CARS else a for a in ARTICLES]
+        done = read(_check, _write, articles=page)
+        assert "**BYD overtakes Tesla with 2.26 million vehicles in 2025** — gadget" in done.digest
+        assert SOLD.replace("2026", "2025") in done.digest and SOLD not in done.digest
+        assert done.metrics["second_reading_corrected"] == done.metrics["second_reading_wrong"] == 2
+
     def test_a_story_with_nothing_left_goes_with_its_headline_and_its_section(self):
         done = read(Checker({SOLD: YEAR, SHIPPED: EXPECTED, "Investors fear a bubble.": EXPECTED}))
         assert "Short Spot" not in done.digest and "BYD" not in done.digest and "humanoid" not in done.digest
@@ -224,8 +269,23 @@ class TestWhatCountsAsWrong:
     def test_a_line_known_to_be_wrong_does_not_ship_for_want_of_a_writer(self):
         def _down(_prompt):
             raise TimeoutError("no answer")
-        done = read(Checker({SHIPPED: EXPECTED}), _down)
-        assert SHIPPED not in done.digest and "Investors fear a bubble." in done.digest
+        headline = "China ships 50,000 humanoids as Optimus stays years out"
+        done = read(Checker({SHIPPED: EXPECTED, headline: EXPECTED}), _down)
+        assert SHIPPED not in done.digest
+        # A headline is never empty.
+        assert f"2. **{headline}** — Journal\n   Investors fear a bubble." in done.digest
+
+    def test_what_came_before_a_failure_is_kept(self):
+        good, asked = TestWhatIsPutRight.GOOD, []
+
+        def _write(_prompt):
+            asked.append(1)
+            if asked[1:]:
+                raise TimeoutError("no answer")
+            return json.dumps({"lines": [{"n": 1, "text": good}]})
+        bubble = "Investors fear a bubble."
+        done = read(Checker({SHIPPED: EXPECTED, bubble: EXPECTED}), _write)
+        assert good in done.digest and bubble not in done.digest
 
 
 class TestTheRun:

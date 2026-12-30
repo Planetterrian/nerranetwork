@@ -505,13 +505,18 @@ def _for_the_ear(sentence: str) -> str:
 #: How many posts of a day are read: the ones that say the most, in their order.
 POSTS_READ = {"Tesla X Takeover": 4, "Community Buzz": 3}
 #: How a first sentence opens that points at news it does not give ("The claim
-#: came in response to a chart", "Both missions from Vandenberg"). Only then
-#: does the reader get the headline. Given with every story it was read as one
-#: more fact, and "Tesla's 100GW Factory Has to Catch Up" became Elon Musk's.
-#: A capital after the article is a name: "The European Union approved ...".
+#: came in response to a chart", "Both missions from Vandenberg"). Only then,
+#: or where a story says less than its headline ("Eric Berger posted the updated
+#: target on X."), does the reader get the headline. Given with every story it
+#: was read as one more fact, and "Tesla's 100GW Factory Has to Catch Up" became
+#: Elon Musk's. A capital after the article is a name: "The European Union ...".
 _LEANS_RE = re.compile(
     r"(?:(?:On|In|Last|Late|Early|Since)\b[^,]{2,40},\s+)?"
     r"(?:(?i:the|both|this|that|these|those|such|another)\s+(?=[a-z\d])|(?i:it|he|she|they|its|his|her|their)\b)")
+
+
+#: A story no longer than this that is shorter than its headline is a pointer.
+POINTER_WORDS = 10
 
 
 def _most_said(stories: List[Story], most: int) -> List[Story]:
@@ -553,7 +558,9 @@ def build(digest: str, *, ledger: Iterable[dict] = (), articles: Iterable[dict] 
             sentences = []
             for sentence in _lines(story.text):
                 (dropped if _FILE_RE.search(sentence) else sentences).append(sentence)
-            leans = n and (not sentences or _LEANS_RE.match(sentences[0]))  # the opening line has told the lead's news
+            words_told = len(" ".join(sentences).split())
+            leans = n and (  # the opening line has told the lead's news
+                words_told < min(POINTER_WORDS + 1, len(story.headline.split())) or _LEANS_RE.match(sentences[0]))
             short = section.title == ALSO_TODAY_SECTION
             name = _credit(sentences, story, outlets, turn, last, words, posts_only=short)
             if name and name != last:

@@ -90,6 +90,25 @@ class TestTheCopy:
     def test_what_leans(self, first, leans):
         assert bool(rc._LEANS_RE.match(first)) is leans
 
+    def test_a_line_that_says_less_than_its_headline_gets_it_too(self):
+        """"The update is live at the official site." was taken for the name of
+        the outlet, and "Eric Berger posted the updated target on X." tells nobody
+        which target."""
+        for line in ("Eric Berger posted the updated target on X.", "Road closures opened at midday Central time."):
+            text = rc.build("### Top News\n1. **A rocket reaches its pad**\n   Crews moved it on Monday. "
+                            "Source: [a.example](https://a.example/a)\n\n2. **Blue Origin aims for more than 20 New Glenn "
+                            f"launches in 2027** — {line} Source: [b.example](https://b.example/b)\n").text
+            assert f"STORY 2. HEADLINE: Blue Origin aims for more than 20 New Glenn launches in 2027\n{line}" in text
+
+    @pytest.mark.parametrize("beside, outlet", [
+        ("— 24/7 Wall St.", True), ("— Motor1.com", True), ("— The Globe and Mail", True),
+        ("— BASENOR - Tesla Accessories", True), ("— SpaceX Official (X)", True),
+        ("— The update is live at the official site.", False),
+        ("— NASASpaceflight shared the image on X.", False)])
+    def test_an_outlet_and_a_short_story_are_told_apart(self, beside, outlet):
+        story = rc.parse(f"### Top News\n1. **A rocket reaches its pad** {beside}\n")[0][0].stories[0]
+        assert bool(story.outlet) is outlet and bool(story.paragraphs) is not outlet
+
     def test_a_headline_told_before_is_not_read_again_and_the_lead_always_is(self):
         told = ["Musk says one day will beat a year", "Rocket reaches the pad"]
         copy = built(aired=told)
