@@ -25,7 +25,7 @@ import textwrap
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Mapping, Optional, Sequence
+from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -89,7 +89,7 @@ def in_words(slug: str, row: Mapping, looks: Sequence[Look], gallery: Mapping[st
         again += (look.image_id, look.framing) in seen
         seen.add((look.image_id, look.framing))
     lines = [f"{slug} ep{row['episode']} {date}, {name}: {len(looks)} cuts, {len(pictures)} pictures, "
-             f"{len(older)} of them older, {again} cuts repeat a look"]
+             f"{len(older)} of them older, {again} of the cuts repeat a look"]
     told: set = set()
     for look in looks:
         if look.image_id in older and look.image_id not in told:
@@ -150,16 +150,31 @@ def _preview(entry: Mapping, folder: Path) -> Optional[Path]:
         return None
 
 
+def _config(slug: str):
+    from engine.config import load_config
+
+    return load_config(ROOT / "shows" / f"{slug}.yaml")
+
+
+def _records(config, root: Path) -> List[Tuple[str, Path]]:
+    return [("long video", dub_long.record_path(config, root)),
+            ("Short", short_library.record_path(config, root))]
+
+
+def shows_with_a_record(root: Path = ROOT) -> List[str]:
+    """Every show that wrote one down (Tesla's folder is not called after its slug)."""
+    slugs = sorted(p.stem for p in (ROOT / "shows").glob("*.yaml")
+                   if not p.stem.startswith("_") and p.stem != "network_meta")
+    return [s for s in slugs if any(path.exists() for _, path in _records(_config(s), root))]
+
+
 def look_at(spec: str, gallery: Mapping[str, Mapping], out: Optional[Path], folder: Path,
             root: Path = ROOT) -> List[str]:
     """The lines on one ``show[:episode]``, its sheets drawn into *out*."""
-    from engine.config import load_config
-
     slug, _, episode = spec.partition(":")
-    config = load_config(ROOT / "shows" / f"{slug}.yaml")
+    config = _config(slug)
     lines: List[str] = []
-    for name, path in (("long video", dub_long.record_path(config, root)),
-                       ("Short", short_library.record_path(config, root))):
+    for name, path in _records(config, root):
         row = (dub_long.row_of(path, int(episode)) if episode
                else next(iter(dub_long.rows_before(path, sys.maxsize, 1)), None))
         if not row:
@@ -182,10 +197,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     from engine.gallery_library import load_manifest
 
     gallery: Dict[str, Mapping] = {str(e.get("image_id")): e for e in load_manifest().get("images") or []}
-    specs = args.shows or sorted({p.parent.name for name in (dub_long.FILENAME, short_library.FILENAME)
-                                  for p in (ROOT / "digests").glob(f"*/{name}")})
     with tempfile.TemporaryDirectory() as folder:
-        for spec in specs:
+        for spec in args.shows or shows_with_a_record():
             print("\n".join(look_at(spec, gallery, args.out, Path(folder))), flush=True)
     return 0
 

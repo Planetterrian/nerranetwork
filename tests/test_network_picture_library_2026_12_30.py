@@ -461,7 +461,7 @@ class TestThePublishedVideoOnOneSheet:
         root, gallery = published
         lines = shown_pictures.look_at("mag7", gallery, None, tmp_path, root)
         assert lines[0] == ("mag7 ep98 2026-12-29, long video: 4 cuts, 2 pictures, "
-                            "1 of them older, 1 cuts repeat a look")
+                            "1 of them older, 1 of the cuts repeat a look")
         assert BANANAS in lines[1] and lines[1].endswith("<-  Growers wait")
         assert "Short: 1 cuts, 1 pictures, 1 of them older" in lines[2]
         assert "omni_view" in lines[3] and TRAINS in lines[3] and SAID[3] in lines[3]
@@ -487,6 +487,12 @@ class TestThePublishedVideoOnOneSheet:
             assert sheet.width == 7 * (shown_pictures.WIDTH + 6)
             red, _green, _blue = sheet.convert("RGB").getpixel((100, 80))
         assert red > 150                                        # the first picture is there
+
+    def test_every_show_with_a_record_by_its_slug(self, published, tmp_path):
+        root, _gallery_rows = published
+        tesla = root / load_config(ROOT / "shows" / "tesla.yaml").episode.output_dir
+        dub_long.save_row(tesla / dub_long.FILENAME, {"episode": 1, "cuts": []})
+        assert shown_pictures.shows_with_a_record(root) == ["mag7", "tesla"]
 
     def test_a_show_that_wrote_nothing_down(self, tmp_path):
         assert shown_pictures.look_at("mag7:98", {}, None, tmp_path, tmp_path) == [
