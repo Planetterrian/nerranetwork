@@ -752,6 +752,69 @@ def _one_ask_patterns() -> List[re.Pattern]:
     return pats
 
 
+#: Dec 29 2026: Whisper heard none of the sibling ask's lead — MAG 7
+#: Ep098 aired "I'm Patrick in Vancouver, see you tomorrow. If you want
+#: another show, try AI Chips and Data Centres Daily, the daily on
+#: accelerators..." and the transcript reads "advice. I'm A.I. chips and
+#: data centers daily, the daily on accelerators, ... free at
+#: narennetwork.com", so no ask matched and the plug aired inside Nerra
+#: Daily. The rest of the ask is pipeline text too: a sibling's tagline
+#: (``engine.network_promo.ENGLISH_SHOWS``) followed by "free at" within the
+#: tagline's own length. The unheard lead sits before it, so the cut backs
+#: up to the last heard sentence end, never further than this.
+SIBLING_BODY_MAX_BACKUP_SECONDS = 12.0
+#: A sentence-ending word, never an initialism ("A.I.", "U.S.").
+_SENTENCE_END_RE = re.compile(r"^[^.]*[A-Za-z0-9]{2,}[.!?][\"')\]]*$")
+
+
+def _sibling_body_patterns() -> List[re.Pattern]:
+    try:
+        from engine.network_promo import ENGLISH_SHOWS
+    except Exception:  # noqa: BLE001 - the matcher never fails on an import
+        return []
+    pats = []
+    seen = set()
+    for meta in ENGLISH_SHOWS.values():
+        words = _CASED_TOKEN_RE.sub(" ", str(meta.get("tagline", ""))).split()
+        if len(words) < 4:
+            continue
+        key = " ".join(w.lower() for w in words[:4])
+        if key in seen:
+            continue
+        seen.add(key)
+        pats.append(re.compile(
+            r"\b" + r"\s+".join(_spoken_token_pattern(w) for w in words[:4])
+            + r"(?:\s+\w+){0,%d}?\s+free\s+at\b" % (len(words) + 4)
+        ))
+    return pats
+
+
+def _sibling_body_cut(
+    transcript: dict, stream: List[Tuple[str, float, float]], window_start: float
+) -> Optional[float]:
+    """The cut for a sibling ask whose lead Whisper did not hear: just after
+    the last sentence-ending word before the tagline, or None."""
+    hits = [
+        i for i in (_search_stream(stream, pat) for pat in _sibling_body_patterns())
+        if i is not None and _outro_follows(stream, i)
+    ]
+    if not hits:
+        return None
+    anchor_start = stream[min(hits)][1]
+    last_end: Optional[float] = None
+    for seg in transcript.get("segments", []):
+        for w in seg.get("words") or []:
+            start = float(w.get("start", 0.0) or 0.0)
+            end = float(w.get("end", 0.0) or 0.0)
+            if start < window_start or start >= anchor_start:
+                continue
+            if _SENTENCE_END_RE.search(str(w.get("word", "")).strip()):
+                last_end = end
+    if last_end is None or anchor_start - last_end > SIBLING_BODY_MAX_BACKUP_SECONDS:
+        return None
+    return max(0.0, last_end + 0.03)
+
+
 _CASED_TOKEN_RE = re.compile(r"[^A-Za-z0-9]+")
 
 
@@ -777,7 +840,9 @@ def _spoken_token_pattern(word: str) -> str:
 _NETWORK_MENTION_PATTERN = re.compile(r"\b(?:nerra|nera|narra|narrow|nare|narin)\s*network\b")
 #: Patrick's line ("used AI voice synthesis of my voice") and Mira's
 #: (``run_show`` "{host} is an AI host. This episode is AI voice synthesis").
-_DISCLOSURE_PATTERN = re.compile(r"\bthis episode (?:used|is) ai voice synthesis\b")
+#: Dec 29 2026: Whisper wrote "A.I." (MAG 7 Ep098), which the word stream
+#: reads as "a i", so the letters may stand apart.
+_DISCLOSURE_PATTERN = re.compile(r"\bthis episode (?:used|is) a\s?i voice synthesis\b")
 
 _TOKEN_CLEAN_RE = re.compile(r"[^a-z0-9]+")
 
@@ -917,6 +982,10 @@ def find_promo_cut(transcript: dict) -> Optional[dict]:
         ]
         if ask_hits:
             cut, kind, anchor = _cut_before(stream, min(ask_hits)), "promo", "one_ask"
+    if cut is None:
+        candidate = _sibling_body_cut(transcript, stream, window_start)
+        if candidate is not None and duration - candidate <= ONE_ASK_MAX_TAIL_SECONDS:
+            cut, kind, anchor = candidate, "promo", "one_ask"
     if cut is None:
         mention_idx = _search_stream(stream, _NETWORK_MENTION_PATTERN)
         if mention_idx is not None:
