@@ -13061,7 +13061,10 @@ experiments:
       episodes, 328 before (engine/long_form_cards.py lists_the_stories, one test
       for the Short and the card), and the picture changes in the pause where a
       Short runs on into the next story.
-      From Dec 29 only Tesla, SpaceX, Fascinating Frontiers and Privet buy the
+      From Dec 30 a figure card waits until the opening text is gone, never
+      repeats a figure of it, and a year, a serial number or a clock time is no
+      figure (engine/fact_cards.py). From Dec 29 only Tesla, SpaceX, Fascinating
+      Frontiers and Privet buy the
       five pictures (shorts-from-long-pictures-2026-12-28), so the English cell
       reads those three and the other shows' Shorts are in neither side.
       Switches youtube.shorts_storyboard, shorts_storyboard_dubs. Guards
@@ -13108,6 +13111,9 @@ experiments:
       same way (engine/dub_shorts.py). A Shorts-only day's one wide picture now
       reaches the gallery, where the site finds it; it was drawn and dropped.
       Switch youtube.shorts_own_pictures (false in shows/_defaults.yaml).
+      From Dec 30 the windows keep to what is in focus, and up to five of the
+      looks are the show's older pictures (shorts-library-pictures-2026-12-30),
+      so this number reads both changes together.
       Guards tests/test_shorts_from_long_2026_12_28.py.
   - id: hook-short-full-motion-2026-12-28
     title: "On half the flagships' episodes the hook Short is told in clips, not only opened with one"
@@ -13263,10 +13269,10 @@ experiments:
       never as the verdict.
     readout_plan: >
       long_form_repeat_share, long_form_library_body, its reason and
-      long_form_library_pictures in digests/*/metrics_ep*.json. The videos: the
-      "story library:" lines of the Render Episode Video log name each older
-      picture beside the story it stood in. image_api in the credit files for
-      what was bought.
+      long_form_library_pictures in digests/*/metrics_ep*.json. The videos:
+      python scripts/shown_pictures.py mag7 ai_chips omni_view planetterrian
+      --out sheets draws what was published, each picture above the words said
+      over it, for nothing. image_api in the credit files for what was bought.
     notes: >
       Patrick's pick B (Dec 28 2026, xai-savings-2026-12-28) turned the story
       body off on AI Chips, MAG 7, Omni View, Planetterrian, First Principles
@@ -13279,7 +13285,18 @@ experiments:
       of its cuts (the worst of 32 has 7 and 16%); the two narrative shows keep
       to their own four, shown whole, closer and from either side, and repeat
       16 to 48%. No picture and no model call is bought. Views of these six shows in
-      xai-savings-2026-12-28 hold this change too. Switch
+      xai-savings-2026-12-28 hold this change too. From Dec 30, read on the
+      videos of Dec 29: shows on the same subjects share their pictures
+      (engine/story_library.py KIN), a table of what words are about
+      (engine/word_sense.py, data/word_sense.npz, built from the network's own
+      texts) refuses one that shares a word and not its meaning, and what a
+      show's own picture_direction rules out stays out of its library too: on
+      MAG 7 that was 83% of the older pictures shown (desks, screens, papers,
+      dark servers), on AI Chips 17%, Omni View 19%, Planetterrian 7%. The same
+      five days, before and after: AI Chips 29 and 32 pictures a video, Omni
+      View 31 and 34, Planetterrian 13 and 15, MAG 7 18 and 11, all of them
+      wanted, repeating a look on 9 to 29% of its cuts until its new pictures
+      add up. Guards tests/test_network_picture_library_2026_12_30.py. Switch
       youtube.long_form_library_body (true in shows/_defaults.yaml; it acts
       only where long_form_story_body is off). Guards
       tests/test_story_library_2026_12_29.py.
@@ -13331,7 +13348,12 @@ experiments:
       (half its pictures were empty streets and closed gates), Tesla's style line names no things any
       more (it drew a factory and chargers behind every car), and the writer
       of scenes is told to show the thing happening
-      (engine.story_body.SOMETHING_HAPPENS). A scene that names a Cybercab, a
+      (engine.story_body.SOMETHING_HAPPENS). From Dec 30 Models & Agents' has a
+      new one again, for both arms of its story-body test: the comparison came
+      out as lorries, ports and gates and nothing in 40 pictures said AI, so
+      robots now play each story at a job people know, in one real place (two
+      past episodes on the scene bench: robots in 64 of 64 scenes). Read that
+      show from Dec 30. A scene that names a Cybercab, a
       Powerwall, a Megapack, Optimus or a Starlink terminal is painted with a
       sentence on how it looks (engine/picture_looks.py), which the model had
       never seen. Guards tests/test_picture_direction_2026_12_28.py,
@@ -13462,3 +13484,42 @@ experiments:
       grok_leads off on models_agents and ai_chips. Fascinating Frontiers and
       Planetterrian were fetching X posts their digest prompts forbid using.
       Guard tests/test_x_sourcing_flagships_only_2026_12_30.py.
+  - id: shorts-library-pictures-2026-12-30
+    title: "A Short that buys no pictures shows older ones that fit its words between the day's own"
+    area: youtube
+    shipped: 2026-12-30
+    readout: 2027-01-19
+    status: reading
+    metric: null
+    criteria: >
+      Read on Jan 19 over the 14 days to Jan 18, on the shows whose Shorts buy
+      no pictures. HIT when both hold: (1) the median hook Short records
+      shorts_library_pictures of 3 or more on Omni View and Planetterrian, 2 or
+      more on AI Chips and 1 or more on MAG 7; (2) a look at two published
+      Shorts a show finds at most one older picture in ten that says something
+      the words do not. MISS when (2) finds one in four: raise LEAST in
+      engine/story_library.py or set youtube.shorts_library_pictures false. Else
+      INCONCLUSIVE. Their views are one to six a Short, and are read in
+      shorts-from-long-pictures-2026-12-28.
+    baseline: "Dec 29: 0 older pictures; nine shows' hook Shorts stood on one wide picture, cut three ways, for 35 seconds"
+    readout_plan: >
+      shorts_library_pictures in digests/*/metrics_ep*.json; the older pictures
+      beside the words said over them: python scripts/shown_pictures.py --out
+      sheets (from digests/<show>/short_pictures.json, for nothing); the Shorts
+      themselves by eye, from the video_url in youtube_videos.json.
+    notes: >
+      Patrick, Dec 28 2026: "use tokens more efficiently and effectively". The
+      stock is already paid for: 8,695 wide and 5,234 upright pictures at full
+      size. engine/short_library.py asks the same library as the long videos of
+      long-form-library-body-2026-12-29, upright pictures first; the opening and
+      the last look stay the day's own, a picture rests for three episodes, and
+      the Russian and French Short shows the English one's at the same places.
+      Five days replayed, older pictures among a hook Short's seven looks: Omni
+      View 3 to 5 (middle 5), Planetterrian 1 to 5 (4), AI Chips 2 to 5 (2),
+      MAG 7 0 to 4 (1), Beginners 0 to 4, Models & Agents none on four days of
+      five, Modern Investing and the two narrative shows none. What a show's
+      picture_direction rules out stays out, so the shows with a new look start
+      thin and gain with every day. No picture and no model call is bought. Switch
+      youtube.shorts_library_pictures (true in shows/_defaults.yaml; it acts
+      only where shorts_own_pictures is false). Guards
+      tests/test_network_picture_library_2026_12_30.py.

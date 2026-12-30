@@ -28,20 +28,22 @@ back to the show's library pictures, as it does when a picture fails.
 
 from __future__ import annotations
 
+import itertools
 import logging
+import math
 import re
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Callable, Collection, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from engine.short_storyboard import (
     CLOSE_ZOOM,
     Beat,
     Shot,
     _clip_shots,
-    _standout,
     _tokens,
     plan_beats,
+    standout,
     subject_point,
 )
 
@@ -56,6 +58,13 @@ _LOOKS_PER_PICTURE = {1: 7, 2: 4, 3: 3}
 #: Two windows of one picture stand at least this far apart (shares of its
 #: width; a window is 0.32 of it), so they never show the same thing.
 MIN_APART = 0.21
+#: A window holds at least this share of what the best one holds, and is at
+#: least this sharp beside it. Where the rest of the picture is empty or out of
+#: focus (a pupil before a blurred classroom, Dec 29 2026: eight seconds of
+#: blur), the others keep the subject in the frame, to one side, this far apart.
+MIN_CONTENT = 0.45
+MIN_SHARP = 0.8
+NEAR_APART = 0.11
 #: The travel: this share of the picture's width a second, and no more than
 #: this in one shot. Slow enough that nothing smears on a phone.
 PAN_PER_SECOND = 0.05
@@ -107,9 +116,9 @@ def own_story(pictures: Sequence[Path], contexts: Sequence[str] = (), said: str 
 
 def windows(picture: Path, count: int = 3) -> List[float]:
     """Where up to *count* upright windows stand on a wide picture (centres,
-    in shares of its width): first the one around its subject, then the ones
-    that add most to what has been shown. ``[]`` when the picture is not wide
-    or cannot be read."""
+    in shares of its width): first the one that holds its subject whole, then
+    the ones that add most to what has been shown. ``[]`` when the picture is
+    not wide or cannot be read."""
     from PIL import Image
 
     try:
@@ -117,34 +126,52 @@ def windows(picture: Path, count: int = 3) -> List[float]:
             share = (im.height * 9 / 16) / im.width
         if not 0.0 < share < 0.6:
             return []
-        weights, w, h = _standout(Path(picture))
+        seen = standout(Path(picture))
+        w, h = seen.w, seen.h
         # Only what stands out, as subject_point reads it.
-        floor = sorted(weights)[int(len(weights) * 0.6)]
-        columns = [sum(max(0.0, weights[y * w + x] - floor) for y in range(h))
+        floor = sorted(seen.weights)[int(len(seen.weights) * 0.6)]
+        columns = [sum(max(0.0, seen.weights[y * w + x] - floor) for y in range(h))
                    for x in range(w)]
+        drawn = [sum(seen.drawn[y * w + x] for y in range(h)) for x in range(w)]
+        crisp = [sum(seen.drawn[y * w + x] * seen.sharp[y * w + x] for y in range(h))
+                 for x in range(w)]
         size = max(1, round(share * w))
         places = [range(x, x + size) for x in range(0, w - size + 1)]
+        # What stands at the edge of a window is cut in two: it counts less.
+        inner = [math.sin(math.pi * (k + 0.5) / size) ** 1.5 for k in range(size)]
 
         def worth(*chosen: range) -> float:
-            return sum(columns[x] for x in set().union(*chosen))
+            held: Dict[int, float] = {}
+            for place in chosen:
+                for k, x in enumerate(place):
+                    held[x] = max(held.get(x, 0.0), columns[x] * inner[k])
+            return sum(held.values())
 
-        def apart(p: range, q: range) -> bool:
-            return abs(p.start - q.start) >= MIN_APART * w
+        def sharp(place: range) -> float:
+            return sum(crisp[x] for x in place) / max(1.0, sum(drawn[x] for x in place))
 
-        middle = subject_point(Path(picture), zoom=1 / share)[0] * w
-        first = min(places, key=lambda p: abs(p.start + size / 2 - middle))
-        rest = [p for p in places if apart(p, first)]
-        chosen = [first]
-        if count == 2 and rest:
-            chosen.append(max(rest, key=lambda p: worth(first, p)))
-        elif count > 2:
-            pairs = [(p, q) for i, p in enumerate(rest) for q in rest[i + 1:] if apart(p, q)]
-            if pairs:
-                chosen += sorted(max(pairs, key=lambda pq: worth(first, *pq)),
-                                 key=worth, reverse=True)
-            elif rest:
-                chosen.append(max(rest, key=lambda p: worth(first, p)))
-        return [round((p.start + size / 2) / w, 3) for p in chosen]
+        first = max(places, key=worth)
+
+        def again(place: range) -> float:
+            return sum(columns[x] for x in place if x in first)
+
+        full = [p for p in places if worth(p) >= MIN_CONTENT * worth(first)
+                and sharp(p) >= MIN_SHARP * sharp(first)]
+        same = [p for p in places if again(p) >= MIN_CONTENT * again(first)]
+        # The others show something new, further off or nearer by; where there
+        # is nothing else to see, the subject again from its two sides.
+        ways = ((full, MIN_APART, lambda s: worth(first, *s)),
+                (full, NEAR_APART, lambda s: worth(first, *s)),
+                (same, NEAR_APART, lambda s: sum(again(p) for p in s)))
+        for more in range(min(count, 3) - 1, 0, -1):
+            for among, gap, value in ways:
+                sets = [s for s in itertools.combinations(among, more)
+                        if all(abs(p.start - q.start) >= gap * w
+                               for p, q in itertools.combinations((first, *s), 2))]
+                if sets:
+                    others = sorted(max(sets, key=value), key=worth, reverse=True)
+                    return [round((p.start + size / 2) / w, 3) for p in (first, *others)]
+        return [round((first.start + size / 2) / w, 3)]
     except Exception as exc:  # noqa: BLE001 — the caller has a fallback
         logger.warning("Short from the long video: no windows in %s (%s)", picture, exc)
         return []
@@ -215,13 +242,16 @@ def shots_for(row: Sequence[Window], words, start_s: float, duration_s: float, *
               end_card_s: float = 0.0,
               clips: Optional[Mapping[int, Tuple[Path, float]]] = None,
               photos: Optional[Callable[[Sequence[Beat]], Mapping[
-                  int, Tuple[Path, Sequence[str]]]]] = None) -> List[Shot]:
+                  int, Tuple[Path, Sequence[str]]]]] = None,
+              older: Optional[Callable[[Sequence[Beat], Collection[int]],
+                                       Mapping[int, Shot]]] = None) -> List[Shot]:
     """The Short's background from *row* (:func:`cut_windows`), one look to a
     beat, adding up to its length. *words*, *start_s* and *duration_s* as in
     ``engine.short_storyboard.plan_beats``. *clips* may hold the opening
     beat's, made from the first window. *photos* is asked, with the beats, for
-    the real photographs that stand in for a look. ``[]`` without word
-    timings: the caller shows the windows on a timer."""
+    the real photographs that stand in for a look, and *older* for the show's
+    older pictures (``engine.short_library``). ``[]`` without word timings: the
+    caller shows the windows on a timer."""
     row = [w for w in row or [] if Path(w.path).exists() and Path(w.source).exists()]
     if len(row) < 2:
         return []
@@ -238,7 +268,10 @@ def shots_for(row: Sequence[Window], words, start_s: float, duration_s: float, *
                            end_card_s=end_card_s)
         if len(beats) < 2:
             return []
-        stands_in = dict(photos(beats) or {}) if photos else {}
+        stands_in = {i: Shot(Path(path), 0.0, label=tuple(label)) for i, (path, label)
+                     in (photos(beats) or {} if photos else {}).items()}
+        if older:
+            stands_in = {**older(beats, {0, *stands_in}), **stands_in}
         shots: List[Shot] = []
         for i, beat in enumerate(beats):
             left = beat.seconds
@@ -250,9 +283,9 @@ def shots_for(row: Sequence[Window], words, start_s: float, duration_s: float, *
                 if left < 0.05:
                     continue
                 # The clip cannot fill its beat: the next look comes early.
-            photo = stands_in.get(i)
-            if photo and Path(photo[0]).exists():
-                shots.append(Shot(Path(photo[0]), left, label=tuple(photo[1])))
+            other = stands_in.get(i)
+            if other and Path(other.path).exists():
+                shots.append(_timed(other, left))
             elif looks:
                 shots.append(_timed(looks.pop(0), left))
             else:

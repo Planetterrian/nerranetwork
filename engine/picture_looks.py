@@ -56,6 +56,18 @@ LOOKS = (
     (re.compile(r"\bStarlink(?: \w+)? (?:terminal|antenna|receiver)s?\b", re.I),
      "A Starlink terminal is a thin, flat white rectangle the size of a large tray, set low "
      "and tilted up at the sky"),
+    # NASA's Moon rocket, whole or in part. A 212 ft core stage and two 177 ft boosters:
+    # https://www.nasa.gov/reference/space-launch-system/ (orange by its insulation:
+    # https://www.planetary.org/articles/20151022-sls-now-orange). On Dec 29 2026 "core
+    # stage and boosters" came out as two Space Shuttles and an Ariane in one Short.
+    (re.compile(r"\bSLS (?=short[- ]stack\b|core stage\b.*\bboosters?\b)", re.I | re.S),
+     "The SLS short stack is one tall, straight orange cylinder with a flat top, and a slimmer "
+     "white booster almost as tall strapped upright to each side of it"),
+    (re.compile(r"\bSLS core stage\b(?!.*\bboosters?\b)", re.I | re.S),
+     "The SLS core stage is one long, straight orange cylinder with four engine bells at its foot"),
+    (re.compile(r"\b(?:SLS|Space Launch System)\b(?! (?:short[- ]stack|core stage)\b)", re.I),
+     "The SLS is a tall orange rocket with a slimmer white booster strapped to each side and a "
+     "white spacecraft under a thin spire on top"),
 )
 _INSIDE_A_CYBERCAB = (
     "The cabin of a Cybercab has two wide seats side by side, facing a bare, low dashboard "
@@ -69,7 +81,15 @@ _KNOWN_AS = (
     (re.compile(r"\b(?:Starship )?Ship \d+(?: (?:upper )?stage)?\b"), "Starship upper stage"),
     (re.compile(r"\b([a-z]+,? )Ship(?: (?:upper )?stage)?\b(?! [A-Z])"), r"\1Starship upper stage"),
     (re.compile(r"\b(?:Super Heavy )?Booster \d{1,2}\b"), "Super Heavy booster"),
+    (re.compile(r"\b(?:Artemis(?: (?:I{1,3}|IV|V|\d))?|NASA(?:['’]s)?) (?:moon |mega)?rocket\b", re.I),
+     "SLS rocket"),
 )
+#: "Short stack" and "core stage" are said of NASA's Moon rocket, unless the
+#: scene names another one that has a core stage.
+_ITS_PARTS = re.compile(r"(?<!SLS )\b(short[- ]stack|core stage)\b", re.I)
+_OTHER_ROCKETS = re.compile(
+    r"\b(?:Falcon|Starship|Super Heavy|Ariane|Long March|Vulcan|Delta|Atlas|New Glenn|H3"
+    r"|Soyuz|Proton|Angara|Electron|Neutron|Shuttle|Saturn|LVM3|GSLV|Vega|Antares|Zhuque)\b", re.I)
 
 
 def with_looks(prompt: str) -> str:
@@ -78,6 +98,8 @@ def with_looks(prompt: str) -> str:
     prompt = prompt or ""
     for word, known in _KNOWN_AS:
         prompt = word.sub(known, prompt)
+    if not _OTHER_ROCKETS.search(prompt):
+        prompt = _ITS_PARTS.sub(r"SLS \1", prompt)
     said = [look for name, look in LOOKS if name.search(prompt)]
     if not said:
         return prompt

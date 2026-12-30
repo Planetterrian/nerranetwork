@@ -12042,22 +12042,34 @@ def _publish_youtube(
                                     _hook_motion.fallback_reason = (
                                         f"full motion: {_story_motion.reason}")
                                 result.update(_hook_motion.as_metric())
+                        from engine import short_library
                         from engine.short_storyboard import shots_for, story_text
+                        _short_about = dict(
+                            headline=this_hook or hook or "",
+                            story=story_text(digest_text or "", this_hook or hook or "",
+                                             " ".join(_hook_board.contexts)))
                         if getattr(config.youtube, "real_photos", False):
                             from engine.real_photos import ShortPhotos
-                            _photo_hook = this_hook or hook or ""
                             _short_photos = ShortPhotos(
                                 config, episode_num=episode_num, folder=work_dir,
-                                headline=_photo_hook, taken=_short_clips,
-                                story=story_text(digest_text or "", _photo_hook,
-                                                 " ".join(_hook_board.contexts)))
+                                taken=_short_clips, **_short_about)
                         _shot_plan = dict(
                             end_card_s=_end_card_dur if _end_card_enabled else 0.0,
                             clips=_short_clips, photos=_short_photos)
                         if _short_windows:
+                            # Dec 30 2026: older pictures of the network whose
+                            # words are being said, between its own looks; the
+                            # record is what the dubs of this Short read.
+                            _short_older = short_library.for_episode(
+                                config, episode_num,
+                                folder=work_dir / "short_library", **_short_about)
                             _short_shots = _sfl.shots_for(
                                 _short_windows, _src_words,
-                                this_offset - _caption_offset, duration, **_shot_plan)
+                                this_offset - _caption_offset, duration,
+                                older=_short_older, **_shot_plan)
+                            if _short_older is not None:
+                                _short_older.record(date=today.isoformat())
+                                result["shorts_library_pictures"] = len(_short_older.on)
                         else:
                             _short_shots = shots_for(
                                 _board_pics, _src_words,
@@ -12105,12 +12117,23 @@ def _publish_youtube(
                             and bool(getattr(config.youtube,
                                              "shorts_fact_cards", False))):
                         try:
-                            from engine.fact_cards import fact_cards_for_window
+                            from engine import fact_labels
+                            from engine.fact_cards import (
+                                fact_cards_for_window, window_words)
+                            # Dec 30 2026: none repeats a figure the Short
+                            # opened on, and each is named like the long
+                            # video's (one small text call, only with a card).
                             _short_fact_cards = fact_cards_for_window(
                                 _caption_tx(_src_tx),
-                                this_offset - _caption_offset,
-                                duration,
-                            )
+                                this_offset - _caption_offset, duration,
+                                shown=(this_hook or "", yt_punch_text or ""))
+                            if (_short_fact_cards
+                                    and fact_labels.mode(config) == "model"):
+                                _short_fact_cards, _ = fact_labels.label_cards(
+                                    _short_fact_cards,
+                                    window_words(_caption_tx(_src_tx),
+                                                 this_offset - _caption_offset, duration),
+                                    show_name=config.name, tracker=tracker)
                         except Exception as exc:  # noqa: BLE001
                             logger.warning("Shorts fact cards skipped: %s", exc)
                             _short_fact_cards = None
