@@ -20,6 +20,12 @@ not in the API: it is the repo variable ``XAI_MONTHLY_TOPUP_MAX_USD``, the
 figure set in the console (Billing, API spend management). Unset, only the
 balance counts.
 
+The repository is public and so is this log. The account also pays for work
+that is not this repository's, so only the keys named in ``XAI_SPEND_OWN_KEYS``
+(a comma-separated list of key names, default ``podcasts``) are printed by
+name; every other key is summed into one line with no name and no key
+fragment (Dec 30 2026: the first run printed both).
+
 Needs the secrets ``XAI_MANAGEMENT_KEY`` (console, Settings, Management keys)
 and ``XAI_TEAM_ID``. Without them it prints how to add them and exits 0: no
 model call, nothing spent, nothing written.
@@ -43,6 +49,7 @@ BASE = "https://management-api.x.ai"
 DAYS = 14
 WARN_DAYS = 3.0
 TOPUP_ORIGINS = ("TOPUP", "TOP_UP", "AUTO")
+DEFAULT_OWN_KEYS = "podcasts"
 
 
 def _req(method: str, path: str, key: str, body: Optional[dict] = None) -> dict:
@@ -83,23 +90,26 @@ def topups_this_month(payload: dict, today: dt.date) -> float:
     return round(total, 2)
 
 
-def usage_by(key: str, team: str, group: str, start: dt.date, end: dt.date) -> "dict[str, list[float]]":
-    """Dollars per day for each value of ``group`` (api_key_id, description, ...)."""
+def usage_series(key: str, team: str, groups: "list[str]", start: dt.date,
+                 end: dt.date) -> "list[tuple[list[str], list[float]]]":
+    """Dollars per day for each combination of ``groups`` (api_key_id,
+    description, ...): ``[(labels, days)]``, one label per group."""
     body = {"analyticsRequest": {
         "timeRange": {"startTime": f"{start} 00:00:00", "endTime": f"{end} 00:00:00",
                       "timezone": "America/Vancouver"},
         "timeUnit": "TIME_UNIT_DAY",
         "values": [{"name": "usd", "aggregation": "AGGREGATION_SUM"}],
-        "groupBy": [group],
+        "groupBy": list(groups),
         "filters": [],
     }}
     data = _req("POST", f"/v1/billing/teams/{team}/usage", key, body)
     if data.get("limitReached"):
-        logger.warning("::warning::xAI usage read hit its limit; the %s breakdown may be partial", group)
-    out: "dict[str, list[float]]" = {}
+        logger.warning("::warning::xAI usage read hit its limit; the %s breakdown may be partial",
+                       " x ".join(groups))
+    out: "list[tuple[list[str], list[float]]]" = []
     for series in data.get("timeSeries") or []:
         labels = series.get("groupLabels") or series.get("group") or ["?"]
-        name = " / ".join(str(x) for x in labels) if isinstance(labels, list) else str(labels)
+        labels = [str(x) for x in labels] if isinstance(labels, list) else [str(labels)]
         days = []
         for point in series.get("dataPoints") or []:
             values = point.get("values") or [0]
@@ -107,8 +117,63 @@ def usage_by(key: str, team: str, group: str, start: dt.date, end: dt.date) -> "
                 days.append(float(values[0]))
             except (TypeError, ValueError, IndexError):
                 days.append(0.0)
-        out[name] = days
+        out.append((labels, days))
     return out
+
+
+def usage_by(key: str, team: str, group: str, start: dt.date, end: dt.date) -> "dict[str, list[float]]":
+    """Dollars per day for each value of ``group`` (api_key_id, description, ...)."""
+    return {" / ".join(labels): days
+            for labels, days in usage_series(key, team, [group], start, end)}
+
+
+def own_key_names(raw: Optional[str] = None) -> "list[str]":
+    """The key names that are this repository's, lower-cased."""
+    raw = os.environ.get("XAI_SPEND_OWN_KEYS") if raw is None else raw
+    names = [n.strip().lower() for n in (raw or DEFAULT_OWN_KEYS).split(",")]
+    return [n for n in names if n]
+
+
+def own_key(label: str, own: "list[str]") -> Optional[str]:
+    """The listed name a key label belongs to, else None. xAI labels a key
+    ``<name> (xai-...abcd)``; the name alone is compared and returned, so
+    the key fragment never reaches the log."""
+    name = str(label).split(" (", 1)[0].strip().lower()
+    return name if name in own else None
+
+
+def split_keys(by_key: "dict[str, list[float]]", own: "list[str]"):
+    """``({own name: days}, other days, other key count)``: this repository's
+    keys by name and every other key of the account as one unnamed series."""
+    mine: "dict[str, list[float]]" = {}
+    other: "list[float]" = []
+    count = 0
+    for label, days in by_key.items():
+        name = own_key(label, own)
+        if name is None:
+            count += 1
+            target = other
+        else:
+            target = mine.setdefault(name, [])
+        for i, value in enumerate(days):
+            if i < len(target):
+                target[i] += value
+            else:
+                target.append(value)
+    return mine, other, count
+
+
+def items_by_owner(series: "list[tuple[list[str], list[float]]]", own: "list[str]"):
+    """Line-item totals of this repository's keys and of every other key,
+    from a (key, line item) read: ``({item: usd}, {item: usd})``."""
+    mine: "dict[str, float]" = {}
+    other: "dict[str, float]" = {}
+    for labels, days in series:
+        if len(labels) < 2:
+            continue
+        target = mine if own_key(labels[0], own) is not None else other
+        target[labels[1]] = target.get(labels[1], 0.0) + sum(days)
+    return mine, other
 
 
 def days_left(balance: float, topup_room: Optional[float], daily: float) -> Optional[float]:
@@ -127,6 +192,17 @@ def _notify(text: str) -> None:
         urllib.request.urlopen(req, timeout=15)  # noqa: S310 - operator's own webhook
     except Exception as exc:  # noqa: BLE001
         logger.warning("::warning::low-credit webhook failed: %s", exc)
+
+
+def _output(state: str, message: str) -> None:
+    """Tell the workflow whether credit is low (``low`` / ``ok`` / empty when
+    it could not be worked out), so its next step keeps ONE issue open while
+    it is: the warning reaches the operator with no webhook set."""
+    path = os.environ.get("GITHUB_OUTPUT")
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(f"state={state}\nmessage={message}\n")
 
 
 def _summary(lines: "list[str]") -> None:
@@ -157,6 +233,14 @@ def main() -> int:
         logger.warning("::warning::xAI Management API not read: %s", exc)
         return 0
 
+    # The (key, line item) read says which key bought what. It is extra: a
+    # refusal of the two-way grouping leaves the rest of the report standing.
+    try:
+        by_key_item = usage_series(key, team, ["api_key_id", "description"], start, today)
+    except (urllib.error.URLError, ValueError) as exc:
+        logger.info("xAI usage by key and line item not read (%s)", exc)
+        by_key_item = []
+
     balance = balance_usd(bal)
     topped = topups_this_month(bal, today)
     cap_raw = (os.environ.get("XAI_MONTHLY_TOPUP_MAX_USD") or "").strip()
@@ -170,19 +254,42 @@ def main() -> int:
     daily = sum(week) / len(week) if week else 0.0
     left = days_left(balance, room, daily)
 
+    own = own_key_names()
+    mine, other, other_count = split_keys(by_key, own)
+    mine_daily = [sum(day) for day in zip(*mine.values())] if mine else []
+    mine_week = mine_daily[-7:]
+
     lines = [f"## xAI spend, last {DAYS} days (from xAI's own usage)", "",
              f"- Prepaid balance: ${balance:,.2f}",
              f"- Top-ups this month: ${topped:,.2f}"
              + (f" of the ${cap:,.0f} monthly maximum" if cap is not None else
                 " (set XAI_MONTHLY_TOPUP_MAX_USD to the console's maximum to count what is left)"),
-             f"- Average day, last 7: ${daily:,.2f}",
+             f"- Average day, last 7, every key: ${daily:,.2f}"
+             + (f" (this repository's keys: ${sum(mine_week) / len(mine_week):,.2f})"
+                if mine_week else ""),
              f"- Days of credit left: {left:.1f}" if left is not None else "- Days of credit left: unknown",
              "", "### By API key", ""]
-    for name, days in sorted(by_key.items(), key=lambda kv: -sum(kv[1])):
+    for name, days in sorted(mine.items(), key=lambda kv: -sum(kv[1])):
         lines.append(f"- {name}: ${sum(days):,.2f}")
-    lines += ["", "### Largest line items", ""]
-    for name, days in sorted(by_item.items(), key=lambda kv: -sum(kv[1]))[:20]:
-        lines.append(f"- {name}: ${sum(days):,.2f}")
+    if other_count:
+        lines.append(f"- other keys on the account ({other_count}): ${sum(other):,.2f}")
+    if mine_daily:
+        lines += ["", "### This repository's keys, day by day (oldest first, the last may be part of a day)", "",
+                  "- " + "  ".join(f"${v:,.0f}" for v in mine_daily)]
+    mine_items, other_items = items_by_owner(by_key_item, own)
+    if mine_items or other_items:
+        for title, items in (("This repository's keys, by line item", mine_items),
+                             ("Other keys, by line item", other_items)):
+            if not items:
+                continue
+            lines += ["", f"### {title}", ""]
+            for name, usd in sorted(items.items(), key=lambda kv: -kv[1])[:20]:
+                if usd >= 0.005:
+                    lines.append(f"- {name}: ${usd:,.2f}")
+    else:
+        lines += ["", "### Largest line items, every key", ""]
+        for name, days in sorted(by_item.items(), key=lambda kv: -sum(kv[1]))[:20]:
+            lines.append(f"- {name}: ${sum(days):,.2f}")
     _summary(lines)
 
     if left is not None and left < WARN_DAYS:
@@ -193,8 +300,10 @@ def main() -> int:
                  "maximum: console.x.ai, Billing, API spend management.")
         logger.warning("::warning::%s", msg)
         _notify(msg)
+        _output("low", msg)
+    else:
+        _output("ok" if left is not None else "", "")
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

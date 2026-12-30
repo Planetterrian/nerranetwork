@@ -53,6 +53,9 @@ _STEP_LABELS = {
     "podcast_script_refusal_retry": "Podcast script refusal retry",
     "podcast_script_refusal_fallback_model": "Podcast script (fallback model)",
     "podcast_script_anti_repetition_retry": "Podcast anti-repetition retry",
+    # Dec 30 2026: the lower-temperature redraw of a script that repeats
+    # phrases, billed since the start and recorded nowhere until now.
+    "podcast_script_repetition_retry": "Podcast script repetition retry",
     # Oct 2 2026 cost-measurement pass: two YouTube-stage LLM calls that
     # ran on every video episode and were recorded nowhere (their
     # ``_call_grok`` meta was discarded), plus the daily-audit reviewer.

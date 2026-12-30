@@ -2,6 +2,8 @@
 # scripts/xai_spend_report.py and docs/xai_spending.md. Reads xAI's own billing
 # through the Management API; makes no model call and commits nothing. Until
 # the XAI_MANAGEMENT_KEY and XAI_TEAM_ID secrets exist it prints how to add them.
+# While fewer than three days of credit are left it keeps ONE issue open
+# (label xai-credit), like Data checks, and closes it when there is room again.
 name: xAI spend report
 
 on:
@@ -13,6 +15,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   report:
@@ -23,9 +26,36 @@ jobs:
         with:
           fetch-depth: 1
       - name: Read xAI's books
+        id: books
         env:
           XAI_MANAGEMENT_KEY: ${{ secrets.XAI_MANAGEMENT_KEY }}
           XAI_TEAM_ID: ${{ secrets.XAI_TEAM_ID }}
           XAI_MONTHLY_TOPUP_MAX_USD: ${{ vars.XAI_MONTHLY_TOPUP_MAX_USD }}
+          # This log is public: only these keys are printed by name (default podcasts).
+          XAI_SPEND_OWN_KEYS: ${{ vars.XAI_SPEND_OWN_KEYS }}
           NOTIFICATION_WEBHOOK_URL: ${{ secrets.NOTIFICATION_WEBHOOK_URL }}
         run: python3 scripts/xai_spend_report.py
+
+      - name: Keep the one low-credit issue current (main only)
+        if: always() && github.ref == 'refs/heads/main' && steps.books.outputs.state != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ steps.books.outputs.state }}
+          MESSAGE: ${{ steps.books.outputs.message }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          num=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=xai-credit&per_page=5" --jq '.[0].number // empty')
+          if [ "$STATE" = "ok" ]; then
+            if [ -n "$num" ]; then
+              gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$num/comments" -f body="There is room again: $RUN_URL" >/dev/null
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$num" -f state=closed >/dev/null
+            fi
+            exit 0
+          fi
+          body=$(printf '%s\n\nRun: %s\n' "$MESSAGE" "$RUN_URL")
+          if [ -n "$num" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$num/comments" -f body="$body" >/dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues" -f title="xAI credit is running low" -f body="$body" -f 'labels[]=xai-credit' >/dev/null
+          fi
