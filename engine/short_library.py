@@ -35,6 +35,8 @@ logger = logging.getLogger(__name__)
 FILENAME = "short_pictures.json"
 #: A wide picture loses two thirds of itself in an upright frame.
 WIDE_WORTH = 0.8
+#: How much of what is said over an older picture is written down with it.
+SAID_MAX = 160
 #: The last beat, under the end card, comes back to the day's own picture.
 KEEP_LAST = 1
 
@@ -98,8 +100,10 @@ class ShortLooks:
         self.config, self.episode, self.folder = config, int(episode_num), Path(folder)
         self.headline, self.story, self.chosen = headline, story, chosen
         self.resting, self.manifest, self._fetch = resting, manifest, fetch
-        #: ``{beat: gallery id}`` of what it shows, once it has been asked.
+        #: ``{beat: gallery id}`` of what it shows, once it has been asked, and
+        #: the words said on those beats.
         self.on: Dict[int, str] = {}
+        self.said: Dict[int, str] = {}
 
     def __call__(self, beats: Sequence[Beat], taken: Collection[int] = ()) -> Dict[int, Shot]:
         try:
@@ -112,6 +116,7 @@ class ShortLooks:
                 self._fetch = lambda entry: gallery_library._download_entry(entry, self.folder)
             free = [i for i in range(1, len(beats) - KEEP_LAST) if i not in taken]
             shots = self._chosen(free) if self.chosen is not None else self._fitting(beats, free)
+            self.said = {i: beats[i].text for i in shots}
             return {i: shots[i] for i in sorted(shots)}
         except Exception as exc:  # noqa: BLE001 — the day's own picture is there
             logger.warning("[%s] ep%s: no older pictures in the Short (%s)",
@@ -123,8 +128,11 @@ class ShortLooks:
         """Write down what the Short shows, nothing older included: then its
         dubs show nothing older either. Never raises."""
         try:
+            shown = sorted(self.on.items())
             row = {"episode": self.episode, "date": date,
-                   "older": {str(beat): key for beat, key in sorted(self.on.items())}}
+                   "older": {str(beat): key for beat, key in shown},
+                   # For a look by eye (scripts/shown_pictures.py).
+                   "said": {str(beat): self.said.get(beat, "")[:SAID_MAX] for beat, _ in shown}}
             dub_long.save_row(record_path(self.config, project_root), row)
             return row
         except Exception as exc:  # noqa: BLE001 — a record is never publish-critical

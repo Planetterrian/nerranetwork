@@ -602,6 +602,9 @@ videos cut by cut beside their words, and nine shows' Shorts.
   know, in a real place that changes with the story. Two past episodes on the
   scene bench (about 4 cents in all): robots in 64 of 64 scenes.
 
+`python scripts/shown_pictures.py mag7 --out sheets` draws what the newest
+published video showed, each picture above the words said over it. It reads
+committed files and the gallery's public previews, so a look costs nothing.
 Guards `tests/test_network_picture_library_2026_12_30.py`,
 `tests/test_fact_cards.py`, `tests/test_picture_looks_2026_12_28.py`.
 

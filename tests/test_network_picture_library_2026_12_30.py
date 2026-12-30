@@ -23,12 +23,13 @@ import pytest
 import yaml
 from PIL import Image, ImageDraw, ImageFilter
 
-from engine import dub_shorts, word_sense
+from engine import dub_long, dub_shorts, word_sense
 from engine import short_from_long as sfl
 from engine import short_library as lib
 from engine import story_library as sl
 from engine.config import YouTubeConfig, load_config
 from engine.short_storyboard import Beat
+from scripts import shown_pictures
 
 ROOT = Path(__file__).resolve().parents[1]
 STYLE = "photorealistic editorial news photography"
@@ -391,6 +392,15 @@ class TestWhatAShortShowed:
         rows = json.loads(lib.record_path(show).read_text(encoding="utf-8"))["episodes"]
         assert [r["episode"] for r in rows] == [39, 38, 37, 36]
 
+    def test_with_the_words_said_over_it(self, show, by_words, stored, tmp_path):
+        looks = lib.ShortLooks(show, episode_num=40, folder=tmp_path, headline=HOOK,
+                               manifest=_gallery(_row(1, BANANAS)), fetch=stored)
+        looks(_beats())
+        row = looks.record(date="2026-12-30")
+        assert row["older"] == {"2": "id1"} and row["said"] == {"2": SAID[2]}
+        looks.said = {2: "word " * 99}
+        assert len(looks.record()["said"]["2"]) == lib.SAID_MAX
+
     def test_is_not_shown_again_while_it_rests(self, show, by_words, stored, tmp_path, monkeypatch):
         monkeypatch.setattr("engine.gallery_library.load_manifest",
                             lambda *a, **k: _gallery(_row(1, BANANAS), _row(2, TRAINS)))
@@ -424,6 +434,65 @@ class TestWhatAShortShowed:
 
 
 # ------------------------------------------------------------------- windows --
+class TestThePublishedVideoOnOneSheet:
+    """scripts/shown_pictures.py: the look by eye that two readouts ask for."""
+
+    @pytest.fixture()
+    def published(self, tmp_path):
+        config = load_config(ROOT / "shows" / "mag7.yaml")
+        folder = tmp_path / config.episode.output_dir
+        folder.mkdir(parents=True)
+        delay = float(config.audio.voice_intro_delay or 0)
+        words = [{"word": word, "start": at - delay, "end": at - delay + 1}
+                 for at, word in ((12, "Growers"), (14, "wait"), (22, "Pilots"), (32, "sleep"))]
+        (folder / "MAG7_Daily_Ep098_20261229_transcript.json").write_text(
+            json.dumps({"segments": [{"words": words}]}), encoding="utf-8")
+        dub_long.save_row(folder / dub_long.FILENAME, {
+            "episode": 98, "date": "2026-12-29", "seconds": 40.0,
+            "cuts": [[0.0, "id1"], [0.25, "id2"], [0.5, "id2", "closer"], [0.75, "id2", "closer"]]})
+        dub_long.save_row(folder / lib.FILENAME, {
+            "episode": 98, "date": "2026-12-29", "older": {"3": "id3"}, "said": {"3": SAID[3]}})
+        rows = [_row(1, CRANES, episode_date="2026-12-29", thumbnail_url="https://p.example/1.webp"),
+                _row(2, BANANAS, thumbnail_url="https://p.example/2.webp"),
+                _row(3, TRAINS, "omni_view", thumbnail_url="https://p.example/3.webp")]
+        return tmp_path, {r["image_id"]: r for r in rows}
+
+    def test_every_older_picture_beside_what_was_said(self, published, tmp_path):
+        root, gallery = published
+        lines = shown_pictures.look_at("mag7", gallery, None, tmp_path, root)
+        assert lines[0] == ("mag7 ep98 2026-12-29, long video: 4 cuts, 2 pictures, "
+                            "1 of them older, 1 cuts repeat a look")
+        assert BANANAS in lines[1] and lines[1].endswith("<-  Growers wait")
+        assert "Short: 1 cuts, 1 pictures, 1 of them older" in lines[2]
+        assert "omni_view" in lines[3] and TRAINS in lines[3] and SAID[3] in lines[3]
+        assert len(lines) == 4
+
+    def test_drawn(self, published, tmp_path, monkeypatch):
+        root, gallery = published
+        asked = []
+
+        def download(url, path, **_kw):
+            asked.append(url)
+            if url.endswith("2.webp"):
+                raise OSError("gone")
+            Image.new("RGB", (640, 360), (200, 30, 30)).save(path)
+
+        monkeypatch.setattr(shown_pictures, "download_to", download)
+        lines = shown_pictures.look_at("mag7:98", gallery, tmp_path / "out", tmp_path, root)
+        sheets = sorted(p.name for p in (tmp_path / "out").iterdir())
+        assert sheets == ["mag7_ep98_long.jpg", "mag7_ep98_short.jpg"]
+        assert [n for n in sheets if any(n in line for line in lines)] == sheets
+        assert sorted(asked) == [f"https://p.example/{n}.webp" for n in (1, 2, 3)]
+        with Image.open(tmp_path / "out" / sheets[0]) as sheet:
+            assert sheet.width == 7 * (shown_pictures.WIDTH + 6)
+            red, _green, _blue = sheet.convert("RGB").getpixel((100, 80))
+        assert red > 150                                        # the first picture is there
+
+    def test_a_show_that_wrote_nothing_down(self, tmp_path):
+        assert shown_pictures.look_at("mag7:98", {}, None, tmp_path, tmp_path) == [
+            "mag7:98: nothing written down"]
+
+
 class TestAWindowHoldsItsSubjectWhole:
     @staticmethod
     def _sharp(im, box, seed=1) -> None:
