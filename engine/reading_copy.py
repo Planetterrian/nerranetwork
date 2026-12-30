@@ -21,7 +21,8 @@ sign-off) and puts in the one thing the sentences do not have: who reported the
 story, once, at the front of its second or third sentence, where a newsreader
 says it, by a name a person can say. The outlet is the one that sentence rests
 on in the episode's own claims ledger. A figure no listener can hold (2,975,910)
-is rounded; the page keeps it whole.
+is rounded, a software build is named by its family, and of a day's posts the
+ones that say the most are read; the page keeps all of it.
 
 Deterministic, no model call. The caller falls back to the cleaned digest when
 anything here fails, and a show without the flag never comes here.
@@ -416,7 +417,9 @@ def _credit(sentences: List[str], story: Story, outlets: Outlets, turn: int, las
 # Figures for the ear
 # ---------------------------------------------------------------------------
 
-_FIGURE_RE = re.compile(r"(?<![\w.,-])((?:[A-Z]{1,3})?[$€£¥])?(\d{1,3}(?:,\d{3})+)(\.\d+)?(?![\w]|[.,]\d)")
+_FIGURE_RE = re.compile(r"(?<![\w.,-])((?:[A-Z]{1,3})?[$€£¥])?(?:(\d{1,3}(?:,\d{3})+)(\.\d+)?"
+                        r"|(\d+)(\.\d{2,})(?=\s+(million|billion|trillion)\b))(?![\w]|[.,]\d)")
+_UNITS = {"million": 1e6, "billion": 1e9, "trillion": 1e12}
 _QUOTED_RE = re.compile(r"“[^”]*”|\"[^\"]*\"")
 #: How far a rounded figure may stand from its own, and how far apart two of
 #: one sentence are when their difference is not what the sentence is about.
@@ -451,10 +454,11 @@ def _rounded(text: str) -> str:
     quoted = [m.span() for m in _QUOTED_RE.finditer(text)]
     found: List[Tuple[re.Match, float, float, str]] = []
     for m in _FIGURE_RE.finditer(text):
-        whole = m.group(2).replace(",", "")
-        value = float(whole + (m.group(3) or ""))
+        whole = (m.group(2) or m.group(4)).replace(",", "")
+        rest = m.group(3) or m.group(5) or ""
+        value = float(whole + rest)
         before = text[:m.start()]
-        if (len(whole.rstrip("0")) <= 3 and not m.group(3) or _EXACT_RE.search(before)
+        if (len((whole + rest[1:]).strip("0")) <= 3 and not m.group(3) or _EXACT_RE.search(before)
                 or any(a <= m.start() < b for a, b in quoted)):
             continue
         way = 1 if _AT_MOST_RE.search(before) else -1 if _AT_LEAST_RE.search(before) else 0
@@ -462,21 +466,47 @@ def _rounded(text: str) -> str:
         opens = not before.strip() or before.rstrip().endswith((".", "!", "?"))
         found.append((m, value, _near(value, way), "" if hedged else "About " if opens else "about "))
     out, at = [], 0
-    for m, value, near, about in found:
-        if any(0 < abs(value - other) <= APART * max(value, other) for _m, other, _n, _a in found):
+    whole_value = [value * _UNITS.get(m.group(6) or "", 1.0) for m, value, _n, _a in found]
+    for (m, _value, near, about), value in zip(found, whole_value):
+        if any(0 < abs(value - other) <= APART * max(value, other) for other in whole_value):
             continue
-        for size, name in ((1e9, " billion"), (1e6, " million"), (1.0, "")):
-            if near >= size:
-                said = f"{near / size:,.2f}".rstrip("0").rstrip(".") + name
-                break
+        size, name = next(((s, n) for s, n in ((1e9, " billion"), (1e6, " million")) if near >= s), (1.0, ""))
+        said = f"{near / size:,.2f}".rstrip("0").rstrip(".") + name
         out += [text[at:m.start()], about, m.group(1) or "", said]
         at = m.end()
     return "".join(out) + text[at:]
 
 
+#: "2026.44.25.15" is said "2026.44", the family of builds an owner knows;
+#: "2026.44.25 or later" is a limit and stays.
+_BUILD_RE = re.compile(r"\b(20\d\d\.\d{1,2})(?:\.\d{1,3})+\b(?!\s+(?:or|and)\s+(?:later|newer|above|earlier|older)\b)")
+#: Nobody can say "ECE-TRANS-WP.29_2026-86e.pdf": the sentence stays on the page.
+_FILE_RE = re.compile(r"\S+\.(?:pdf|docx?|xlsx?|html?|php|csv|zip)\b", re.IGNORECASE)
+
+
+def _for_the_ear(sentence: str) -> str:
+    return _rounded(_BUILD_RE.sub(r"\1", sentence))
+
+
 # ---------------------------------------------------------------------------
 # The copy
 # ---------------------------------------------------------------------------
+
+#: How many posts of a day are read: the ones that say the most, in their order.
+POSTS_READ = {"Tesla X Takeover": 4, "Community Buzz": 3}
+#: How a first sentence opens that points at news it does not give ("The claim
+#: came in response to a chart", "Both missions from Vandenberg"). Only then
+#: does the reader get the headline. Given with every story it was read as one
+#: more fact, and "Tesla's 100GW Factory Has to Catch Up" became Elon Musk's.
+#: A capital after the article is a name: "The European Union approved ...".
+_LEANS_RE = re.compile(
+    r"(?:(?:On|In|Last|Late|Early|Since)\b[^,]{2,40},\s+)?"
+    r"(?:(?i:the|both|this|that|these|those|such|another)\s+(?=[a-z\d])|(?i:it|he|she|they|its|his|her|their)\b)")
+
+
+def _most_said(stories: List[Story], most: int) -> List[Story]:
+    said_most = sorted(stories, key=lambda s: -len((s.text or s.headline).split()))[:most]
+    return [s for s in stories if any(s is kept for kept in said_most)]
 
 def build(digest: str, *, ledger: Iterable[dict] = (), articles: Iterable[dict] = (),
           date: Optional[datetime.date] = None, aired: Iterable[str] = ()) -> ReadingCopy:
@@ -485,9 +515,16 @@ def build(digest: str, *, ledger: Iterable[dict] = (), articles: Iterable[dict] 
     *aired* are the headlines an earlier episode has told word for word."""
     sections, dropped = parse(digest)
     before = {_flat(h) for h in aired} - {""}
+    lead = sections[0].stories[0] if sections else None  # the opening line sells it
     for section in sections:
-        dropped += [f"told before: {s.headline}" for s in section.stories if _flat(s.headline) in before]
-        section.stories = [s for s in section.stories if _flat(s.headline) not in before]
+        told = [s for s in section.stories if s is not lead and _flat(s.headline) in before]
+        dropped += [f"told before: {s.headline}" for s in told]
+        section.stories = [s for s in section.stories if not any(s is t for t in told)]
+        if section.title in POSTS_READ:
+            read = _most_said(section.stories, POSTS_READ[section.title])
+            dropped += [f"on the page only: {s.headline or s.text[:80]}"
+                        for s in section.stories if not any(s is kept for kept in read)]
+            section.stories = read
     sections = [s for s in sections if s.stories]
     outlets = Outlets(ledger, articles)
     prose = " ".join(s.text for sec in sections for s in sec.stories)
@@ -500,9 +537,12 @@ def build(digest: str, *, ledger: Iterable[dict] = (), articles: Iterable[dict] 
         out.append(f"=== {section.title} ===")
         for story in section.stories:
             if section.title in ESSAYS:
-                out += [_rounded(p) for p in story.paragraphs]
+                out += [_for_the_ear(p) for p in story.paragraphs]
                 continue
-            sentences = _lines(story.text)
+            sentences = []
+            for sentence in _lines(story.text):
+                (dropped if _FILE_RE.search(sentence) else sentences).append(sentence)
+            leans = n and (not sentences or _LEANS_RE.match(sentences[0]))  # the opening line has told the lead's news
             short = section.title == ALSO_TODAY_SECTION
             name = _credit(sentences, story, outlets, turn, last, words, posts_only=short)
             if name and name != last:
@@ -511,7 +551,7 @@ def build(digest: str, *, ledger: Iterable[dict] = (), articles: Iterable[dict] 
             last = name or last if short else name
             n += 1
             label = f"{'ITEM' if short else 'STORY'} {n}"
-            if story.headline:
+            if story.headline and leans:
                 label += f". HEADLINE: {story.headline}"
-            out.append(f"{label}\n{' '.join(_rounded(x) for x in sentences)}".rstrip())
+            out.append(f"{label}\n{' '.join(_for_the_ear(x) for x in sentences)}".rstrip())
     return ReadingCopy("\n\n".join(out), stories=n, credits=credits, dropped=dropped)

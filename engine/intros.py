@@ -1355,12 +1355,14 @@ _NEWS_MAP = (
 # told the listener nothing, and the words were never spoken again.
 _STORIES_MAP = (
     "- THE MAP comes right after the identity line: ONE sentence that "
-    "gives the listener the shape of the episode — the two or three "
-    "stories that follow the lead, never more than three, each in a few "
-    "plain words and in the order they will come, then what the closing "
-    "essay explains, in a few plain words of its question. It is a map, "
-    "not a tease: no count of items, no number from any story, no promise "
-    "language, no length or duration word, no segment's name, never the "
+    "gives the listener the shape of the episode. It opens on a word of "
+    "order (after that, next, still ahead) and names the two or three "
+    "stories that follow the lead, never more than three, in the order "
+    "they will come, each in at most eight plain words with a comma after "
+    "it. It ends on what the closing essay explains, as a how or a why of "
+    "at most ten words. It is a map, not a tease: no count of items, no "
+    "number from any story, no promise language, no length or duration "
+    "word, no word for a segment or for the end of the show, never the "
     "lead story again (the open just told it), and never the same sentence "
     "shape as yesterday's. Then the lead story, in full."
 )
