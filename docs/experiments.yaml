@@ -13463,6 +13463,39 @@ experiments:
       and ai_chips: read long-form-story-body-2026-12-01 on the other shows,
       and never mix episodes from Dec 29 on for these four. Guards
       tests/test_xai_savings_2026_12_28.py.
+  - id: title-calls-low-effort-2026-12-30
+    title: "Titles are written at low reasoning effort; the spoken translation is not"
+    area: cost
+    shipped: 2026-12-30
+    readout: 2027-01-13
+    status: reading
+    metric: null
+    criteria: >
+      Read on Jan 13 over the 14 days to Jan 12. HIT when both hold: (1) the
+      youtube_titles step in the credit files costs at most $0.20 a day
+      network-wide ($0.51 on the quiet days of Dec 23-29) and the dub_titles
+      and short_title steps together at most a third of what they recorded in
+      their first two days at the default; (2) no title in
+      digests/<show>/youtube_videos*.json of the window is empty, in the wrong
+      language for its channel, or a fragment (engine.titles is_fragment_title)
+      at a higher rate than in the four weeks before. MISS when (2) fails.
+    baseline: "Rehearsal of Dec 30 on SpaceX Ep207 and Fascinating Frontiers Ep298 (docs/xai_spending.md): English title bundle 4.3 cents and 72 s at the default, 0.9 cents and 7 s at low; a dub's title and Short headline 7 to 9 cents against 1 to 2; a translated track 19 to 20 cents against 2 at low and 11 at medium"
+    readout_plan: >
+      digests/<show>/credit_usage_*.json (grok_api youtube_titles, short_title;
+      dub_titles in the dub publish files; services.multilingual.llm for the
+      tracks, which must NOT fall: they still run at the default) and
+      digests/<show>/youtube_videos{,.ru,.fr}.json titles of the window beside
+      the four weeks before. xAI's own books: Actions "xAI spend report" with
+      trace on, grok-4.6 reasoning tokens by day.
+    notes: >
+      docs/xai_spending.md, "Less thinking: the Dec 30 rehearsal". The spoken
+      track at low had errors a listener hears (French: a misspelt word, a
+      wrong gender, a word's wrong sense, English institution names) and lost
+      its paragraph breaks on three tracks of four, so engine.translate
+      SCRIPT_EFFORT stays empty; do not lower it without a rehearsal read by
+      someone who reads the language (scripts/rehearse_translation.py
+      --efforts, Actions "Generate Multilingual Audio" with rehearse_efforts).
+      Guards tests/test_translation_effort_rehearsal_2026_12_30.py.
   - id: x-sourcing-flagships-only-2026-12-30
     title: "Only SpaceX and Tesla read X accounts and search @grok questions"
     area: cost

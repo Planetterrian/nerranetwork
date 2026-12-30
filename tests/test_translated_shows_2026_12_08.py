@@ -393,7 +393,8 @@ class TestDubRehearsal:
 
     def test_rehearsal_job_cannot_write_or_publish(self):
         job = self._doc()["jobs"]["rehearse"]
-        assert job["permissions"] == {"contents": "read"}
+        # Dec 30 2026: it also reads the day's runs (the xAI testing budget).
+        assert job["permissions"] == {"contents": "read", "actions": "read"}
         text = str(job)
         for secret in ("R2_", "YOUTUBE_", "BUTTONDOWN", "X_"):
             assert secret not in text

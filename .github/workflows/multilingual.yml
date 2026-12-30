@@ -1,4 +1,7 @@
 name: Generate Multilingual Audio
+# A rehearsal is named so the day's xAI testing budget can price it
+# (scripts/xai_test_budget.py); every other run keeps the workflow's name.
+run-name: "${{ (github.event_name == 'workflow_dispatch' && inputs.rehearse_episode != '') && format('Dub rehearsal: {0} Ep{1} ({2})', inputs.show, inputs.rehearse_episode, github.ref_name) || 'Generate Multilingual Audio' }}"
 
 # Decoupled multilingual (FR/RU/ES/ZH) audio generation (June 2026).
 #
@@ -57,6 +60,21 @@ on:
         required: false
         default: 'ru,fr'
         type: string
+      rehearse_efforts:
+        description: 'Rehearsal only (Dec 30 2026): reasoning efforts to try, comma list of default, none, low, medium, high. "default" is the published request, "none" sends no effort. Anything else also prints what each arm was billed, the arm beside the track that shipped, and the English YouTube titles per arm.'
+        required: false
+        default: 'default'
+        type: string
+      rehearse_text_only:
+        description: 'Rehearsal only: translate, do not voice (no TTS spend, no MP3)'
+        required: false
+        default: false
+        type: boolean
+      over_budget:
+        description: 'Rehearsal only: go ahead past the day''s xAI testing budget (repo variable XAI_TEST_BUDGET_DAILY_USD, default $25; scripts/xai_test_budget.py). The shows and the tests share one xAI balance'
+        required: false
+        default: false
+        type: boolean
 
 # Concurrency is per SHOW, on the translate job (Oct 11 2026). A
 # workflow-level group keeps only ONE pending run: when four shows finished
@@ -94,15 +112,26 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: read
+      # scripts/xai_test_budget.py reads the day's testing runs.
+      actions: read
     env:
       IN_SHOW: ${{ github.event.inputs.show }}
       IN_EPISODE: ${{ github.event.inputs.rehearse_episode }}
       IN_LANGS: ${{ github.event.inputs.rehearse_languages }}
+      IN_EFFORTS: ${{ github.event.inputs.rehearse_efforts }}
+      IN_TEXT_ONLY: ${{ github.event.inputs.rehearse_text_only }}
     steps:
       - name: Checkout the dispatched ref
         uses: actions/checkout@v7
         with:
           fetch-depth: 1
+
+      - name: Stay inside the day's xAI testing budget
+        env:
+          GH_TOKEN: ${{ github.token }}
+          XAI_TEST_BUDGET_DAILY_USD: ${{ vars.XAI_TEST_BUDGET_DAILY_USD }}
+          OVER_BUDGET: ${{ github.event.inputs.over_budget }}
+        run: python3 scripts/xai_test_budget.py --over-budget "${OVER_BUDGET:-false}"
 
       - uses: ./.github/actions/setup-python
         with:
@@ -113,14 +142,21 @@ jobs:
 
       - name: Translate and voice one episode
         env:
-          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
-          XAI_API_KEY: ${{ secrets.GROK_API_KEY }}
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY_TESTING || secrets.GROK_API_KEY }}
+          XAI_API_KEY: ${{ secrets.GROK_API_KEY_TESTING || secrets.GROK_API_KEY }}
           GROK_CLONED_VOICE_ID: ${{ secrets.GROK_CLONED_VOICE_ID }}
         run: |
           if [[ ! "$IN_SHOW" =~ ^[a-z0-9_]+$ ]] || [[ ! "$IN_EPISODE" =~ ^[0-9]+$ ]] || [[ ! "$IN_LANGS" =~ ^[a-z,]+$ ]]; then
             echo "::error::rehearsal needs a show slug, an episode number and a language list"; exit 1
           fi
-          python scripts/rehearse_translation.py "$IN_SHOW" --episode "$IN_EPISODE" --languages "$IN_LANGS" --out rehearsal_dubs </dev/null
+          EFFORTS="${IN_EFFORTS:-default}"
+          if [[ ! "$EFFORTS" =~ ^[a-z,]+$ ]]; then
+            echo "::error::rehearse_efforts is a comma list of default, none, low, medium, high"; exit 1
+          fi
+          EXTRA=()
+          if [ "$IN_TEXT_ONLY" = "true" ]; then EXTRA+=(--text-only); fi
+          if [ "$EFFORTS" != "default" ]; then EXTRA+=(--compare --titles); fi
+          python scripts/rehearse_translation.py "$IN_SHOW" --episode "$IN_EPISODE" --languages "$IN_LANGS" --efforts "$EFFORTS" "${EXTRA[@]}" --out rehearsal_dubs </dev/null
 
       - name: Upload the rehearsal
         if: always()
