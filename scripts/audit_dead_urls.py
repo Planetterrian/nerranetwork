@@ -77,6 +77,15 @@ def _normalise(raw: str) -> str:
     path = path.rstrip(")")
     if not path:
         return ""
+    # Dec 30 2026: GA4 recorded "//models-agents-beginners-summaries.html/"
+    # (three sessions, all bounced; the same slash-doubling client as Nov 27).
+    # A page file followed by a slash is not a directory: no stub can be put
+    # under a path that is already a file, so it is never a hole this audit
+    # can ask anyone to fill. Read it as the page it names, so a page that
+    # is really missing is still reported; without this the row turned the
+    # twice-daily Data checks red until GA4's window dropped it.
+    if path.rstrip("/").endswith(".html"):
+        path = path.rstrip("/")
     # A directory URL is served by its index.html.
     if path.endswith("/"):
         path += "index.html"

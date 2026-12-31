@@ -139,6 +139,10 @@ class TestDeadUrlAudit:
         assert audit._normalise("//blog/tesla/ep674.html") == "blog/tesla/ep674.html"
         assert audit._normalise("/////blog/tesla/ep613.html") == "blog/tesla/ep613.html"
         assert audit._normalise("/") == ""
+        # Dec 30 2026: a page file with a slash after it is that page, not a
+        # directory; a directory still reads as its index.
+        assert audit._normalise("//a.html/") == "a.html"
+        assert audit._normalise("/blog/tesla/ep674.html//") == "blog/tesla/ep674.html"
 
     def test_accepted_404s_are_not_reported(self, audit):
         accepted = audit.accepted_404_paths()
