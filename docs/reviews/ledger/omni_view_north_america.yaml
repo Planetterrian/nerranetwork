@@ -77,3 +77,86 @@ reviews:
         baseline: "n/a"
         expected: "never three in a row"
         verdict: pending
+  - date: '2026-12-31'
+    pr: null
+    doc: docs/reviews/omni_view_north_america_review_2026_12_31.md
+    generated_by: grok-4.5
+    summary: Recent episodes recovered length (ep21–22) but dropped Both Sides for four straight shows, spoke null Progress Watch lines, and earned Repetitive flags from fact-restatement loops—not from missing digest substrate.
+    scored_prior_predictions:
+    - metric: episodes (first 7) with an item whose subject is outside North America and carries no stated consequence inside it
+      verdict: hit
+      evidence: ep13–19 wider-world items state US/Canada consequence; no bare foreign-domestic leads in transcripts
+    - metric: Mira claims a body, a home, a trip or an event witnessed (transcript read)
+      verdict: hit
+      evidence: 0 claims in ep13–22; AI-host disclosure every episode
+    - metric: Both Sides states or implies which side is stronger, or picks a party, government or people
+      verdict: hit
+      evidence: When present (ep13–18) both sides given in strongest form; no endorsement
+    - metric: Progress Watch carries a promise or announcement of intent instead of a measured result
+      verdict: partial
+      evidence: Measured results on ep14/16/17; but ep15/ep19 spoke null PW instead of a result or omit
+    - metric: Across the Region episodes (first 7) carrying an Also Today section on days with >= 8 qualifying articles
+      verdict: hit
+      evidence: Also Today chapters present ep13–18 (and through ep21)
+    - metric: episodes with a Lead sourced only to x.com
+      verdict: hit
+      evidence: 0/10 window; x_fetch_enabled false; Leads cite Guardian/Hill/NYT/Global/etc.
+    - metric: digest_lints_fired_after_retry non-empty
+      verdict: partial
+      evidence: Lints listed in YAML; snapshot has no per-episode lint-fire telemetry to confirm ≤1/7
+    - metric: desk digest words vs min_digest_words on days with >= 12 full-text articles
+      verdict: miss
+      evidence: No digest word counts in snapshot; scripts ep13–19 at 889–1154 imply pre–Oct14 digest ceiling still binding
+    - metric: episodes (first 7) with >= 1 Canadian item when the fetch carried one
+      verdict: hit
+      evidence: Quebec, Alberta, BC, Carney, Globe/CBC items across early episodes (was 0/1 on Ep1)
+    - metric: consecutive US-federal Both Sides questions
+      verdict: hit
+      evidence: ep13–17 rotate federal/state/Canada; never three US-federal Both Sides in a row
+    shipped: []
+    deferred:
+    - Port Both Sides-required / null-Progress-Watch-omit / one-fact-once rules into _shared/omni_desk_digest_body.txt and _shared/omni_desk_podcast_body.txt for all five Omni desks
+    - Re-grade feed list from a runner (check_feeds.py omni_view_north_america) — carried from launch ledger
+    - Second Nerra Daily edition from the desks — operator decision after audience data
+    - Desk-specific music theme (shared OmniView bed at launch)
+    - Any podcast-side min_podcast_words raise or podcast_expand_below_target flip — blocked network-wide; length = digest substrate only
+    - Further min_digest_words raise — only if scripts regress under 1650 after ep23+ with structural fixes in place
+    predictions:
+    - metric: episodes speaking a null Progress Watch (phrases shaped like 'day had none' or 'not a sign of progress with a measured result')
+      baseline: 2/10 in ep13–22 (ep15, ep19 transcripts)
+      expected: 0/7 next window
+      verdict: pending
+      evidence: null
+    - metric: episodes with a Both Sides chapter in chapters_ep*.json
+      baseline: 0/4 on ep19–22; 6/6 on ep13–18
+      expected: '>=6/7 next window'
+      verdict: pending
+      evidence: null
+    - metric: Lead sections that restate the same numeric fact in consecutive sentences with fresh attribution wrappers
+      baseline: ep20 Lead re-loops 14-day TRO / taxpayer-ad halt (facts×2=3, tail 24%)
+      expected: 0 such Leads in next 7 episodes
+      verdict: pending
+      evidence: null
+    - metric: AI-review Repetitive flag on shipped episodes
+      baseline: ep20 and ep21 flagged Repetitive (snapshot audit trend)
+      expected: 0/7 next window
+      verdict: pending
+      evidence: null
+    proposed_changes_in_pr:
+    - file: shows/prompts/omni_view_north_america_system.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: Stops spoken null Progress Watch (ep15/ep19), restores missing Both Sides (ep19–22), and breaks the ep20-style fact-restatement loops that earned Repetitive flags—without touching shared desk prompts or podcast length levers.
+      status: applied
+    - file: shows/prompts/omni_view_north_america_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: Mirrors system rules at script generation time so chapter markers and spoken audio regain Both Sides, drop null PW stubs, and stop Lead fact-loops; A/B-listen required.
+      status: applied
+    - file: shows/prompts/omni_view_north_america_digest.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: Digest is the substrate the podcast reads; ep19–22 lost Both Sides/PW at source. Forcing section presence/omission rules here prevents the script stage from freelancing structure. A/B-listen the spoken episode after merge.
+      status: applied
+    agent_cost_usd: 0.1212
+do_not_retry: []
