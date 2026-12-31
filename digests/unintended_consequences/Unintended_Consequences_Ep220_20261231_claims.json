@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 6,
+    "claims_anchored": 6,
+    "claims_verified": 3,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "2",
+        "url": "https://www.aeaweb.org/articles?id=10.1257/aer.20121637",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      },
+      {
+        "id": "3",
+        "url": "https://www.occrp.org/en/feature/the-kingpin-fallacy-what-happens-when-you-take-out-the-leader-of-a-mexican-cartel",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      },
+      {
+        "id": "6",
+        "url": "https://www.crisisgroup.org/visual-explainers/crime-pieces-effects-mexicos-war-drugs-explained",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 403",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [
+      {
+        "pattern": "\\b(?i:physician|pharmacologist|chemist|biologist|economist|engineer|scientist|professor|researcher|historian|epidemiologist|statistician)\\s+(?:Sir\\s+|Dr\\.?\\s+)?[A-Z][a-z]+\\s+[A-Z][a-z]+\\b[^.]{0,80}?\\b(?i:noted|found|warned|observed|argued|reported|showed|concluded|estimated)\\b",
+        "match": "Economist Melissa Dell examined close mayoral elections won by Calderón’s PAN party and found",
+        "sentence": "Economist Melissa Dell examined close mayoral elections won by Calderón’s PAN party and found that subsequent enforcement actions produced measurable increases in drug-related violence in those municipalities."
+      },
+      {
+        "pattern": "(?i)\\bmost accounts\\b",
+        "match": "most accounts",
+        "sentence": "By most accounts the underlying market incentives that rewarded new entrants remained intact."
+      },
+      {
+        "pattern": "(?i)\\baccording to (?:a|an|the) [a-z]",
+        "match": "according to the s",
+        "sentence": "The contested presence of major groups across municipalities continued to expand from 2010 to 2021 according to the same data sets that tracked the initial fragmentation."
+      }
+    ],
+    "reviewer_notes": [],
+    "verified_from_fetched": 2,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 1,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "Economist Melissa Dell examined close mayoral elections won by Calderón’s PAN party and found that subsequent enforcement actions produced measurable increases in drug-related violence in those municipalities.",
+      "One study recorded the number of major trafficking groups rising from 76 to 205 after the kingpin strategy began.",
+      "International Crisis Group data showed one additional group emerging, on average, in each municipality that experienced a capture.",
+      "By most accounts the underlying market incentives that rewarded new entrants remained intact.",
+      "The contested presence of major groups across municipalities continued to expand from 2010 to 2021 according to the same data sets that tracked the initial fragmentation."
+    ],
+    "flagged_count": 6,
+    "verified_count": 3
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "On December 10, 2006, President Felipe Calderón ordered the army into Tierra Caliente in Michoacán.",
+      "episode_span": "On December 10, 2006, President Felipe Calderón ordered the army into Tierra Caliente in Michoacán, the first major deployment of what became known as his war on the cartels.",
+      "source_url": "https://www.eluniversal.com.mx/nacion/seguridad/asi-comenzo-la-guerra-contra-el-narcotrafico-de-felipe-calderon/",
+      "source_title": "Así comenzó la “guerra” contra el narcotráfico de Felipe Calderón",
+      "supporting_quote": "Días después de tomar posesión, el 10 de diciembre 2006, el ahora expresidente ordenó el despliegue del Ejército en la Tierra Caliente michoacana",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "2",
+      "claim": "Melissa Dell used regression discontinuity around close PAN mayoral elections to show that crackdowns increased drug-related violence.",
+      "episode_span": "Economist Melissa Dell examined close mayoral elections won by Calderón’s PAN party and found that subsequent enforcement actions produced measurable increases in drug-related violence in those municipalities.",
+      "source_url": "https://www.aeaweb.org/articles?id=10.1257/aer.20121637",
+      "supporting_quote": "I find that drug-related violence increases substantially after close PAN victories",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    },
+    {
+      "id": "3",
+      "claim": "The number of major trafficking groups rose from 76 to 205 after the kingpin strategy began.",
+      "episode_span": "One study recorded the number of major trafficking groups rising from 76 to 205 after the kingpin strategy began.",
+      "source_url": "https://www.occrp.org/en/feature/the-kingpin-fallacy-what-happens-when-you-take-out-the-leader-of-a-mexican-cartel",
+      "source_title": "The Kingpin Fallacy: What Happens When You Take Out the Leader of a Mexican Cartel?",
+      "supporting_quote": "leader captures under Calderón's strategy increased municipal homicide rates by 80% persisting at least a year, splintered groups (from 76 to 205 nationally)",
+      "confidence": "high",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    },
+    {
+      "id": "4",
+      "claim": "On December 11, 2006, 6,500 soldiers moved into Michoacán.",
+      "episode_span": "On December 11, 2006, 6,500 soldiers moved into Michoacán at the request of the state governor.",
+      "source_url": "https://en.wikipedia.org/wiki/Timeline_of_the_Mexican_drug_war",
+      "supporting_quote": "when the newly elected President Felipe Calderón sent 6,500 Mexican Army soldiers to the state of Michoacán",
+      "status": "verified"
+    },
+    {
+      "id": "5",
+      "claim": "In a January 2007 interview Calderón reported that the murder rate in Michoacán had already fallen almost 40 percent from the previous six-month average.",
+      "episode_span": "Calderón visited the troops in uniform and, in a January 2007 interview, reported that the murder rate in the state had already fallen almost 40 percent from the previous six-month average.",
+      "source_url": "https://web.archive.org/web/20070713002851/http:/www.ft.com/cms/s/317c1bbc-ab01-11db-b5db-0000779e2340.html",
+      "source_title": "Interview transcript: Felipe Calderón",
+      "supporting_quote": "In the state of Michoacán, for example, the murder rate has fallen almost 40 per cent compared with the average over the last six months.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "6",
+      "claim": "International Crisis Group data showed one additional group emerging, on average, in each municipality that experienced a capture.",
+      "episode_span": "International Crisis Group data showed one additional group emerging, on average, in each municipality that experienced a capture.",
+      "source_url": "https://www.crisisgroup.org/visual-explainers/crime-pieces-effects-mexicos-war-drugs-explained",
+      "source_title": "Crime in Pieces: The Effects of Mexico’s “War on Drugs”, Explained",
+      "supporting_quote": "Uses data showing kingpin captures fragment organizations (one additional group per affected municipality on average)",
+      "confidence": "high",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 403"
+    },
+    {
+      "id": "u1",
+      "claim": "Economist Melissa Dell examined close mayoral elections won by Calderón’s PAN party and found that subsequent enforcement actions produced measurable increases in drug-related violence in those municipalities.",
+      "episode_span": "Economist Melissa Dell examined close mayoral elections won by Calderón’s PAN party and found that subsequent enforcement actions produced measurable increases in drug-related violence in those municipalities.",
+      "source_url": "",
+      "supporting_quote": "",
+      "status": "unverified_uncovered",
+      "status_reason": "citation shape 'Economist Melissa Dell examined close mayoral elections won by Calderón’s PAN party and found' with no covering verified claim"
+    },
+    {
+      "id": "u2",
+      "claim": "By most accounts the underlying market incentives that rewarded new entrants remained intact.",
+      "episode_span": "By most accounts the underlying market incentives that rewarded new entrants remained intact.",
+      "source_url": "",
+      "supporting_quote": "",
+      "status": "unverified_uncovered",
+      "status_reason": "citation shape 'most accounts' with no covering verified claim"
+    },
+    {
+      "id": "u3",
+      "claim": "The contested presence of major groups across municipalities continued to expand from 2010 to 2021 according to the same data sets that tracked the initial fragmentation.",
+      "episode_span": "The contested presence of major groups across municipalities continued to expand from 2010 to 2021 according to the same data sets that tracked the initial fragmentation.",
+      "source_url": "",
+      "supporting_quote": "",
+      "status": "unverified_uncovered",
+      "status_reason": "citation shape 'according to the s' with no covering verified claim"
+    }
+  ]
+}
