@@ -555,6 +555,11 @@ def run(
             channel_category=config.publishing.rss_category,
             guid_prefix=config.publishing.guid_prefix,
             audio_url=feed_audio_url,
+            # The recap has no episode page of its own. Without a page the
+            # feed writer puts the MP3 address in <link>, which an app opens
+            # as "the episode's web page" and which Data checks refuse
+            # (Dec 31 2026). The show's page is where the record lives.
+            episode_page_url=config.publishing.rss_link,
         )
         logger.info("RSS feed updated: %s (ep %d)", rss_path, episode_num)
 
