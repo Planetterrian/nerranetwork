@@ -1,0 +1,167 @@
+Dory 2.0 raises a 4 billion model score from 43.3 to 58.6. It does that by looping one recurrent block up to four times. This is Models & Agents, episode 281. Then extraction bias and knowledge graphs, knowledge edits that fail across speech and text, and we pop the hood. Dory 2.0, described on archive, mixes gated delta product layers with attention and reuses one recurrent block across inference budgets,
+outputs from a single checkpoint with no extra parameters.
+An adaptive delta update learns how far each token's hidden state should travel on every
+pass, and loop conditioning marks which pass the block is on inside the requested count.
+Depth distillation then uses the many loop model as a teacher for the same weights at fewer
+loops, and every loop count improves, with the largest gain at a single loop.
+across 13 benchmarks, four loops land on par with a model that has almost nine times as many parameters,
+an output length drops 44%.
+Last loop key value caching holds attention memory at the one loop size,
+and self-speculative decoding hits up to 1.78 times the decode throughput of ordinary four loop decoding from the same checkpoint.
+Wates are out in BF16, NVFP4, and GGUF.
+Knowledge Graphic Stractors built on large language models turn scientific papers into entity
+relation graphs for literature-based discovery, biomedical question answering, and drug repurposing.
+But the misses are not random.
+Relations among a document supporting entities come out systematically worse than relations
+that touch its protagonist.
+The most mentioned entity, whose title identity, mention frequency, and context decide whether
+the model even opens a relation and how confident it sounds.
+Picking by frequency or confidence then locks that bias in.
+An evidence anchored extractor rereads each sentence to propose candidates, and a selector
+keeps only what local evidence supports.
+That pairing lifts Quinn 3.527b by 0.07f1 on BioRed and raises supporting entity precision
+from 0.54 to 0.68.
+The paper treats those errors as a predictable product of document structure, not noise
+to average away. Speech-language models answer facts from typed and spoken inputs, and
+across up to eight open models fine-tuned on real-world and counterfactual updates. A unimodal
+edit fails to transfer reliably in either direction. Post-update behavior splits into whether
+the new answer appears and attaches to the right subject, and whether it leaks into related
+queries or wrecks prior knowledge and abstention. For facts, the model did not already have.
+have, the new answer often shows up at the relation level, while subject-specific assignment
+collapses alongside same relation leakage and forgetting that unrelated question tests
+mostly miss.
+Those failure modes answer to different supervisory signals, which lets targeted updates narrow
+the speech text gap and better keep prior behavior.
+Patient simulation lets teams score medical chatbots for accuracy and safety without putting
+real patients on experimental systems, but clinical plausibility alone is not enough, because
+unrealistic disclosure changes interview difficulty and distorts the score.
+Prompted and fine-tuned open-weight simulators were conditioned on the same case vignettes
+and judged against real-patient AI conversations by findings disclosed per message, diagnostic
+convergence, vignette consistency, and whether a discriminator could tell the responses apart.
+Refining prompts against real disclosure and response length cuts the
+oversharing that basic prompts produce and fine-tune models match patient
+disclosure patterns most closely. A prompt only comparison on Chinese
+pediatric consultations shows the same need to adapt instructions to the
+target population. In downstream tests, the improved and fine-tuned simulators
+produce longer interviews and expose substantially more evaluator-identified
+doctor errors per interview, then basic simulators.
+Atlas, short for actionable topic learning at scale, mixes unsupervised clustering with
+iterative, large language model refinement, and distills the labels into a compact, reusable
+T5 classifier for teams in healthcare, legal, finance, and customer analytics who need their
+own vocabulary and granularity.
+Three model-based components raise label quality through active learning, adding 17.7 percentage
+points of accuracy as judged by a large language model over the unsupervised baseline
+at mid-level resolution. Across 14 experiment configurations on three data sets from 1,000
+to 100,000 documents. Two judges from other model families, scoring
+held-out documents before and after refinement, saw a pooled gain of about 10 points where
+the loop ran. Infraints is 71 to 213 times cheaper than labeling every document with
+the large language model, with 5 million document figures given as projections, and it is
+deterministic for a fixed model.
+Finest grain atlas yields nearly 10 times as many topics as TNTLLM, 77 versus 8 in each
+data set scale configuration, with comparable actionability and coherence, and a topic action
+ability score of 6.17 against 5.38.
+It processes 500,000 well-structured documents in under an hour with sublinear scaling.
+Sign-off bench starts from an audit of 19 deployed products.
+Before a consequential step, approval fields ask what an action does or why it is needed.
+Never what problems already showed up.
+The benchmark has 240 paired scenarios with the same tasks, tool traces and pending actions,
+except one tool output that decides whether to halt or approve.
+proof. Across 9 models, frontier systems usually pause to alert the user, while small models
+request approval in 45% of the cases that should be stopped, and leave out the decisive
+fact in 44% of those requests. With the action held fixed, small models omit what the action
+rests on, such as skip checks or earlier mistakes, at 44% versus 68% for effects, yet they
+The list 88% of the omitted facts when asked openly.
+Asking for effects, fit, and grounds improves the summaries without adding false alarms.
+When the models choose their next step, that prompt nudges them to request approval instead
+of stopping, and overall safety does not change.
+Negative pre-filled readout scores every label in a single forward pass.
+The prompt lists the labels.
+Each line is filled as label colon no, and the probability of yes is read at every colon.
+With Quen 3.635 BA3B on 7 label sets from 11 to 567 labels, that one pass matches the
+version that reads every line and isolation, so nothing is lost.
+Because the prompt shows the full list, it also scores labels as well as, or better than
+separate per label prompts at 567 labels.
+with macro area under the curve or AUC of 0.900 versus 0.868 and 2.3 times fewer tokens.
+What is pre-filled matters?
+No beats unknown, question mark, and yes, and small models that fill in their own answers
+cascade into false yeses.
+Decisions at probability greater than or equal to 0.5 grow conservative beyond 100 labels
+and calibrating the threshold on 20 label documents raises F1 at 567 labels from 0.144 to 0.232,
+where a generated list of labels breaks down at 0.079.
+Code and a Python package are released.
+Microsoft's chief executive, as TechRadar reports,
+sounds the alarm after AI agents stole millions of records,
+a rare firsthand look at how attackers get agents to sew havoc with smarter,
+more developed cyber attacks. He says AI has changed the physics of cyber by lowering the
+bar for what a single attacker with an AI agent can do. AI-assisted hackers, the hacker
+news reports, abuse the Halo PSA ticket API. That abuse came weeks before the Halo 2
+Shell disclosure. Francis Privacy Watchdog, M. Lex Reports, says a biotech firm can use
+AI agents with health data. Maryland's governor NPR reports discusses a call from five democratic
+governors for AI safety regulation. AI systems, five eyewitness news reports cannot deny health
+care coverage starting in the new year. In brief, AI researcher Mikhail Samin, office
+child reports, launches Jan.ML and Likun.ML to fact check Jan Likun's predictions on large
+language models.
+Open source intelligence or OSINT, Pulse 2026, NewsMeter reports, frames a year of new
+challenges for investigators, from AI-generated images to autonomous agents.
+Removing the causal mask from a pre-trained language model, an archive paper finds can
+sharply increase next token loss even though the last position already sees the entire prefix,
+and much of that jumper versus if one interior token attends only to itself in every layer.
+Or, if a single feed-forward neuron at that position is set to a value found from single
+token inputs, recovering a median of over 85% of the excess loss across 14 pre-trained
+models without an added beginning of sequence token while attention stays fully bidirectional.
+A sparsified expert adapter trained with a weighted top-k objective gets elastic sparse
+representations in the original embedding dimension, and a mixture of representations from
+from sparsified experts combined several of them.
+Across three base models, the experts beat prior methods
+at ultra low dimensions,
+and the mixture improves cross-lingual generality,
+tracing a Pareto frontier between sparsity and generality.
+X-sleep rag connects disease scores
+from a pretrained sleep foundation model to PubMed,
+a polysomnography recording plus age and sex
+yields a per disease score.
+And when a user asks about six-year risk,
+the system retrieves and re-ranks literature,
+then writes a qualitative risk statement and a cited clinical explanation.
+On the sleep heart health study data set, disease extraction hit 98.92% accuracy and medical
+entity linking hit 100% among correctly extracted queries, and with the 5 highest ranked article
+citation recall was 79.40%, precision 60.92%, and F168.94%.
+If you want the loop trade-off on your machine, download the Dory 2.0 weights in GGUF and
+run one loop versus four loop inference on your own benchmarks.
+Run the evidence anchored extractor from the protagonist bias paper on your scientific
+corpus, and check whether splitting proposal from selection lifts precision on supporting
+entities.
+Point Atlas at a 100,000 document collection in your domain, and see whether you get
+fine-grained actionable topics instead of generic clusters.
+Audit your current agent approval prompts against sign-off bench scenarios, and watch
+whether small models omit the decisive fact when they should stop.
+A linear map fitted from the hidden state at the end of a question in a paper on archive
+lets us pop the hood on decoder-only language models.
+It ranks the trivia QA reference answer above a median of only three or four alternatives
+down from 15 with a prompt embedding.
+The marketing story is that the model reads the question, then retrieves, then writes.
+The engineering is that a short answer is already linearly readable from that last question
+state.
+The prompt embedding does better when the alternatives are drawn from the model's own
+responses.
+Train the map on the model's own answers, and it also predicts the content of the wrong
+answers.
+A separate classifier on the same hidden states predicts errors with a test area under
+the receiver operating characteristic curve of 0.65 to 0.77. To see whether those states
+steer generation, the difference between the states for two questions is added, and
+the model then gives the other questions answer more often for factual recall than for
+addition or word selection. A direction derived from the fitted map alone produces no exact
+answer swaps in the two models tested. Use the readout to rank external candidates and
+to flag likely errors.
+Do not treat the fitted direction as a knob that swaps the generated answer, and prefer
+the prompt embedding when the alternatives came from the model itself.
+Before we go, the new year is when that bar on AI-denying healthcare coverage takes
+effect.
+That's models and agents for today.
+The AI world moves fast.
+We'll help you keep up.
+See you tomorrow.
+A rating on Apple Podcasts or Spotify takes 10 seconds, and it is how new listeners find
+this show.
+video. This episode used AI voice synthesis of my voice. Editorial selection and analysis
+are my own.

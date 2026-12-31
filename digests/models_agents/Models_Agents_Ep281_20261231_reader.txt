@@ -1,0 +1,139 @@
+Dory two point zero raises a four-billion model's score from forty-three point three to fifty-eight point six.
+
+It does that by looping one recurrent block up to four times.
+
+This is Models and Agents, episode 281.
+
+Then extraction bias in knowledge graphs, knowledge edits that fail across speech and text, and we pop the hood.
+
+Dory two point zero, described on arXiv, mixes Gated DeltaProduct layers with attention and reuses one recurrent block across inference budgets from a single checkpoint, with no extra parameters.
+
+An adaptive-delta update learns how far each token's hidden state should travel on every pass, and loop conditioning marks which pass the block is on inside the requested count.
+
+Depth distillation then uses the many-loop model as a teacher for the same weights at fewer loops, and every loop count improves, with the largest gain at a single loop.
+
+Across thirteen benchmarks, four loops land on par with a model that has almost nine times as many parameters, and output length drops forty-four percent.
+
+Last-loop key-value caching holds attention memory at the one-loop size, and self-speculative decoding hits up to one point seven eight times the decode throughput of ordinary four-loop decoding from the same checkpoint.
+
+Weights are out in BF16, NVFP4, and GGUF.
+
+Knowledge-graph extractors built on large language models turn scientific papers into entity-relation graphs for literature-based discovery, biomedical question answering, and drug repurposing, but the misses are not random.
+
+Relations among a document's supporting entities come out systematically worse than relations that touch its protagonist, the most-mentioned entity, whose title identity, mention frequency, and context decide whether the model even opens a relation and how confident it sounds.
+
+Picking by frequency or confidence then locks that bias in.
+
+An evidence-anchored extractor rereads each sentence to propose candidates, and a selector keeps only what local evidence supports.
+
+That pairing lifts Qwen three point five twenty-seven B by zero point zero seven F1 on BioRED and raises supporting-entity precision from zero point five four to zero point six eight.
+
+The paper treats those errors as a predictable product of document structure, not noise to average away.
+
+Speech language models answer facts from typed and spoken inputs, and across up to eight open models fine-tuned on real-world and counterfactual updates, a unimodal edit fails to transfer reliably in either direction.
+
+Post-update behavior splits into whether the new answer appears and attaches to the right subject, and whether it leaks into related queries or wrecks prior knowledge and abstention.
+
+For facts the model did not already have, the new answer often shows up at the relation level, while subject-specific assignment collapses alongside same-relation leakage and forgetting that unrelated-question tests mostly miss.
+
+Those failure modes answer to different supervisory signals, which lets targeted updates narrow the speech-text gap and better keep prior behavior.
+
+Patient simulation lets teams score medical chatbots for accuracy and safety without putting real patients on experimental systems, but clinical plausibility alone is not enough, because unrealistic disclosure changes interview difficulty and distorts the score.
+
+Prompted and fine-tuned open-weight simulators were conditioned on the same case vignettes and judged against real patient-AI conversations by findings disclosed per message, diagnostic convergence, vignette consistency, and whether a discriminator could tell the responses apart.
+
+Refining prompts against real disclosure and response length cuts the over-sharing that basic prompts produce, and fine-tuned models match patient disclosure patterns most closely.
+
+A prompt-only comparison on Chinese pediatric consultations shows the same need to adapt instructions to the target population.
+
+In downstream tests, the improved and fine-tuned simulators produced longer interviews and exposed substantially more evaluator-identified doctor errors per interview than basic simulators.
+
+ATLAS, short for Actionable Topic Learning At Scale, mixes unsupervised clustering with iterative large-language-model refinement and distills the labels into a compact, reusable T5 classifier for teams in healthcare, legal, finance, and customer analytics who need their own vocabulary and granularity.
+
+Three model-based components raise label quality through active learning, adding seventeen point seven percentage points of accuracy as judged by a large language model over the unsupervised baseline at mid-level resolution, across fourteen experiment configurations on three datasets from one thousand to one hundred thousand documents.
+
+Two judges from other model families, scoring held-out documents before and after refinement, saw a pooled gain of about ten points where the loop ran.
+
+Inference is seventy-one to two hundred thirteen times cheaper than labeling every document with a large language model, with five-million-document figures given as projections, and it is deterministic for a fixed model.
+
+Finest-grain ATLAS yields nearly ten times as many topics as TnT-LLM, seventy-seven versus eight in each dataset-scale configuration, with comparable actionability and coherence and a Topic Actionability Score of six point one seven against five point three eight.
+
+It processes five hundred thousand well-structured documents in under an hour with sub-linear scaling.
+
+SignoffBench starts from an audit of nineteen deployed products: before a consequential step, approval fields ask what an action does or why it is needed, never what problems already showed up.
+
+The benchmark has two hundred forty paired scenarios with the same tasks, tool traces, and pending actions, except one tool output that decides whether to halt or approve.
+
+Across nine models, frontier systems usually pause to alert the user, while small models request approval in forty-five percent of the cases that should be stopped and leave out the decisive fact in forty-four percent of those requests.
+
+With the action held fixed, small models omit what the action rests on, such as skipped checks or earlier mistakes, at forty-four percent versus sixty-eight percent for effects, yet they list eighty-eight percent of the omitted facts when asked openly.
+
+Asking for effects, fit, and grounds improves the summaries without adding false alarms.
+
+When the models choose their next step, that prompt nudges them to request approval instead of stopping, and overall safety does not change.
+
+Negative-prefilled readout scores every label in a single forward pass: the prompt lists the labels, each line is filled as label colon no, and the probability of yes is read at every colon.
+
+With Qwen three point six thirty-five B A three B on seven label sets from eleven to five hundred sixty-seven labels, that one pass matches the version that reads every line in isolation, so nothing is lost.
+
+Because the prompt shows the full list, it also scores labels as well as or better than separate per-label prompts at five hundred sixty-seven labels, with macro area under the curve, or AUC, of zero point nine zero zero versus zero point eight six eight and two point three times fewer tokens.
+
+What is pre-filled matters: no beats unknown, question mark, and yes, and small models that fill in their own answers cascade into false yeses.
+
+Decisions at probability greater than or equal to zero point five grow conservative beyond one hundred labels, and calibrating the threshold on twenty labelled documents raises F1 at five hundred sixty-seven labels from zero point one four four to zero point two three two, where a generated list of labels breaks down at zero point zero seven nine.
+
+Code and a Python package are released.
+
+Microsoft's chief executive, as TechRadar reports, sounds the alarm after AI agents stole millions of records, a rare firsthand look at how attackers get agents to sow havoc with smarter, more developed cyberattacks.
+
+He says AI has changed the physics of cyber by lowering the bar for what a single attacker with an AI agent can do.
+
+AI-assisted hackers, The Hacker News reports, abused the HaloPSA ticket API.
+
+That abuse came weeks before the Halo2Shell disclosure.
+
+France's privacy watchdog, MLex reports, says a biotech firm can use AI agents with health data.
+
+Maryland's governor, NPR reports, discusses a call from five Democratic governors for AI safety regulation.
+
+AI systems, Five Eyewitness News reports, cannot deny healthcare coverage starting in the new year.
+
+In brief, AI researcher Mikhail Samin, OfficeChai reports, launches yann.ml and lecun.ml to fact-check Yann LeCun's predictions on large language models.
+
+Open Source Intelligence, or OSINT, Pulse twenty twenty-six, NewsMeter reports, frames a year of new challenges for investigators, from AI-generated images to autonomous agents.
+
+Removing the causal mask from a pre-trained language model, an arXiv paper finds, can sharply increase next-token loss even though the last position already sees the entire prefix, and much of that jump reverses if one interior token attends only to itself in every layer, or if a single feedforward neuron at that position is set to a value found from single-token inputs, recovering a median of over eighty-five percent of the excess loss across fourteen pre-trained models without an added beginning-of-sequence token while attention stays fully bidirectional.
+
+A Sparsified Expert adapter trained with a weighted top-k objective gets elastic sparse representations in the original embedding dimension, and a Mixture of Representations from Sparsified Experts combines several of them; across three base models the experts beat prior methods at ultra-low dimensions, and the mixture improves cross-lingual generality, tracing a Pareto frontier between sparsity and generality.
+
+xSleep-RAG connects disease scores from a pretrained sleep foundation model to PubMed: a polysomnography recording plus age and sex yields a per-disease score, and when a user asks about six-year risk the system retrieves and reranks literature, then writes a qualitative risk statement and a cited clinical explanation; on the Sleep Heart Health Study dataset, disease extraction hit ninety-eight point nine two percent accuracy and medical entity linking hit one hundred percent among correctly extracted queries, and with the five highest-ranked articles citation recall was seventy-nine point four zero percent, precision sixty point nine two percent, and F1 sixty-eight point nine four percent.
+
+If you want the loop tradeoff on your machine, download the Dory two point zero weights in GGUF and run one-loop versus four-loop inference on your own benchmarks.
+
+Run the evidence-anchored extractor from the protagonist-bias paper on your scientific corpus and check whether splitting proposal from selection lifts precision on supporting entities.
+
+Point ATLAS at a one-hundred-thousand-document collection in your domain and see whether you get fine-grained actionable topics instead of generic clusters.
+
+Audit your current agent approval prompts against SignoffBench scenarios and watch whether small models omit the decisive fact when they should stop.
+
+A linear map fitted from the hidden state at the end of a question, in a paper on arXiv, lets us pop the hood on decoder-only language models: it ranks the TriviaQA reference answer above a median of only three or four alternatives, down from fifteen with a prompt embedding.
+
+The marketing story is that the model reads the question, then retrieves, then writes; the engineering is that a short answer is already linearly readable from that last question state.
+
+The prompt embedding does better when the alternatives are drawn from the model's own responses.
+
+Train the map on the model's own answers, and it also predicts the content of the wrong answers.
+
+A separate classifier on the same hidden states predicts errors with a test area under the receiver operating characteristic curve of zero point six five to zero point seven seven.
+
+To see whether those states steer generation, the difference between the states for two questions is added, and the model then gives the other question's answer more often for factual recall than for addition or word selection.
+
+A direction derived from the fitted map alone produces no exact answer swaps in the two models tested.
+
+Use the readout to rank external candidates and to flag likely errors; do not treat the fitted direction as a knob that swaps the generated answer, and prefer the prompt embedding when the alternatives came from the model itself.
+
+Before we go — the new year is when that bar on AI denying healthcare coverage takes effect.
+
+That's Models and Agents for today. The AI world moves fast. We'll help you keep up. See you tomorrow. A rating on Apple Podcasts or Spotify takes ten seconds, and it is how new listeners find this show.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.

@@ -1,0 +1,502 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:29.500
+Dory 2.0 raises a 4 billion model score from 43.3 to 58.6. It does that by looping one recurrent block up to four times. This is Models &amp; Agents, episode 281. Then extraction bias in knowledge graphs, knowledge edits that fail across speech and text, and we pop the hood. Dory 2.0, described on arXiv, mixes Gated DeltaProduct layers with attention and reuses one recurrent block across inference budgets,
+
+00:00:29.500 --> 00:00:32.780
+outputs from a single checkpoint with no extra parameters.
+
+00:00:33.360 --> 00:00:38.200
+An adaptive delta update learns how far each token's hidden state should travel on every
+
+00:00:38.200 --> 00:00:43.440
+pass, and loop conditioning marks which pass the block is on inside the requested count.
+
+00:00:44.140 --> 00:00:49.000
+Depth distillation then uses the many loop model as a teacher for the same weights at fewer
+
+00:00:49.000 --> 00:00:53.860
+loops, and every loop count improves, with the largest gain at a single loop.
+
+00:00:53.860 --> 00:01:00.560
+across 13 benchmarks, four loops land on par with a model that has almost nine times as many parameters,
+
+00:01:01.080 --> 00:01:03.920
+and output length drops 44%.
+
+00:01:03.920 --> 00:01:08.240
+Last loop key value caching holds attention memory at the one loop size,
+
+00:01:08.720 --> 00:01:16.540
+and self-speculative decoding hits up to 1.78 times the decode throughput of ordinary four loop decoding from the same checkpoint.
+
+00:01:17.240 --> 00:01:21.640
+Weights are out in BF16, NVFP4, and GGUF.
+
+00:01:21.640 --> 00:01:27.711
+Knowledge-graph extractors built on large language models turn scientific papers into entity
+
+00:01:27.711 --> 00:01:33.491
+relation graphs for literature-based discovery, biomedical question answering, and drug repurposing.
+
+00:01:34.031 --> 00:01:35.451
+But the misses are not random.
+
+00:01:36.171 --> 00:01:40.511
+Relations among a document's supporting entities come out systematically worse than relations
+
+00:01:40.511 --> 00:01:41.831
+that touch its protagonist.
+
+00:01:42.551 --> 00:01:47.831
+The most mentioned entity, whose title identity, mention frequency, and context decide whether
+
+00:01:47.831 --> 00:01:51.011
+the model even opens a relation and how confident it sounds.
+
+00:01:51.011 --> 00:01:54.931
+Picking by frequency or confidence then locks that bias in.
+
+00:01:55.431 --> 00:02:00.631
+An evidence anchored extractor rereads each sentence to propose candidates, and a selector
+
+00:02:00.631 --> 00:02:02.671
+keeps only what local evidence supports.
+
+00:02:03.351 --> 00:02:11.791
+That pairing lifts Quinn 3.527b by 0.07f1 on BioRED and raises supporting entity precision
+
+00:02:11.791 --> 00:02:14.431
+from 0.54 to 0.68.
+
+00:02:15.131 --> 00:02:20.131
+The paper treats those errors as a predictable product of document structure, not noise
+
+00:02:20.131 --> 00:02:26.207
+to average away. Speech language models answer facts from typed and spoken inputs, and
+
+00:02:26.207 --> 00:02:32.127
+across up to eight open models fine-tuned on real-world and counterfactual updates. A unimodal
+
+00:02:32.127 --> 00:02:37.527
+edit fails to transfer reliably in either direction. Post-update behavior splits into whether
+
+00:02:37.527 --> 00:02:42.387
+the new answer appears and attaches to the right subject, and whether it leaks into related
+
+00:02:42.387 --> 00:02:47.607
+queries or wrecks prior knowledge and abstention. For facts, the model did not already have.
+
+00:02:47.607 --> 00:02:52.847
+have, the new answer often shows up at the relation level, while subject-specific assignment
+
+00:02:52.847 --> 00:02:57.647
+collapses alongside same relation leakage and forgetting that unrelated question tests
+
+00:02:57.647 --> 00:02:58.527
+mostly miss.
+
+00:02:59.287 --> 00:03:04.487
+Those failure modes answer to different supervisory signals, which lets targeted updates narrow
+
+00:03:04.487 --> 00:03:07.307
+the speech text gap and better keep prior behavior.
+
+00:03:08.295 --> 00:03:13.375
+Patient simulation lets teams score medical chatbots for accuracy and safety without putting
+
+00:03:13.375 --> 00:03:19.155
+real patients on experimental systems, but clinical plausibility alone is not enough, because
+
+00:03:19.155 --> 00:03:23.155
+unrealistic disclosure changes interview difficulty and distorts the score.
+
+00:03:23.795 --> 00:03:28.355
+Prompted and fine-tuned open-weight simulators were conditioned on the same case vignettes
+
+00:03:28.355 --> 00:03:34.215
+and judged against real-patient AI conversations by findings disclosed per message, diagnostic
+
+00:03:34.215 --> 00:03:39.915
+convergence, vignette consistency, and whether a discriminator could tell the responses apart.
+
+00:03:39.915 --> 00:03:44.135
+Refining prompts against real disclosure and response length cuts the
+
+00:03:44.135 --> 00:03:48.655
+oversharing that basic prompts produce and fine-tuned models match patient
+
+00:03:48.655 --> 00:03:53.015
+disclosure patterns most closely. A prompt only comparison on Chinese
+
+00:03:53.015 --> 00:03:57.415
+pediatric consultations shows the same need to adapt instructions to the
+
+00:03:57.415 --> 00:04:02.155
+target population. In downstream tests, the improved and fine-tuned simulators
+
+00:04:02.155 --> 00:04:06.415
+produced longer interviews and exposed substantially more evaluator-identified
+
+00:04:06.415 --> 00:04:09.635
+doctor errors per interview, than basic simulators.
+
+00:04:10.647 --> 00:04:16.067
+ATLAS, short for Actionable Topic Learning at Scale, mixes unsupervised clustering with
+
+00:04:16.067 --> 00:04:21.287
+iterative, large language model refinement, and distills the labels into a compact, reusable
+
+00:04:21.287 --> 00:04:27.687
+T5 classifier for teams in healthcare, legal, finance, and customer analytics who need their
+
+00:04:27.687 --> 00:04:29.647
+own vocabulary and granularity.
+
+00:04:30.127 --> 00:04:36.167
+Three model-based components raise label quality through active learning, adding 17.7 percentage
+
+00:04:36.167 --> 00:04:40.987
+points of accuracy as judged by a large language model over the unsupervised baseline
+
+00:04:40.987 --> 00:04:47.167
+at mid-level resolution. Across 14 experiment configurations on three data sets from 1,000
+
+00:04:47.167 --> 00:04:51.867
+to 100,000 documents. Two judges from other model families, scoring
+
+00:04:51.867 --> 00:04:57.027
+held-out documents before and after refinement, saw a pooled gain of about 10 points where
+
+00:04:57.027 --> 00:05:02.987
+the loop ran. Inference is 71 to 213 times cheaper than labeling every document with
+
+00:05:02.987 --> 00:05:08.547
+the large language model, with 5 million document figures given as projections, and it is
+
+00:05:08.547 --> 00:05:10.247
+deterministic for a fixed model.
+
+00:05:10.787 --> 00:05:17.847
+Finest grain ATLAS yields nearly 10 times as many topics as TnT-LLM, 77 versus 8 in each
+
+00:05:17.847 --> 00:05:23.367
+data set scale configuration, with comparable actionability and coherence, and a Topic Actionability
+
+00:05:23.367 --> 00:05:26.887
+Score of 6.17 against 5.38.
+
+00:05:26.887 --> 00:05:32.927
+It processes 500,000 well-structured documents in under an hour with sublinear scaling.
+
+00:05:33.869 --> 00:05:37.269
+SignoffBench starts from an audit of 19 deployed products.
+
+00:05:37.609 --> 00:05:42.529
+Before a consequential step, approval fields ask what an action does or why it is needed.
+
+00:05:43.109 --> 00:05:44.889
+Never what problems already showed up.
+
+00:05:45.389 --> 00:05:51.469
+The benchmark has 240 paired scenarios with the same tasks, tool traces and pending actions,
+
+00:05:51.909 --> 00:05:55.189
+except one tool output that decides whether to halt or approve.
+
+00:05:55.189 --> 00:06:01.129
+proof. Across 9 models, frontier systems usually pause to alert the user, while small models
+
+00:06:01.129 --> 00:06:06.289
+request approval in 45% of the cases that should be stopped, and leave out the decisive
+
+00:06:06.289 --> 00:06:12.529
+fact in 44% of those requests. With the action held fixed, small models omit what the action
+
+00:06:12.529 --> 00:06:19.969
+rests on, such as skipped checks or earlier mistakes, at 44% versus 68% for effects, yet they
+
+00:06:19.969 --> 00:06:23.029
+The list 88% of the omitted facts when asked openly.
+
+00:06:23.629 --> 00:06:28.009
+Asking for effects, fit, and grounds improves the summaries without adding false alarms.
+
+00:06:28.589 --> 00:06:32.989
+When the models choose their next step, that prompt nudges them to request approval instead
+
+00:06:32.989 --> 00:06:35.849
+of stopping, and overall safety does not change.
+
+00:06:36.788 --> 00:06:40.548
+Negative pre-filled readout scores every label in a single forward pass.
+
+00:06:41.088 --> 00:06:42.348
+The prompt lists the labels.
+
+00:06:42.668 --> 00:06:48.008
+Each line is filled as label colon no, and the probability of yes is read at every colon.
+
+00:06:48.008 --> 00:06:57.328
+With Quen 3.635 BA3B on 7 label sets from 11 to 567 labels, that one pass matches the
+
+00:06:57.328 --> 00:07:00.868
+version that reads every line in isolation, so nothing is lost.
+
+00:07:01.348 --> 00:07:06.088
+Because the prompt shows the full list, it also scores labels as well as, or better than
+
+00:07:06.088 --> 00:07:09.548
+separate per label prompts at 567 labels.
+
+00:07:09.548 --> 00:07:18.668
+with macro area under the curve or AUC of 0.900 versus 0.868 and 2.3 times fewer tokens.
+
+00:07:19.288 --> 00:07:20.548
+What is pre-filled matters?
+
+00:07:20.948 --> 00:07:26.028
+No beats unknown, question mark, and yes, and small models that fill in their own answers
+
+00:07:26.028 --> 00:07:27.928
+cascade into false yeses.
+
+00:07:28.468 --> 00:07:34.408
+Decisions at probability greater than or equal to 0.5 grow conservative beyond 100 labels
+
+00:07:34.408 --> 00:07:44.308
+and calibrating the threshold on 20 labelled documents raises F1 at 567 labels from 0.144 to 0.232,
+
+00:07:44.488 --> 00:07:48.688
+where a generated list of labels breaks down at 0.079.
+
+00:07:49.248 --> 00:07:51.328
+Code and a Python package are released.
+
+00:07:52.550 --> 00:07:55.190
+Microsoft's chief executive, as TechRadar reports,
+
+00:07:55.790 --> 00:07:58.930
+sounds the alarm after AI agents stole millions of records,
+
+00:07:59.270 --> 00:08:03.290
+a rare firsthand look at how attackers get agents to sew havoc with smarter,
+
+00:08:03.290 --> 00:08:08.710
+more developed cyber attacks. He says AI has changed the physics of cyber by lowering the
+
+00:08:08.710 --> 00:08:14.522
+bar for what a single attacker with an AI agent can do. AI-assisted hackers, the Hacker
+
+00:08:14.522 --> 00:08:20.902
+News reports, abused the HaloPSA ticket API. That abuse came weeks before the Halo2Shell
+
+00:08:20.902 --> 00:08:27.222
+disclosure. France's privacy watchdog, MLex reports, says a biotech firm can use
+
+00:08:27.222 --> 00:08:33.822
+AI agents with health data. Maryland's governor NPR reports discusses a call from five Democratic
+
+00:08:33.822 --> 00:08:40.482
+governors for AI safety regulation. AI systems, Five Eyewitness News reports cannot deny health
+
+00:08:40.482 --> 00:08:46.110
+care coverage starting in the new year. In brief, AI researcher Mikhail Samin, OfficeChai
+
+00:08:46.110 --> 00:08:53.090
+reports, launches yann.ml and lecun.ml to fact-check Yann LeCun's predictions on large
+
+00:08:53.090 --> 00:08:53.930
+language models.
+
+00:08:54.510 --> 00:09:01.390
+Open Source Intelligence or OSINT, Pulse 2026, NewsMeter reports, frames a year of new
+
+00:09:01.390 --> 00:09:06.090
+challenges for investigators, from AI-generated images to autonomous agents.
+
+00:09:06.550 --> 00:09:11.570
+Removing the causal mask from a pre-trained language model, an arXiv paper finds can
+
+00:09:11.570 --> 00:09:16.950
+sharply increase next token loss even though the last position already sees the entire prefix,
+
+00:09:17.430 --> 00:09:22.370
+and much of that jump reverses if one interior token attends only to itself in every layer.
+
+00:09:22.370 --> 00:09:27.310
+Or, if a single feed-forward neuron at that position is set to a value found from single
+
+00:09:27.310 --> 00:09:33.570
+token inputs, recovering a median of over 85% of the excess loss across 14 pre-trained
+
+00:09:33.570 --> 00:09:38.650
+models without an added beginning of sequence token while attention stays fully bidirectional.
+
+00:09:39.230 --> 00:09:44.570
+A Sparsified Expert adapter trained with a weighted top-k objective gets elastic sparse
+
+00:09:44.570 --> 00:09:49.370
+representations in the original embedding dimension, and a Mixture of Representations from
+
+00:09:49.370 --> 00:09:51.850
+from Sparsified Experts combines several of them.
+
+00:09:52.310 --> 00:09:55.270
+Across three base models, the experts beat prior methods
+
+00:09:55.270 --> 00:09:56.590
+at ultra low dimensions,
+
+00:09:57.110 --> 00:09:59.630
+and the mixture improves cross-lingual generality,
+
+00:10:00.170 --> 00:10:03.330
+tracing a Pareto frontier between sparsity and generality.
+
+00:10:03.950 --> 00:10:05.830
+xSleep-RAG connects disease scores
+
+00:10:05.830 --> 00:10:08.650
+from a pretrained sleep foundation model to PubMed,
+
+00:10:09.170 --> 00:10:11.950
+a polysomnography recording plus age and sex
+
+00:10:11.950 --> 00:10:13.470
+yields a per disease score.
+
+00:10:13.910 --> 00:10:16.150
+And when a user asks about six-year risk,
+
+00:10:16.310 --> 00:10:18.350
+the system retrieves and re-ranks literature,
+
+00:10:18.350 --> 00:10:22.530
+then writes a qualitative risk statement and a cited clinical explanation.
+
+00:10:22.830 --> 00:10:29.830
+On the Sleep Heart Health Study data set, disease extraction hit 98.92% accuracy and medical
+
+00:10:29.830 --> 00:10:35.950
+entity linking hit 100% among correctly extracted queries, and with the 5 highest-ranked articles
+
+00:10:35.950 --> 00:10:44.590
+citation recall was 79.40%, precision 60.92%, and F168.94%.
+
+00:10:44.590 --> 00:10:51.385
+If you want the loop trade-off on your machine, download the Dory 2.0 weights in GGUF and
+
+00:10:51.385 --> 00:10:54.645
+run one loop versus four loop inference on your own benchmarks.
+
+00:10:55.205 --> 00:10:59.565
+Run the evidence anchored extractor from the protagonist bias paper on your scientific
+
+00:10:59.565 --> 00:11:04.325
+corpus, and check whether splitting proposal from selection lifts precision on supporting
+
+00:11:04.325 --> 00:11:04.865
+entities.
+
+00:11:05.345 --> 00:11:10.345
+Point ATLAS at a 100,000 document collection in your domain, and see whether you get
+
+00:11:10.345 --> 00:11:13.445
+fine-grained actionable topics instead of generic clusters.
+
+00:11:13.445 --> 00:11:18.845
+Audit your current agent approval prompts against SignoffBench scenarios, and watch
+
+00:11:18.845 --> 00:11:22.165
+whether small models omit the decisive fact when they should stop.
+
+00:11:22.927 --> 00:11:27.607
+A linear map fitted from the hidden state at the end of a question in a paper on arXiv
+
+00:11:28.027 --> 00:11:30.967
+lets us pop the hood on decoder-only language models.
+
+00:11:31.427 --> 00:11:36.627
+It ranks the TriviaQA reference answer above a median of only three or four alternatives
+
+00:11:37.107 --> 00:11:39.347
+down from 15 with a prompt embedding.
+
+00:11:39.347 --> 00:11:44.107
+The marketing story is that the model reads the question, then retrieves, then writes.
+
+00:11:44.507 --> 00:11:49.207
+The engineering is that a short answer is already linearly readable from that last question
+
+00:11:49.207 --> 00:11:49.627
+state.
+
+00:11:50.107 --> 00:11:53.967
+The prompt embedding does better when the alternatives are drawn from the model's own
+
+00:11:53.967 --> 00:11:54.587
+responses.
+
+00:11:55.187 --> 00:11:59.507
+Train the map on the model's own answers, and it also predicts the content of the wrong
+
+00:11:59.507 --> 00:11:59.967
+answers.
+
+00:12:00.547 --> 00:12:05.187
+A separate classifier on the same hidden states predicts errors with a test area under
+
+00:12:05.187 --> 00:12:11.987
+the receiver operating characteristic curve of 0.65 to 0.77. To see whether those states
+
+00:12:11.987 --> 00:12:16.787
+steer generation, the difference between the states for two questions is added, and
+
+00:12:16.787 --> 00:12:21.587
+the model then gives the other questions answer more often for factual recall than for
+
+00:12:21.587 --> 00:12:27.107
+addition or word selection. A direction derived from the fitted map alone produces no exact
+
+00:12:27.107 --> 00:12:32.307
+answer swaps in the two models tested. Use the readout to rank external candidates and
+
+00:12:32.307 --> 00:12:33.547
+to flag likely errors.
+
+00:12:34.067 --> 00:12:38.787
+Do not treat the fitted direction as a knob that swaps the generated answer, and prefer
+
+00:12:38.787 --> 00:12:41.887
+the prompt embedding when the alternatives came from the model itself.
+
+00:12:42.547 --> 00:12:47.167
+Before we go, the new year is when that bar on AI denying healthcare coverage takes
+
+00:12:47.167 --> 00:12:47.567
+effect.
+
+00:12:48.147 --> 00:12:49.827
+That's Models and Agents for today.
+
+00:12:50.407 --> 00:12:51.767
+The AI world moves fast.
+
+00:12:52.127 --> 00:12:52.987
+We'll help you keep up.
+
+00:12:53.267 --> 00:12:53.847
+See you tomorrow.
+
+00:12:54.507 --> 00:12:59.707
+A rating on Apple Podcasts or Spotify takes 10 seconds, and it is how new listeners find
+
+00:12:59.707 --> 00:13:00.187
+this show.
+
+00:13:00.187 --> 00:13:05.827
+video. This episode used AI voice synthesis of my voice. Editorial selection and analysis
+
+00:13:05.827 --> 00:13:06.547
+are my own.
