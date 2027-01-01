@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 5,
+    "claims_anchored": 5,
+    "claims_verified": 4,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "1",
+        "url": "https://www.investing.com/news/stock-market-news/canada-futures-flat-on-new-years-eve-caps-114-annual-gain-5108714",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 403",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [
+      {
+        "pattern": "(?i)\\bestimates (?:from|compiled by)\\b",
+        "match": "estimates from",
+        "sentence": "Implementation requires pulling the most recent MD&A and consensus estimates from the company’s SEDAR+ filings or a broker platform, then comparing the resulting multiple to three-year historical averages for the same ticker."
+      }
+    ],
+    "reviewer_notes": [],
+    "verified_from_fetched": 4,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 1,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "The S&P/TSX Composite closed 2026 at 35,173.12, up 10.9 percent for the year and ahead of U.S. benchmarks."
+    ],
+    "flagged_count": 1,
+    "verified_count": 4
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "The S&P/TSX Composite delivered a 10.9 percent annual gain in 2026.",
+      "episode_span": "The S&P/TSX Composite closed 2026 at 35,173.12, up 10.9 percent for the year and ahead of U.S. benchmarks.",
+      "source_url": "https://www.investing.com/news/stock-market-news/canada-futures-flat-on-new-years-eve-caps-114-annual-gain-5108714",
+      "source_title": "TSX posts third straight year of double-digit percentage gains, beats Wall Street",
+      "supporting_quote": "It still ended the year on a high note, up 10.9 per cent from where it started for a one-year gain that outperformed U.S. markets.",
+      "confidence": "high",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 403"
+    },
+    {
+      "id": "2",
+      "claim": "Kraken Robotics management targets $490 million to $540 million in 2027 revenue.",
+      "episode_span": "Kraken Robotics trades at a discounted forward EV/Adjusted EBITDA multiple following its 2026 valuation reset while management guides 2027 revenue of $490 million to $540 million, nearly double the prior year.",
+      "source_url": "https://www.fool.ca/2026/12/31/prediction-here-are-the-most-promising-canadian-stocks-for-2027/",
+      "source_title": "Prediction: Here Are the Most Promising Canadian Stocks for 2027",
+      "supporting_quote": "managementâ€™s preliminary 2027 guidance targets $490 million to $540 million in revenue, nearly double its revised 2026 guidance.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "Nearly 75 percent of Kraken Robotics 2027 sales guidance is already covered by existing orders.",
+      "episode_span": "An investor screens the TSX Venture for companies showing revenue growth above 50 percent, positive backlog coverage above 70 percent, and EV/Revenue below the sector median, then checks the latest quarterly filing for adjusted EBITDA trajectory.",
+      "source_url": "https://www.fool.ca/2026/12/31/prediction-here-are-the-most-promising-canadian-stocks-for-2027/",
+      "source_title": "Prediction: Here Are the Most Promising Canadian Stocks for 2027",
+      "supporting_quote": "Most noteworthy, nearly 75% of Krakenâ€™s sales guidance for 2027 is already covered by existing orders and legacy recurring services.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov2",
+      "claim": "Hedge funds now hold a larger share of the U.S. Treasury market.",
+      "episode_span": "Hedge funds now hold a larger share of the U.S.",
+      "source_url": "https://www.bloomberg.com/news/videos/2026-12-31/are-hedge-funds-a-growing-risk-to-the-financial-system-video",
+      "supporting_quote": "Hedge funds are playing a bigger role in the US Treasury market",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov4",
+      "claim": "February gold settled at US$3,596.70 per ounce on the final trading day of 2026.",
+      "episode_span": "February gold settled at US$3,596.70 per ounce on the final trading day of 2026 amid higher yields and tariff-related flows.",
+      "source_url": "https://ca.finance.yahoo.com/news/p-tsx-composite-index-down-162633888.html",
+      "supporting_quote": "The February gold contract was up US$63.10 at US$3,596.70 an ounce",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    }
+  ]
+}
