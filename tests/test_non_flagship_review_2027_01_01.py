@@ -233,6 +233,18 @@ class TestTheScienceShows:
 # A script that reads the stories needs stories written for the ear
 # ---------------------------------------------------------------------------
 
+class TestATeaserOrNone:
+    """Fascinating Frontiers' second rehearsal of Jan 1 2027 read the sky
+    events of January 3 in the quick run and again, a minute later, as the
+    tease. A script that reads every story has said every dated event."""
+
+    def test_the_quick_run_counts(self):
+        text = (PROMPTS / "fascinating_frontiers_podcast.txt").read_text(encoding="utf-8")
+        assert "[Tomorrow Teaser — one sentence, or none]" in text
+        assert "the quick run counts" in text
+        assert "When every dated event to come has been read, there is none either" in text
+
+
 class TestWrittenToBeHeard:
     """Planetterrian's rehearsal of Jan 1 2027 read its quick run as the digest
     wrote it: preprint abstracts, protein names joined by semicolons."""
