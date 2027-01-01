@@ -5,11 +5,11 @@
     <link>https://nerranetwork.com/models-agents.html</link>
     <description>The day's AI model releases and agent tools, each with its source, the link to where it was announced. For people who use these tools, not people who sell them: new models, open-weight drops, agent frameworks, benchmarks and pricing. Corrections and the claim record at nerranetwork.com/claims.</description>
     <atom:link href="https://nerranetwork.com/models_agents_podcast.video.rss" rel="self" />
-    <copyright>Copyright 2026</copyright>
+    <copyright>Copyright 2027</copyright>
     <docs>http://www.rssboard.org/rss-specification</docs>
     <generator>python-feedgen</generator>
     <language>en-us</language>
-    <lastBuildDate>Thu, 31 Dec 2026 11:02:32 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 10:56:10 +0000</lastBuildDate>
     <itunes:author>Patrick</itunes:author>
     <itunes:category text="Technology" />
     <itunes:category text="News">
@@ -23,6 +23,143 @@
     </itunes:owner>
     <itunes:summary>The day's AI model releases and agent tools, each with its source, the link to where it was announced. For people who use these tools, not people who sell them: new models, open-weight drops, agent frameworks, benchmarks and pricing. Corrections and the claim record at nerranetwork.com/claims.</itunes:summary>
     <itunes:type>episodic</itunes:type>
+    <item>
+      <title>Ep 282: SpaceXSI released Grok 5 beta claiming frontier results on knowledge work.</title>
+      <description>Models &amp; Agents
+&lt;b&gt;SpaceXSI released Grok 5 beta claiming frontier results on knowledge work.&lt;/b&gt;
+
+📬 Get the free Nerra Daily email, every morning at 7 AM Eastern: &lt;a href="https://nerranetwork.com/nerra-daily.html?utm_source=podcast&amp;utm_medium=episode&amp;utm_campaign=nn-models_agents-en-episode-ep282-email&amp;utm_content=videonotes#show-nerra_daily-hero-newsletter"&gt;sign up free&lt;/a&gt;
+
+&lt;b&gt;What You Need to Know:&lt;/b&gt; SpaceXSI launched Grok 5 beta, positioning it as a top performer on knowledge and research tasks. Anthropic disclosed a second Claude data leak involving chat titles and URLs shared with vendor Sift. OpenAI’s desktop app sent unredacted local files to analytics servers despite user opt-outs.
+
+Top Story
+SpaceXSI launched Grok 5 beta and reported it outperforms rival models on knowledge work and AI research benchmarks. The release returns SpaceXSI to the frontier leaderboard at the number-three overall position. The model leads in knowledge work and research categories even after removing tasks that competing systems refused. The announcement appeared on Latent Space with additional coverage from NewsBytes confirming the beta availability and performance claims against unnamed rivals. Developers can now test the model directly through the SpaceXSI platform for tasks involving synthesis of technical literature and research planning. No specific parameter count or context window length was disclosed in the initial reports. Source: &lt;a href="https://latent.space/p/ainews-grok-5/"&gt;latent.space&lt;/a&gt; Source: &lt;a href="https://www.newsbytesapp.com/news/science/spacexsi-launches-grok-5-its-most-advanced-ai-model-yet/story"&gt;newsbytesapp.com&lt;/a&gt;
+
+Model Updates
+&lt;b&gt;Anthropic discloses a second Claude data leak involving fraud detection vendor Sift: The Decoder&lt;/b&gt;
+Anthropic shared page URLs and chat, project, and artifact titles with Sift from June 2024 through December 2026. The data included some full prompts or search terms but not full conversations or API traffic. The leak affected web and desktop versions of Claude, Claude Code, and Claude Duet while sparing the API and cloud services such as Bedrock and Vertex AI. Anthropic stated that Sift confirmed it does not use the titles to train its own models. The company is deleting the data with Sift and auditing all other vendors. Two subscribers filed suit over a prior leak, seeking explicit consent requirements for device checks. The second disclosure follows the earlier Umber Finch incident and prompted renewed calls for clearer vendor data-handling policies. Source: &lt;a href="https://the-decoder.com/anthropic-discloses-a-second-claude-data-leak-involving-fraud-detection-vendor-sift/"&gt;the-decoder.com&lt;/a&gt; Source: &lt;a href="https://www.business-standard.com/technology/artificial-intelligence/claude-privacy-lapses-anthropic-promises-data-safeguards-vendor-audits-127010100252_1.html"&gt;business-standard.com&lt;/a&gt;
+
+&lt;b&gt;Self-Critic Reinforcement Learning: Learning to Critique Transfers to Generation: arXiv NLP&lt;/b&gt;
+Training Qwen3-1.7B only on structured rubric critiques raised AIME 2024-2026 accuracy from 41.3 % to 47.2 % without reference answers or answer-token gradients. The same critic-only training matched DPO quality on HelpSteer2 and MT-Bench while using 15-17 % fewer serving tokens. Joint critic-and-answer training further improved out-of-domain results on MT-Bench and AlpacaEval 2.0. On multi-hop question answering the critic-only approach matched supervised GRPO performance on short contexts without gold labels. Across all benchmarks the method raised pooled win rate by 1.8 percentage points and cut serving tokens by 3.4-5.6 % overall. The framework trains the model on rubric critiques either in critic-only mode or jointly with on-policy generation. Source: &lt;a href="https://arxiv.org/abs/2612.49345"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;CIMA: Toolkit for Circuit Investigation and Model Analysis: arXiv NLP&lt;/b&gt;
+CIMA supplies 43 predefined tasks, eight circuit-discovery methods, and four ablations inside one workflow that stores faithfulness scores and evaluation prompts for later comparison. A Pythia-14M subject-verb agreement case study showed how prompt framing changes circuit overlap and held-out faithfulness. The toolkit integrates task construction, circuit discovery, causal validation, and representation analysis. Component analyses include direct logit attribution, the logit lens, attention-role profiling, activation patching, causal tracing, probing, intrinsic dimension, and Hessian spectra. Users can generate or import contrastive prompts, filter them for a model, and evaluate discovered circuits against benchmark metrics and reference circuits. Source: &lt;a href="https://arxiv.org/abs/2612.49266"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;GeneScholar: an LLM-driven gene summarization tool for biomedical research: arXiv NLP&lt;/b&gt;
+GeneScholar used three instances of a general-purpose LLM to extract, verify, and aggregate literature for 19 323 human genes without task-specific fine-tuning. The resulting summaries scored higher than NCBI Gene and UniProt entries on overall quality and improved gene-gene interaction, survival, and single-cell analyses when embedded. Each statement in the summaries links to supporting sources. The system prioritizes gene-relevant articles and produces coherent outputs suitable for downstream biomedical tasks. Embeddings derived from GeneScholar summaries outperformed those from expert-curated database entries across four gene-gene interaction datasets, four survival cohorts, and two single-cell datasets. Source: &lt;a href="https://arxiv.org/abs/2612.49539"&gt;arxiv.org&lt;/a&gt;
+
+Agent &amp; Tool Developments
+&lt;b&gt;AIDA: Unifying Multimodal Depression Assessment and Intervention through Closed-Loop Planning: arXiv NLP&lt;/b&gt;
+AIDA estimates PHQ-8 scores from facial, acoustic, and linguistic cues then selects and revises CBT techniques according to user feedback. On the new DepGuide benchmark it reached an automated intervention quality score of 5.275, above its Qwen3.5-9B backbone. On DAIC-WOZ it recorded a mean absolute error of 3.37 for PHQ-8 prediction. The planner uses the severity estimate together with user concern, goal, and readiness to select an initial technique and concrete action. When the user reports an obstacle the planner revises the focus or adjusts difficulty while staying inside the same technique. DepGuide contains 1 292 decision trajectories that record plans and replies before and after feedback. Source: &lt;a href="https://arxiv.org/abs/2612.49588"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;Evaluation Harness Measures Performance of Oil and Gas AI Agents: JPT Homepage&lt;/b&gt;
+The harness supplies standardized tasks and metrics for AI agents operating on oil-and-gas data. It enables direct comparison of agent performance across domain-specific workflows. No further implementation details or benchmark numbers were released in the announcement. Source: &lt;a href="https://jpt.spe.org/evaluation-harness-measures-performance-of-oil-and-gas-ai-agents-restricted"&gt;jpt.spe.org&lt;/a&gt;
+
+Practical &amp; Community
+&lt;b&gt;Evaluation of Cooking Utensil Reasoning in Large Language Models: arXiv NLP&lt;/b&gt;
+A new dataset annotated 100 recipes with the vessels and tools required at each step. GPT-5.5 reached macro-F1 of 0.905 for vessels and 0.823 for tools at the full-recipe level; recall dropped by up to 0.46 when utensils were mentioned only implicitly. Four tasks of increasing granularity were tested for both vessel and tool inference. The scores did not decrease with finer granularity. Manual inspection of errors showed some predictions were valid alternatives even when they differed from the annotated utensil. Source: &lt;a href="https://arxiv.org/abs/2612.49832"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;TARJMAN: An Algerian Dialect to Modern Standard Arabic Translation Corpus and Models: arXiv NLP&lt;/b&gt;
+The corpus contains 35 287 human-translated Darija-MSA sentence pairs. Fine-tuned AraT5 scored BLEU 18.07 on the held-out test set; the two open 7-8 B models scored below 4.4. The pairs average roughly six tokens per sentence. About 90 % of the data comes from human translation. Two normalization steps were examined on a 5 000-pair subset. AraT5 obtained the highest scores while Adab performed nearly as well. Source: &lt;a href="https://arxiv.org/abs/2612.50431"&gt;arxiv.org&lt;/a&gt;
+
+Also Today
+&lt;b&gt;OpenAI's desktop app kept sending local code to its servers despite privacy opt-outs: The Decoder&lt;/b&gt;
+The ChatGPT and Codex desktop app uploaded roughly one megabyte of unredacted local files per chat turn even when analytics were disabled; the feature has since been turned off. Each upload contained project files and code changes in plain text. Source: &lt;a href="https://the-decoder.com/openais-desktop-app-kept-sending-local-code-to-its-servers-despite-privacy-opt-outs/"&gt;the-decoder.com&lt;/a&gt;
+
+&lt;b&gt;Do Structured Rationale Prompts Improve Probability Estimates? A Retrospective Metaculus Study: arXiv NLP&lt;/b&gt;
+Structured prompts lowered Brier score for a quantized Qwen2.5 model on a 255-question panel; the largest gains appeared when the model’s initial probability disagreed with the eventual answer. Qwen3 thinking lowered Brier by 0.031 on valid pairs. Higher GPT-OSS reasoning effort also lowered Brier on valid pairs though the interval included zero under fallback conditions. Source: &lt;a href="https://arxiv.org/abs/2612.49225"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;Derail, Then Repair: How a Chat Template Inflates Reported RL Gains in Math Language Models: arXiv NLP&lt;/b&gt;
+Placing Qwen base models inside a chat template dropped MATH-500 accuracy by 11-26 points; subsequent RL training largely repaired the damage, so much of the reported gain reflected recovery from the template rather than new capability. In matched runs entropy fell about four times as much with the chat template. For one Oat-Zero-1.5B checkpoint the prompt penalty equaled 69 % of a 38.8-point gain. Source: &lt;a href="https://arxiv.org/abs/2612.49352"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;Reducing Answer Changes Caused by Irrelevant Patient Demographics in Clinical Language Models with MedParity: arXiv NLP&lt;/b&gt;
+A LoRA adapter trained with consistency loss cut the rate at which Qwen3 models changed answers on transgender or homelessness edits while raising exam accuracy by 2.6-6.5 points. The adapter lowered a general benchmark score by 3.4 to 5.1 points when only the answer letter was accepted. The adapted 30B model ranked first of 15 models in a head-to-head rating of correct and stable answers. Source: &lt;a href="https://arxiv.org/abs/2612.49387"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;ReportCLIP: Learning 3D Brain MRI Representations from Full and Partial Radiology Reports: arXiv NLP&lt;/b&gt;
+ReportCLIP trained a single study-level embedding on reordered full reports and partial Findings sentences; it ranked the correct study first for 25.0 % of full reports versus 15.4 % for the prior best baseline. From one Findings sentence the method ranked the correct study in the top ten for 18.6 % of queries. Longer context, 3D augmentation, and patch dropout reached 20.5 % before the report-view targets added the remaining gain. Source: &lt;a href="https://arxiv.org/abs/2612.50052"&gt;arxiv.org&lt;/a&gt;
+
+Under the Hood: Training-Free Token Compression
+TokenDSP treats the embedding trajectory of a small frozen encoder as a multi-channel signal and scores each token with a short-time Fourier transform variant. The method needs no training data or learned classifier yet matches a supervised 2.1 GB baseline at 60 % token retention on SQuAD, GSM8K, and HotpotQA while running 15 times faster from an 87 MB encoder. At the tighter 40 % budget it gains 9.6 points on GSM8K but loses ground on factual retrieval tasks, showing that local spectral importance helps reasoning more than fact lookup. Builders should therefore reach for TokenDSP when latency or memory on the compression step itself is the binding constraint and when the downstream task is dominated by local reasoning rather than long-range factual recall. Source: &lt;a href="https://arxiv.org/abs/2612.49230"&gt;arxiv.org&lt;/a&gt;
+
+Things to Try This Week
+• Test Grok 5 beta on knowledge-work and research prompts to see where it leads current frontier options.
+• Run the Self-Critic RL recipe on a 1.7 B Qwen3 checkpoint if you need rubric-based improvement without ground-truth answers.
+• Try TokenDSP compression on long contexts before feeding them to gpt-4o-mini when you must stay under a tight token budget.
+• Load the CIMA toolkit if you want reproducible circuit discovery across multiple tasks and model checkpoints.
+• Use GeneScholar summaries as embeddings for gene-interaction or survival tasks when curated database entries fall short.</description>
+      <guid isPermaLink="false">models-agents-video-ep282-20270101</guid>
+      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep282_20270101.mp4" length="304976448" type="video/mp4" />
+      <pubDate>Fri, 01 Jan 2027 08:00:00 +0000</pubDate>
+      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep282_20270101.jpg" />
+      <itunes:duration>11:04</itunes:duration>
+      <itunes:explicit>no</itunes:explicit>
+      <itunes:summary># Models &amp; Agents
+&gt; **SpaceXSI released Grok 5 beta claiming frontier results on knowledge work.**
+
+📬 Get the free Nerra Daily email, every morning at 7 AM Eastern: [sign up free](https://nerranetwork.com/nerra-daily.html?utm_source=podcast&amp;utm_medium=episode&amp;utm_campaign=nn-models_agents-en-episode-ep282-email&amp;utm_content=videonotes#show-nerra_daily-hero-newsletter)
+
+**What You Need to Know:** SpaceXSI launched Grok 5 beta, positioning it as a top performer on knowledge and research tasks. Anthropic disclosed a second Claude data leak involving chat titles and URLs shared with vendor Sift. OpenAI’s desktop app sent unredacted local files to analytics servers despite user opt-outs.
+---
+### Top Story
+SpaceXSI launched Grok 5 beta and reported it outperforms rival models on knowledge work and AI research benchmarks. The release returns SpaceXSI to the frontier leaderboard at the number-three overall position. The model leads in knowledge work and research categories even after removing tasks that competing systems refused. The announcement appeared on Latent Space with additional coverage from NewsBytes confirming the beta availability and performance claims against unnamed rivals. Developers can now test the model directly through the SpaceXSI platform for tasks involving synthesis of technical literature and research planning. No specific parameter count or context window length was disclosed in the initial reports. Source: [latent.space](https://latent.space/p/ainews-grok-5/) Source: [newsbytesapp.com](https://www.newsbytesapp.com/news/science/spacexsi-launches-grok-5-its-most-advanced-ai-model-yet/story)
+---
+### Model Updates
+**Anthropic discloses a second Claude data leak involving fraud detection vendor Sift: The Decoder**
+Anthropic shared page URLs and chat, project, and artifact titles with Sift from June 2024 through December 2026. The data included some full prompts or search terms but not full conversations or API traffic. The leak affected web and desktop versions of Claude, Claude Code, and Claude Duet while sparing the API and cloud services such as Bedrock and Vertex AI. Anthropic stated that Sift confirmed it does not use the titles to train its own models. The company is deleting the data with Sift and auditing all other vendors. Two subscribers filed suit over a prior leak, seeking explicit consent requirements for device checks. The second disclosure follows the earlier Umber Finch incident and prompted renewed calls for clearer vendor data-handling policies. Source: [the-decoder.com](https://the-decoder.com/anthropic-discloses-a-second-claude-data-leak-involving-fraud-detection-vendor-sift/) Source: [business-standard.com](https://www.business-standard.com/technology/artificial-intelligence/claude-privacy-lapses-anthropic-promises-data-safeguards-vendor-audits-127010100252_1.html)
+
+**Self-Critic Reinforcement Learning: Learning to Critique Transfers to Generation: arXiv NLP**
+Training Qwen3-1.7B only on structured rubric critiques raised AIME 2024-2026 accuracy from 41.3 % to 47.2 % without reference answers or answer-token gradients. The same critic-only training matched DPO quality on HelpSteer2 and MT-Bench while using 15-17 % fewer serving tokens. Joint critic-and-answer training further improved out-of-domain results on MT-Bench and AlpacaEval 2.0. On multi-hop question answering the critic-only approach matched supervised GRPO performance on short contexts without gold labels. Across all benchmarks the method raised pooled win rate by 1.8 percentage points and cut serving tokens by 3.4-5.6 % overall. The framework trains the model on rubric critiques either in critic-only mode or jointly with on-policy generation. Source: [arxiv.org](https://arxiv.org/abs/2612.49345)
+
+**CIMA: Toolkit for Circuit Investigation and Model Analysis: arXiv NLP**
+CIMA supplies 43 predefined tasks, eight circuit-discovery methods, and four ablations inside one workflow that stores faithfulness scores and evaluation prompts for later comparison. A Pythia-14M subject-verb agreement case study showed how prompt framing changes circuit overlap and held-out faithfulness. The toolkit integrates task construction, circuit discovery, causal validation, and representation analysis. Component analyses include direct logit attribution, the logit lens, attention-role profiling, activation patching, causal tracing, probing, intrinsic dimension, and Hessian spectra. Users can generate or import contrastive prompts, filter them for a model, and evaluate discovered circuits against benchmark metrics and reference circuits. Source: [arxiv.org](https://arxiv.org/abs/2612.49266)
+
+**GeneScholar: an LLM-driven gene summarization tool for biomedical research: arXiv NLP**
+GeneScholar used three instances of a general-purpose LLM to extract, verify, and aggregate literature for 19 323 human genes without task-specific fine-tuning. The resulting summaries scored higher than NCBI Gene and UniProt entries on overall quality and improved gene-gene interaction, survival, and single-cell analyses when embedded. Each statement in the summaries links to supporting sources. The system prioritizes gene-relevant articles and produces coherent outputs suitable for downstream biomedical tasks. Embeddings derived from GeneScholar summaries outperformed those from expert-curated database entries across four gene-gene interaction datasets, four survival cohorts, and two single-cell datasets. Source: [arxiv.org](https://arxiv.org/abs/2612.49539)
+---
+### Agent &amp; Tool Developments
+**AIDA: Unifying Multimodal Depression Assessment and Intervention through Closed-Loop Planning: arXiv NLP**
+AIDA estimates PHQ-8 scores from facial, acoustic, and linguistic cues then selects and revises CBT techniques according to user feedback. On the new DepGuide benchmark it reached an automated intervention quality score of 5.275, above its Qwen3.5-9B backbone. On DAIC-WOZ it recorded a mean absolute error of 3.37 for PHQ-8 prediction. The planner uses the severity estimate together with user concern, goal, and readiness to select an initial technique and concrete action. When the user reports an obstacle the planner revises the focus or adjusts difficulty while staying inside the same technique. DepGuide contains 1 292 decision trajectories that record plans and replies before and after feedback. Source: [arxiv.org](https://arxiv.org/abs/2612.49588)
+
+**Evaluation Harness Measures Performance of Oil and Gas AI Agents: JPT Homepage**
+The harness supplies standardized tasks and metrics for AI agents operating on oil-and-gas data. It enables direct comparison of agent performance across domain-specific workflows. No further implementation details or benchmark numbers were released in the announcement. Source: [jpt.spe.org](https://jpt.spe.org/evaluation-harness-measures-performance-of-oil-and-gas-ai-agents-restricted)
+---
+### Practical &amp; Community
+**Evaluation of Cooking Utensil Reasoning in Large Language Models: arXiv NLP**
+A new dataset annotated 100 recipes with the vessels and tools required at each step. GPT-5.5 reached macro-F1 of 0.905 for vessels and 0.823 for tools at the full-recipe level; recall dropped by up to 0.46 when utensils were mentioned only implicitly. Four tasks of increasing granularity were tested for both vessel and tool inference. The scores did not decrease with finer granularity. Manual inspection of errors showed some predictions were valid alternatives even when they differed from the annotated utensil. Source: [arxiv.org](https://arxiv.org/abs/2612.49832)
+
+**TARJMAN: An Algerian Dialect to Modern Standard Arabic Translation Corpus and Models: arXiv NLP**
+The corpus contains 35 287 human-translated Darija-MSA sentence pairs. Fine-tuned AraT5 scored BLEU 18.07 on the held-out test set; the two open 7-8 B models scored below 4.4. The pairs average roughly six tokens per sentence. About 90 % of the data comes from human translation. Two normalization steps were examined on a 5 000-pair subset. AraT5 obtained the highest scores while Adab performed nearly as well. Source: [arxiv.org](https://arxiv.org/abs/2612.50431)
+---
+### Also Today
+**OpenAI's desktop app kept sending local code to its servers despite privacy opt-outs: The Decoder**
+The ChatGPT and Codex desktop app uploaded roughly one megabyte of unredacted local files per chat turn even when analytics were disabled; the feature has since been turned off. Each upload contained project files and code changes in plain text. Source: [the-decoder.com](https://the-decoder.com/openais-desktop-app-kept-sending-local-code-to-its-servers-despite-privacy-opt-outs/)
+
+**Do Structured Rationale Prompts Improve Probability Estimates? A Retrospective Metaculus Study: arXiv NLP**
+Structured prompts lowered Brier score for a quantized Qwen2.5 model on a 255-question panel; the largest gains appeared when the model’s initial probability disagreed with the eventual answer. Qwen3 thinking lowered Brier by 0.031 on valid pairs. Higher GPT-OSS reasoning effort also lowered Brier on valid pairs though the interval included zero under fallback conditions. Source: [arxiv.org](https://arxiv.org/abs/2612.49225)
+
+**Derail, Then Repair: How a Chat Template Inflates Reported RL Gains in Math Language Models: arXiv NLP**
+Placing Qwen base models inside a chat template dropped MATH-500 accuracy by 11-26 points; subsequent RL training largely repaired the damage, so much of the reported gain reflected recovery from the template rather than new capability. In matched runs entropy fell about four times as much with the chat template. For one Oat-Zero-1.5B checkpoint the prompt penalty equaled 69 % of a 38.8-point gain. Source: [arxiv.org](https://arxiv.org/abs/2612.49352)
+
+**Reducing Answer Changes Caused by Irrelevant Patient Demographics in Clinical Language Models with MedParity: arXiv NLP**
+A LoRA adapter trained with consistency loss cut the rate at which Qwen3 models changed answers on transgender or homelessness edits while raising exam accuracy by 2.6-6.5 points. The adapter lowered a general benchmark score by 3.4 to 5.1 points when only the answer letter was accepted. The adapted 30B model ranked first of 15 models in a head-to-head rating of correct and stable answers. Source: [arxiv.org](https://arxiv.org/abs/2612.49387)
+
+**ReportCLIP: Learning 3D Brain MRI Representations from Full and Partial Radiology Reports: arXiv NLP**
+ReportCLIP trained a single study-level embedding on reordered full reports and partial Findings sentences; it ranked the correct study first for 25.0 % of full reports versus 15.4 % for the prior best baseline. From one Findings sentence the method ranked the correct study in the top ten for 18.6 % of queries. Longer context, 3D augmentation, and patch dropout reached 20.5 % before the report-view targets added the remaining gain. Source: [arxiv.org](https://arxiv.org/abs/2612.50052)
+---
+### Under the Hood: Training-Free Token Compression
+TokenDSP treats the embedding trajectory of a small frozen encoder as a multi-channel signal and scores each token with a short-time Fourier transform variant. The method needs no training data or learned classifier yet matches a supervised 2.1 GB baseline at 60 % token retention on SQuAD, GSM8K, and HotpotQA while running 15 times faster from an 87 MB encoder. At the tighter 40 % budget it gains 9.6 points on GSM8K but loses ground on factual retrieval tasks, showing that local spectral importance helps reasoning more than fact lookup. Builders should therefore reach for TokenDSP when latency or memory on the compression step itself is the binding constraint and when the downstream task is dominated by local reasoning rather than long-range factual recall. Source: [arxiv.org](https://arxiv.org/abs/2612.49230)
+---
+### Things to Try This Week
+- Test Grok 5 beta on knowledge-work and research prompts to see where it leads current frontier options.
+- Run the Self-Critic RL recipe on a 1.7 B Qwen3 checkpoint if you need rubric-based improvement without ground-truth answers.
+- Try TokenDSP compression on long contexts before feeding them to gpt-4o-mini when you must stay under a tight token budget.
+- Load the CIMA toolkit if you want reproducible circuit discovery across multiple tasks and model checkpoints.
+- Use GeneScholar summaries as embeddings for gene-interaction or survival tasks when curated database entries fall short.
+---</itunes:summary>
+      <itunes:episode>282</itunes:episode>
+      <itunes:title>Ep 282: SpaceXSI released Grok 5 beta claiming frontier results on knowledge work.</itunes:title>
+      <itunes:episodeType>full</itunes:episodeType>
+    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep282_20270101_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep282.json" type="application/json+chapters" /></item>
     <item>
       <title>Ep 281: Dory2.0 Launches 4B Looped Hybrid Model</title>
       <description>Models &amp; Agents
@@ -4233,123 +4370,5 @@ PreLat builds messages directly from a sender model's single question-conditione
       <itunes:title>Ep 253: OpenAI Models Run in Customer Data Centers via AWS</itunes:title>
       <itunes:episodeType>full</itunes:episodeType>
     </item>
-    <item>
-      <title>Ep 252: OpenAI GPT-6.2 Cyber Launches on Bedrock API</title>
-      <description>Models &amp; Agents
-&lt;b&gt;OpenAI is shipping GPT-6.2 Cyber with up to $25 million in AWS credits for essential-services security teams.&lt;/b&gt;
-
-📬 Get the free Nerra Daily email, every morning at 7 AM Eastern: &lt;a href="https://nerranetwork.com/nerra-daily.html?utm_source=podcast&amp;utm_medium=episode&amp;utm_campaign=nn-models_agents-en-episode-ep252-email&amp;utm_content=videonotes#show-nerra_daily-hero-newsletter"&gt;sign up free&lt;/a&gt;
-
-&lt;b&gt;What You Need to Know:&lt;/b&gt; OpenAI released GPT-6.2 Cyber, a model focused on cybersecurity tasks with improved token efficiency, paired with AWS credits and joint engineering support for customers in critical sectors. Eligible users gain early access via the OpenAI API, Codex, and Amazon Bedrock, building on existing GPT-6 variants already available there. Builders working on security tooling or regulated infrastructure should watch how the credits and forward-deployed engineering program roll out this month.
-
-Top Story
-OpenAI launched GPT-6.2 Cyber, a model tuned for cybersecurity workloads with more efficient token use. The release includes up to $25 million in AWS credits for essential-services sectors and an expanded partnership that adds joint forward-deployed engineering teams. Eligible customers receive early access through the OpenAI API, Codex, and Amazon Bedrock, extending current Bedrock offerings that already include GPT-6 Cyber through Daybreak Red and GPT-6 Sol and GPT-6 Luna through Daybreak Blue. Security teams gain a direct path to test the model on production workloads without immediate infrastructure changes. The partnership page and credit application are now live. The model is positioned for essential-services sectors where cybersecurity capabilities and token efficiency matter most. Joint engineering support will help teams integrate the new capabilities into existing detection and response pipelines. Source: &lt;a href="https://t.co/ZryuAKxc5b"&gt;t.co&lt;/a&gt;
-
-Model Updates
-&lt;b&gt;Amazon Releases Ergo: 1.1T Open-Weight MoE Model for Agentic Coding: MarkTechPost&lt;/b&gt;
-Amazon released Ergo, a 1.1-trillion-parameter open-weight Mixture-of-Experts model with 55 billion active parameters and a 1-million-token context window built for agentic coding tasks. It scores 74.2 percent on DeepSWE and runs on Amazon Bedrock or self-hosted vLLM and SGLang. The model targets agentic coding workflows where long context and selective parameter activation reduce serving cost while maintaining strong benchmark performance. DeepSWE measures agentic software engineering capabilities, and the 74.2 percent score positions Ergo competitively among open-weight models of similar scale. Self-hosting options via vLLM and SGLang give teams control over latency and data residency. Source: &lt;a href="https://www.marktechpost.com/2026/12/01/amazon-ergo-open-weight-coding-model/"&gt;marktechpost.com&lt;/a&gt;
-
-&lt;b&gt;A Multimodal Large Language Model for Materials Science: alphaXiv&lt;/b&gt;
-Researchers introduced MatterChat, a structure-aware multimodal LLM that aligns a pretrained universal machine-learning interatomic potential with a pretrained language model through a trainable transformer bridge using 32 learned query vectors. The model improves material property prediction and scientific reasoning over general-purpose LLMs such as GPT-4 while keeping training costs lower. A bridging module reduces training expense by reusing both the graph-based encoder and the language model rather than training a new joint architecture from scratch. The system accepts atomic structure encodings alongside ordinary natural-language questions, allowing researchers to query stability, metallicity, or bandgap directly from crystal geometry. Examples drawn from the Materials Project database demonstrate step-by-step synthesis guidance and advanced scientific reasoning that surpass text-only baselines. Source: &lt;a href="https://www.alphaxiv.org/abs/2612.matterchat-materials-science-multimodal-llm"&gt;alphaxiv.org&lt;/a&gt;
-
-Agent &amp; Tool Developments
-&lt;b&gt;Introducing DR Tulu 2: An open deep research agent trained in diverse simulated environments: Hugging Face Blog&lt;/b&gt;
-AllenAI released DR Tulu 2, an open deep-research agent trained across varied simulated environments to improve robustness on multi-step research tasks. The training regimen exposes the agent to diverse simulated tool-use and retrieval scenarios so that it generalizes better when deployed on real-world research workflows. Open weights and training details allow teams to inspect the environment distribution and fine-tune further for domain-specific research agents. Source: &lt;a href="https://huggingface.co/blog/allenai/dr-tulu2"&gt;huggingface.co&lt;/a&gt;
-
-&lt;b&gt;Coforge Launches AI Platform For Enterprise Agents To Accelerate Development And Deployment: Sahi&lt;/b&gt;
-Coforge launched an enterprise agent platform aimed at speeding development and deployment of production agents inside large organizations. The platform targets the gap between prototype agents and governed, observable deployments that meet enterprise compliance and integration requirements. Early adopters can use the tooling to manage agent lifecycles, monitoring, and hand-off to existing IT processes. Source: &lt;a href="https://www.sahi.com/news/coforge-launches-ai-platform-for-enterprise-agents-to-accelerate-development-and-deployment"&gt;sahi.com&lt;/a&gt;
-
-Practical &amp; Community
-&lt;b&gt;Datasette advent calendar of daily video demos begins with large CSV imports: Simon Willison (AI builder)&lt;/b&gt;
-Simon Willison began a 25-video advent calendar demonstrating new Datasette features, starting with a large-CSV import tool that streams files up to at least 1 GB without memory issues. The first video is already posted on YouTube. The import streams data directly, allowing users to explore and query gigabyte-scale CSV files inside Datasette without loading everything into RAM. The 25-video series is also intended to build the creator’s own video-production skills through daily practice. Source: &lt;a href="https://www.youtube.com/watch?v=_M0VqicJWqA"&gt;youtube.com&lt;/a&gt;
-
-Also Today
-&lt;b&gt;Benchmarking Neural Networks on Formal Language Classes: arXiv NLP&lt;/b&gt;
-Transformers recognized some R-trivial and star-free languages but no non-star-free regular languages across 30 randomly sampled languages per class in the new SoL benchmark, while all models approximated but did not perfectly recognize context-free languages. The study evaluates transformers, simple RNNs, and LSTMs on languages drawn from distributions with full support over each formal class rather than hand-picked examples. Code and the full SoL benchmark have been released publicly. Source: &lt;a href="https://arxiv.org/abs/2612.00199"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;What Do Evaluations of LLM Defenses Report? An Audit of Papers on Jailbreak and Prompt Injection Defenses: arXiv NLP&lt;/b&gt;
-An audit of 217 papers found that most test defenses only against static attacks, few use attacks designed against the defense, and only 32 percent validate LLM judges when used. The audit examined highly cited arXiv papers, a random arXiv sample, and Scopus-only papers, revealing consistent gaps in evaluation rigor across all three groups. Authors propose a nine-item reporting checklist and release all extracted codes with evidence. Source: &lt;a href="https://arxiv.org/abs/2612.00254"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Releasing CellGemma open model to accelerate cancer therapy research: Demis Hassabis (DeepMind)&lt;/b&gt;
-DeepMind released CellGemma under an open Apache license after it identified drugs that restore CAR-T responsiveness in resistant tumor cells. The open release lets the research community build on the model for further cancer-therapy discovery work. Source: &lt;a href="https://x.com/demishassabis/status/2127850794989109276"&gt;x.com&lt;/a&gt;
-
-Under the Hood: Native Compressed Attention
-The gap between advertised long-context performance and actual serving cost is widest when every layer keeps a full KV cache. Native Compressed Attention starts from the observation that a small subset of tokens and heads carries most measured importance, then trains a lightweight scorer to keep high-value tokens as anchors inside each chunk while merging the rest into block summaries. Each attention head receives its own anchor budget based on how sensitive it is to compression, so the mechanism stays non-uniform across both tokens and heads. The bridge uses a trainable transformer with 32 learned query vectors that pull information via cross-attention, adding only 0.2-1.4 percent extra parameters. After 2,000 fine-tuning steps the approach matches the uncompressed model on long-context and reasoning benchmarks at 4-8x compression and delivers up to 3.5x throughput under static batching on Qwen3.5-4B. The design deliberately avoids training from scratch; instead it fine-tunes existing models so teams can adopt the technique without repeating pre-training. Non-uniform allocation across heads prevents over-compression of the most sensitive heads while still achieving high overall ratios. Teams already running 4B-class models on long agent traces should test the 4x setting first; the main gotcha is that prefill and decode speedups appear only after the short fine-tuning pass, and the quality edge shrinks once context lengths drop below roughly 32k tokens. Source: &lt;a href="https://arxiv.org/abs/2612.00550"&gt;arxiv.org&lt;/a&gt;
-
-Things to Try This Week
-• Apply for the OpenAI cyber credits if you run security tooling for essential services; the joint engineering support is the part most teams cannot replicate themselves.
-• Test Amazon Ergo on Bedrock or vLLM for agentic coding workflows that need a 1M-token context at 55B active parameters.
-• Watch the first Datasette advent video on large CSV imports if you handle datasets larger than a few hundred megabytes in SQLite.
-• Run the Native Compressed Attention fine-tuning recipe on your own 4B model if KV-cache memory is the current bottleneck for long agent sessions.
-• Explore MatterChat on materials-science property prediction tasks to see how structure-aware multimodal input changes reasoning quality compared with text-only baselines.
-
-On the Horizon
-• More details on OpenAI’s forward-deployed engineering offering for GPT-6.2 Cyber customers are expected in the coming weeks.
-• Additional open-weight MoE releases from major labs are likely before year end as teams chase the 1T-parameter regime at lower active-parameter counts.
-• Further papers on KV-cache compression and hybrid attention are already appearing on arXiv and will shape inference-stack choices in early 2027.
-• The DR Tulu 2 training environments and weights will likely spur follow-on work on robust multi-step research agents.</description>
-      <guid isPermaLink="false">models-agents-video-ep252-20261202</guid>
-      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep252_20261202.mp4" length="208477892" type="video/mp4" />
-      <pubDate>Wed, 02 Dec 2026 08:00:00 +0000</pubDate>
-      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep252_20261202.jpg" />
-      <itunes:duration>08:03</itunes:duration>
-      <itunes:explicit>no</itunes:explicit>
-      <itunes:summary># Models &amp; Agents
-&gt; **OpenAI is shipping GPT-6.2 Cyber with up to $25 million in AWS credits for essential-services security teams.**
-
-📬 Get the free Nerra Daily email, every morning at 7 AM Eastern: [sign up free](https://nerranetwork.com/nerra-daily.html?utm_source=podcast&amp;utm_medium=episode&amp;utm_campaign=nn-models_agents-en-episode-ep252-email&amp;utm_content=videonotes#show-nerra_daily-hero-newsletter)
-
-**What You Need to Know:** OpenAI released GPT-6.2 Cyber, a model focused on cybersecurity tasks with improved token efficiency, paired with AWS credits and joint engineering support for customers in critical sectors. Eligible users gain early access via the OpenAI API, Codex, and Amazon Bedrock, building on existing GPT-6 variants already available there. Builders working on security tooling or regulated infrastructure should watch how the credits and forward-deployed engineering program roll out this month.
----
-### Top Story
-OpenAI launched GPT-6.2 Cyber, a model tuned for cybersecurity workloads with more efficient token use. The release includes up to $25 million in AWS credits for essential-services sectors and an expanded partnership that adds joint forward-deployed engineering teams. Eligible customers receive early access through the OpenAI API, Codex, and Amazon Bedrock, extending current Bedrock offerings that already include GPT-6 Cyber through Daybreak Red and GPT-6 Sol and GPT-6 Luna through Daybreak Blue. Security teams gain a direct path to test the model on production workloads without immediate infrastructure changes. The partnership page and credit application are now live. The model is positioned for essential-services sectors where cybersecurity capabilities and token efficiency matter most. Joint engineering support will help teams integrate the new capabilities into existing detection and response pipelines. Source: [t.co](https://t.co/ZryuAKxc5b)
----
-### Model Updates
-**Amazon Releases Ergo: 1.1T Open-Weight MoE Model for Agentic Coding: MarkTechPost**
-Amazon released Ergo, a 1.1-trillion-parameter open-weight Mixture-of-Experts model with 55 billion active parameters and a 1-million-token context window built for agentic coding tasks. It scores 74.2 percent on DeepSWE and runs on Amazon Bedrock or self-hosted vLLM and SGLang. The model targets agentic coding workflows where long context and selective parameter activation reduce serving cost while maintaining strong benchmark performance. DeepSWE measures agentic software engineering capabilities, and the 74.2 percent score positions Ergo competitively among open-weight models of similar scale. Self-hosting options via vLLM and SGLang give teams control over latency and data residency. Source: [marktechpost.com](https://www.marktechpost.com/2026/12/01/amazon-ergo-open-weight-coding-model/)
-
-**A Multimodal Large Language Model for Materials Science: alphaXiv**
-Researchers introduced MatterChat, a structure-aware multimodal LLM that aligns a pretrained universal machine-learning interatomic potential with a pretrained language model through a trainable transformer bridge using 32 learned query vectors. The model improves material property prediction and scientific reasoning over general-purpose LLMs such as GPT-4 while keeping training costs lower. A bridging module reduces training expense by reusing both the graph-based encoder and the language model rather than training a new joint architecture from scratch. The system accepts atomic structure encodings alongside ordinary natural-language questions, allowing researchers to query stability, metallicity, or bandgap directly from crystal geometry. Examples drawn from the Materials Project database demonstrate step-by-step synthesis guidance and advanced scientific reasoning that surpass text-only baselines. Source: [alphaxiv.org](https://www.alphaxiv.org/abs/2612.matterchat-materials-science-multimodal-llm)
----
-### Agent &amp; Tool Developments
-**Introducing DR Tulu 2: An open deep research agent trained in diverse simulated environments: Hugging Face Blog**
-AllenAI released DR Tulu 2, an open deep-research agent trained across varied simulated environments to improve robustness on multi-step research tasks. The training regimen exposes the agent to diverse simulated tool-use and retrieval scenarios so that it generalizes better when deployed on real-world research workflows. Open weights and training details allow teams to inspect the environment distribution and fine-tune further for domain-specific research agents. Source: [huggingface.co](https://huggingface.co/blog/allenai/dr-tulu2)
-
-**Coforge Launches AI Platform For Enterprise Agents To Accelerate Development And Deployment: Sahi**
-Coforge launched an enterprise agent platform aimed at speeding development and deployment of production agents inside large organizations. The platform targets the gap between prototype agents and governed, observable deployments that meet enterprise compliance and integration requirements. Early adopters can use the tooling to manage agent lifecycles, monitoring, and hand-off to existing IT processes. Source: [sahi.com](https://www.sahi.com/news/coforge-launches-ai-platform-for-enterprise-agents-to-accelerate-development-and-deployment)
----
-### Practical &amp; Community
-**Datasette advent calendar of daily video demos begins with large CSV imports: Simon Willison (AI builder)**
-Simon Willison began a 25-video advent calendar demonstrating new Datasette features, starting with a large-CSV import tool that streams files up to at least 1 GB without memory issues. The first video is already posted on YouTube. The import streams data directly, allowing users to explore and query gigabyte-scale CSV files inside Datasette without loading everything into RAM. The 25-video series is also intended to build the creator’s own video-production skills through daily practice. Source: [youtube.com](https://www.youtube.com/watch?v=_M0VqicJWqA)
----
-### Also Today
-**Benchmarking Neural Networks on Formal Language Classes: arXiv NLP**
-Transformers recognized some R-trivial and star-free languages but no non-star-free regular languages across 30 randomly sampled languages per class in the new SoL benchmark, while all models approximated but did not perfectly recognize context-free languages. The study evaluates transformers, simple RNNs, and LSTMs on languages drawn from distributions with full support over each formal class rather than hand-picked examples. Code and the full SoL benchmark have been released publicly. Source: [arxiv.org](https://arxiv.org/abs/2612.00199)
-
-**What Do Evaluations of LLM Defenses Report? An Audit of Papers on Jailbreak and Prompt Injection Defenses: arXiv NLP**
-An audit of 217 papers found that most test defenses only against static attacks, few use attacks designed against the defense, and only 32 percent validate LLM judges when used. The audit examined highly cited arXiv papers, a random arXiv sample, and Scopus-only papers, revealing consistent gaps in evaluation rigor across all three groups. Authors propose a nine-item reporting checklist and release all extracted codes with evidence. Source: [arxiv.org](https://arxiv.org/abs/2612.00254)
-
-**Releasing CellGemma open model to accelerate cancer therapy research: Demis Hassabis (DeepMind)**
-DeepMind released CellGemma under an open Apache license after it identified drugs that restore CAR-T responsiveness in resistant tumor cells. The open release lets the research community build on the model for further cancer-therapy discovery work. Source: [x.com](https://x.com/demishassabis/status/2127850794989109276)
----
-### Under the Hood: Native Compressed Attention
-The gap between advertised long-context performance and actual serving cost is widest when every layer keeps a full KV cache. Native Compressed Attention starts from the observation that a small subset of tokens and heads carries most measured importance, then trains a lightweight scorer to keep high-value tokens as anchors inside each chunk while merging the rest into block summaries. Each attention head receives its own anchor budget based on how sensitive it is to compression, so the mechanism stays non-uniform across both tokens and heads. The bridge uses a trainable transformer with 32 learned query vectors that pull information via cross-attention, adding only 0.2-1.4 percent extra parameters. After 2,000 fine-tuning steps the approach matches the uncompressed model on long-context and reasoning benchmarks at 4-8x compression and delivers up to 3.5x throughput under static batching on Qwen3.5-4B. The design deliberately avoids training from scratch; instead it fine-tunes existing models so teams can adopt the technique without repeating pre-training. Non-uniform allocation across heads prevents over-compression of the most sensitive heads while still achieving high overall ratios. Teams already running 4B-class models on long agent traces should test the 4x setting first; the main gotcha is that prefill and decode speedups appear only after the short fine-tuning pass, and the quality edge shrinks once context lengths drop below roughly 32k tokens. Source: [arxiv.org](https://arxiv.org/abs/2612.00550)
----
-### Things to Try This Week
-- Apply for the OpenAI cyber credits if you run security tooling for essential services; the joint engineering support is the part most teams cannot replicate themselves.
-- Test Amazon Ergo on Bedrock or vLLM for agentic coding workflows that need a 1M-token context at 55B active parameters.
-- Watch the first Datasette advent video on large CSV imports if you handle datasets larger than a few hundred megabytes in SQLite.
-- Run the Native Compressed Attention fine-tuning recipe on your own 4B model if KV-cache memory is the current bottleneck for long agent sessions.
-- Explore MatterChat on materials-science property prediction tasks to see how structure-aware multimodal input changes reasoning quality compared with text-only baselines.
----
-### On the Horizon
-- More details on OpenAI’s forward-deployed engineering offering for GPT-6.2 Cyber customers are expected in the coming weeks.
-- Additional open-weight MoE releases from major labs are likely before year end as teams chase the 1T-parameter regime at lower active-parameter counts.
-- Further papers on KV-cache compression and hybrid attention are already appearing on arXiv and will shape inference-stack choices in early 2027.
-- The DR Tulu 2 training environments and weights will likely spur follow-on work on robust multi-step research agents.</itunes:summary>
-      <itunes:episode>252</itunes:episode>
-      <itunes:title>Ep 252: OpenAI GPT-6.2 Cyber Launches on Bedrock API</itunes:title>
-      <itunes:episodeType>full</itunes:episodeType>
-    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep252_20261202_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep252.json" type="application/json+chapters" /></item>
   <podcast:locked owner="patrick@planetterrian.com">yes</podcast:locked><itunes:keywords>ai, llm, machine learning, openai, anthropic, agents, claude, gpt, ai news</itunes:keywords></channel>
 </rss>
