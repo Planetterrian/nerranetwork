@@ -3646,7 +3646,7 @@ def _session_day(day: datetime.date, day_in: datetime.date | None,
     Jan 1 2027 (non-flagship review): a five-session hold that crossed
     Christmas and the Boxing Day closure was handed over as "Monday open ->
     Tuesday close", aired as "from the Monday open to the Tuesday close after
-    five sessions" on Ep278 and Ep279, and the daily audit called both a
+    five sessions" on Ep277 and Ep279, and the daily audit called both a
     factual error: the figures were right and the sentence could not be.
     """
     if day_in and day_out and _crosses_a_week(day_in, day_out):

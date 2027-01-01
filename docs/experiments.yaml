@@ -13693,3 +13693,121 @@ experiments:
       drawn_as_it_looks). Guards tests/test_story_library_2026_12_29.py
       TestWhichVideos, tests/test_youtube_growth_2026_11_24.py
       TestNewPicturesAgainstOwnedOnes, tests/test_picture_looks_2026_12_28.py.
+
+  - id: stories-from-their-pages-2027-01-01
+    title: "Planetterrian and Fascinating Frontiers: every story written from its page, and a script that reads them"
+    area: shows
+    shipped: 2027-01-01
+    readout: 2027-01-15
+    status: reading
+    metric: editorial_score_14d_planetterrian
+    target_rule: ">= 7.0"
+    baseline: >
+      Daily audit, last 14 episodes to Dec 31: Planetterrian 6.1 with
+      REPETITIVE on 10, Fascinating Frontiers 6.6 with REPETITIVE on 7. The
+      first script fell under the publish line and was written again on 12 of
+      Planetterrian's 14 episodes and 7 of Fascinating Frontiers' (median
+      scripts 906 of 1,600 words and 1,086 of 1,400). Planetterrian's items ran
+      a median of 48 words over 16 December digests. An essay re-told a
+      numbered item from the same page on 3 of Planetterrian's 30 December days
+      and 5 of Fascinating Frontiers' 31. SpaceX after the same steps: 7, 7, 7
+      against a 6.3 average, and no second draft.
+    target: >
+      Over the 14 days from the first slate on this change:
+      editorial_score_14d_planetterrian at or above 7.0 and
+      editorial_score_14d_fascinating_frontiers at or above 7.0; REPETITIVE on
+      at most 5 of 14 on each; the second script draft on at most 3 of 14 on
+      each; no episode lost to podcast_script_too_thin.
+    criteria: >
+      HIT when the target rule holds for Planetterrian AND Fascinating
+      Frontiers reaches 7.0 AND neither show loses an episode to its script.
+      MISS when either show's REPETITIVE count is no lower than its baseline,
+      or an episode is lost to podcast_script_too_thin or the spoken-text gate
+      that the old path would have published. Else INCONCLUSIVE. A MISS turns
+      reading_copy off on the show it missed on and puts its Dec 8 brief back.
+    readout_plan: >
+      api/editorial_score_history.json for the scores and flags;
+      lead_writer_*, item_writer_*, second_reading_*, reading_copy_stories and
+      podcast_script_word_count from digests/planetterrian/metrics_ep*.json and
+      digests/fascinating_frontiers/metrics_ep*.json; podcast_script_retry in
+      the credit files; digests/<dir>/.skip_*.json for lost days. The run log
+      prints "told above, from the same page" on a day the essay was left out:
+      count those days and read one of each show's scripts beside its copy.
+    notes: >
+      Review docs/reviews/non_flagship_review_2027_01_01.md. The Dec 28-30
+      flagship steps (lead_story_outlets, lead_writer, item_writer,
+      second_reading, reading_copy) with two per-show lines added:
+      item_writer_told_words 90 (the flagships stay at the module's 60) and
+      reading_copy_essay_once (engine.reading_copy._told_twice: an essay whose
+      every Source is the page of a story already in the copy is left to the
+      page). No web search; essay_writer and missed_stories stay off. The
+      length levers are unchanged (Patrick, Dec 6). Added cost about 25 cents
+      an episode in writer calls. ⚠️ AUDIO. Guards
+      tests/test_non_flagship_review_2027_01_01.py.
+
+  - id: beginners-stories-not-padding-2027-01-01
+    title: "Models & Agents for Beginners: the show grows by stories, and its digest retry counts facts"
+    area: shows
+    shipped: 2027-01-01
+    readout: 2027-01-15
+    status: reading
+    metric: editorial_score_14d_models_agents_beginners
+    target_rule: ">= 7.0"
+    baseline: >
+      Daily audit, last 14 episodes to Dec 31: 6.2 with REPETITIVE on 9. The
+      digest told 4 to 5 stories from 26 to 61 articles (2 Quick Bits, 1 to 2
+      Cool Stuff items); its expansion retry fired on 13 of 14 days and turned
+      drafts of 605 to 669 words into 897 to 1,053, of which 53 to 82 percent
+      carried no fact; items held a median of 7 sentences with a fact of
+      their own. Explain Like I'm 14 and a Cool Stuff item were the same
+      article on Dec 31. 1,382 downloads in 30 days, the most after the two
+      flagships.
+    target: >
+      Over the 14 days from the first slate on this change:
+      editorial_score_14d_models_agents_beginners at or above 7.0; REPETITIVE
+      on at most 5 of 14; a median of 7 or more stories a digest.
+    readout_plan: >
+      api/editorial_score_history.json; stories per digest counted from
+      digests/models_agents_beginners/*.md (the Big Story, Cool Stuff and
+      Quick Bits headings); digest_expansion_fired and digest_fact_count from
+      the metrics files; podcast_script_word_count against the 720 line.
+    notes: >
+      Review docs/reviews/non_flagship_review_2027_01_01.md. Digest brief: no
+      "4-6 articles" and no "800-1200 words"; every story a beginner can
+      follow, told once. llm.min_digest_facts 10 (the Nov 3 Planetterrian
+      lever): the retry asks for stories and facts left out and is kept only
+      when the count rose. The script brief carries every Quick Bit. ⚠️ AUDIO.
+      Guards tests/test_non_flagship_review_2027_01_01.py.
+
+  - id: mit-dated-trade-window-2027-01-01
+    title: "Modern Investing: a hold that runs past a weekend is told with its dates"
+    area: shows
+    shipped: 2027-01-01
+    readout: 2027-01-15
+    status: reading
+    metric: null
+    criteria: >
+      Read over the closed trades reviewed on air from the first slate on this
+      change. HIT when every review of a hold that crossed a weekend says both
+      days with their dates and the daily audit files no FACTUAL_ERRORS flag
+      that quotes a trade's hold. MISS when one such review says two bare
+      weekdays, or the audit flags one. INCONCLUSIVE when no reviewed hold
+      crossed a weekend in the window.
+    baseline: >
+      Ep277 (Dec 30) and Ep279 (Dec 31) both said a trade was held "from the
+      Monday open to the Tuesday close after five sessions" and the audit
+      called both a factual error. The hold was Dec 21 to Dec 29, across
+      Christmas and the Dec 28 closure: right, and impossible to follow. The
+      trade review block gave two weekday names and a session count.
+    readout_plan: >
+      grep the committed scripts (digests/modern_investing/*_tts.txt) for the
+      trade review of each trade in api/mit_trade_ledger.json whose entry and
+      exit bar dates lie in different weeks; the flags from
+      api/editorial_score_history.json.
+    notes: >
+      Review docs/reviews/non_flagship_review_2027_01_01.md.
+      shows/hooks/modern_investing.py _session_day: a day carries its date
+      when the hold ran past a weekend, and one fact line says a weekend (and
+      a holiday, when fewer sessions than weekdays lay between) is why. A hold
+      inside one week is byte-identical. Guards
+      tests/test_non_flagship_review_2027_01_01.py TestADatedHold.

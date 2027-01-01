@@ -736,6 +736,46 @@ reviews:
     ab_listen_required: true
     rationale: 'Belt-and-braces for paraphrase myth openers that skip the Dive chapter; does NOT fix body-swallow (engine split still deferred). A/B-listen: changes player chapter boundaries.'
   agent_cost_usd: 0.1593
+- date: '2027-01-01'
+  pr: null
+  doc: docs/reviews/non_flagship_review_2027_01_01.md
+  generated_by: claude (non-flagship review, requested by the operator Jan 1 2027)
+  summary: 'Stories are finished before the script (lead from every outlet, short items from their pages, second reading) and the script reads them; an essay that re-tells a told story is left to the page. Read over Ep278-291.'
+  scored_prior_predictions:
+  - metric: 'episodes under 1600-word floor, last 10'
+    verdict: hit
+    evidence: '10 of 10 under 1,600 on Ep282-291 (median 915), as predicted with no digest-side change shipped.'
+  - metric: 'the Grok review agent''s other predictions of that entry'
+    verdict: not_scored
+    evidence: 'Its proposals merged as records only (Nov 24) and were never applied, so the levers those predictions name did not ship; the problems they describe are re-attacked here by a different route.'
+  shipped:
+  - 'shows/planetterrian.yaml lead_writer, item_writer 8 (told_words 90), second_reading, reading_copy, reading_copy_essay_once'
+  - 'shows/prompts/planetterrian_podcast.txt rewritten as a reading brief'
+  - 'shows/prompts/planetterrian_digest.txt lead story block; an item names its own subject'
+  deferred:
+  - 'essay_writer for a deep dive from pages found for it (a web search; operator decision)'
+  - 'the digest retry still fires daily on the publish-risk line: read after the first week'
+  predictions:
+  - metric: 'editorial_score_14d_planetterrian, read Jan 15'
+    baseline: '6.1 (Ep278-290)'
+    expected: '>= 7.0'
+    verdict: pending
+    evidence: null
+  - metric: 'REPETITIVE audit flags in the 14 audited episodes from Jan 2'
+    baseline: '10 of 13'
+    expected: '<= 5 of 14'
+    verdict: pending
+    evidence: null
+  - metric: 'episodes whose first script was written again (podcast_script_retry), 14 episodes from Jan 2'
+    baseline: '12 of 14'
+    expected: '<= 3 of 14'
+    verdict: pending
+    evidence: null
+  - metric: 'numbered items told in under 60 words, per digest, 14 episodes from Jan 2'
+    baseline: 'most of them (median item 48 words over 16 December digests)'
+    expected: 'median of 1 or fewer a digest'
+    verdict: pending
+    evidence: null
 do_not_retry:
 - idea: Propose, revive or rely on a script rewrite/retry gate (copied sections, hook coverage, 'fail closed rather than rewrite-and-accept'). The gate was REMOVED network-wide on 2026-09-12 (fired 30/35, accepted 11; a two-pass script could be written or complete, never both) and CLAUDE.md forbids re-adding a script retry of any shape
   evidence: corrected 2026-10-05 (operator-directed follow-up; the 2026-10-01 and 2026-10-03 Grok reviews assumed the gate still existed)

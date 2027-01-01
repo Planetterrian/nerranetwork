@@ -240,7 +240,7 @@ class TestADatedHold:
         assert mi._crosses_a_week(dt.date(2026, 12, 16), dt.date(2026, 12, 22))  # Wednesday to Tuesday
 
     def test_the_review_block_of_the_christmas_hold(self, mi):
-        """Ep278 and Ep279 aired "from the Monday open to the Tuesday close
+        """Ep277 and Ep279 aired "from the Monday open to the Tuesday close
         after five sessions"; the figures were right."""
         try:
             block = mi._build_trade_review(_trade("2026-12-21", "2026-12-29"), 279)
