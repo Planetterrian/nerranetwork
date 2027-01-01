@@ -278,6 +278,14 @@ class TestBeginners:
         for gone in ("Select 4-6 articles", "800-1200 words", "Fewer stories explained well"):
             assert gone not in text, gone
 
+    def test_a_headline_alone_is_not_a_story(self):
+        """The rehearsal of Jan 1 2027 told eight stories instead of five; one
+        said only that a site had compared two chatbots, and three Quick Bits
+        said their one fact twice."""
+        text = _p("mab_digest.txt")
+        assert "An article that gives nothing beyond its headline is not a story" in text
+        assert "a Quick Bit with one fact is one sentence" in text
+
     def test_the_script_carries_every_quick_bit(self):
         text = _p("mab_podcast.txt")
         assert "Quick Bits covers every small item the briefing carries" in text
