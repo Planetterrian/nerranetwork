@@ -4,7 +4,7 @@ Planetterrian Daily and Fascinating Frontiers get the steps the two flagships
 got on Dec 28-30: their stories are written from their pages after the digest
 and the script reads them. Models & Agents for Beginners grows by stories,
 never by sentences. Modern Investing says a trade's days with their dates
-when the hold ran past a weekend.
+when the hold ran longer than a week.
 Review: docs/reviews/non_flagship_review_2027_01_01.md.
 """
 from __future__ import annotations
@@ -91,6 +91,22 @@ class TestAnEssayToldOnce:
     def test_an_essay_from_a_page_of_its_own_stays(self):
         own = DIGEST.replace("neurons. Source: https://one.example/lead", "neurons. Source: https://four.example/explainer")
         assert "=== Science Deep Dive ===" in rc.build(own, essay_once=True).text
+
+    def test_two_essays_from_one_page_the_fuller_is_read(self):
+        """Planetterrian's rehearsal of Jan 1 2027: the Spotlight and the Deep
+        Dive both told a six-volume history of sleep, and the host read both."""
+        spot = ("### Planetterrian Spotlight\n\nA history of sleep in six volumes. "
+                "Source: https://four.example/sleep\n\n### Science Deep Dive")
+        both = DIGEST.replace("### Science Deep Dive", spot).replace(
+            "neurons. Source: https://one.example/lead", "neurons. Source: https://four.example/sleep")
+        copy = rc.build(both, essay_once=True)
+        assert "=== Science Deep Dive ===" in copy.text and "A history of sleep in six volumes" not in copy.text
+        assert "told further on, from the same page: Planetterrian Spotlight" in copy.dropped
+        # The other way round, the later and shorter one is the one left out.
+        long_spot = both.replace("A history of sleep in six volumes.", "A history of sleep in six volumes. " + "It runs long. " * 12)
+        copy = rc.build(long_spot, essay_once=True)
+        assert "A history of sleep in six volumes" in copy.text and "Science Deep Dive" not in copy.text
+        assert "told above, from the same page: Science Deep Dive" in copy.dropped
 
     def test_an_essay_that_names_no_page_stays(self):
         bare = DIGEST.replace(" to neurons. Source: https://one.example/lead", " to neurons.")
@@ -179,6 +195,21 @@ class TestTheScienceShows:
 
 
 # ---------------------------------------------------------------------------
+# A script that reads the stories needs stories written for the ear
+# ---------------------------------------------------------------------------
+
+class TestWrittenToBeHeard:
+    """Planetterrian's rehearsal of Jan 1 2027 read its quick run as the digest
+    wrote it: preprint abstracts, protein names joined by semicolons."""
+
+    @pytest.mark.parametrize("name", ["planetterrian_digest.txt", "fascinating_frontiers_digest.txt"])
+    def test_the_digest_brief_asks_for_it(self, name):
+        text = (PROMPTS / name).read_text(encoding="utf-8")
+        assert "written to be heard once by a listener with no training in the field" in text
+        assert "A preprint whose finding cannot be said that way is not one of the day's stories" in text
+
+
+# ---------------------------------------------------------------------------
 # Beginners: the show grows by stories
 # ---------------------------------------------------------------------------
 
@@ -206,7 +237,7 @@ class TestBeginners:
 
 
 # ---------------------------------------------------------------------------
-# Modern Investing: a hold past a weekend is told with its dates
+# Modern Investing: a hold longer than a week is told with its dates
 # ---------------------------------------------------------------------------
 
 @pytest.fixture(scope="module")
@@ -229,15 +260,19 @@ def _trade(entry: str, exit_: str) -> dict:
 class TestADatedHold:
     def test_within_one_week_the_weekday_is_enough(self, mi):
         a, b = dt.date(2026, 12, 14), dt.date(2026, 12, 18)
-        assert not mi._crosses_a_week(a, b)
+        assert not mi._longer_than_a_week(a, b)
         assert mi._session_day(a, a, b) == "Monday" and mi._session_day(b, a, b) == "Friday"
 
-    def test_past_a_weekend_each_day_has_its_date(self, mi):
+    def test_past_a_week_each_day_has_its_date(self, mi):
         a, b = dt.date(2026, 12, 21), dt.date(2026, 12, 29)
-        assert mi._crosses_a_week(a, b)
+        assert mi._longer_than_a_week(a, b)
         assert mi._session_day(a, a, b) == "Monday, December 21"
         assert mi._session_day(b, a, b) == "Tuesday, December 29"
-        assert mi._crosses_a_week(dt.date(2026, 12, 16), dt.date(2026, 12, 22))  # Wednesday to Tuesday
+        # Wednesday to the next Tuesday says itself, and stays as it was
+        # (tests/test_mit_review_2026_10_24.py pins that wording).
+        a, b = dt.date(2026, 12, 16), dt.date(2026, 12, 22)
+        assert not mi._longer_than_a_week(a, b)
+        assert mi._session_day(b, a, b) == "Tuesday"
 
     def test_the_review_block_of_the_christmas_hold(self, mi):
         """Ep277 and Ep279 aired "from the Monday open to the Tuesday close
@@ -247,7 +282,7 @@ class TestADatedHold:
         except KeyError:  # the block reads more of the record than this test builds
             pytest.skip("the trade review needs a fuller record")
         assert "(Monday, December 21 open → Tuesday, December 29 close)" in block
-        assert "the hold ran past a weekend and a market holiday" in block
+        assert "the hold ran longer than a week, across a market holiday" in block
 
     def test_a_week_inside_the_week_is_as_before(self, mi):
         try:

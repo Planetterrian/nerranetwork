@@ -2004,7 +2004,7 @@ reviews:
     pr: null
     doc: docs/reviews/non_flagship_review_2027_01_01.md
     generated_by: claude (non-flagship review, requested by the operator Jan 1 2027)
-    summary: 'One deterministic fix: a closed trade whose hold ran past a weekend is handed to the model with dated days (Ep277 and Ep279 aired a five-session Monday-to-Tuesday hold and were flagged as factual errors). The 4,800-word script brief is named as the next pass.'
+    summary: 'One deterministic fix: a closed trade whose hold ran seven days or more by the calendar is handed to the model with dated days (Ep277 and Ep279 aired a five-session Monday-to-Tuesday hold and were flagged as factual errors). The 4,800-word script brief is named as the next pass.'
     scored_prior_predictions:
     - metric: 'script words last-10 median and episodes under 1800'
       verdict: miss
@@ -2016,12 +2016,12 @@ reviews:
       verdict: not_scored
       evidence: 'Its proposals merged as records only (Nov 24) and were never applied, so the levers those predictions name did not ship; the problems they describe are re-attacked here by a different route.'
     shipped:
-    - 'shows/hooks/modern_investing.py _session_day: dated days and a calendar line when a hold crosses a weekend'
+    - 'shows/hooks/modern_investing.py _session_day: dated days and a calendar line when a hold ran seven calendar days or more'
     deferred:
     - 'the script brief rewritten as a brief with its enforceable rules moved to code (its own pass and rehearsals)'
     - 'hook_fit on the opening line (named in the Dec 28 flagship review)'
     predictions:
-    - metric: 'trade reviews of a hold that crossed a weekend said with two bare weekdays, scripts from Jan 2 to Jan 15'
+    - metric: 'trade reviews of a hold of seven calendar days or more said with two bare weekdays, scripts from Jan 2 to Jan 15'
       baseline: '2 of 2 (Ep277, Ep279)'
       expected: '0'
       verdict: pending

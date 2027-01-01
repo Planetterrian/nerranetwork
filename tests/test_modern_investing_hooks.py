@@ -322,7 +322,10 @@ class TestAnnotateTradeWithNasdaq:
 # ---------------------------------------------------------------------------
 
 class TestBuildBenchmarkBlock:
-    def test_includes_all_four_numbers(self):
+    def test_includes_all_four_numbers(self, monkeypatch):
+        # A year-to-date figure exists only once the year's first session has
+        # closed; this test failed on Jan 1 2027, when none had.
+        monkeypatch.setattr(m, "_year_not_started", lambda *a, **k: False)
         tracker = m._fresh_tracker()
         tracker["benchmark"] = {
             "current_close": 17500.0,

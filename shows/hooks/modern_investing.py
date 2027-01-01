@@ -3627,9 +3627,13 @@ def _build_methodology_disclosure(
     )
 
 
-def _crosses_a_week(day_in: datetime.date, day_out: datetime.date) -> bool:
-    """Whether a hold from *day_in* to *day_out* runs past a weekend."""
-    return (day_out - day_in).days > (4 - day_in.weekday())
+def _longer_than_a_week(day_in: datetime.date, day_out: datetime.date) -> bool:
+    """Whether a hold ran seven days or more by the calendar.
+
+    A Wednesday-to-Tuesday hold says itself: the second weekday can only be
+    next week's. From seven days on, a weekday alone names the wrong week.
+    """
+    return (day_out - day_in).days >= 7
 
 
 def _weekdays_between(day_in: datetime.date, day_out: datetime.date) -> int:
@@ -3641,7 +3645,7 @@ def _weekdays_between(day_in: datetime.date, day_out: datetime.date) -> int:
 def _session_day(day: datetime.date, day_in: datetime.date | None,
                  day_out: datetime.date | None) -> str:
     """How a session is named in the trade review: its weekday, and its date
-    as well when the hold runs past a weekend.
+    as well when the hold ran seven days or more by the calendar.
 
     Jan 1 2027 (non-flagship review): a five-session hold that crossed
     Christmas and the Boxing Day closure was handed over as "Monday open ->
@@ -3649,7 +3653,7 @@ def _session_day(day: datetime.date, day_in: datetime.date | None,
     five sessions" on Ep277 and Ep279, and the daily audit called both a
     factual error: the figures were right and the sentence could not be.
     """
-    if day_in and day_out and _crosses_a_week(day_in, day_out):
+    if day_in and day_out and _longer_than_a_week(day_in, day_out):
         return f"{day:%A}, {day:%B} {day.day}"
     return f"{day:%A}"
 
@@ -3869,7 +3873,7 @@ def _build_trade_review(tracker: dict, episode_num: int | None = None) -> str:
                 _in_day = (_in - datetime.timedelta(days=_in.weekday() - 4)).strftime('%A')
                 _open_word = "close quote"
             _out_day = _out.strftime('%A')
-            if not option and _crosses_a_week(_in, _out):
+            if not option and _longer_than_a_week(_in, _out):
                 _in_day = _session_day(_in, _in, _out)
                 _out_day = _session_day(_out, _in, _out)
             hold_note = (
@@ -3877,10 +3881,10 @@ def _build_trade_review(tracker: dict, episode_num: int | None = None) -> str:
                 f"({_in_day} {_open_word} → {_out_day} close) — "
                 f"{_shape}. Describe the sessions actually held, never calendar days.\n"
             )
-            if not option and _crosses_a_week(_in, _out):
+            if not option and _longer_than_a_week(_in, _out):
                 hold_note += (
-                    "**Calendar:** the hold ran past a weekend"
-                    + (" and a market holiday" if isinstance(_sessions, int) and _sessions < _weekdays_between(_in, _out) else "")
+                    "**Calendar:** the hold ran longer than a week"
+                    + (", across a market holiday" if isinstance(_sessions, int) and _sessions < _weekdays_between(_in, _out) else "")
                     + ", so each day is given with its date; a weekday said "
                     "without its date reads as the same week.\n"
                 )

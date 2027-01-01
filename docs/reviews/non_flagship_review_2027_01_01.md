@@ -146,9 +146,10 @@ does search, and that is a cost decision (section 5).
 
 One new rule, for a show whose essay still comes from the digest call
 (`reading_copy_essay_once: true`): an essay that rests only on the page a
-story was told from is left out of the reading copy. The host reads an essay
+story was told from is left out of the reading copy, and of two essays from
+one page the fuller is read. The host reads an essay
 whole, so this is the case that put one story on air twice. Replayed on
-December: Planetterrian 3 of 30 days, Fascinating Frontiers 5 of 31. The page
+December: Planetterrian 4 of 30 days, Fascinating Frontiers 6 of 31. The page
 keeps the essay; the episode is shorter by it that day.
 
 Both script briefs were rewritten for a reader: 2,700 words of rules on how to
@@ -159,7 +160,10 @@ words, Fascinating Frontiers' plain-words sentence for an unfamiliar term and
 its day-word rule. Both digest briefs gained the lead-story block and one
 line: an item's first sentence names its own subject, because the heading is
 never read on air (Ep290's third item began "Leaves contain higher levels
-...").
+..."). After the first rehearsal both also ask for every sentence, the quick
+run included, to be written for a listener with no training in the field, and
+for a preprint that cannot be told that way to be left out: a script that
+reads the stories reads their vocabulary too.
 
 The length retries were left as they are: the fact-counting digest retry
 stays on, and the second draft still exists for a day the pages cannot be
@@ -178,12 +182,14 @@ read. Patrick's choice of Dec 6 stands; the aim is that it has nothing to do.
   left out and is kept only when the count rose.
 - The script brief carries every Quick Bit instead of "2-3".
 
-### 3.3 Modern Investing: a hold past a weekend is told with its dates
+### 3.3 Modern Investing: a hold longer than a week is told with its dates
 
-`shows/hooks/modern_investing.py`: when a hold runs past a weekend the trade
-review names each day with its date ("Monday, December 21 open → Tuesday,
-December 29 close") and says in one fact line that a weekend, and a holiday
-where there was one, lay between. Inside one week it reads as before.
+`shows/hooks/modern_investing.py`: when a hold ran seven days or more by the
+calendar the trade review names each day with its date ("Monday, December 21
+open → Tuesday, December 29 close") and says in one fact line that the hold
+ran longer than a week, across a market holiday where there was one. With a
+five-session horizon that happens only when a holiday stretches the hold. A
+shorter hold reads as before: Wednesday to the next Tuesday says itself.
 
 ## 4. Rehearsals
 

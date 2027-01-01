@@ -13709,8 +13709,8 @@ experiments:
       Planetterrian's 14 episodes and 7 of Fascinating Frontiers' (median
       scripts 906 of 1,600 words and 1,086 of 1,400). Planetterrian's items ran
       a median of 48 words over 16 December digests. An essay re-told a
-      numbered item from the same page on 3 of Planetterrian's 30 December days
-      and 5 of Fascinating Frontiers' 31. SpaceX after the same steps: 7, 7, 7
+      story from the same page on 4 of Planetterrian's 30 December days and 6
+      of Fascinating Frontiers' 31. SpaceX after the same steps: 7, 7, 7
       against a 6.3 average, and no second draft.
     target: >
       Over the 14 days from the first slate on this change:
@@ -13780,7 +13780,7 @@ experiments:
       Guards tests/test_non_flagship_review_2027_01_01.py.
 
   - id: mit-dated-trade-window-2027-01-01
-    title: "Modern Investing: a hold that runs past a weekend is told with its dates"
+    title: "Modern Investing: a hold longer than a week is told with its dates"
     area: shows
     shipped: 2027-01-01
     readout: 2027-01-15
@@ -13788,11 +13788,11 @@ experiments:
     metric: null
     criteria: >
       Read over the closed trades reviewed on air from the first slate on this
-      change. HIT when every review of a hold that crossed a weekend says both
+      change. HIT when every review of a hold of seven calendar days or more says both
       days with their dates and the daily audit files no FACTUAL_ERRORS flag
       that quotes a trade's hold. MISS when one such review says two bare
-      weekdays, or the audit flags one. INCONCLUSIVE when no reviewed hold
-      crossed a weekend in the window.
+      weekdays, or the audit flags one. INCONCLUSIVE when no reviewed hold ran
+      that long in the window.
     baseline: >
       Ep277 (Dec 30) and Ep279 (Dec 31) both said a trade was held "from the
       Monday open to the Tuesday close after five sessions" and the audit
@@ -13802,12 +13802,12 @@ experiments:
     readout_plan: >
       grep the committed scripts (digests/modern_investing/*_tts.txt) for the
       trade review of each trade in api/mit_trade_ledger.json whose entry and
-      exit bar dates lie in different weeks; the flags from
+      exit bar dates are seven days or more apart; the flags from
       api/editorial_score_history.json.
     notes: >
       Review docs/reviews/non_flagship_review_2027_01_01.md.
       shows/hooks/modern_investing.py _session_day: a day carries its date
-      when the hold ran past a weekend, and one fact line says a weekend (and
-      a holiday, when fewer sessions than weekdays lay between) is why. A hold
-      inside one week is byte-identical. Guards
+      when the hold ran seven calendar days or more, and one fact line says
+      so, naming a market holiday when fewer sessions than weekdays lay
+      between. A shorter hold is byte-identical. Guards
       tests/test_non_flagship_review_2027_01_01.py TestADatedHold.

@@ -667,12 +667,39 @@ def _told_twice(sections: Sequence[Section]) -> List[Section]:
     is read whole. An essay that names no page, or one page no story has, is a
     second story and stays."""
     told = {_norm_url(u) for sec in sections if sec.title not in ESSAYS for s in sec.stories for u in s.urls}
-    out = []
-    for sec in sections:
-        own = {_norm_url(u) for s in sec.stories for u in s.urls}
-        if sec.title in ESSAYS and own and own <= told:
-            out.append(sec)
-    return out
+    pages = {id(sec): {_norm_url(u) for s in sec.stories for u in s.urls} for sec in sections}
+    essays = [sec for sec in sections if sec.title in ESSAYS and pages[id(sec)]]
+    out = [sec for sec in essays if pages[id(sec)] <= told]
+    # Two essays from one page (Planetterrian's rehearsal of Jan 1 2027: the
+    # Spotlight and the Deep Dive both told a history of sleep): the fuller one
+    # is read and the other is left to the page.
+    kept = [sec for sec in essays if sec not in out]
+    for i, first in enumerate(kept):
+        for second in kept[i + 1:]:
+            if first in out or second in out:
+                continue
+            a, b = pages[id(first)], pages[id(second)]
+            if a <= b or b <= a:
+                out.append(min((first, second), key=lambda sec: (_words_of(sec), sec is first)))
+    return [sec for sec in sections if sec in out]
+
+
+def _where(section: Section, sections: Sequence[Section], again: Sequence[Section]) -> str:
+    """"above" for an essay whose page an earlier section told, "further on"
+    for one left out for the fuller essay after it."""
+    pages = {_norm_url(u) for s in section.stories for u in s.urls}
+    for other in sections:
+        if other is section:
+            return "further on"
+        if any(other is x for x in again):
+            continue
+        if pages <= {_norm_url(u) for s in other.stories for u in s.urls}:
+            return "above"
+    return "above"
+
+
+def _words_of(section: Section) -> int:
+    return sum(len(p.split()) for s in section.stories for p in s.paragraphs)
 
 
 def build(digest: str, *, ledger: Iterable[dict] = (), articles: Iterable[dict] = (),
@@ -686,7 +713,7 @@ def build(digest: str, *, ledger: Iterable[dict] = (), articles: Iterable[dict] 
     sections, dropped = parse(digest)
     if essay_once:
         again = _told_twice(sections)
-        dropped += [f"told above, from the same page: {sec.title}" for sec in again]
+        dropped += [f"told {_where(sec, sections, again)}, from the same page: {sec.title}" for sec in again]
         sections = [sec for sec in sections if not any(sec is x for x in again)]
     before = {_flat(h) for h in aired} - {""}
     heard = ""
