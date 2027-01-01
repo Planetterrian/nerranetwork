@@ -3627,6 +3627,33 @@ def _build_methodology_disclosure(
     )
 
 
+def _crosses_a_week(day_in: datetime.date, day_out: datetime.date) -> bool:
+    """Whether a hold from *day_in* to *day_out* runs past a weekend."""
+    return (day_out - day_in).days > (4 - day_in.weekday())
+
+
+def _weekdays_between(day_in: datetime.date, day_out: datetime.date) -> int:
+    """Monday-to-Friday days from *day_in* to *day_out*, both counted."""
+    return sum(1 for i in range((day_out - day_in).days + 1)
+               if (day_in + datetime.timedelta(days=i)).weekday() < 5)
+
+
+def _session_day(day: datetime.date, day_in: datetime.date | None,
+                 day_out: datetime.date | None) -> str:
+    """How a session is named in the trade review: its weekday, and its date
+    as well when the hold runs past a weekend.
+
+    Jan 1 2027 (non-flagship review): a five-session hold that crossed
+    Christmas and the Boxing Day closure was handed over as "Monday open ->
+    Tuesday close", aired as "from the Monday open to the Tuesday close after
+    five sessions" on Ep278 and Ep279, and the daily audit called both a
+    factual error: the figures were right and the sentence could not be.
+    """
+    if day_in and day_out and _crosses_a_week(day_in, day_out):
+        return f"{day:%A}, {day:%B} {day.day}"
+    return f"{day:%A}"
+
+
 def _build_trade_review(tracker: dict, episode_num: int | None = None) -> str:
     """Build the Trade Review text block for the digest prompt.
 
@@ -3762,16 +3789,14 @@ def _build_trade_review(tracker: dict, episode_num: int | None = None) -> str:
     entry_label = "market open" if trade_type == "flash" else "Monday open"
     exit_label = "market close" if trade_type == "flash" else "Friday close"
     try:
-        if last.get("entry_bar_date"):
-            entry_label = (
-                datetime.date.fromisoformat(last["entry_bar_date"]).strftime("%A")
-                + " open"
-            )
-        if last.get("exit_bar_date"):
-            exit_label = (
-                datetime.date.fromisoformat(last["exit_bar_date"]).strftime("%A")
-                + " close"
-            )
+        _d_in = (datetime.date.fromisoformat(last["entry_bar_date"])
+                 if last.get("entry_bar_date") else None)
+        _d_out = (datetime.date.fromisoformat(last["exit_bar_date"])
+                  if last.get("exit_bar_date") else None)
+        if _d_in:
+            entry_label = _session_day(_d_in, _d_in, _d_out) + " open"
+        if _d_out:
+            exit_label = _session_day(_d_out, _d_in, _d_out) + " close"
     except ValueError:
         pass
     # Dec 6 2026 (Ep252, IBM covered call): an option position opens at the
@@ -3843,11 +3868,22 @@ def _build_trade_review(tracker: dict, episode_num: int | None = None) -> str:
             if option and _in.weekday() >= 5:
                 _in_day = (_in - datetime.timedelta(days=_in.weekday() - 4)).strftime('%A')
                 _open_word = "close quote"
+            _out_day = _out.strftime('%A')
+            if not option and _crosses_a_week(_in, _out):
+                _in_day = _session_day(_in, _in, _out)
+                _out_day = _session_day(_out, _in, _out)
             hold_note = (
                 f"**Hold:** {_sessions} session{'s' if _sessions != 1 else ''} "
-                f"({_in_day} {_open_word} → {_out.strftime('%A')} close) — "
+                f"({_in_day} {_open_word} → {_out_day} close) — "
                 f"{_shape}. Describe the sessions actually held, never calendar days.\n"
             )
+            if not option and _crosses_a_week(_in, _out):
+                hold_note += (
+                    "**Calendar:** the hold ran past a weekend"
+                    + (" and a market holiday" if isinstance(_sessions, int) and _sessions < _weekdays_between(_in, _out) else "")
+                    + ", so each day is given with its date; a weekday said "
+                    "without its date reads as the same week.\n"
+                )
     except ValueError:
         pass
     # The forecast the pick made, so the review grades it (Oct 24 2026):

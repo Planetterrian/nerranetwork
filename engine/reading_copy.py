@@ -661,12 +661,33 @@ def _most_said(stories: List[Story], most: int) -> List[Story]:
     return [s for s in stories if any(s is kept for kept in said_most)]
 
 
+def _told_twice(sections: Sequence[Section]) -> List[Section]:
+    """The essays that rest only on a page one of the copy's stories was told
+    from: the digest call chose a story of the day for its essay, and an essay
+    is read whole. An essay that names no page, or one page no story has, is a
+    second story and stays."""
+    told = {_norm_url(u) for sec in sections if sec.title not in ESSAYS for s in sec.stories for u in s.urls}
+    out = []
+    for sec in sections:
+        own = {_norm_url(u) for s in sec.stories for u in s.urls}
+        if sec.title in ESSAYS and own and own <= told:
+            out.append(sec)
+    return out
+
+
 def build(digest: str, *, ledger: Iterable[dict] = (), articles: Iterable[dict] = (),
-          date: Optional[datetime.date] = None, aired: Iterable[str] = ()) -> ReadingCopy:
+          date: Optional[datetime.date] = None, aired: Iterable[str] = (),
+          essay_once: bool = False) -> ReadingCopy:
     """What the host reads: every section by its name, every story by its
     headline and its sentences, and who reported it said once in them.
-    *aired* are the headlines an earlier episode has told word for word."""
+    *aired* are the headlines an earlier episode has told word for word.
+    *essay_once* (``reading_copy_essay_once``): an essay written from the page
+    of a story the copy tells is left to the page."""
     sections, dropped = parse(digest)
+    if essay_once:
+        again = _told_twice(sections)
+        dropped += [f"told above, from the same page: {sec.title}" for sec in again]
+        sections = [sec for sec in sections if not any(sec is x for x in again)]
     before = {_flat(h) for h in aired} - {""}
     heard = ""
     lead = sections[0].stories[0] if sections else None  # the opening line sells it

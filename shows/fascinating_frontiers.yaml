@@ -196,6 +196,28 @@ story_recurrence: true
 story_clusters: true
 # Oct 14 2026: the item the hook was written from leads the list.
 hook_item_first: true
+# Jan 1 2027 (non-flagship review, register stories-from-their-pages-2027-01-01):
+# the steps SpaceX Daily and Tesla Shorts Time got on Dec 28-30, here.
+# In the 14 episodes to Dec 31 the script was written a second time on 7
+# days, the audit called 7 Repetitive, and on 5 of December's 31 days the
+# Spotlight or the Deep Dive told a numbered item again from the same page.
+# Once the digest is final the lead is written from every outlet on its story
+# (engine/lead_writer.py), each other numbered item under ninety words from its
+# own page (engine/item_writer.py), every line no writer wrote is read beside
+# the page it cites (engine/second_reading.py), and the script READS those
+# stories instead of telling them again (engine/reading_copy.py,
+# _shared/finished_stories.txt). No web search: the pages are the day's own
+# articles. The essay still comes from the digest call, so one that rests on a
+# page a story was told from is left to the page (reading_copy_essay_once).
+# ⚠️ AUDIO: rehearsed before merging. Each line off = as before.
+lead_story_outlets: 4
+lead_story_chars: 4000
+lead_writer: true
+item_writer: 8
+item_writer_told_words: 90
+second_reading: true
+reading_copy: true
+reading_copy_essay_once: true
 
 exclude_title_patterns:
 - full moon calendar
@@ -404,7 +426,12 @@ llm:
   # a thin day only. min_digest_words stays as the recorded number.
   # ⚠️ AUDIO: thin days ship shorter and denser — A/B-listen the first.
   min_digest_facts: 18
-  podcast_chain: true
+  # Jan 1 2027: the script reads finished stories (reading_copy above), so
+  # it is written in one call without an outline and with little thought,
+  # the way the flagships' is since Dec 30 2026. The outline setting below
+  # is kept for a day the copy cannot be built.
+  podcast_chain: false
+  podcast_reasoning_effort: low
   # Dec 8 2026 (script repetition pass, register
   # script-repetition-2026-12-08): the chain's outline is a fact plan —
   # every fact once, under the story that owns it, with no angle or

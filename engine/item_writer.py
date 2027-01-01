@@ -90,14 +90,15 @@ def _one_story(a: LeadItem, b: LeadItem, tokens: StoryTokens) -> bool:
     return len(tokens.tokens(a.headline) & tokens.tokens(b.headline)) >= STRONG_SHARED
 
 
-def short_items(digest: str, tokens: StoryTokens) -> List[LeadItem]:
+def short_items(digest: str, tokens: StoryTokens, told_words: int = 0) -> List[LeadItem]:
     """The items the digest call told in a sentence or two: the lead has its
     own step, a list of one-line stories stays one, and of two items on one
     story only the first is told whole (the overlap pass decides on the
-    other)."""
+    other). *told_words* is the show's own line (``item_writer_told_words``);
+    0 is ``TOLD_WORDS``."""
     items = list(numbered_items(digest))
     return [item for i, item in enumerate(items) if i
-            and len(item.body.split()) < TOLD_WORDS
+            and len(item.body.split()) < (told_words or TOLD_WORDS)
             and not _BRIEF_SECTION_RE.search(item.section)
             and not any(_one_story(item, earlier, tokens) for earlier in items[:i])]
 
@@ -158,6 +159,7 @@ def write_items(
     tokens: StoryTokens,
     most: int,
     story: Optional[LeadStory] = None,
+    told_words: int = 0,
     **how: Any,
 ) -> ItemRewrites:
     """The short items of *digest* that have a page to read, up to *most* of
@@ -170,7 +172,7 @@ def write_items(
     leads = {_url(a) for a in lead_candidates(items[0], articles, story, tokens)}
     lead = tokens.tokens(items[0].headline)
     pages = {item.start: item_candidates(item, items, articles, tokens, leads)
-             for item in short_items(digest, tokens)
+             for item in short_items(digest, tokens, told_words)
              # The lead's story once more, from a page the lead was written from.
              if not (len(tokens.tokens(item.headline) & lead) >= MIN_SHARED
                      and any(_norm_url(u) in leads for u in item.urls))}

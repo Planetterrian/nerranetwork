@@ -1753,7 +1753,8 @@ class TestTheRun:
         assert ShowConfig.__dataclass_fields__["lead_writer"].default is False
         on = {p.stem for p in (ROOT / "shows").glob("*.yaml")
               if not p.name.startswith("_") and "\nlead_writer: true" in p.read_text(encoding="utf-8")}
-        assert on == {"spacex", "tesla"}
+        # Jan 1 2027: the two science shows as well (non-flagship review).
+        assert on == {"spacex", "tesla", "planetterrian", "fascinating_frontiers"}
         for slug in on:
             config = load_config(str(ROOT / "shows" / f"{slug}.yaml"))
             assert config.lead_writer is True

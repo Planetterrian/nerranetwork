@@ -135,7 +135,7 @@ class TestPlanetterrian:
         p = _p("planetterrian_podcast.txt")
         assert "the finding with its lab or journal," not in p
         assert "with the lab or journal named" not in p
-        assert "A journal is named only when the digest names it" in p
+        assert "A journal is named only when the briefing names it" in p
         assert "never inferred from the Source URL's domain" in _p("planetterrian_digest.txt")
 
     def test_hedges_survive_into_the_hook(self):

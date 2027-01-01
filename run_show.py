@@ -4650,7 +4650,8 @@ def run(args: argparse.Namespace) -> None:
             # aloud.  This is defense-in-depth alongside the prompt instructions.
             clean_digest = (
                 _finished_stories(x_thread, metrics, gate=_si_gate, articles=articles, episode_date=today,
-                                  aired=_exact_dups)
+                                  aired=_exact_dups,
+                                  essay_once=bool(getattr(config, "reading_copy_essay_once", False)))
                 if getattr(config, "reading_copy", False)
                 else _clean_digest_for_podcast(x_thread))
 
@@ -8073,7 +8074,7 @@ def _clean_digest_for_podcast(digest: str) -> str:
     return cleaned
 
 
-def _finished_stories(digest, metrics, *, gate, articles, episode_date, aired=()) -> str:
+def _finished_stories(digest, metrics, *, gate, articles, episode_date, aired=(), essay_once=False) -> str:
     """The digest as the host reads it on a show that finishes its stories
     before its script (engine/reading_copy.py); the cleaned digest every other
     show gets when that does not work out. Never raises."""
@@ -8084,7 +8085,7 @@ def _finished_stories(digest, metrics, *, gate, articles, episode_date, aired=()
         credit_wire_datelines(articles)  # the writers have read more pages since
         copy = rc.build(
             digest, ledger=(getattr(gate, "ledger", None) or getattr(gate, "verified_claims", None) or []),
-            articles=articles, date=episode_date, aired=aired)
+            articles=articles, date=episode_date, aired=aired, essay_once=essay_once)
     except Exception as exc:  # noqa: BLE001 — the cleaned digest still makes an episode
         logger.warning("Reading copy failed (non-fatal): %s", exc)
         metrics.record("reading_copy_stories", 0)
@@ -8856,6 +8857,7 @@ def _write_short_items(x_thread, config, metrics, *, articles, story, tokens, no
             return x_thread
         result = iw.write_items(
             x_thread, articles=articles, tokens=tokens, most=config.item_writer,
+            told_words=int(getattr(config, "item_writer_told_words", 0) or 0),
             story=_if_item_one_tells(story, x_thread, tokens),
             show_name=config.name, episode_date=episode_date,
             fetch_more=partial(lw.read_more, pages=iw.ITEM.pages),

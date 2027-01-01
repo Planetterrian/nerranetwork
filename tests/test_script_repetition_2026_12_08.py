@@ -60,17 +60,25 @@ class TestPlanetterrianAndFrontiersTellEachFactOnce:
     @pytest.mark.parametrize("name", ["planetterrian_podcast.txt",
                                       "fascinating_frontiers_podcast.txt"])
     def test_the_three_recap_shapes_are_banned(self, name):
+        # Jan 1 2027 (non-flagship review): the three shapes were written by a
+        # script that told the digest again, and stayed after this rule (the
+        # audit: Repetitive on 10 of Planetterrian's next 14 episodes). Both
+        # shows now READ stories finished before the script
+        # (tests/test_non_flagship_review_2027_01_01.py), and the rule is the
+        # reader's: what has been heard is not said again.
         text = _prompt(name)
-        assert "ONE TELLING PER FACT, INSIDE A STORY TOO" in text
-        assert "a short label followed by a colon and the story's nouns again" in text
-        assert "told again in the digest's words" in text
-        assert "a second time one fact per sentence" in text
+        assert "<<include: _shared/finished_stories.txt>>" in text
+        assert "ONE TELLING PER FACT, INSIDE A STORY TOO" not in text
+        shared = _prompt("_shared/finished_stories.txt")
+        assert "What the listener has already heard is not said again." in shared
+        assert "A finished sentence is never rewritten" in shared
 
     @pytest.mark.parametrize("name", ["planetterrian_podcast.txt",
                                       "fascinating_frontiers_podcast.txt"])
     def test_no_roll_call_before_the_closing(self, name):
         text = _prompt(name)
-        assert "The digest's closing sign-off line under the last rule — skip it entirely" in text
+        # Jan 1 2027: the sign-off never reaches the script now
+        # (engine/reading_copy.py leaves it out of the copy).
         assert "no roll-call of subjects" in text
 
     @pytest.mark.parametrize("name", ["planetterrian_podcast.txt",
@@ -138,8 +146,12 @@ class TestTheOutlineIsAFactPlan:
         assert load_config(ROOT / "shows" / "tesla.yaml").llm.podcast_outline == "legacy"
         for slug in ("planetterrian", "fascinating_frontiers", "unintended_consequences"):
             cfg = load_config(ROOT / "shows" / f"{slug}.yaml")
-            assert cfg.llm.podcast_chain is True, slug
             assert cfg.llm.podcast_outline == "facts", slug
+        assert load_config(ROOT / "shows" / "unintended_consequences.yaml").llm.podcast_chain is True
+        # Jan 1 2027: the two science shows read finished stories, in one call
+        # without an outline; the setting stays for a day the copy cannot be built.
+        for slug in ("planetterrian", "fascinating_frontiers"):
+            assert load_config(ROOT / "shows" / f"{slug}.yaml").llm.podcast_chain is False, slug
 
     def test_the_fact_plan_is_generated_on_the_facts_style(self, monkeypatch, tmp_path):
         import engine.generator as gen

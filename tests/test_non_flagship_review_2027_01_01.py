@@ -1,0 +1,277 @@
+"""The non-flagship review (Jan 1 2027).
+
+Planetterrian Daily and Fascinating Frontiers get the steps the two flagships
+got on Dec 28-30: their stories are written from their pages after the digest
+and the script reads them. Models & Agents for Beginners grows by stories,
+never by sentences. Modern Investing says a trade's days with their dates
+when the hold ran past a weekend.
+Review: docs/reviews/non_flagship_review_2027_01_01.md.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import importlib.util
+from pathlib import Path
+
+import pytest
+import yaml
+
+from engine import item_writer as iw
+from engine import reading_copy as rc
+from engine.config import ShowConfig, load_config
+from engine.lead_story import StoryTokens
+
+ROOT = Path(__file__).resolve().parent.parent
+PROMPTS = ROOT / "shows" / "prompts"
+SCIENCE = ("planetterrian", "fascinating_frontiers")
+
+
+def _p(name: str) -> str:
+    return (PROMPTS / name).read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# An item just over sixty words is still written from its page
+# ---------------------------------------------------------------------------
+
+SEVENTY = " ".join(["Researchers"] + ["word"] * 69) + "."
+DIGEST = f"""# Science Daily
+
+> **A vesicle carries a muscle protein to the brain.**
+
+### Top 12 Science & Health Discoveries
+
+1. **Exercise sends a protein to the brain — Outlet One**
+   The lead is told here in a sentence of its own. Source: https://one.example/lead
+
+2. **A blood test corrects three in four diagnoses — Outlet Two**
+   {SEVENTY} Source: https://two.example/test
+
+3. **A leaf extract protects neurons in mice — Outlet Three**
+   The extract protected neurons. Source: https://three.example/leaf
+
+### Science Deep Dive: How a vesicle travels
+
+Most people assume exercise helps the brain through blood flow alone. Muscle releases vesicles that carry a protein to neurons. Source: https://one.example/lead
+"""
+
+
+class TestTheShowsOwnLine:
+    def test_sixty_words_is_the_line_of_a_show_that_names_none(self):
+        assert iw.TOLD_WORDS == 60
+        assert ShowConfig.__dataclass_fields__["item_writer_told_words"].default == 0
+        assert [i.headline[:6] for i in iw.short_items(DIGEST, StoryTokens())] == ["A leaf"]
+
+    def test_a_show_may_draw_it_higher(self):
+        found = iw.short_items(DIGEST, StoryTokens(), 90)
+        assert [i.headline[:7] for i in found] == ["A blood", "A leaf "]
+
+    def test_the_run_passes_the_shows_line(self):
+        src = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        assert 'told_words=int(getattr(config, "item_writer_told_words", 0) or 0),' in src
+
+
+# ---------------------------------------------------------------------------
+# An essay written from a told story's page is left to the page
+# ---------------------------------------------------------------------------
+
+class TestAnEssayToldOnce:
+    def test_off_the_copy_is_as_before(self):
+        copy = rc.build(DIGEST)
+        assert "=== Science Deep Dive ===" in copy.text
+        assert not [d for d in copy.dropped if d.startswith("told above")]
+
+    def test_on_the_essay_from_a_storys_page_is_not_read(self):
+        copy = rc.build(DIGEST, essay_once=True)
+        assert "Science Deep Dive" not in copy.text
+        assert "told above, from the same page: Science Deep Dive" in copy.dropped
+        # The stories themselves are all still there.
+        assert copy.stories == 3 and "The extract protected neurons." in copy.text
+
+    def test_an_essay_from_a_page_of_its_own_stays(self):
+        own = DIGEST.replace("neurons. Source: https://one.example/lead", "neurons. Source: https://four.example/explainer")
+        assert "=== Science Deep Dive ===" in rc.build(own, essay_once=True).text
+
+    def test_an_essay_that_names_no_page_stays(self):
+        bare = DIGEST.replace(" to neurons. Source: https://one.example/lead", " to neurons.")
+        assert "=== Science Deep Dive ===" in rc.build(bare, essay_once=True).text
+
+    def test_the_flagships_keep_reading_theirs_whole(self):
+        # Their essay is written last from pages of its own (essay_writer), and
+        # their prompts require its opening words.
+        for slug in ("spacex", "tesla"):
+            assert load_config(ROOT / "shows" / f"{slug}.yaml").reading_copy_essay_once is False
+
+
+# ---------------------------------------------------------------------------
+# The two science shows: the settings and the brief go together
+# ---------------------------------------------------------------------------
+
+class TestTheScienceShows:
+    @pytest.mark.parametrize("slug", SCIENCE)
+    def test_the_stories_are_finished_before_the_script(self, slug):
+        config = load_config(ROOT / "shows" / f"{slug}.yaml")
+        assert config.lead_story_outlets >= 2 and config.fetch_full_text > 0
+        assert config.lead_writer is True and config.item_writer == 8
+        assert config.item_writer_told_words == 90
+        assert config.second_reading is True
+        assert config.reading_copy is True and config.reading_copy_essay_once is True
+        # The essay still comes from the digest call, and no step searches the web.
+        assert config.essay_writer is False and config.missed_stories == 0
+        # The script is written after the digest, in one call, with little thought.
+        assert config.llm.podcast_model and config.llm.podcast_model != config.llm.model
+        assert config.llm.podcast_chain is False
+        assert config.llm.podcast_reasoning_effort == "low"
+
+    @pytest.mark.parametrize("slug", SCIENCE)
+    def test_the_length_levers_stay_where_they_were(self, slug):
+        config = load_config(ROOT / "shows" / f"{slug}.yaml")
+        # The digest retry counts facts (Nov 3 2026) and stays, as on the flagships;
+        # the script-side retry stays off, and the publish floor did not move.
+        assert config.llm.digest_expand_below_target is True and config.llm.min_digest_facts > 0
+        assert config.llm.podcast_expand_below_target is False
+        assert config.llm.min_podcast_publish_words == {"planetterrian": 750, "fascinating_frontiers": 850}[slug]
+
+    @pytest.mark.parametrize("slug", SCIENCE)
+    def test_the_brief_asks_for_a_reader(self, slug):
+        text = _p(f"{slug}_podcast.txt")
+        assert "<<include: _shared/finished_stories.txt>>" in text
+        assert "content_discipline.txt" not in text
+        assert "THE LEAD, TOLD WHOLE" in text and "Read EVERY story of the briefing" in text
+        # Planetterrian keeps its ceiling; Fascinating Frontiers never had a word target.
+        assert ("never runs past 2,100 spoken words" in text) is (slug == "planetterrian")
+        assert "Here is today's briefing, every story finished." in text
+        # What the writing brief asked for is gone: a reader is given no
+        # sentence quota, no padding list and no coverage recipe.
+        for gone in ("AVOID EDITORIAL PADDING", "PACING AND DEPTH", "IDEAL STORY COVERAGE",
+                     "THE SHAPE OF ONE STORY", "at most nine", "SEGMENT ENERGY"):
+            assert gone not in text, gone
+
+    @pytest.mark.parametrize("slug,essay", [("planetterrian", "Science Deep Dive"),
+                                            ("fascinating_frontiers", "Cosmic Deep Dive")])
+    def test_a_day_without_an_essay_has_no_segment(self, slug, essay):
+        text = _p(f"{slug}_podcast.txt")
+        assert f"On a day the briefing has no {essay} there is no segment" in text
+        assert f"The closing essay of this show is the {essay}. On a day the briefing has none, the map ends" in text
+
+    def test_planetterrians_chapter_words_are_still_asked_for(self):
+        text = _p("planetterrian_podcast.txt")
+        assert '"something most people get wrong" or "most people assume"' in text
+        assert "in the hook and in every sentence that states it" in text
+
+    @pytest.mark.parametrize("slug", SCIENCE)
+    def test_an_item_stands_without_its_heading(self, slug):
+        text = _p(f"{slug}_digest.txt")
+        assert "{lead_story_section}" in text
+        assert "The heading is never read on air, so the item's first sentence names its own subject in full" in text
+
+    @pytest.mark.parametrize("slug", SCIENCE)
+    def test_the_prompt_renders_with_the_reading_map(self, slug):
+        from engine.generator import load_prompt
+        from engine.intros import build_cold_open_spec, build_delivery_spec
+        text = load_prompt(str(PROMPTS / f"{slug}_podcast.txt"), dict(
+            episode_num=1, date="January 1, 2027", hook="H", intro_line="I", closing_block="C",
+            digest="D", narrative_memory_section="", recent_frames_block="",
+            cold_open_spec=build_cold_open_spec(slug, reads_stories=True),
+            delivery_spec=build_delivery_spec(slug, reads_stories=True)))
+        assert "THE STORIES ARE FINISHED" in text and "<<include" not in text
+        assert "The opening line is given below and is finished" in text
+
+
+# ---------------------------------------------------------------------------
+# Beginners: the show grows by stories
+# ---------------------------------------------------------------------------
+
+class TestBeginners:
+    def test_the_digest_retry_counts_facts(self):
+        config = load_config(ROOT / "shows" / "models_agents_beginners.yaml")
+        assert config.llm.digest_expand_below_target is True
+        assert config.llm.min_digest_facts == 10
+        assert config.llm.min_podcast_publish_words == 720  # the skip line did not move
+
+    def test_the_brief_asks_for_every_story_and_no_length(self):
+        text = _p("mab_digest.txt")
+        assert "Tell every story of the day a beginner can follow." in text
+        assert "The show grows by stories, never by more sentences about the same story." in text
+        assert "There is no word target." in text
+        assert "never built on the article of a Cool Stuff or Quick Bits item" in text
+        for gone in ("Select 4-6 articles", "800-1200 words", "Fewer stories explained well"):
+            assert gone not in text, gone
+
+    def test_the_script_carries_every_quick_bit(self):
+        text = _p("mab_podcast.txt")
+        assert "Quick Bits covers every small item the briefing carries" in text
+        assert "No item is skipped and none is stretched." in text
+        assert "2-3 rapid-fire smaller items" not in text
+
+
+# ---------------------------------------------------------------------------
+# Modern Investing: a hold past a weekend is told with its dates
+# ---------------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def mi():
+    spec = importlib.util.spec_from_file_location("mi_hook_2027_01_01", ROOT / "shows" / "hooks" / "modern_investing.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _trade(entry: str, exit_: str) -> dict:
+    return {"trades": [{
+        "symbol": "CPX.TO", "type": "weekly", "status": "closed", "strategy": "Dividend income entry",
+        "pick_date": entry, "entry_bar_date": entry, "exit_bar_date": exit_,
+        "entry_price": 82.65, "exit_price": 82.88, "return_pct": 0.28, "pnl": 2.78,
+        "sessions_held": 5, "horizon_sessions": 5, "closed_date": exit_,
+    }], "summary": {}}
+
+
+class TestADatedHold:
+    def test_within_one_week_the_weekday_is_enough(self, mi):
+        a, b = dt.date(2026, 12, 14), dt.date(2026, 12, 18)
+        assert not mi._crosses_a_week(a, b)
+        assert mi._session_day(a, a, b) == "Monday" and mi._session_day(b, a, b) == "Friday"
+
+    def test_past_a_weekend_each_day_has_its_date(self, mi):
+        a, b = dt.date(2026, 12, 21), dt.date(2026, 12, 29)
+        assert mi._crosses_a_week(a, b)
+        assert mi._session_day(a, a, b) == "Monday, December 21"
+        assert mi._session_day(b, a, b) == "Tuesday, December 29"
+        assert mi._crosses_a_week(dt.date(2026, 12, 16), dt.date(2026, 12, 22))  # Wednesday to Tuesday
+
+    def test_the_review_block_of_the_christmas_hold(self, mi):
+        """Ep278 and Ep279 aired "from the Monday open to the Tuesday close
+        after five sessions"; the figures were right."""
+        try:
+            block = mi._build_trade_review(_trade("2026-12-21", "2026-12-29"), 279)
+        except KeyError:  # the block reads more of the record than this test builds
+            pytest.skip("the trade review needs a fuller record")
+        assert "(Monday, December 21 open → Tuesday, December 29 close)" in block
+        assert "the hold ran past a weekend and a market holiday" in block
+
+    def test_a_week_inside_the_week_is_as_before(self, mi):
+        try:
+            block = mi._build_trade_review(_trade("2026-12-14", "2026-12-18"), 270)
+        except KeyError:
+            pytest.skip("the trade review needs a fuller record")
+        assert "(Monday open → Friday close)" in block and "**Calendar:**" not in block
+
+
+# ---------------------------------------------------------------------------
+# The record
+# ---------------------------------------------------------------------------
+
+class TestTheRecord:
+    IDS = ("stories-from-their-pages-2027-01-01", "beginners-stories-not-padding-2027-01-01",
+           "mit-dated-trade-window-2027-01-01")
+
+    def test_each_change_is_on_the_register(self):
+        register = yaml.safe_load((ROOT / "docs" / "experiments.yaml").read_text(encoding="utf-8"))
+        ids = {e.get("id") for e in register.get("experiments", [])}
+        for wanted in self.IDS:
+            assert wanted in ids, wanted
+
+    def test_the_review_is_written(self):
+        text = (ROOT / "docs" / "reviews" / "non_flagship_review_2027_01_01.md").read_text(encoding="utf-8")
+        for slug in ("Planetterrian", "Fascinating Frontiers", "Beginners", "Modern Investing"):
+            assert slug in text

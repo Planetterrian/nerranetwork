@@ -375,11 +375,12 @@ class TestPromptsCarryNoWorkedTransitionSentences:
 
 
 class TestContentDisciplineShared:
-    SHOWS = ("models_agents", "omni_view", "fascinating_frontiers",
-             "planetterrian", "modern_investing", "env_intel", "mab")
-    #: Dec 30 2026: the stories of these two are written for the ear and checked
+    SHOWS = ("models_agents", "omni_view", "modern_investing", "env_intel", "mab")
+    #: Dec 30 2026: the stories of these are written for the ear and checked
     #: before the script, which reads them (tests/test_reading_copy_2026_12_30.py).
-    READ_THEIR_STORIES = ("spacex", "tesla")
+    #: Jan 1 2027: the two science shows as well
+    #: (tests/test_non_flagship_review_2027_01_01.py).
+    READ_THEIR_STORIES = ("spacex", "tesla", "planetterrian", "fascinating_frontiers")
 
     def test_snippet_exists_and_is_shape_only(self):
         text = (ROOT / "shows/prompts/_shared/content_discipline.txt").read_text(encoding="utf-8")
