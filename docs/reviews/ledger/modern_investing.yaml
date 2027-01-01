@@ -2000,6 +2000,37 @@ reviews:
       rationale: 'P1: 10/10 scripts under 1800 with Repetitive/Incoherent on Ep259–261 and fact-free 29–44%. Digest substrate only (podcast expand do_not_retry). Tighten full-day claim ownership and exact proper-noun spelling without a word quota. A/B-listen for padding vs real claims.'
       status: applied
     agent_cost_usd: 0.2216
+  - date: '2027-01-01'
+    pr: null
+    doc: docs/reviews/non_flagship_review_2027_01_01.md
+    generated_by: claude (non-flagship review, requested by the operator Jan 1 2027)
+    summary: 'One deterministic fix: a closed trade whose hold ran seven days or more by the calendar is handed to the model with dated days (Ep277 and Ep279 aired a five-session Monday-to-Tuesday hold and were flagged as factual errors). The 4,800-word script brief is named as the next pass.'
+    scored_prior_predictions:
+    - metric: 'script words last-10 median and episodes under 1800'
+      verdict: miss
+      evidence: 'Median 1,395 and 10 of 10 under 1,800 on Ep270-280; no digest lever shipped.'
+    - metric: 'AI audit Repetitive/Incoherent flags last-7 + fact-free script share median'
+      verdict: miss
+      evidence: '6 of the last 7 audited flagged Repetitive or Incoherent; fact-free median 38%.'
+    - metric: 'the Grok review agent''s other predictions of that entry'
+      verdict: not_scored
+      evidence: 'Its proposals merged as records only (Nov 24) and were never applied, so the levers those predictions name did not ship; the problems they describe are re-attacked here by a different route.'
+    shipped:
+    - 'shows/hooks/modern_investing.py _session_day: dated days and a calendar line when a hold ran seven calendar days or more'
+    deferred:
+    - 'the script brief rewritten as a brief with its enforceable rules moved to code (its own pass and rehearsals)'
+    - 'hook_fit on the opening line (named in the Dec 28 flagship review)'
+    predictions:
+    - metric: 'trade reviews of a hold of seven calendar days or more said with two bare weekdays, scripts from Jan 2 to Jan 15'
+      baseline: '2 of 2 (Ep277, Ep279)'
+      expected: '0'
+      verdict: pending
+      evidence: null
+    - metric: 'FACTUAL_ERRORS audit flags that quote a trades hold, Jan 2 to Jan 15'
+      baseline: '2 (Ep277, Ep279)'
+      expected: '0'
+      verdict: pending
+      evidence: null
 do_not_retry:
   - idea: Fourth on-air significance-qualifier mechanism after three misses (operator accept-or-abandon only)
     evidence: flagged 2026-09-25 (Grok review)

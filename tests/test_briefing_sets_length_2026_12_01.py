@@ -76,7 +76,9 @@ def test_mit_digest_floor_is_the_first_draft_median():
 def test_planetterrian_example_line_is_gone():
     text = (PROMPTS / "planetterrian_podcast.txt").read_text(encoding="utf-8")
     assert "ETH Zurich" not in text
-    assert "A story's last sentence is its last new fact" in text
+    # Jan 1 2027: the show reads finished stories; the rule is the reader's.
+    assert "<<include: _shared/finished_stories.txt>>" in text
+    assert "It ends on its last fact" in (PROMPTS / "_shared" / "finished_stories.txt").read_text(encoding="utf-8")
 
 
 def test_spacex_deep_dive_is_never_the_hook_story():

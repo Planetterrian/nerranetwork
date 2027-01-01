@@ -492,7 +492,8 @@ class TestConfiguration:
 
     def test_no_other_show_opts_in(self):
         for yml in sorted((ROOT / "shows").glob("*.yaml")):
-            if yml.stem.startswith("_") or yml.stem in ("spacex", "tesla"):
+            # Jan 1 2027: the two science shows opted in (non-flagship review).
+            if yml.stem.startswith("_") or yml.stem in ("spacex", "tesla", "planetterrian", "fascinating_frontiers"):
                 continue
             assert "lead_story_outlets" not in yml.read_text(encoding="utf-8"), yml.name
 

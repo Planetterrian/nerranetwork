@@ -20,6 +20,9 @@ from engine.config import load_config
 
 ROOT = Path(__file__).resolve().parent.parent
 FLAGSHIPS = ("spacex", "tesla")
+#: Jan 1 2027 (non-flagship review): the two science shows read finished
+#: stories too (tests/test_stories_from_their_pages_2027_01_01.py).
+READERS = FLAGSHIPS + ("planetterrian", "fascinating_frontiers")
 DAY = dt.date(2026, 12, 29)
 
 DIGEST = """# SpaceX Daily
@@ -339,7 +342,7 @@ class TestTheTwoGoTogether:
             pytest.skip("no script prompt of its own")
         text = prompt.read_text(encoding="utf-8")
         reads = "<<include: _shared/finished_stories.txt>>" in text
-        assert reads is bool(config.get("reading_copy")) is (path.stem in FLAGSHIPS)
+        assert reads is bool(config.get("reading_copy")) is (path.stem in READERS)
         if reads:  # the rule it replaces says to write every sentence yourself
             assert "content_discipline.txt" not in text
             assert (config.get("llm") or {}).get("podcast_chain") is False

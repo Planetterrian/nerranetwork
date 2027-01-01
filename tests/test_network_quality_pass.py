@@ -176,7 +176,8 @@ class TestHookLedTeasersNetworkWide:
 class TestPromptTicBans:
     CASES = [
         ("models_agents_podcast.txt", "This development sits within the ongoing"),
-        ("fascinating_frontiers_podcast.txt", "blew my mind"),
+        # Jan 1 2027: Fascinating Frontiers reads its deep dive as the
+        # briefing wrote it, so no opener of the script's own is left to ban.
         ("planetterrian_podcast.txt", "this development fits the tracked program"),
         ("omni_view_podcast.txt", "VARY HOW YOU INTRODUCE THE SIDES"),
         # June 12 2026 UC pass: the "That wraps today's case" ban was

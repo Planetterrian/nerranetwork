@@ -1716,6 +1716,11 @@ class ShowConfig:
     # same way, each from its own article, in about a hundred words.
     # 0 = byte-identical.
     item_writer: int = 0
+    # Jan 1 2027 (non-flagship review): an item with fewer words than this was
+    # not told by the digest call and is written from its page. Planetterrian's
+    # items ran 45-65 words with no lab, sample size or method in them, just
+    # over the sixty-word line. 0 = ``engine.item_writer.TOLD_WORDS``.
+    item_writer_told_words: int = 0
     # Dec 28 2026 (same review, engine/essay_writer.py): last the closing
     # analysis (a DEEP_DIVE_DISTINCT_SECTIONS section), written from pages one
     # web search finds to explain a question the day's stories leave open. The
@@ -1734,6 +1739,16 @@ class ShowConfig:
     # for a prompt that reads them (``_shared/finished_stories.txt``). False =
     # the cleaned digest, byte-identical.
     reading_copy: bool = False
+    # Jan 1 2027 (non-flagship review): on a show whose essay comes from the
+    # digest call (no ``essay_writer``), an essay that rests only on the page of
+    # a story the copy has already told is left out of the copy, because the
+    # host reads an essay whole (Planetterrian's Science Deep Dive cited an
+    # item's own page on 3 of 16 days and told that item again). The page
+    # keeps it. False = byte-identical.
+    reading_copy_essay_once: bool = False
+    #: A story that carries more lab codes than this (a gene, a variant, a
+    #: compound number) stays on the page and is not read aloud. 0 = off.
+    reading_copy_codes_max: int = 0
     # Dec 30 2026 (same review, engine/second_reading.py): every line of the
     # finished digest that none of those steps wrote (a short item they left,
     # a post, the Short Spot, a headline) is read beside the page it cites, and
@@ -2115,9 +2130,12 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         lead_story_chars=int(data.get("lead_story_chars", 4000) or 4000),
         lead_writer=bool(data.get("lead_writer", False)),
         item_writer=int(data.get("item_writer", 0) or 0),
+        item_writer_told_words=int(data.get("item_writer_told_words", 0) or 0),
         essay_writer=bool(data.get("essay_writer", False)),
         missed_stories=int(data.get("missed_stories", 0) or 0),
         reading_copy=bool(data.get("reading_copy", False)),
+        reading_copy_essay_once=bool(data.get("reading_copy_essay_once", False)),
+        reading_copy_codes_max=int(data.get("reading_copy_codes_max", 0) or 0),
         second_reading=bool(data.get("second_reading", False)),
         max_prompt_articles=int(data.get("max_prompt_articles", 0) or 0),
         absence_sentence_filter=bool(data.get("absence_sentence_filter", False)),

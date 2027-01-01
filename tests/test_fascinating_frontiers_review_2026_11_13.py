@@ -240,4 +240,4 @@ class TestNotToldAgain:
     def test_the_tease_never_restates_the_episode(self):
         p = PODCAST_PROMPT.read_text(encoding="utf-8")
         assert "nothing already said" in p
-        assert "If the digest names no dated upcoming event, there is no tease." in p
+        assert "If the briefing names no dated upcoming event, there is no tease." in p

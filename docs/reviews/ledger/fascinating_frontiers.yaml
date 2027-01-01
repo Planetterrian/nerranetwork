@@ -1375,6 +1375,51 @@ reviews:
     rationale: 'Ep273 speaks “Tomorrow''s Cape Canaveral liftoff will show whether both radar spacecraft made it into orbit” but chapters_ep273.json still has no Teaser row despite Dec-4 anchors. Metadata-only: unanchored Tomorrow + made-it-into-orbit/both-radar alternates; Closing stays listed before Teaser with where:end.'
     status: applied
   agent_cost_usd: 0.1886
+- date: '2027-01-01'
+  pr: null
+  doc: docs/reviews/non_flagship_review_2027_01_01.md
+  generated_by: claude (non-flagship review, requested by the operator Jan 1 2027)
+  summary: 'The same steps as Planetterrian: stories finished from their pages, a script that reads them, and an essay that re-tells a numbered item left to the page (6 of 31 December days). Read over Ep288-301.'
+  scored_prior_predictions:
+  - metric: 'REPETITIVE AI-audit flags in next 10 audited episodes'
+    verdict: miss
+    evidence: '6 of the last 10 audited (Ep290-300) against <= 4; the Dec 8 one-telling rule did not hold, so the script no longer writes the stories.'
+  - metric: 'episodes below 1400-word floor (digest ceiling; no podcast lever)'
+    verdict: hit
+    evidence: '10 of 10 under 1,400 on Ep292-301 (median 1,100).'
+  - metric: 'deep dive restating a body-covered named sample/mission/paper'
+    verdict: miss
+    evidence: 'The Cosmic Spotlight or Deep Dive cited a numbered items own page on Ep274, 275, 293, 297 and 300.'
+  - metric: 'the Grok review agent''s other predictions of that entry'
+    verdict: not_scored
+    evidence: 'Its proposals merged as records only (Nov 24) and were never applied, so the levers those predictions name did not ship; the problems they describe are re-attacked here by a different route.'
+  shipped:
+  - 'shows/fascinating_frontiers.yaml lead_writer, item_writer 8 (told_words 90), second_reading, reading_copy, reading_copy_essay_once'
+  - 'shows/prompts/fascinating_frontiers_podcast.txt rewritten as a reading brief'
+  - 'shows/prompts/fascinating_frontiers_digest.txt lead story block; an item names its own subject'
+  deferred:
+  - 'essay_writer for a deep dive from pages found for it (a web search; operator decision)'
+  predictions:
+  - metric: 'editorial_score_14d_fascinating_frontiers, read Jan 15'
+    baseline: '6.6 (Ep288-300)'
+    expected: '>= 7.0'
+    verdict: pending
+    evidence: null
+  - metric: 'REPETITIVE audit flags in the 14 audited episodes from Jan 2'
+    baseline: '7 of 13'
+    expected: '<= 4 of 14'
+    verdict: pending
+    evidence: null
+  - metric: 'episodes whose first script was written again, 14 episodes from Jan 2'
+    baseline: '7 of 14'
+    expected: '<= 2 of 14'
+    verdict: pending
+    evidence: null
+  - metric: 'essays that cite only a page a numbered item cites, in the SCRIPT (14 episodes from Jan 2)'
+    baseline: '6 of 31 December days reached air'
+    expected: '0'
+    verdict: pending
+    evidence: null
 do_not_retry:
 - idea: Phonetic respellings or programmatic speech-tag injection.
   evidence: 'Landmine #17 — 100% regression rate on the custom voice kdif6sqjcyiq. NOTE: this pass''s garble repair is the OPPOSITE (it removes a phonetic respelling the model emitted, restoring the standard spelling TTS handles) and is allowed.'

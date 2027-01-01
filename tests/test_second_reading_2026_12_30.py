@@ -292,7 +292,8 @@ class TestTheRun:
     def test_the_flagships_opt_in_and_no_other_show(self):
         on = {p.stem for p in (ROOT / "shows").glob("*.yaml")
               if not p.name.startswith("_") and (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("second_reading")}
-        assert on == {"spacex", "tesla"}
+        # Jan 1 2027: the two science shows as well (non-flagship review).
+        assert on == {"spacex", "tesla", "planetterrian", "fascinating_frontiers"}
         assert load_config(ROOT / "shows" / "tesla.yaml").second_reading is True
         assert load_config(ROOT / "shows" / "omni_view.yaml").second_reading is False
 

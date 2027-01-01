@@ -397,6 +397,43 @@ reviews:
       rationale: 'Nov 15 prediction miss: stale Fish-era phonetics still in hook despite docstring letter-spell-only policy. Remove-only align with sister M&A; keep AI/GPT expansions and foreign names. A/B-listen one episode.'
       status: not_allowed
     agent_cost_usd: 0.1132
+  - date: '2027-01-01'
+    pr: null
+    doc: docs/reviews/non_flagship_review_2027_01_01.md
+    generated_by: claude (non-flagship review, requested by the operator Jan 1 2027)
+    summary: 'The digest tells every story a beginner can follow instead of four to six and has no word target; the script carries every Quick Bit. The digest retry is unchanged. Read over Ep262-275.'
+    scored_prior_predictions:
+    - metric: 'episodes under min_podcast_words 1000 (last 10)'
+      verdict: hit
+      evidence: '7 of 10 under 1,000 on Ep266-275 (median 973): similar, as predicted with no digest change shipped.'
+    - metric: 'script fact-free sentence share median, last 10'
+      verdict: not_scored
+      evidence: 'Measured 64.7% on Ep266-275 (was about 70%); the entry made no claim.'
+    - metric: 'hook phonetic jargon entries in shows/hooks/models_agents_beginners.py'
+      verdict: miss
+      evidence: 'Still present (three of the named respellings grep today); the Dec 22 proposal merged as a record only.'
+    shipped:
+    - 'shows/prompts/mab_digest.txt every story a beginner can follow, no word target, ELI14 never on a told article'
+    - 'shows/prompts/mab_podcast.txt every Quick Bit read'
+    deferred:
+    - 'the writers (item_writer, reading_copy) on this show after the Jan 15 readout of the two science shows'
+    - 'hook phonetic respellings: an audio change that needs its own A/B'
+    predictions:
+    - metric: 'editorial_score_14d_models_agents_beginners, read Jan 15'
+      baseline: '6.2 (Ep262-274)'
+      expected: '>= 7.0'
+      verdict: pending
+      evidence: null
+    - metric: 'stories per digest (Big Story + Cool Stuff + Quick Bits headings), median over 14 episodes from Jan 2'
+      baseline: '4 to 5'
+      expected: '>= 7'
+      verdict: pending
+      evidence: null
+    - metric: 'REPETITIVE audit flags in the 14 audited episodes from Jan 2'
+      baseline: '9 of 13'
+      expected: '<= 5 of 14'
+      verdict: pending
+      evidence: null
 do_not_retry:
   - idea: phonetic respellings / programmatic speech-tag injection on the custom voice
     evidence: landmine #17 — 100% regression rate; reverted May 11 2026. (Note this pass did NOT add any; it recommends REMOVING the stale MAB hook respellings.)
