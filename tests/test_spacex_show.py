@@ -1008,6 +1008,13 @@ class TestKnownSectionsOnlyChapters:
                 # guard, reading the raw headline, failed main.
                 from engine.chapters import _whole_title
                 heads = extract_story_headlines(text, max_count=12)
+                # Jan 1 2027: the writer is also offered every item heading of
+                # the digest (``_title_candidates``), and since the Dec 28
+                # writers a SpaceX digest lists more than twelve stories:
+                # Ep210's thirteenth and fourteenth headlines were used whole
+                # and this guard, stopping at twelve, called them clipped.
+                from engine.chapters import _digest_item_titles
+                heads = heads + _digest_item_titles(text)
                 allowed |= set(heads) | {_whole_title(h) for h in heads}
                 # Oct 14 2026: when the hook is too long to title the lead,
                 # the lead chapter takes the digest's own section name
