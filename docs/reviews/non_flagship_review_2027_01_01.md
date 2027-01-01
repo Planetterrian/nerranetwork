@@ -184,6 +184,9 @@ read. Patrick's choice of Dec 6 stands; the aim is that it has nothing to do.
   hit. With more stories a first draft should clear the 750-word line by
   itself; the readout counts how often it does.
 - The script brief carries every Quick Bit instead of "2-3".
+- From the rehearsal: an article that gives nothing beyond its headline is
+  not a story, and a Quick Bit is one to three sentences in which each carries
+  something the one before did not.
 
 ### 3.3 Modern Investing: a hold longer than a week is told with its dates
 
@@ -196,7 +199,51 @@ shorter hold reads as before: Wednesday to the next Tuesday says itself.
 
 ## 4. Rehearsals
 
-REHEARSALS
+All on Jan 1 2027, on this branch, with `rehearse: true` (nothing committed,
+nothing published). Each was read whole, and what it showed was fixed before
+the next one.
+
+**Planetterrian, run 53143548473.** The digest came in at 1,055 words and
+needed no retry. The lead went from 66 to 218 words, 4 of 6 short items were
+written again from their pages, and the second reading found 5 wrong lines
+and put them right (one of them, "two kidney cancers" for a kidney cancer and
+a soft-tissue cancer, is in the day's real episode). The script was 1,411
+words in one draft; the real Ep291 of the same morning was 919 words on its
+second. Two faults: the Spotlight and the Deep Dive told the same history of
+sleep from the same page (hence the rule that the fuller essay is read), and
+the quick run read preprint abstracts as the digest wrote them (hence the
+digest briefs' line on writing for a listener with no training).
+
+**Fascinating Frontiers, run 53145209786: failed.** The digest call left the
+"Top 12" header off its list, the reading copy read only the three stories
+under the headers that were there, and the script was 457 words: too thin to
+publish. That digest habit is not new (15 of the show's last 60 digests have
+no list header; Planetterrian's, 0 of 60) but the old script did not depend on
+it. Three fixes: the copy reads a numbered list above the first header as the
+day's stories; the run hands the script the whole digest when a copy holds
+under half of the numbered stories; and the Frontiers digest brief puts the
+header straight after the rule, as Planetterrian's does.
+
+**Fascinating Frontiers, run 53146407249.** Twelve stories in the copy, the
+Spotlight left to the page (it re-told a numbered item), a script of 1,244
+words in one draft (the 14-episode median was 1,086, half of them second
+drafts), and 8 wrong lines caught by the second reading. One fault: the tease
+repeated January's sky events a minute after the quick run had read them, so
+the tease is now "one sentence, or none".
+
+**Beginners, run 53147835531.** Eight stories from 41 articles (four or five on the
+days before), a Big Story told whole, and a script of 1,163 words in one draft.
+The digest's first draft was 725 words and its retry still fired, to 1,052.
+Two faults, both in the digest brief now: one item said only that a site had
+compared two chatbots, and three Quick Bits said their one fact twice.
+
+**Modern Investing, run 53149032038.** The trade under review was the one
+this change is for: five sessions that took seven calendar days, with
+Christmas inside them. The digest wrote "Wednesday, December 23 open →
+Wednesday, December 30 close" and the script said both dates; the two
+episodes before it had said a bare weekday for each end. Nothing else in the
+episode moved: the script was 1,375 words on its second draft against a
+target of 1,800, as this show's scripts have been all month (section 5).
 
 ## 5. Open, not built
 
