@@ -249,10 +249,12 @@ class TestWrittenToBeHeard:
 # ---------------------------------------------------------------------------
 
 class TestBeginners:
-    def test_the_digest_retry_counts_facts(self):
+    def test_the_levers_stay_where_they_were(self):
+        # The fact-counting retry read MISS on Planetterrian (register
+        # digest-fact-floor-2026-11-03, Dec 27): it is not added here.
         config = load_config(ROOT / "shows" / "models_agents_beginners.yaml")
         assert config.llm.digest_expand_below_target is True
-        assert config.llm.min_digest_facts == 10
+        assert config.llm.min_digest_facts == 0 and config.llm.min_digest_words == 750
         assert config.llm.min_podcast_publish_words == 720  # the skip line did not move
 
     def test_the_brief_asks_for_every_story_and_no_length(self):

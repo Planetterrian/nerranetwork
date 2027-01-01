@@ -13746,7 +13746,7 @@ experiments:
       tests/test_non_flagship_review_2027_01_01.py.
 
   - id: beginners-stories-not-padding-2027-01-01
-    title: "Models & Agents for Beginners: the show grows by stories, and its digest retry counts facts"
+    title: "Models & Agents for Beginners: the show grows by stories, with no word target"
     area: shows
     shipped: 2027-01-01
     readout: 2027-01-15
@@ -13765,7 +13765,8 @@ experiments:
     target: >
       Over the 14 days from the first slate on this change:
       editorial_score_14d_models_agents_beginners at or above 7.0; REPETITIVE
-      on at most 5 of 14; a median of 7 or more stories a digest.
+      on at most 5 of 14; a median of 7 or more stories a digest; the digest
+      retry on at most 5 of 14.
     readout_plan: >
       api/editorial_score_history.json; stories per digest counted from
       digests/models_agents_beginners/*.md (the Big Story, Cool Stuff and
@@ -13774,9 +13775,9 @@ experiments:
     notes: >
       Review docs/reviews/non_flagship_review_2027_01_01.md. Digest brief: no
       "4-6 articles" and no "800-1200 words"; every story a beginner can
-      follow, told once. llm.min_digest_facts 10 (the Nov 3 Planetterrian
-      lever): the retry asks for stories and facts left out and is kept only
-      when the count rose. The script brief carries every Quick Bit. ⚠️ AUDIO.
+      follow, told once. The digest retry is unchanged (min_digest_words 750;
+      the fact-counting retry read MISS on Planetterrian and is not extended
+      here). The script brief carries every Quick Bit. ⚠️ AUDIO.
       Guards tests/test_non_flagship_review_2027_01_01.py.
 
   - id: mit-dated-trade-window-2027-01-01

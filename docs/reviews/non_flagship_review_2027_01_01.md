@@ -177,9 +177,12 @@ read. Patrick's choice of Dec 6 stands; the aim is that it has nothing to do.
   word target.
 - Explain Like I'm 14 is never built on the article of a Cool Stuff or Quick
   Bits item.
-- The digest retry counts facts (`llm.min_digest_facts: 10`), the lever
-  Planetterrian has had since Nov 3: it asks for stories and facts the draft
-  left out and is kept only when the count rose.
+- The digest retry is as it was. I had moved it to the fact count
+  (`llm.min_digest_facts`) and took that back out: its own register entry
+  read MISS on Planetterrian on Dec 27 (the retry still fired every day and
+  the padding did not fall), and its guard holds other shows until it reads a
+  hit. With more stories a first draft should clear the 750-word line by
+  itself; the readout counts how often it does.
 - The script brief carries every Quick Bit instead of "2-3".
 
 ### 3.3 Modern Investing: a hold longer than a week is told with its dates
