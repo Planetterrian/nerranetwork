@@ -118,6 +118,11 @@ def _plain(text: str) -> str:
 # The digest, section by section
 # ---------------------------------------------------------------------------
 
+#: What a numbered list is called when the digest gave it no header.
+UNNAMED_LIST = "Top stories"
+_LISTED_FIRST_RE = re.compile(r"\s*1[.)]\s+\*\*")
+
+
 def parse(digest: str) -> Tuple[List[Section], List[str]]:
     """The digest's sections and their stories, and the lines left out."""
     blocks: List[Tuple[str, List[str]]] = [("", [])]
@@ -128,7 +133,16 @@ def parse(digest: str) -> Tuple[List[Section], List[str]]:
         else:
             blocks[-1][1].append(line)
     # Above the first section: the title, the price line and the opening line.
-    dropped = [_plain(x) for x in blocks[0][1] if x.strip() and not _RULE_RE.match(x)]
+    above = blocks[0][1]
+    # A numbered list up there is the day's stories under a header the digest
+    # call left off (Fascinating Frontiers, Dec 27 2026 and the rehearsal of
+    # Jan 1 2027, where the copy held three stories of ten and the episode
+    # was too thin to publish).
+    first = next((i for i, x in enumerate(above) if _LISTED_FIRST_RE.match(x)), None)
+    if first is not None:
+        blocks.insert(1, (UNNAMED_LIST, above[first:]))
+        above = above[:first]
+    dropped = [_plain(x) for x in above if x.strip() and not _RULE_RE.match(x)]
     sections = [_section(title, lines, dropped) for title, lines in blocks[1:]]
     return [s for s in sections if s.stories], dropped
 

@@ -120,6 +120,41 @@ class TestAnEssayToldOnce:
 
 
 # ---------------------------------------------------------------------------
+# A list the digest left without its header is still the day's stories
+# ---------------------------------------------------------------------------
+
+class TestAListWithoutItsHeader:
+    """Fascinating Frontiers' rehearsal of Jan 1 2027 (and Ep296, Dec 27): the
+    digest call left "### Top 12 ..." off, the copy read the three stories
+    under the headers that were there, and the script was 457 words."""
+
+    BARE = DIGEST.replace("### Top 12 Science & Health Discoveries\n\n", "")
+
+    def test_the_copy_reads_it(self):
+        assert "### Top 12" not in self.BARE
+        copy = rc.build(self.BARE)
+        assert copy.stories == 3 and "=== Science Deep Dive ===" in copy.text
+        assert f"=== {rc.UNNAMED_LIST} ===" in copy.text
+        assert "The extract protected neurons." in copy.text
+        # What stands above the list is still left out.
+        assert any("vesicle carries a muscle protein" in d for d in copy.dropped)
+
+    def test_a_headed_digest_is_read_as_before(self):
+        assert rc.UNNAMED_LIST not in rc.build(DIGEST).text
+
+    def test_the_frontiers_brief_puts_the_header_straight_after_the_rule(self):
+        # 15 of the show's last 60 digests had no list header; Planetterrian's,
+        # whose header follows the rule directly, 0 of 60.
+        text = (PROMPTS / "fascinating_frontiers_digest.txt").read_text(encoding="utf-8")
+        assert "━━━━━━━━━━━━━━━━━━━━\n### Top 12 Space & Astronomy Stories\n1. **Title" in text
+
+    def test_the_run_refuses_a_copy_that_missed_the_list(self):
+        src = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        assert "if copy.stories * 2 < listed:" in src
+        assert "the script \"\n                       \"is given the digest instead" in src
+
+
+# ---------------------------------------------------------------------------
 # The two science shows: the settings and the brief go together
 # ---------------------------------------------------------------------------
 

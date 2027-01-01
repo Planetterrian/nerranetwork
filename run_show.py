@@ -8097,6 +8097,15 @@ def _finished_stories(digest, metrics, *, gate, articles, episode_date, aired=()
                 copy.stories, copy.credits, len(copy.text.split()))
     for line in copy.dropped:
         logger.info("  not in it: %s", line[:200])
+    # A copy that holds under half of the digest's numbered stories has not
+    # read the digest (Fascinating Frontiers' rehearsal of Jan 1 2027: three
+    # of ten, and an episode too thin to publish): the script gets the digest.
+    listed = len(re.findall(r"(?m)^\s*\d+[.)]\s+\*\*", digest or ""))
+    if copy.stories * 2 < listed:
+        logger.warning("Reading copy holds %d stories of a digest that numbers %d — the script "
+                       "is given the digest instead", copy.stories, listed)
+        metrics.record("reading_copy_stories", 0)
+        return _clean_digest_for_podcast(digest)
     return copy.text if copy.stories else _clean_digest_for_podcast(digest)
 
 

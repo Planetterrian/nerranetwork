@@ -193,7 +193,7 @@ shorter hold reads as before: Wednesday to the next Tuesday says itself.
 
 ## 4. Rehearsals
 
-See the pull request for the runs and what each one showed.
+REHEARSALS
 
 ## 5. Open, not built
 
