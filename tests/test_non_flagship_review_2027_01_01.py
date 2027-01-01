@@ -52,7 +52,7 @@ DIGEST = f"""# Science Daily
 
 ### Science Deep Dive: How a vesicle travels
 
-Most people assume exercise helps the brain through blood flow alone. Muscle releases vesicles that carry a protein to neurons. Source: https://one.example/lead
+Most people assume exercise helps the brain through blood flow alone. The study followed forty adults for twelve weeks and measured the protein in their blood before and after each session. It rose after every session and stayed raised for a day. Muscle releases vesicles that carry a protein to neurons. Source: https://one.example/lead
 """
 
 
@@ -103,7 +103,7 @@ class TestAnEssayToldOnce:
         assert "=== Science Deep Dive ===" in copy.text and "A history of sleep in six volumes" not in copy.text
         assert "told further on, from the same page: Planetterrian Spotlight" in copy.dropped
         # The other way round, the later and shorter one is the one left out.
-        long_spot = both.replace("A history of sleep in six volumes.", "A history of sleep in six volumes. " + "It runs long. " * 12)
+        long_spot = both.replace("A history of sleep in six volumes.", "A history of sleep in six volumes. " + "It runs long. " * 20)
         copy = rc.build(long_spot, essay_once=True)
         assert "A history of sleep in six volumes" in copy.text and "Science Deep Dive" not in copy.text
         assert "told above, from the same page: Science Deep Dive" in copy.dropped
@@ -254,6 +254,85 @@ class TestWrittenToBeHeard:
         text = (PROMPTS / name).read_text(encoding="utf-8")
         assert "written to be heard once by a listener with no training in the field" in text
         assert "A preprint whose finding cannot be said that way is not one of the day's stories" in text
+
+
+class TestWhatIsLeftOfAnEssay:
+    """Planetterrian's second rehearsal of Jan 1 2027: the digest wrote its
+    Spotlight about an Alzheimer's test from a page about cancer, the second
+    reading took the wrong lines out, and the host read the one line left."""
+
+    SPOT = "### Planetterrian Spotlight\n\nA magazine said detection might hide in blood. Source: https://five.example/blood\n\n### Science Deep Dive"
+
+    def test_one_line_is_not_read_as_an_essay(self):
+        copy = rc.build(DIGEST.replace("### Science Deep Dive", self.SPOT).replace(
+            "neurons. Source: https://one.example/lead", "neurons. Source: https://four.example/explainer"), essay_once=True)
+        assert "detection might hide in blood" not in copy.text
+        assert any(d.startswith("too little left to read (") and d.endswith("Planetterrian Spotlight") for d in copy.dropped)
+        assert "=== Science Deep Dive ===" in copy.text  # a whole essay is read as before
+
+    def test_off_it_is_read_as_before(self):
+        copy = rc.build(DIGEST.replace("### Science Deep Dive", self.SPOT))
+        assert "detection might hide in blood" in copy.text
+
+
+class TestAStoryInLabCodes:
+    """The same rehearsal read a preprint as its abstract wrote it: four gene
+    and compound names in three sentences. The item writer's own version, from
+    the same page, carried them too."""
+
+    CODED = DIGEST.replace(
+        "The extract protected neurons.",
+        "In mice carrying COL4A1/2 variants, researchers measured MMP2 and MMP9, and SB-3CT normalized both.")
+
+    def test_the_codes_are_counted(self):
+        assert rc.lab_codes("MMP2 and MMP9 rose in COL4A1/2 mice given SB-3CT.") == ["COL4A1/2", "MMP2", "MMP9", "SB-3CT"]
+        # Names a listener has heard said, a designation with one capital, a plain figure.
+        assert rc.lab_codes("COVID-19 and H5N1 raised CO2; GLP-1 drugs; Crew-12 on B1081; 10 percent; 3,000 years") == []
+
+    def test_such_a_story_stays_on_the_page(self):
+        copy = rc.build(self.CODED, essay_once=True, codes_max=2)
+        assert "SB-3CT" not in copy.text and copy.stories == 2
+        assert any(d.startswith("in lab codes (COL4A1/2, MMP2, MMP9, SB-3CT), on the page only:") for d in copy.dropped)
+
+    def test_off_and_under_the_line_it_is_read(self):
+        assert "SB-3CT" in rc.build(self.CODED).text
+        two = DIGEST.replace("The extract protected neurons.", "The extract lowered MMP2 and MMP9 in mice.")
+        assert "MMP9" in rc.build(two, codes_max=2).text
+
+    def test_the_lead_is_never_left_out(self):
+        lead = DIGEST.replace("The lead is told here in a sentence of its own.",
+                              "MMP2 and MMP9 rose in COL4A1/2 mice given SB-3CT.")
+        assert "SB-3CT" in rc.build(lead, codes_max=2).text
+
+    def test_which_shows_have_it(self):
+        assert ShowConfig.__dataclass_fields__["reading_copy_codes_max"].default == 0
+        assert load_config(ROOT / "shows" / "planetterrian.yaml").reading_copy_codes_max == 2
+        # A space story is full of designations (a mission, a booster, a star): left off there.
+        for slug in ("fascinating_frontiers", "spacex", "tesla"):
+            assert load_config(ROOT / "shows" / f"{slug}.yaml").reading_copy_codes_max == 0
+
+
+class TestAnOutletByItsName:
+    """"Phys reports" and "Earth says" (Planetterrian), "Nbcnews" (Fascinating
+    Frontiers): Phys.org is the outlet of 259 of Planetterrian's 430 November
+    and December items."""
+
+    @pytest.mark.parametrize("printed, said", [
+        ("Phys.org", "Phys.org"), ("Phys.org Space", "Phys.org"), ("Earth.com", "Earth.com"),
+        ("nbcnews.com", "NBC News"), ("NASA Breaking", "NASA"), ("Space.com RSS", "Space.com"),
+        ("ScienceDaily Space & Time", "ScienceDaily"), ("Science Daily", "ScienceDaily"),
+        ("Bioengineer.org", "Bioengineer.org"),
+        # As before.
+        ("Space.com", "Space.com"), ("Teslarati", "Teslarati"), ("electrek.co", "Electrek"),
+        ("Universe Today", "Universe Today"),
+    ])
+    def test_said_as(self, printed, said):
+        assert rc.said(printed) == said
+
+
+class TestAnEssayEndsOnWhatIsUncertain:
+    def test_no_advice_the_article_does_not_give(self):
+        assert "It ends there: no advice and no step for the listener that the article does not give." in _p("planetterrian_digest.txt")
 
 
 # ---------------------------------------------------------------------------

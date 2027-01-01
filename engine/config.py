@@ -1746,6 +1746,9 @@ class ShowConfig:
     # item's own page on 3 of 16 days and told that item again). The page
     # keeps it. False = byte-identical.
     reading_copy_essay_once: bool = False
+    #: A story that carries more lab codes than this (a gene, a variant, a
+    #: compound number) stays on the page and is not read aloud. 0 = off.
+    reading_copy_codes_max: int = 0
     # Dec 30 2026 (same review, engine/second_reading.py): every line of the
     # finished digest that none of those steps wrote (a short item they left,
     # a post, the Short Spot, a headline) is read beside the page it cites, and
@@ -2132,6 +2135,7 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         missed_stories=int(data.get("missed_stories", 0) or 0),
         reading_copy=bool(data.get("reading_copy", False)),
         reading_copy_essay_once=bool(data.get("reading_copy_essay_once", False)),
+        reading_copy_codes_max=int(data.get("reading_copy_codes_max", 0) or 0),
         second_reading=bool(data.get("second_reading", False)),
         max_prompt_articles=int(data.get("max_prompt_articles", 0) or 0),
         absence_sentence_filter=bool(data.get("absence_sentence_filter", False)),

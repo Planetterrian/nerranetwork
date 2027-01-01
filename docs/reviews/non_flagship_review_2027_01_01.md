@@ -165,6 +165,29 @@ run included, to be written for a listener with no training in the field, and
 for a preprint that cannot be told that way to be left out: a script that
 reads the stories reads their vocabulary too.
 
+Three more rules came out of Planetterrian's second rehearsal, all in code:
+
+- **What a checker leaves of an essay is not an essay.** Under the same line,
+  an essay with fewer than forty words is not read. Replayed on December: two
+  days on each show, all four a single sentence (one was the digest's own
+  closing line standing under a Deep Dive heading).
+- **A story in lab codes stays on the page** (`reading_copy_codes_max: 2`,
+  Planetterrian only). A lab code is a token with two capitals and a digit
+  (a gene, a variant, a compound number); the ones a listener has heard said
+  are exempt, and the lead is never left out. Replayed on December: 3 of 274
+  stories, each a preprint's abstract as written. Fascinating Frontiers is
+  left off, because a space story is full of designations (none of its 275
+  stories carried three).
+- **An outlet by the name people say.** The reading copy called Phys.org
+  "Phys" and Earth.com "Earth", and Phys.org is the outlet of 259 of
+  Planetterrian's 430 items in November and December. Feed names for one
+  section of a site ("NASA Breaking", "Phys.org Space", "ScienceDaily Space &
+  Time") are now said as the site.
+
+Planetterrian's digest brief also says its Deep Dive ends on what is still
+uncertain, with no advice the article does not give (6 of December's 30
+digests carry a "One practical ..." sentence of the model's own).
+
 The length retries were left as they are: the fact-counting digest retry
 stays on, and the second draft still exists for a day the pages cannot be
 read. Patrick's choice of Dec 6 stands; the aim is that it has nothing to do.
@@ -237,6 +260,20 @@ The digest's first draft was 725 words and its retry still fired, to 1,052.
 Two faults, both in the digest brief now: one item said only that a site had
 compared two chatbots, and three Quick Bits said their one fact twice.
 
+**Planetterrian again, run 53151366165,** on the fixes from its first. One
+draft of 1,071 words from a thinner digest (seven numbered stories). The lead
+went from 111 to 193 words and 5 of 6 short items were written again. The
+second reading earned its place: the digest had written its Spotlight about
+an Alzheimer's blood test from an article about cancer detection, and the
+three wrong lines were taken out before the script saw them. Three faults
+got through, and each is now a rule in code (section 3.1): the one line left
+of that Spotlight was read as if it were a segment; a preprint was read in
+its abstract's words, four lab codes in three sentences, although the digest
+brief now asks for plain ones, and the item writer's own version from the
+same page was no plainer; and the host said "Phys reports". The three were
+checked by replaying that rehearsal's digest and December's through the
+reading copy, not by a third rehearsal.
+
 **Modern Investing, run 53149032038.** The trade under review was the one
 this change is for: five sessions that took seven calendar days, with
 Christmas inside them. The digest wrote "Wednesday, December 23 open →
@@ -255,28 +292,34 @@ In the order I would take them.
    10 cents, and searches were cut on every show but the flagships on Dec 29.
    `find_essay` also takes the first essay section in the digest, which here
    is the Spotlight, so it needs a small change first.
-2. **Modern Investing's script brief.** 4,800 words of rules, the largest in
+2. **A preprint told in plain words.** The lab-code rule catches the worst
+   case and leaves it out. An abstract written in long words instead of codes
+   still reads as an abstract, the digest brief's line did not stop one on
+   the day it was rehearsed, and the item writer writes from the same
+   abstract. The cure is a writer told who is listening, and a change to a
+   writer's prompt is read on its bench first (about $2).
+3. **Modern Investing's script brief.** 4,800 words of rules, the largest in
    the network, and the flags it still draws (forced pictures, lost referents,
    the record's vocabulary) are what a rulebook produces. It wants the
    treatment the Mira brief got: a brief, with the rules a program can enforce
    moved into code. A pass of its own, with its own rehearsals.
-3. **Финансы Просто and Привет, Русский!** pad the same way as Planetterrian
+4. **Финансы Просто and Привет, Русский!** pad the same way as Planetterrian
    did (12 and 8 second drafts in 14 episodes). Their digests are not lists of sourced
    items, so the writers do not fit as they stand, and new Russian copy needs
    a native read before it ships.
-4. **Environmental Intelligence and Offshore North**: the explainer that
+5. **Environmental Intelligence and Offshore North**: the explainer that
    re-tells the lead. Both have a measuring lint (`explainer_distinct`,
    `deep_dive_distinct_measure`); the reading copy's essay rule would carry
    over once either show reads finished stories.
-5. **The one-call shows' last sentences and maps.** An item's closing line
+6. **The one-call shows' last sentences and maps.** An item's closing line
    that repeats its point is the flag on about half of AI Chips, MAG 7,
    Vancouver and Omni View; about one map in fourteen names a segment by its
    opening words. Both live in text twenty shows share, so a change there
    should be rehearsed on three of them first.
-6. **Models & Agents** (1,082 downloads, 7.0) was left alone: its Nov 1 pass
+7. **Models & Agents** (1,082 downloads, 7.0) was left alone: its Nov 1 pass
    set its length and it has not slipped. It is the natural third show for the
    writers after the Jan 11-13 flagship readouts, with Omni View.
-7. **The two narrative shows**: the closing moral said twice. Their Dec 17
+8. **The two narrative shows**: the closing moral said twice. Their Dec 17
    story rewrite reads out separately.
 
 ## 6. Predictions

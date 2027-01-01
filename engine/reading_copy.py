@@ -241,13 +241,38 @@ SAID_AS = {
     "arstechnica": "Ars Technica",
     "carnewschina": "CarNewsChina",
     "techcrunch": "TechCrunch",
+    # A feed's name for one of its sections is not the outlet's name, and an
+    # address run together is not how anyone says it (Jan 1 2027: "Nbcnews").
+    "phys.org space": "Phys.org",
+    "nasa breaking": "NASA",
+    "nasa image of the day": "NASA",
+    "space.com rss": "Space.com",
+    "sciencedaily space & time": "ScienceDaily",
+    "sciencedaily medical": "ScienceDaily",
+    "science daily": "ScienceDaily",
+    "sciencedaily": "ScienceDaily",
+    "scitechdaily": "SciTechDaily",
+    "sciencealert": "ScienceAlert",
+    "universetoday": "Universe Today",
+    "medicalxpress": "Medical Xpress",
+    "newscientist": "New Scientist",
+    "livescience": "Live Science",
+    "newatlas": "New Atlas",
+    "statnews": "STAT News",
+    "biorxiv": "bioRxiv",
+    "medrxiv": "medRxiv",
+    "nbcnews": "NBC News",
+    "abcnews": "ABC News",
+    "foxnews": "Fox News",
+    "nytimes": "The New York Times",
+    "theguardian": "The Guardian",
 }
 #: Where a page was found is not who reported it.
 _CARRIERS = frozenset("howl google googlenews youtube facebook instagram tiktok x t msn unknown web".split())
 #: Sites whose name without its ending is a word of the sentence it stands in.
 _WORDS = frozenset("""technology investing investors space electric energy business motor cars driving drive money
                       science fortune time guardian independent engineering news region watchers securities astronomy
-                      vietnam newspress""".split())
+                      vietnam newspress phys earth military lifespan bioengineer""".split())
 _SECOND_LEVEL = frozenset("co com org net gov ac go or ne edu".split())
 _DOMAIN_RE = re.compile(r"^(?:https?://)?(?:www\.)?([\w-]+(?:\.[\w-]+)+)/?$", re.IGNORECASE)
 #: Longest address label printed as a name: past it the words run together.
@@ -716,19 +741,50 @@ def _words_of(section: Section) -> int:
     return sum(len(p.split()) for s in section.stories for p in s.paragraphs)
 
 
+#: An essay with fewer words than this is what a checker left of one, and a
+#: line read alone between two stories is no essay (Planetterrian's rehearsal
+#: of Jan 1 2027: the second reading took a Spotlight down to one sentence).
+ESSAY_MIN_WORDS = 40
+
+#: A gene, a variant, a compound: two capitals and a digit in one token.
+_LAB_CODE_RE = re.compile(r"(?<![\w-])(?=[\w/+.-]*\d)(?=(?:[\w/+.-]*[A-Z]){2})[A-Za-z0-9][\w/+.-]*[A-Za-z0-9+]")
+#: The ones a listener has heard said.
+_SAID_CODES = frozenset("CO2 COVID-19 SARS-CoV-2 H5N1 H1N1 GLP-1 PM2.5 CRISPR-Cas9 HbA1c".split())
+
+
+def lab_codes(text: str) -> List[str]:
+    """The lab names in *text* that cannot be followed by ear. December 2026
+    on Planetterrian: 3 of 274 stories carried three or more, and each was a
+    preprint's abstract as written."""
+    found = {m.group(0).rstrip(".") for m in _LAB_CODE_RE.finditer(text or "")}
+    return sorted(c for c in found if c not in _SAID_CODES and not re.fullmatch(r"\d[\d.,]*[A-Z]{0,2}", c))
+
+
 def build(digest: str, *, ledger: Iterable[dict] = (), articles: Iterable[dict] = (),
           date: Optional[datetime.date] = None, aired: Iterable[str] = (),
-          essay_once: bool = False) -> ReadingCopy:
+          essay_once: bool = False, codes_max: int = 0) -> ReadingCopy:
     """What the host reads: every section by its name, every story by its
     headline and its sentences, and who reported it said once in them.
     *aired* are the headlines an earlier episode has told word for word.
     *essay_once* (``reading_copy_essay_once``): an essay written from the page
-    of a story the copy tells is left to the page."""
+    of a story the copy tells is left to the page, and so is an essay under
+    ``ESSAY_MIN_WORDS``. *codes_max* (``reading_copy_codes_max``, 0 = off): a
+    story that carries more lab codes than this stays on the page."""
     sections, dropped = parse(digest)
     if essay_once:
         again = _told_twice(sections)
         dropped += [f"told {_where(sec, sections, again)}, from the same page: {sec.title}" for sec in again]
         sections = [sec for sec in sections if not any(sec is x for x in again)]
+        thin = [sec for sec in sections if sec.title in ESSAYS and _words_of(sec) < ESSAY_MIN_WORDS]
+        dropped += [f"too little left to read ({_words_of(sec)} words): {sec.title}" for sec in thin]
+        sections = [sec for sec in sections if not any(sec is x for x in thin)]
+    if codes_max > 0:
+        lead_story = sections[0].stories[0] if sections and sections[0].stories else None
+        for section in sections:
+            coded = [s for s in section.stories if s is not lead_story and len(lab_codes(s.text)) > codes_max]
+            dropped += [f"in lab codes ({', '.join(lab_codes(s.text))}), on the page only: {s.headline or s.text[:80]}"
+                        for s in coded]
+            section.stories = [s for s in section.stories if not any(s is c for c in coded)]
     before = {_flat(h) for h in aired} - {""}
     heard = ""
     lead = sections[0].stories[0] if sections else None  # the opening line sells it

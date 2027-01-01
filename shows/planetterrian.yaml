@@ -181,7 +181,11 @@ hook_item_first: true
 # stories instead of telling them again (engine/reading_copy.py,
 # _shared/finished_stories.txt). No web search: the pages are the day's own
 # articles. The essay still comes from the digest call, so one that rests on a
-# page a story was told from is left to the page (reading_copy_essay_once).
+# page a story was told from is left to the page (reading_copy_essay_once),
+# as is an essay a checker left under forty words. A story written in more
+# than two lab codes (a gene, a variant, a compound number) is a preprint's
+# abstract and stays on the page too (reading_copy_codes_max: 3 of December's
+# 274 stories).
 # ⚠️ AUDIO: rehearsed before merging. Each line off = as before.
 lead_story_outlets: 4
 lead_story_chars: 4000
@@ -191,6 +195,7 @@ item_writer_told_words: 90
 second_reading: true
 reading_copy: true
 reading_copy_essay_once: true
+reading_copy_codes_max: 2
 
 
 # July 2 2026 scope-drift backstop: Planetterrian is a life-science show
