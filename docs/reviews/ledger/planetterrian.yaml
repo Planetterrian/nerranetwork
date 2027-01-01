@@ -776,6 +776,92 @@ reviews:
     expected: 'median of 1 or fewer a digest'
     verdict: pending
     evidence: null
+- date: '2027-01-01'
+  pr: null
+  doc: docs/reviews/planetterrian_review_2027_01_01.md
+  generated_by: grok-4.5
+  summary: Post–Jan 1 reading_copy launch, ep282–291 stay ~900 words with Repetitive audits on ep288–290, ep290’s Deep Dive still retells the exercise lead, and ep291 ships a new every-story “I am moving to” handoff tic; chapters are clean and keep-an-eye-on is gone—escalate length/scope, de-seed the new handoff only.
+  scored_prior_predictions:
+  - metric: editorial_score_14d_planetterrian, read Jan 15
+    verdict: partial
+    evidence: Audit still 6.1 last-7 (6.0 prior-21); Repetitive on ep288–290 — no lift yet ahead of full Jan 15 window
+  - metric: REPETITIVE audit flags in the 14 audited episodes from Jan 2
+    verdict: miss
+    evidence: Ep288, Ep289, Ep290 all AI-review Repetitive; script fact-free 61–79% on ep288–291
+  - metric: episodes whose first script was written again (podcast_script_retry), 14 episodes from Jan 2
+    verdict: partial
+    evidence: No retry counters in snapshot; cannot confirm ≤3/14 — carry instrument to next pass
+  - metric: numbered items told in under 60 words, per digest, 14 episodes from Jan 2
+    verdict: partial
+    evidence: item_writer/reading_copy on in YAML but per-item digest word medians not in snapshot — unscored pending raw digest pass
+  - metric: episodes under 1600-word floor, last 10
+    verdict: hit
+    evidence: 10/10 ep282–291 under 1600 (median ~915) as predicted with no new digest length lever
+  - metric: fetch-filter leakage matches in last 10 digests
+    verdict: partial
+    evidence: 1 comets-class hit on ep289 Apollo/terrestrial-water story; not a multi-hit regression
+  - metric: transcripts with sole teaser lead-in keep an eye on / practical takeaway family
+    verdict: hit
+    evidence: 'Snapshot repeated-phrase detector: none above threshold across last 10 transcripts'
+  - metric: episodes with Science Deep Dive spanning >50% runtime or missing Introduction
+    verdict: hit
+    evidence: 10/10 clean chapters; Dive bounded on ep288–291 (no ep201-class body swallow)
+  - metric: life-science / longevity items in Top 15 if digest scope floor ships
+    verdict: miss
+    evidence: n/a-lever-not-shipped + ep289 still rock-ML / paleontology / space-weather heavy
+  shipped: []
+  deferred:
+  - 'OPERATOR DECISION on chronic under-length after repeated misses with digest_expand, min_digest_facts, fetch_full_text, item_writer, reading_copy already on: (a) deeper full-text / fact floors only after a clean item_writer week, (b) lower min_podcast_words to honest ~900–1100 reading_copy ceiling (keep publish floor 750), (c) accept short dense days and stop scoring 1600, (d) essay_writer web-search deep dive — do NOT re-propose podcast_expand_below_target or podcast word-pressure'
+  - 'OPERATOR DECISION on longevity brand vs general-science firehose (ep289 rock-ML / paleontology / space-weather lead): enforce at fetch keywords / selection floor vs accept twin-of-FF breadth — identical digest scope-floor prompt filed July–Oct and never merged; escalate only, no third identical filing'
+  - 'Jan 1 deferred: essay_writer for a deep dive from pages found for it (web search) — still operator decision'
+  - 'Jan 1 deferred: digest fact-retry daily fire rate — re-read after first full post–item_writer week'
+  - Garbage mid-body LLM auto-segment chapter titles — shared Tesla/M&A class; mild in ep282–291
+  - 'Network pronunciation of Nerra / Planetterrian (Whisper Planetarian / Narra) — no phonetic respelling (landmine #17)'
+  - Engine-level chapter split after Dive — body-swallow not present this window; keep deferred unless regression returns
+  - Confirm items_without_source + show_notes_sources on feed still ≥5 on 10/10 (not re-pulled this snapshot)
+  predictions:
+  - metric: transcripts with stock handoff 'I am moving to' OR 'I turn to' OR 'Next up,' as story bridges, last 10
+    baseline: 'ep291: 7 consecutive ''I am moving to'' bridges; ep288–290 lower/absent'
+    expected: '≤1/10 episodes with ≥2 stock handoffs if podcast ban+shape ships; successor watch: ''Turning now to'' / ''From here I go to'''
+    verdict: pending
+    evidence: null
+  - metric: episodes where Science Deep Dive re-tells the lead item's mechanism (manual + copied_sections), last 10
+    baseline: 1/10 visible (ep290 exercise vesicles lead+Dive)
+    expected: 0/10 if omit-same-mechanism Dive rule ships and holds
+    verdict: pending
+    evidence: null
+  - metric: REPETITIVE audit flags, next 10 audited episodes after merge
+    baseline: 3/3 (ep288–290)
+    expected: ≤4/10 if double-tell removed and item_writer density holds; else still high while fact-free script >60%
+    verdict: pending
+    evidence: null
+  - metric: fetch-filter leakage matches (comets|telescope|black hole classes) in last 10 digests
+    baseline: 1 (ep289 comets)
+    expected: remain ≤1; no YAML widen this pass (Earth-water origin is borderline-legit per July-2 notes)
+    verdict: pending
+    evidence: null
+  - metric: episodes under 1600-word floor, last 10
+    baseline: 10/10
+    expected: still 8+/10 unless operator picks length decision (a–c); no podcast lever
+    verdict: pending
+    evidence: null
+  proposed_changes_in_pr:
+  - file: shows/prompts/planetterrian_podcast.txt
+    kind: prompt
+    ab_listen_required: true
+    rationale: 'Ep291 EN transcript bridges seven stories with ''I am moving to …'' after the reading_copy rewrite — classic successor tic. Meta-review: de-seed by shape + verbatim ban, never a quotable example list; successor-tic prediction logged.'
+    status: applied
+  - file: shows/prompts/planetterrian_podcast.txt
+    kind: prompt
+    ab_listen_required: true
+    rationale: 'P0 ep290: lead and Dive both tell exercise→vesicle→memory protein (transcript + copied_sections). reading_copy_essay_once did not stop the double-tell; podcast-side omit-when-same-mechanism is the residual guard without reviving script retries (do_not_retry).'
+    status: applied
+  - file: shows/prompts/planetterrian_podcast.txt
+    kind: prompt
+    ab_listen_required: true
+    rationale: Ep291 ends the science body with 'Today's findings show how small changes in material behavior or experimental design can open measurable improvements…' before closing — roll-up shape the prompt already forbids; tighten so reading_copy days do not invent a coda.
+    status: applied
+  agent_cost_usd: 0.1879
 do_not_retry:
 - idea: Propose, revive or rely on a script rewrite/retry gate (copied sections, hook coverage, 'fail closed rather than rewrite-and-accept'). The gate was REMOVED network-wide on 2026-09-12 (fired 30/35, accepted 11; a two-pass script could be written or complete, never both) and CLAUDE.md forbids re-adding a script retry of any shape
   evidence: corrected 2026-10-05 (operator-directed follow-up; the 2026-10-01 and 2026-10-03 Grok reviews assumed the gate still existed)
