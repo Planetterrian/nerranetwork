@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -256,3 +257,57 @@ class TestAPreprintInPlainWords:
         assert ShowConfig.__dataclass_fields__["item_writer_plain_words"].default is False
         for slug in ("spacex", "tesla"):
             assert load_config(ROOT / "shows" / f"{slug}.yaml").item_writer_plain_words is False
+
+
+# ---------------------------------------------------------------------------
+# 8. The narrative shows: the lesson said once
+# ---------------------------------------------------------------------------
+
+from engine import narrative_meta as nm  # noqa: E402
+
+PROMPTS = ROOT / "shows" / "prompts"
+BRIEF = """### Segment 5 — The Aftermath
+The ministry closed the window in September.
+
+### Segment 6 — The Lesson
+{first} Anyone setting a payment like that can check whether the rate steps down by itself. What would
+you leave in place until a minister acts?
+
+### Sources
+- [example.org](https://example.org/a) — A page
+"""
+
+
+class TestTheLessonSaidOnce:
+    @pytest.mark.parametrize("name", ["unintended_consequences_podcast.txt", "first_principles_podcast.txt"])
+    def test_the_script_has_no_length_to_reach_in_the_lesson(self, name):
+        pod = (PROMPTS / name).read_text()
+        # The brief's lesson runs about 70 words; a 100-160 word lesson was the second telling.
+        assert not re.search(r"(?:100 to 160|one hundred to one hundred sixty)", pod)
+        assert "It has no length to reach, and three sentences are a whole lesson." in pod
+        assert "none is a maxim" in pod
+
+    def test_the_uc_script_invents_no_present_day_case(self):
+        pod = (PROMPTS / "unintended_consequences_podcast.txt").read_text()
+        assert "name a present-day situation that exhibits the same dynamic" not in pod
+        assert "the script does not invent one" in pod
+
+    def test_the_uc_brief_opens_the_lesson_on_the_check(self):
+        ep = (PROMPTS / "unintended_consequences_episode.txt").read_text()
+        assert "The lesson opens on the check itself." in ep
+        assert "no sentence of the lesson has the case as its subject" in ep
+        # The line that asked for a sentence of recap (24 of 32 December lessons opened on one).
+        assert "Each principle is tied to THIS case by naming its actor" not in ep
+        assert "never re-tells an event, a figure or a finding" in ep
+
+    def test_a_lesson_that_opens_on_the_case_is_counted(self):
+        recap = "When the ministry set one high tariff, builders rushed the last month."
+        check = "Ask whether a payment steps down by itself before the queue forms."
+        assert nm.lesson_opens_on_the_case(BRIEF.format(first=recap)) is True
+        assert nm.lesson_opens_on_the_case(BRIEF.format(first=check)) is False
+        assert nm.lesson_opens_on_the_case("### Segment 1 — The Cold Open\nA story.\n") is None
+        assert len(nm.lesson_sentences(BRIEF.format(first=recap))) == 3  # the Sources list is not the lesson
+
+    def test_reading_the_lesson_changes_nothing(self):
+        brief = BRIEF.format(first="When the ministry set one high tariff, builders rushed.")
+        assert nm.strip_source_bookkeeping(brief) == (brief, 0)

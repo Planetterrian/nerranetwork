@@ -30,7 +30,7 @@ sources. English only; the narrative shows are English.
 from __future__ import annotations
 
 import re
-from typing import Tuple
+from typing import List, Optional, Tuple
 
 _SENT_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[\"'“A-Z])")
 
@@ -118,3 +118,39 @@ def strip_source_bookkeeping(script: str) -> Tuple[str, int]:
             continue
         out.append(new)
     return "\n".join(out), total
+
+
+# ---------------------------------------------------------------------------
+# The lesson, read (Jan 2 2027)
+# ---------------------------------------------------------------------------
+#
+# The audit's Repetitive on the two story shows is, half the time, the
+# lesson: the case summed up once more before the question. Two instructions
+# asked for it. The brief was told to tie each principle to the case "by
+# naming its actor and its measure", and 24 of 32 December briefs of
+# Unintended Consequences opened the lesson on a sentence of recap; the
+# script was told the lesson runs 100 to 160 words while the brief's runs
+# about 70 (First Principles: the spoken lesson ran 1.4 times its brief).
+# Both instructions are gone. This reads a brief's lesson so the change can
+# be counted; it changes nothing.
+
+_LESSON_HEAD = re.compile(r"^#{2,3}[^\n]*\bLesson\b[^\n]*\n(.*?)(?=^#{2,3} |\Z)", re.S | re.M)
+#: A sentence a listener can act on: it asks, or says what to check.
+_CHECK = re.compile(
+    r"\?|\b(?:ask|asks|asking|check|checks|whether|look for|watch|test|question|can|should|would|insist|"
+    r"demand|require)\b", re.IGNORECASE)
+
+
+def lesson_sentences(brief: str) -> List[str]:
+    """The sentences of a narrative brief's lesson segment, or []."""
+    found = _LESSON_HEAD.search(brief or "")
+    if not found:
+        return []
+    return [s for s in _SENT_SPLIT.split(" ".join(found.group(1).split())) if s.strip()]
+
+
+def lesson_opens_on_the_case(brief: str) -> Optional[bool]:
+    """Whether the lesson's first sentence tells the case again instead of
+    saying what a listener can check or ask. None when there is no lesson."""
+    sentences = lesson_sentences(brief)
+    return None if not sentences else not _CHECK.search(sentences[0])

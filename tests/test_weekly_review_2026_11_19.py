@@ -107,7 +107,9 @@ class TestNarrativeLessonsAddNotRetell:
     def test_fpd_lesson_is_short_and_new(self):
         pod = (PROMPTS / "first_principles_podcast.txt").read_text()
         assert "two hundred fifty to three hundred fifty" not in pod
-        assert "one hundred to one hundred sixty words" in pod
+        # Jan 2 2027: the range itself made the script say the lesson twice (the
+        # brief's lesson runs about 70 words); the lesson is the brief's now.
+        assert "one hundred to one hundred sixty words" not in pod
         assert "never re-tells" in pod
         ep = (PROMPTS / "first_principles_episode.txt").read_text()
         assert "6-8 sentences. Extract two portable principles" not in ep
@@ -122,6 +124,6 @@ class TestNarrativeLessonsAddNotRetell:
     def test_uc_lesson_is_short_and_new(self):
         pod = (PROMPTS / "unintended_consequences_podcast.txt").read_text()
         assert "150 to 250 spoken words" not in pod
-        assert "100 to 160 spoken words" in pod
+        assert "100 to 160 spoken words" not in pod  # Jan 2 2027, as above
         ep = (PROMPTS / "unintended_consequences_episode.txt").read_text()
         assert "never re-tells an event, a figure or a finding" in ep
