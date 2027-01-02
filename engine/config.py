@@ -1726,6 +1726,10 @@ class ShowConfig:
     #: ``reading_copy_codes_max``) is written again at any length, and the
     #: plainer telling is kept (engine.item_writer.PLAIN). False = as before.
     item_writer_plain_words: bool = False
+    #: Jan 2 2027 (Models & Agents): an item that rests on a preprint's page is
+    #: written again at any length, for a listener who builds with these
+    #: systems (engine.item_writer.PAPER).
+    item_writer_papers: bool = False
     # Dec 28 2026 (same review, engine/essay_writer.py): last the closing
     # analysis (a DEEP_DIVE_DISTINCT_SECTIONS section), written from pages one
     # web search finds to explain a question the day's stories leave open. The
@@ -2146,6 +2150,7 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         item_writer=int(data.get("item_writer", 0) or 0),
         item_writer_told_words=int(data.get("item_writer_told_words", 0) or 0),
         item_writer_plain_words=bool(data.get("item_writer_plain_words", False)),
+        item_writer_papers=bool(data.get("item_writer_papers", False)),
         essay_writer=bool(data.get("essay_writer", False)),
         essay_writer_section=str(data.get("essay_writer_section", "") or ""),
         essay_writer_when_retold=bool(data.get("essay_writer_when_retold", False)),

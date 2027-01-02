@@ -432,3 +432,125 @@ class TestTheMapIsASentence:
         assert "at least two sentences" not in digest
         assert "a story with one fact is one sentence in the Also Today run" in digest
         assert "never a heading with nothing under it" in digest
+
+
+# --- 7. Models & Agents: the writers, and a paper told for a builder ---------
+
+MA_DIGEST = """# Models & Agents
+> **A looped four-billion-parameter model matches one nine times its size.**
+
+**What You Need to Know:** One paragraph of context.
+---
+### Top Story
+1. **Dory2.0 loops a small model to a larger one's score: arXiv**
+Dory2.0 is a four-billion-parameter model whose score rises with the number of loops. Source: [arxiv.org](https://arxiv.org/abs/2612.00001)
+---
+### Model Updates
+1. **Structured extraction errors in knowledge graphs: arXiv NLP**
+Large language models have become the prevalent tool for building knowledge graphs from scientific literature, turning unstructured text into entity-relation graphs that enhance literature-based discovery, biomedical question answering, and drug repurposing across many fields of study and practice. Through cross-corpus error analyses, counterfactual experiments, and mechanistic analyses, the work shows that extraction errors are structured and that relations between supporting entities are extracted systematically worse than those of the protagonist. Source: [arxiv.org](https://arxiv.org/abs/2612.00002)
+
+2. **OpenAI ships a desktop feature: The Verge**
+OpenAI began rolling out a desktop feature to Pro users on macOS outside three regions, with Windows planned. The company said it is working to extend access to the restricted regions. A spokesperson described the feature as fast. It follows earlier posts that teased it. The rollout covers Business Premium users everywhere and the company gave no date for Windows. Source: [theverge.com](https://www.theverge.com/2026/12/15/openai-desktop)
+"""
+
+
+class TestModelsAgentsReadsItsStories:
+    SLUG = "models_agents"
+
+    def _cfg(self):
+        from engine.config import load_config
+        return load_config(str(ROOT / "shows" / f"{self.SLUG}.yaml"))
+
+    def test_the_show_opts_in_to_the_whole_chain(self):
+        cfg = self._cfg()
+        assert cfg.lead_writer and cfg.second_reading and cfg.reading_copy
+        assert cfg.reading_copy_essay_once and cfg.item_writer == 10 and cfg.item_writer_papers
+        # No web search on this show, and the laboratory-name line is not for
+        # it: a model's name is what a builder listens for.
+        assert not cfg.missed_stories and not cfg.essay_writer
+        assert not cfg.item_writer_plain_words and not cfg.reading_copy_codes_max
+        # The script is written after the briefing, by its own call.
+        assert cfg.llm.podcast_model and cfg.llm.podcast_model != cfg.llm.model
+
+    def test_the_briefing_numbers_its_stories(self):
+        brief = (PROMPTS / "models_agents_digest.txt").read_text(encoding="utf-8")
+        assert brief.count("1. **[the story's actual headline") == 4
+        assert brief.count("numbered list that starts again at 1 in this section") == 3
+        assert "THE HOST READS THESE STORIES ALOUD AS THEY STAND" in brief
+        # Said by shape: no specimen sentence for the model to copy.
+        line = brief.split("THE HOST READS THESE STORIES ALOUD AS THEY STAND", 1)[1].split("\n", 1)[0]
+        assert "“" not in line and '"' not in line
+
+    def test_the_writers_find_the_numbered_stories(self):
+        found = list(lw.numbered_items(MA_DIGEST))
+        assert [i.section for i in found] == ["Top Story", "Model Updates", "Model Updates"]
+        assert found[0].headline.startswith("Dory2.0")
+
+    def test_the_script_brief_reads_and_keeps_its_anchors(self):
+        text = (PROMPTS / "models_agents_podcast.txt").read_text(encoding="utf-8")
+        assert "<<include: _shared/finished_stories.txt>>" in text
+        assert "content_discipline.txt" not in text
+        assert "THE LEAD, TOLD WHOLE" in text and "Read EVERY story of the briefing" in text
+        # What the chapters and the close key off stays.
+        assert 'must contain the exact phrase "pop the hood"' in text
+        assert "Before we go" in text and "{closing_block}" in text and "{names_to_keep_block}" in text
+        # Nothing asks the script for a count of items or sentences any more.
+        for gone in ("3-5 items", "at least two, at most six", "SHAPE OF IDEAL STORY COVERAGE",
+                     "AVOID EDITORIAL PADDING", "1,200 to 1,400 words"):
+            assert gone not in text, gone
+        assert text.count("HARD CEILING: 1,800 spoken words.") == 1
+        assert self._cfg().llm.max_podcast_words == 1800
+
+    def test_the_reading_copy_holds_every_numbered_story(self):
+        copy = rc.build(MA_DIGEST, ledger=[], articles=[], date=dt.date(2026, 12, 30))
+        assert copy.stories == 3
+        assert "What You Need to Know" not in copy.text
+
+
+class TestAPaperForABuilder:
+    def _items(self):
+        return list(lw.numbered_items(MA_DIGEST))
+
+    def test_a_paper_is_one_whatever_its_length(self):
+        tokens = items._tokens() if hasattr(items, "_tokens") else lw.StoryTokens()
+        plain = iw.short_items(MA_DIGEST, tokens)
+        papers = iw.short_items(MA_DIGEST, tokens, papers=True)
+        assert [i.headline[:10] for i in plain] == []
+        assert [i.headline[:10] for i in papers] == ["Structured"]
+        # A long item from a newsroom's page is told already.
+        assert all(iw.is_paper(i) for i in papers)
+
+    def test_the_room_is_said_by_shape(self):
+        assert iw.PAPER_ITEM.room.endswith(iw.PAPER) and iw.PAPER_ITEM.max_words == iw.ITEM.max_words
+        assert "“" not in iw.PAPER and '"' not in iw.PAPER
+        assert "has not read the paper" in iw.PAPER
+
+    def test_words_to_a_sentence(self):
+        long = "One two three four five six seven eight nine ten eleven twelve. Thirteen fourteen."
+        assert iw.ear_load(long) == 7.0
+        assert iw.ear_load("") == 0.0
+
+    def test_a_rewrite_is_kept_only_when_it_is_no_longer_to_say(self):
+        paper = self._items()[1]
+
+        class Draft:
+            def __init__(self, text):
+                self.text = text
+
+        class Res:
+            def __init__(self, text):
+                self.draft = Draft(text)
+
+        short = ("The study read the errors of models that pull facts out of papers. Relations between a "
+                 "paper's minor entities came out worse than those of its main one. The gap held across "
+                 "several collections.")
+        longer = paper.body.split(" Source:")[0] + " and on and on without a stop for many more words than before"
+        orig = iw._verdict
+        iw._verdict = lambda *a, **k: ""
+        try:
+            assert iw._worth_it(Res(short), paper, papers=True) == ""
+            assert iw._worth_it(Res(longer), paper, papers=True) == "its sentences are no shorter to say"
+            # Without the switch the same rewrite tells less, and the item stays.
+            assert iw._worth_it(Res(short), paper) == "it tells no more than the item did"
+        finally:
+            iw._verdict = orig

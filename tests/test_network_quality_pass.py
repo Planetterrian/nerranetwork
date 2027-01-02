@@ -175,7 +175,10 @@ class TestHookLedTeasersNetworkWide:
 
 class TestPromptTicBans:
     CASES = [
-        ("models_agents_podcast.txt", "This development sits within the ongoing"),
+        # Jan 2 2027: Models & Agents reads its stories as the briefing wrote
+        # them, so the connector can only come from the briefing; its brief
+        # carries the ban.
+        ("models_agents_digest.txt", "this sits within the ongoing"),
         # Jan 1 2027: Fascinating Frontiers reads its deep dive as the
         # briefing wrote it, so no opener of the script's own is left to ban.
         ("planetterrian_podcast.txt", "this development fits the tracked program"),

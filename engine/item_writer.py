@@ -57,6 +57,16 @@ PLAIN = (" This listener has no training in the field. A gene, a protein, a comp
          "laboratory name is left out; where no article explains one, the sentence says what was done, "
          "to whom or to what, and what changed. No sentence holds more than one such name.")
 PLAIN_ITEM = replace(ITEM, room=ITEM.room + PLAIN)
+#: Jan 2 2027 (``item_writer_papers``, Models & Agents): four in ten of its
+#: December items rested on an arXiv page, and the host reads them aloud now.
+#: This listener builds with these systems, so the names stay; what goes is
+#: the abstract's shape. Said by shape, with no specimen sentence.
+PAPER = (" This listener builds with these systems and has not read the paper. The story says what was "
+         "built or measured, on what, and what came of it, in that order; the paper's own opening "
+         "about its field is left out, and so is a closing line on what the work calls for. A method "
+         "is named once and said by what it does. No sentence is a run of specifications, and none "
+         "holds more than two figures.")
+PAPER_ITEM = replace(ITEM, room=ITEM.room + PAPER)
 #: Pages that hold an abstract and nothing written for a reader.
 _PREPRINT_RE = re.compile(r"//(?:www\.)?(?:biorxiv|medrxiv|arxiv|researchsquare|preprints|chemrxiv)\.", re.IGNORECASE)
 #: An item with this many words of its own was told by the digest call.
@@ -111,18 +121,34 @@ def for_the_field(item: LeadItem, codes_max: int = 0) -> bool:
             or (codes_max > 0 and len(lab_codes(item.body)) > codes_max))
 
 
+def is_paper(item: LeadItem) -> bool:
+    """An item whose page is a preprint's abstract."""
+    return any(_PREPRINT_RE.search(u) for u in item.urls)
+
+
+_SENT_END_RE = re.compile(r"(?<=[.!?])[\"”’)]*\s+(?=[A-Z0-9“\"])")
+
+
+def ear_load(text: str) -> float:
+    """Words to a sentence, the mean: what a host carries on one breath."""
+    sentences = [s for s in _SENT_END_RE.split((text or "").strip()) if s.split()]
+    return sum(len(s.split()) for s in sentences) / len(sentences) if sentences else 0.0
+
+
 def short_items(digest: str, tokens: StoryTokens, told_words: int = 0, *, plain: bool = False,
-                codes_max: int = 0) -> List[LeadItem]:
+                codes_max: int = 0, papers: bool = False) -> List[LeadItem]:
     """The items the digest call told in a sentence or two: the lead has its
     own step, a list of one-line stories stays one, and of two items on one
     story only the first is told whole (the overlap pass decides on the
     other). *told_words* is the show's own line (``item_writer_told_words``);
     0 is ``TOLD_WORDS``. With *plain*, an item told in its field's words is
-    one of them at any length."""
+    one of them at any length; with *papers*, an item that rests on a
+    preprint's page is."""
     items = list(numbered_items(digest))
     return [item for i, item in enumerate(items) if i
             and (len(item.body.split()) < (told_words or TOLD_WORDS)
-                 or (plain and for_the_field(item, codes_max)))
+                 or (plain and for_the_field(item, codes_max))
+                 or (papers and is_paper(item)))
             and not _BRIEF_SECTION_RE.search(item.section)
             and not any(_one_story(item, earlier, tokens) for earlier in items[:i])]
 
@@ -164,10 +190,12 @@ def item_candidates(item: LeadItem, items: Sequence[LeadItem], articles: Sequenc
     return (found + by_words)[:MOST_CANDIDATES]
 
 
-def _worth_it(res: LeadRewrite, item: LeadItem, *, plain: bool = False, codes_max: int = 0) -> str:
+def _worth_it(res: LeadRewrite, item: LeadItem, *, plain: bool = False, codes_max: int = 0,
+              papers: bool = False) -> str:
     """Why the old item stays, or "". With *plain*, an item that was told in
     its field's words is worth the change when the new one is plainer, with
-    fewer facts too, and never when it is still in lab names."""
+    fewer facts too, and never when it is still in lab names. With *papers*,
+    a paper's item is worth it when its sentences are no longer to say."""
     reason = _verdict(res.draft, item, "", ITEM)
     if reason:
         return reason
@@ -179,6 +207,8 @@ def _worth_it(res: LeadRewrite, item: LeadItem, *, plain: bool = False, codes_ma
             return "it is still told in lab names"
         if for_the_field(item, codes_max) and after <= len(lab_codes(item.body)):
             return ""
+    if papers and is_paper(item) and len(item.body.split()) >= TOLD_WORDS:
+        return "" if ear_load(text) <= ear_load(item.body) else "its sentences are no shorter to say"
     if (len(text.split()) < len(item.body.split()) + MORE_WORDS
             or _facts_in(text) < _facts_in(item.body)):
         return "it tells no more than the item did"
@@ -195,6 +225,7 @@ def write_items(
     told_words: int = 0,
     plain: bool = False,
     codes_max: int = 0,
+    papers: bool = False,
     **how: Any,
 ) -> ItemRewrites:
     """The short items of *digest* that have a page to read, up to *most* of
@@ -207,7 +238,8 @@ def write_items(
     leads = {_url(a) for a in lead_candidates(items[0], articles, story, tokens)}
     lead = tokens.tokens(items[0].headline)
     pages = {item.start: item_candidates(item, items, articles, tokens, leads)
-             for item in short_items(digest, tokens, told_words, plain=plain, codes_max=codes_max)
+             for item in short_items(digest, tokens, told_words, plain=plain, codes_max=codes_max,
+                                     papers=papers)
              # The lead's story once more, from a page the lead was written from.
              if not (len(tokens.tokens(item.headline) & lead) >= MIN_SHARED
                      and any(_norm_url(u) in leads for u in item.urls))}
@@ -221,7 +253,8 @@ def write_items(
         try:
             return rewrite_item(
                 digest, item, pages[item.start], tokens=tokens, taken=told,
-                depth=PLAIN_ITEM if plain else ITEM, **how)
+                depth=PLAIN_ITEM if plain else PAPER_ITEM if papers and is_paper(item) else ITEM,
+                **how)
         except Exception as exc:  # noqa: BLE001 - the item the digest call wrote is on hand
             return LeadRewrite(digest=digest, old_text=item.body, headline=item.headline,
                                reason=f"error: {type(exc).__name__}: {str(exc)[:120]}")
@@ -237,7 +270,7 @@ def write_items(
             res.draft.sentences = [s for s in res.draft.sentences if s not in again]
             res.draft.dropped += [(s.text, "another item tells it") for s in again]
             res.new_text = res.draft.text
-            res.reason = _worth_it(res, item, plain=plain, codes_max=codes_max)
+            res.reason = _worth_it(res, item, plain=plain, codes_max=codes_max, papers=papers)
             res.rewritten = not res.reason
         earlier += ([s.text for s in res.draft.sentences] if res.rewritten else _lines(item.body))
     # From the last to the first, so that every item stands where it was found.

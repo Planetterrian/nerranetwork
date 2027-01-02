@@ -8884,6 +8884,7 @@ def _write_short_items(x_thread, config, metrics, *, articles, story, tokens, no
             x_thread, articles=articles, tokens=tokens, most=config.item_writer,
             told_words=int(getattr(config, "item_writer_told_words", 0) or 0),
             plain=bool(getattr(config, "item_writer_plain_words", False)),
+            papers=bool(getattr(config, "item_writer_papers", False)),
             codes_max=int(getattr(config, "reading_copy_codes_max", 0) or 0),
             story=_if_item_one_tells(story, x_thread, tokens),
             show_name=config.name, episode_date=episode_date,
