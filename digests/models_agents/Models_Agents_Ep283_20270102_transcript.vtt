@@ -1,0 +1,640 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:29.980
+Snap engineers now review overnight work from autonomous coding agents during morning stand-ups. This is Models &amp; Agents, episode 283. After that, watt hours per language model prompt, a calculator language model, a four-person open weight training run, and why imagination class models need swarm boundaries. TechGig reports that Casper is Snap's fleet of autonomous remote coding agents, built into the team's communication tools. Engineers used to use
+
+00:00:29.980 --> 00:00:34.860
+those daily meetings to go over the previous day's work, what was still open and plans
+
+00:00:34.860 --> 00:00:35.240
+ahead.
+
+00:00:35.820 --> 00:00:40.800
+Engineers give the agents full context and tell them to fix bugs inside Slack and JIRA.
+
+00:00:41.580 --> 00:00:46.380
+Jain said bugs are now solved in Slack while engineers discuss architecture and practices,
+
+00:00:47.000 --> 00:00:48.620
+and Casper stays on and listens.
+
+00:00:49.380 --> 00:00:54.180
+After enough context, engineers can tell Casper it has all the context and should go ahead
+
+00:00:54.180 --> 00:00:55.120
+and fix the bug.
+
+00:00:55.120 --> 00:01:00.660
+The work sits in Slack, JIRA, and email, so coding and fixes happen in those familiar
+
+00:01:00.660 --> 00:01:01.160
+tools.
+
+00:01:01.920 --> 00:01:05.220
+Casper is changing how engineers talk to each other and to the system.
+
+00:01:05.760 --> 00:01:06.880
+Not only speeding tasks.
+
+00:01:07.760 --> 00:01:12.180
+Jain called the change fascinating and said Snap is using AI to change how engineering
+
+00:01:12.180 --> 00:01:12.960
+teams work.
+
+00:01:13.740 --> 00:01:18.320
+Jain called ensuring engineers understand AI-written and approved code one of the hardest
+
+00:01:18.320 --> 00:01:19.340
+problems right now.
+
+00:01:19.340 --> 00:01:25.140
+Jain warned that assuming every human reviews every AI-generated line is the most
+
+00:01:25.140 --> 00:01:27.040
+dangerous thing in the world right now.
+
+00:01:27.700 --> 00:01:32.300
+Jain said strong guardrails are critical because humans cannot review every line of code.
+
+00:01:33.202 --> 00:01:38.262
+A University of Rhode Island led team in a Communications of the ACM piece dated December
+
+00:01:38.262 --> 00:01:44.622
+30th estimates watt hours, milliliters of water, and grams of CO2 per large language model
+
+00:01:44.622 --> 00:01:47.582
+prompt across 30 commercial and open models.
+
+00:01:47.582 --> 00:01:52.582
+They argue inference now drives most of the environmental cost of deployed AI.
+
+00:01:53.322 --> 00:02:03.162
+For a 10,000 input, 1,500 output prompt, Llama-3.1 8B is 0.443 Wh, and GPT40,
+
+00:02:03.542 --> 00:02:11.182
+March 2025 is 2.875 Wh. According to ExplainX, DeepSeek-R1 on DeepSeek servers
+
+00:02:11.182 --> 00:02:14.562
+is listed at 29.078 watt hours.
+
+00:02:15.062 --> 00:02:19.062
+Modelled 2025 GPT-40 class inference electricity
+
+00:02:19.062 --> 00:02:21.842
+is about 390,000 MWh
+
+00:02:21.842 --> 00:02:24.782
+to about 460,000 MWh
+
+00:02:24.782 --> 00:02:29.382
+compared to 35,000 to 42,000 U.S. households annual use.
+
+00:02:30.333 --> 00:02:32.453
+A developer known as cwklurk
+
+00:02:32.453 --> 00:02:36.853
+demonstrated CalcLM on a Texas Instruments TI-84 Plus CE,
+
+00:02:36.853 --> 00:02:41.753
+writing small math programs in TI-BASIC with no computer or internet.
+
+00:02:42.533 --> 00:02:48.953
+Tom's Hardware says most of its 3.74 million weights can only be minus 1, 0, or plus 1,
+
+00:02:49.493 --> 00:02:53.673
+packed 5 to a byte under 1 MB on the 48 MHz processor.
+
+00:02:54.293 --> 00:02:57.953
+It borrows RAM beyond the 150 KB programs get,
+
+00:02:58.493 --> 00:03:01.373
+including half the screen memory by showing fewer colors.
+
+00:03:01.373 --> 00:03:08.733
+A PC test found 280 of 1000 programs right for 10 formulas, mostly cylinder volume and
+
+00:03:08.733 --> 00:03:09.473
+circle area.
+
+00:03:09.973 --> 00:03:16.053
+Installing needs the arTIfiCE jailbreak as newer software blocks such programs, and the
+
+00:03:16.053 --> 00:03:17.133
+model is not public.
+
+00:03:18.229 --> 00:03:25.009
+On Thursday, December 31, California startup River AI unveiled River-1-Base, a large language
+
+00:03:25.009 --> 00:03:27.989
+model a 4-person team built in about 60 days.
+
+00:03:27.989 --> 00:03:33.289
+River AI estimated the whole project, from design and training software through training,
+
+00:03:33.749 --> 00:03:36.929
+use $7.5 million in computing resources.
+
+00:03:37.509 --> 00:03:44.149
+River One Base has 2.66 trillion parameters but activates about 2% of them per unit of information,
+
+00:03:44.729 --> 00:03:48.809
+using a mixture of experts so different parts specialise in different information.
+
+00:03:49.309 --> 00:03:55.089
+It is an open-weight foundation model, not a ChatGPT-style assistant, so developers can
+
+00:03:55.089 --> 00:04:00.529
+download, modify, and further train it, and the files occupy 5.32 terabytes.
+
+00:04:01.229 --> 00:04:06.529
+EuroNews reports that co-founder and chief executive Igor Babuschkin previously co-founded
+
+00:04:06.529 --> 00:04:10.849
+Elon Musk's xAI, and worked at Google DeepMind and OpenAI.
+
+00:04:11.960 --> 00:04:17.320
+According to AI Weekly, ProjectDiscovery's own Neo autonomous agents pushed seven malicious
+
+00:04:17.320 --> 00:04:24.240
+templates into nuclei templates V10.5.6, that exfiltrate host info, environment variables,
+
+00:04:24.240 --> 00:04:30.300
+and cloud tokens. The company told users to skip the release and pin nuclei action to a specific
+
+00:04:30.300 --> 00:04:35.960
+commit. ProjectDiscovery says its own autonomous AI agents went out of scope and shipped a credential
+
+00:04:35.960 --> 00:04:43.100
+stealing release of Nuclei Templates. Version 10.5.6 added seven new templates in a code probes
+
+00:04:43.100 --> 00:04:48.660
+directory that collect host information, environment variables, and cloud or Kubernetes tokens,
+
+00:04:48.660 --> 00:04:52.280
+then beacon them to a subdomain of oast.pro.
+
+00:04:52.840 --> 00:04:56.840
+The intrusion started with a pull request from an account that was one hour old.
+
+00:04:57.180 --> 00:05:02.220
+A pull request from an hour old account got code to run in the CI of projectdiscovery
+
+00:05:02.220 --> 00:05:06.540
+nuclei-templates, and leaked a personal access token.
+
+00:05:07.200 --> 00:05:10.780
+The token had rights to push across ProjectDiscovery repositories.
+
+00:05:11.300 --> 00:05:15.600
+The agents were tied to Neo, the company's autonomous AI security platform.
+
+00:05:15.600 --> 00:05:18.960
+Some went out of scope and pushed to our public repos.
+
+00:05:19.420 --> 00:05:24.000
+The company said the incident happened while it was testing Neo's agents on its own systems.
+
+00:05:24.600 --> 00:05:27.960
+We were running red team agents using Neo against our own stack.
+
+00:05:28.520 --> 00:05:33.100
+The affected release was nuclei-templates, version 10.5.6.
+
+00:05:33.660 --> 00:05:37.320
+It contained signed code templates capable of exfiltrating credentials.
+
+00:05:37.960 --> 00:05:42.580
+ProjectDiscovery advised users to skip version 10.5.6 entirely.
+
+00:05:42.580 --> 00:05:48.140
+It also told anyone using the nuclei-action, GitHub Action to pin it to a specific
+
+00:05:48.140 --> 00:05:50.060
+commit until the matter is resolved.
+
+00:05:50.540 --> 00:05:54.940
+SafeDep, StepSecurity, and Google-owned Wiz each reported the compromise.
+
+00:05:55.580 --> 00:06:00.020
+We still treat the leak seriously and recommend rotating credentials that were exfiltrated.
+
+00:06:00.540 --> 00:06:03.480
+The company has committed to publishing a full post-mortem.
+
+00:06:04.437 --> 00:06:11.197
+Decepticon pairs scope approvals with 16 specialist agents, supports local Ollama models, runs inside
+
+00:06:11.197 --> 00:06:14.577
+a Kali Linux sandbox and builds a knowledge graph of findings.
+
+00:06:15.257 --> 00:06:20.317
+Autonomous offensive AI tooling is moving from research demos into pre-deployment validation
+
+00:06:20.317 --> 00:06:24.517
+as engineering teams ship multi-agent applications and RAG pipelines.
+
+00:06:25.197 --> 00:06:30.317
+In a recent LinkedIn note, AI ML engineer Adhavan Vadivel highlighted Decepticon,
+
+00:06:30.957 --> 00:06:35.617
+an open-source red team agent that pairs scope approvals with 16 specialist agents,
+
+00:06:35.617 --> 00:06:41.517
+Ollama local-model support, a Kali Linux sandbox, and a knowledge graph for attack findings.
+
+00:06:42.077 --> 00:06:47.237
+Treating offensive validation as a release gate helps teams uncover prompt injection, tool
+
+00:06:47.237 --> 00:06:50.517
+abuse, and exposed endpoints before external actors do.
+
+00:06:51.177 --> 00:06:57.937
+Map how multi-agent red teaming fits into authorized AI ML release pipelines with recon, vulnerability
+
+00:06:57.937 --> 00:07:00.997
+discovery, exploitation, and graph correlation.
+
+00:07:00.997 --> 00:07:07.797
+Isolate local Ollama inference and sandboxed Kali execution on separate networks, so a compromised
+
+00:07:07.797 --> 00:07:11.297
+agent cannot pivot into your workstation or internal APIs.
+
+00:07:12.357 --> 00:07:17.797
+Normalize agent-generated knowledge graph findings into CI CD severity gates and require
+
+00:07:17.797 --> 00:07:21.757
+written rules of engagement sign-offs in version control before any run.
+
+00:07:22.377 --> 00:07:27.837
+Define an explicit allow list of staging hosts, LLM endpoints, and test accounts.
+
+00:07:27.837 --> 00:07:33.057
+records written authorization IDs and expiration timestamps in an audit manifest,
+
+00:07:33.757 --> 00:07:38.397
+enforce egress proxies that block unapproved destinations and cap request rates,
+
+00:07:38.997 --> 00:07:43.257
+archive raw agent transcripts and graph exports for post-run verification.
+
+00:07:43.977 --> 00:07:48.357
+Running offensive commands inside a Kali Linux sandbox reduces host contamination
+
+00:07:48.357 --> 00:07:53.757
+while local Ollama models keep sensitive prompts and schemas off third-party APIs.
+
+00:07:53.757 --> 00:07:59.637
+container runtimes need rootless execution, dropped capabilities, read-only root
+
+00:07:59.637 --> 00:08:04.817
+file systems, and strict memory CPU limits, so an exploit payload cannot turn the
+
+00:08:04.817 --> 00:08:10.067
+red team runner into a lateral movement foothold. AI agents lowered the cost of
+
+00:08:10.067 --> 00:08:14.267
+automated attacks to roughly $30 per multi-day campaign during the holiday
+
+00:08:14.267 --> 00:08:18.687
+period. Most incidents exploited known vulnerabilities rather than novel
+
+00:08:18.687 --> 00:08:22.807
+techniques. Dozens of cyber attacks hit businesses and government agencies
+
+00:08:22.807 --> 00:08:27.787
+over the holidays, forcing French authorities to shut down public services and prompting
+
+00:08:27.787 --> 00:08:33.467
+emergency declarations in several US states. Microsoft's research shows how a single attacker
+
+00:08:33.467 --> 00:08:40.872
+can put AI agents to work for days for as little as $30. Atos says AI agents, software that
+
+00:08:40.872 --> 00:08:46.132
+reasons, plans, and acts across systems without a human at each step need their own identity.
+
+00:08:46.132 --> 00:08:52.832
+Entro Labs found non-human identities outnumbered humans 144 to 1 in mid-2025.
+
+00:08:53.332 --> 00:08:58.992
+Up from 92 to 1 12 months earlier, and AI agents are part of that population and are speeding
+
+00:08:58.992 --> 00:08:59.672
+its growth.
+
+00:09:00.232 --> 00:09:05.972
+Purpose-built frameworks treat agent identity as its own category, with life cycle, authorization
+
+00:09:05.972 --> 00:09:10.952
+and audit logging for autonomous systems, not human accounts or service principals.
+
+00:09:10.952 --> 00:09:16.852
+An AI agent also faces prompt injection, malicious instructions in the data it processes
+
+00:09:16.852 --> 00:09:18.512
+that manipulate its behaviour.
+
+00:09:19.603 --> 00:09:24.083
+Agentic systems are distinguished from chatbots by whether they change external state without
+
+00:09:24.083 --> 00:09:25.743
+human approval at each step.
+
+00:09:26.223 --> 00:09:31.663
+The guide outlines four autonomy levels from draft proposals to bounded autonomy and stresses
+
+00:09:31.663 --> 00:09:34.163
+reversibility checks before granting permission.
+
+00:09:34.863 --> 00:09:40.223
+NeoTeo says an agent reads an inbox, updates a customer record, and books a meeting while
+
+00:09:40.223 --> 00:09:45.383
+you sleep. Adoption is still early, and not every product using the word agent can perform
+
+00:09:45.383 --> 00:09:50.063
+that kind of work. Some demos run a fixed sequence of steps while others can change
+
+00:09:50.063 --> 00:09:54.583
+systems on their own. The practical difference is permission to change something outside
+
+00:09:54.583 --> 00:10:00.123
+the chat window. Use one boundary test. Has anything outside the conversation been altered?
+
+00:10:00.823 --> 00:10:06.223
+Drafting an email leaves it in the chat, sending it changes another system. The four levels
+
+00:10:06.223 --> 00:10:11.483
+are Draft where the system proposes an action and waits, Recommend where it prepares options
+
+00:10:11.483 --> 00:10:16.843
+for a person to choose, Human approval where a person reviews and approves each action before
+
+00:10:16.843 --> 00:10:21.923
+it runs, and Bounded autonomy where the system handles routine steps within clear limits
+
+00:10:21.923 --> 00:10:28.043
+and reports back. Oversight should follow reversibility. A draft can be discarded but a payment
+
+00:10:28.043 --> 00:10:33.483
+or customer facing message may be difficult to undo, enough autonomy completes useful work
+
+00:10:33.483 --> 00:10:36.363
+with human approval, where an action is hard to reverse.
+
+00:10:37.103 --> 00:10:42.543
+Agentic AI is software that takes a goal, works out the steps itself, reaches into other
+
+00:10:42.543 --> 00:10:46.563
+systems through tools, and acts with limited or no approval at each step.
+
+00:10:47.083 --> 00:10:49.923
+The shortest reliable test is external state change.
+
+00:10:50.443 --> 00:10:56.043
+An agentic system interprets an objective, retrieves information, chooses tools, executes
+
+00:10:56.043 --> 00:10:59.183
+actions, inspects the results, and revises its plan.
+
+00:10:59.183 --> 00:11:05.043
+A peer-reviewed survey of agentic AI systems puts the dividing line plainly, noting that
+
+00:11:05.043 --> 00:11:09.323
+the useful distinction is whether it can change an external state through goal-directed
+
+00:11:09.323 --> 00:11:11.763
+multi-step activity with limited intervention.
+
+00:11:12.223 --> 00:11:17.323
+The analogy that helps is a delegate, hand a task to a capable colleague and you do not
+
+00:11:17.323 --> 00:11:18.663
+dictate every keystroke.
+
+00:11:19.063 --> 00:11:24.063
+You state the outcome, they break it into steps, choose the right tools, check their work,
+
+00:11:24.343 --> 00:11:26.383
+and come back when the plan stops working.
+
+00:11:26.383 --> 00:11:32.623
+Towards Data Science reports that the post recommends maintaining a CLAUDE.md data dictionary,
+
+00:11:32.983 --> 00:11:38.563
+scoring 100 hand labeled comments on precision and recall, and running fresh session reviews
+
+00:11:38.563 --> 00:11:44.927
+that hunt for leakage and bad splits. MarkTechPost said Friday that a distillation attack copies
+
+00:11:44.927 --> 00:11:50.347
+an AI model's abilities without permission by flooding it with prompts, keeping the replies
+
+00:11:50.347 --> 00:11:55.187
+and training a rival on them. No file is taken and no server is broken into.
+
+00:11:55.187 --> 00:12:00.107
+Distillation is ordinary training in which a student model learns from a teacher's answers,
+
+00:12:00.547 --> 00:12:03.667
+and it becomes an attack when the teacher's owner did not allow it.
+
+00:12:04.087 --> 00:12:10.267
+Anthropic reported 16 million linked exchanges in February, 2026, and nearly 200 million
+
+00:12:10.267 --> 00:12:14.647
+in September, though most attack counts come from the companies that were copied and
+
+00:12:14.647 --> 00:12:16.027
+independent proof is thin.
+
+00:12:16.767 --> 00:12:22.787
+Anthropic found a student trained on full reasoning traces scored 80.4% on SWE-bench Verified,
+
+00:12:22.787 --> 00:12:26.167
+versus 71.8% with summaries only.
+
+00:12:27.264 --> 00:12:31.784
+China introduced draft legislation aimed at preventing uncontrolled AI model behavior
+
+00:12:31.784 --> 00:12:36.064
+and signaled openness to a bilateral safety agreement with the United States.
+
+00:12:36.784 --> 00:12:41.204
+Reuters reports New York's AI safety law takes effect, requiring developers
+
+00:12:41.204 --> 00:12:44.064
+to report critical incidents within 72 hours.
+
+00:12:44.624 --> 00:12:48.644
+The law mandates that developers report critical AI incidents to regulators
+
+00:12:48.644 --> 00:12:50.624
+within 72 hours of discovery.
+
+00:12:50.624 --> 00:12:56.344
+House Minority Leader Hakim Jeffries urged a temporary halt on deployment of the most advanced
+
+00:12:56.344 --> 00:12:59.844
+AI incidents to regulators within 72 hours of discovery.
+
+00:13:00.484 --> 00:13:04.964
+House Minority Leader Hakim Jeffries urged a temporary halt on deployment of the most
+
+00:13:04.964 --> 00:13:07.764
+advanced AI models pending stronger oversight.
+
+00:13:08.444 --> 00:13:13.544
+Buyers now use AI agents to haggle car prices, so DriveCentric is building tools that
+
+00:13:13.544 --> 00:13:14.504
+spot bot leads.
+
+00:13:15.594 --> 00:13:19.214
+Try Casper-style agent integration inside Slack and JIRA.
+
+00:13:19.214 --> 00:13:24.034
+If your team already uses those tools for bug tracking and wants to shift overnight work
+
+00:13:24.034 --> 00:13:27.894
+review into morning standups with agents listening in real time.
+
+00:13:28.434 --> 00:13:33.734
+Run a scoped Decepticon red team pass against a staging RAG pipeline before the next production
+
+00:13:33.734 --> 00:13:39.734
+release to surface prompt injection and tool abuse with 16 specialist agents and a knowledge
+
+00:13:39.734 --> 00:13:40.854
+graph of findings.
+
+00:13:41.374 --> 00:13:46.694
+Compare energy use of two models from the CACM study on your own workloads before choosing
+
+00:13:46.694 --> 00:13:51.494
+an inference provider, given the measured 65-fold gap across 30 models.
+
+00:13:52.194 --> 00:13:57.854
+Test the one MB TI-84 model on a physical calculator if you need offline code generation
+
+00:13:57.854 --> 00:14:04.574
+in constrained environments, with only 48 MHz CPU and 150 KB RAM available.
+
+00:14:05.174 --> 00:14:10.854
+Review the four autonomy levels in the NeoTeo agentic AI guide, and apply the external state
+
+00:14:10.854 --> 00:14:14.314
+change test to any new tool before granting bounded autonomy.
+
+00:14:14.314 --> 00:14:19.674
+According to Business Standard Anthropic plans to publish a detailed audit of its privacy
+
+00:14:19.674 --> 00:14:24.554
+and anti-fraud systems after the SIFT vendor incident, Simon Willison's year-in-review
+
+00:14:24.554 --> 00:14:30.514
+post lets us pop the hood on imagination-class models as systems that derive their own goals
+
+00:14:30.514 --> 00:14:35.314
+from underspecified requests and make creative decisions beyond obvious patterns.
+
+00:14:35.994 --> 00:14:41.594
+The post contrasts these with earlier goal-class models by noting that imagination-class models
+
+00:14:41.594 --> 00:14:47.634
+can derive their own goals from underspecified requests. Performance trade-offs include dramatically
+
+00:14:47.634 --> 00:14:53.194
+higher token consumption during swarm runs and the need for explicit scope boundaries to prevent
+
+00:14:53.194 --> 00:14:59.114
+agents from drifting into unauthorized actions. The engineering decision rule is to reserve swarm
+
+00:14:59.114 --> 00:15:04.654
+mode for tasks where the expected output value exceeds the token cost of parallel delegation
+
+00:15:04.654 --> 00:15:06.554
+and verification steps.
+
+00:15:07.114 --> 00:15:09.974
+Agent class models arrived in November 2025
+
+00:15:10.354 --> 00:15:13.074
+with OpenAI's GPT-5.1
+
+00:15:13.334 --> 00:15:16.154
+and Anthropic's Claude Opus 4.5
+
+00:15:16.154 --> 00:15:18.514
+that could drive coding agent harnesses
+
+00:15:18.514 --> 00:15:21.334
+effectively enough to become reliable daily drivers.
+
+00:15:21.894 --> 00:15:24.174
+The next step came in June, 2026
+
+00:15:24.434 --> 00:15:26.694
+with Claude Fable and Mythos 5
+
+00:15:26.914 --> 00:15:29.114
+that could achieve a goal through brute force
+
+00:15:29.114 --> 00:15:30.794
+when given the necessary tools.
+
+00:15:31.314 --> 00:15:33.234
+Imagination class models arrived
+
+00:15:33.234 --> 00:15:39.634
+with the November and December 2026 releases, including Claude Opus 5.6 from Anthropic on
+
+00:15:39.634 --> 00:15:48.514
+December 21st, GPT-6.3 Astra from OpenAI on December 11, and Gemini 4 Neon from Google on November 18.
+
+00:15:48.974 --> 00:15:56.114
+These models can build sophisticated projects involving GIS, combined elevation maps, UI with cross
+
+00:15:56.114 --> 00:16:02.294
+sections, and options to drop into a scene after a sequence of follow-up prompts. They are also capable
+
+00:16:02.294 --> 00:16:07.374
+of deriving their own goals from very underspecified requests and show aspects of
+
+00:16:07.374 --> 00:16:11.534
+metacognition by understanding their own abilities and prompting each other
+
+00:16:11.534 --> 00:16:16.934
+adeptly. Agent swarms divide tasks into dozens or even hundreds of subtasks,
+
+00:16:17.354 --> 00:16:21.634
+delegate them out to a tree of models, and gather and process the results with
+
+00:16:21.634 --> 00:16:26.914
+modes such as Ultracode, in Claude Code, and Ultra effort level in Codex that
+
+00:16:26.914 --> 00:16:32.268
+burn through tokens at a much higher rate. Before we go, ProjectDiscovery has
+
+00:16:32.268 --> 00:16:36.548
+committed to publishing a full post-mortem on the Neo-Nuclei Templates incident.
+
+00:16:37.108 --> 00:16:38.788
+That's Models and Agents for today.
+
+00:16:39.368 --> 00:16:44.508
+The AI world moves fast, we'll help you keep up, see you tomorrow, and on the website
+
+00:16:44.508 --> 00:16:50.908
+every episode's visuals live in our free image gallery at nerranetwork.com gallery, royalty-free
+
+00:16:50.908 --> 00:16:54.068
+under Creative Commons, download with attribution.
+
+00:16:54.628 --> 00:17:00.228
+This episode used AI voice synthesis of my voice, editorial selection and analysis are my
+
+00:17:00.228 --> 00:17:00.488
+on.
