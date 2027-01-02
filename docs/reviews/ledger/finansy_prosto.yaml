@@ -509,4 +509,31 @@ reviews:
     rationale: Actual cadence and rss_description are weekly; description still claimed daily — discoverability/honesty metadata fix only.
     status: applied
   agent_cost_usd: 0.1198
+- date: '2027-01-02'
+  pr: 2124
+  doc: docs/reviews/open_items_2027_01_02.md
+  generated_by: claude (the eight open items of the Jan 1 non-flagship review, requested by the operator Jan 2 2027)
+  summary: 'No Russian copy changed. The script retry bar follows the show''s own hard floor (600 to 550 here): the absolute 600 sat above both floors the show pins, and two of its four Mondays since Dec 1 were sent back for drafts those floors would have published.'
+  scored_prior_predictions:
+  - metric: 'median FP _tts.txt words, last ~5 episodes after min_digest_words 950'
+    verdict: miss
+    evidence: 'Median 628 on Ep94-98 (628, 637, 563, 670, 595) against an expected 850 or more.'
+  - metric: 'the Grok review agent''s other predictions of that entry'
+    verdict: not_scored
+    evidence: 'Track-only items; their levers were not shipped.'
+  shipped:
+  - 'engine/generator.py _podcast_expansion_retry_threshold(hard_floor=)'
+  deferred:
+  - 'anything new in Russian (needs a native read)'
+  predictions:
+  - metric: 'podcast_script_retry in the credit files, next 4 Mondays'
+    baseline: '2 of 4 since Dec 1'
+    expected: 'at most 1 of 4'
+    verdict: pending
+    evidence: null
+  - metric: 'episodes lost to a script floor, next 4 Mondays'
+    baseline: '0'
+    expected: '0'
+    verdict: pending
+    evidence: null
 do_not_retry: []

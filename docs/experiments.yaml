@@ -13812,3 +13812,232 @@ experiments:
       so, naming a market holiday when fewer sessions than weekdays lay
       between. A shorter hold is byte-identical. Guards
       tests/test_non_flagship_review_2027_01_01.py TestADatedHold.
+
+  - id: models-agents-reads-its-stories-2027-01-02
+    title: "Models & Agents: stories written from their pages, every line checked, a script that reads them"
+    area: shows
+    shipped: 2027-01-02
+    readout: 2027-01-16
+    status: reading
+    metric: editorial_score_14d_models_agents
+    target_rule: ">= 7.0"
+    baseline: >
+      Daily audit, last 14 episodes to Jan 1: 7.0, FACTUAL_ERRORS on 2,
+      INCOHERENT on 3 (a factual error on 6 of the last 20). December's 31
+      digests: 414 items, 154 under forty words, 20 a headline with no body;
+      203 of 482 sourced items rested on an arXiv page.
+    target: >
+      Over 14 episodes from the first slate: editorial_score_14d_models_agents
+      at or above 7.0; FACTUAL_ERRORS and INCOHERENT on at most 1 of 14 each;
+      no episode lost to its script.
+    criteria: >
+      HIT when the target rule holds AND the two flags are each on at most 1
+      of 14. MISS when the score falls under 6.7, or an episode is lost to
+      podcast_script_too_thin or the spoken-text gate, or the audit quotes an
+      abstract read aloud on 3 or more days. Else INCONCLUSIVE. A MISS turns
+      reading_copy off on this show and puts its Nov 1 script brief back; the
+      writers and the second reading stay unless they are what missed.
+    readout_plan: >
+      api/editorial_score_history.json for the score and flags;
+      lead_writer_*, item_writer_*, second_reading_* and reading_copy_stories
+      in digests/models_agents/metrics_ep*.json; script words from the
+      *_tts.txt files; digests/models_agents/.skip_*.json for lost days. Read
+      one script beside its digest on a day most items rest on arXiv: the
+      paper room (item_writer_papers) did not run in the rehearsal.
+    notes: >
+      Review docs/reviews/open_items_2027_01_02.md, section 2.7. Rehearsal
+      53231929767: lead from two outlets, 4 of 6 short items written again,
+      second reading 7 wrong of 47 and all put right, script 1,713 words.
+      Guards tests/test_open_items_2027_01_02.py
+      TestModelsAgentsReadsItsStories, TestAPaperForABuilder, TestPutRightOnce.
+
+  - id: science-essay-and-plain-words-2027-01-02
+    title: "Science shows: a Deep Dive written on the days the digest's own cannot be read; a preprint told in plain words"
+    area: shows
+    shipped: 2027-01-02
+    readout: 2027-01-16
+    status: reading
+    metric: null
+    baseline: >
+      December replay: the essay was left out (told above from the same page,
+      or under forty words) on 3 of Planetterrian's 30 days and 8 of
+      Fascinating Frontiers' 31, and those days had no Deep Dive. The Jan 1
+      Planetterrian rehearsal read a bioRxiv abstract as it stood and the
+      item writer, handed the abstract, wrote it again.
+    target: >
+      Over 14 episodes of each show: at most 1 (Planetterrian) and 2
+      (Fascinating Frontiers) days with no Deep Dive read; no audit note
+      quoting an abstract read aloud.
+    criteria: >
+      HIT when both hold. MISS when the essay writer's Deep Dive is itself
+      flagged (a factual error or a re-telling) on 2 or more of its days, or a
+      plain-words rewrite is flagged as wrong against its page on 2 or more
+      days. Else INCONCLUSIVE. A MISS turns off the switch that missed
+      (essay_writer_when_retold or item_writer_plain_words) on that show.
+    readout_plan: >
+      essay_writer_* and item_writer_* in digests/planetterrian/metrics_ep*.json
+      and digests/fascinating_frontiers/metrics_ep*.json; the run log line
+      "told above, from the same page"; api/editorial_score_history.json;
+      the essay writer's search is in each episode's credit file.
+    notes: >
+      Review docs/reviews/open_items_2027_01_02.md, sections 2.1 and 2.2. One
+      web search on the days it fires, about ten cents. Guards
+      tests/test_open_items_2027_01_02.py TestWhichEssay,
+      TestAnEssayTheHostCannotRead, TestTheEssayWrittenAgain,
+      TestAPreprintInPlainWords.
+
+  - id: narrative-lesson-said-once-2027-01-02
+    title: "Unintended Consequences and First Principles: the lesson is the brief's, said once"
+    area: shows
+    shipped: 2027-01-02
+    readout: 2027-01-16
+    status: reading
+    metric: editorial_score_14d_unintended_consequences
+    target_rule: ">= 7.3"
+    baseline: >
+      Last 14 audited: Unintended Consequences 7.31 with REPETITIVE on 9,
+      First Principles 6.85 with REPETITIVE on 6; the flagged sentence is most
+      often the closing moral. December briefs opened the lesson on the case
+      again in 23 of 31 and 21 of 31. The script prompts asked for 100-160
+      words of lesson over a brief lesson of about 70-82.
+    target: >
+      editorial_score_14d_unintended_consequences at or above 7.3 (no lower
+      than it stands); REPETITIVE on at most 5 of 14 (Unintended Consequences)
+      and 4 of 14 (First Principles); no episode lost to a script floor.
+    criteria: >
+      HIT when both counts hold and the target rule holds. MISS when either
+      show loses an episode to podcast_script_too_thin, or First Principles'
+      script retry fires on more than half the days where it did not before.
+      Else INCONCLUSIVE. A MISS puts the word range back on the show it
+      missed on.
+    readout_plan: >
+      api/editorial_score_history.json; podcast_script_retry in the credit
+      files of digests/first_principles and digests/unintended_consequences;
+      engine.narrative_meta.lesson_opens_on_the_case over the committed
+      briefs; digests/<dir>/.skip_*.json.
+    notes: >
+      Review docs/reviews/open_items_2027_01_02.md, section 2.8. Rehearsals
+      53227841314 and 53229205421. Guards tests/test_open_items_2027_01_02.py
+      TestTheLessonSaidOnce.
+
+  - id: explainer-retold-2027-01-02
+    title: "Offshore North and Environmental Intelligence: an explainer built around a story already told is sent back"
+    area: shows
+    shipped: 2027-01-02
+    readout: 2027-02-01
+    status: reading
+    metric: null
+    baseline: >
+      Replay over the committed briefs: Offshore North 7 of 19 (5 by the old
+      0.4 rule; Ep016 and Ep017, the two the audit flagged, only by the new
+      count), Environmental Intelligence 1 of its last 19 (Ep080).
+    target: >
+      Over the next 4 episodes of each: explainer_retold_sentences and
+      deep_dive_retold_sentences under 2 on every shipped digest.
+    criteria: >
+      HIT when no shipped digest of the 8 carries 2 or more re-told sentences.
+      MISS when the lint fires and the regenerated digest still carries them
+      on 2 or more of the 8, or a regeneration it caused loses an episode.
+      Else INCONCLUSIVE.
+    readout_plan: >
+      explainer_retold_sentences, deep_dive_retold_sentences, digest_lints_fired
+      and digest_lints_fired_after_retry in digests/offshore_north/metrics_ep*.json
+      and digests/env_intel/metrics_ep*.json; api/editorial_score_history.json.
+    notes: >
+      Review docs/reviews/open_items_2027_01_02.md, section 2.5. Weekly shows,
+      hence the later readout. Guards tests/test_open_items_2027_01_02.py
+      TestAnExplainerAroundAToldStory.
+
+  - id: map-one-sentence-2027-01-02
+    title: "One-call shows: the opening map is one grammatical sentence; MAG 7's items lose a two-sentence floor"
+    area: shows
+    shipped: 2027-01-02
+    readout: 2027-01-16
+    status: reading
+    metric: null
+    baseline: >
+      About one map in fourteen across the one-call shows set a segment's name
+      into the sentence bare (MAG 7 Ep099: "with on the calendar at the end").
+      MAG 7's Company Desk asked for at least two sentences an item.
+    target: >
+      Over 14 episodes each of MAG 7, AI Chips and Vancouver: no map with a
+      segment name set in bare; MAG 7 REPETITIVE on at most 5 of 14.
+    criteria: >
+      HIT when no such map is found in the 42 scripts. MISS when 2 or more
+      are. Else INCONCLUSIVE.
+    readout_plan: >
+      The second and third sentences of each *_tts.txt under digests/mag7,
+      digests/ai_chips and digests/vancouver, read by hand (42 maps);
+      api/editorial_score_history.json for MAG 7's flags.
+    notes: >
+      Review docs/reviews/open_items_2027_01_02.md, section 2.6. The closing
+      sentence that repeats an item's point was measured and no cut was built.
+      Guards tests/test_open_items_2027_01_02.py TestTheMapIsASentence.
+
+  - id: mit-brief-no-pictures-2027-01-02
+    title: "Modern Investing: the script brief asks for no picture and no length"
+    area: shows
+    shipped: 2027-01-02
+    readout: 2027-01-16
+    status: reading
+    metric: editorial_score_14d_modern_investing
+    target_rule: ">= 6.6"
+    baseline: >
+      Last 14 audited: 6.15, INCOHERENT on 7, REPETITIVE on 7, FACTUAL_ERRORS
+      on 5. Ep279 aired an order imagined on a named bank and a mechanism told
+      backwards; Ep280 spoke the brief's own specimen sentence inside its pick.
+    target: >
+      editorial_score_14d_modern_investing at or above 6.6; INCOHERENT on at
+      most 4 of 14; the specimen sentence in 0 of 14 scripts; script words
+      within 10 percent of the 1,358 median.
+    criteria: >
+      HIT when the target rule holds and INCOHERENT is on at most 4 of 14.
+      MISS when INCOHERENT is on 7 or more again, or the median script falls
+      under 1,200 words. Else INCONCLUSIVE. A MISS on length puts the
+      per-segment ceilings back; a MISS on INCOHERENT says the brief is not
+      where that fault lives.
+    readout_plan: >
+      api/editorial_score_history.json; the *_tts.txt files under
+      digests/modern_investing for words and for the specimen phrase.
+    notes: >
+      Review docs/reviews/open_items_2027_01_02.md, section 2.3. Not the short
+      brief with its rules in code that the Jan 1 review asked for: 4,817
+      words became 4,715. Guards tests/test_open_items_2027_01_02.py
+      TestModernInvestingBrief.
+
+  - id: russian-shows-retry-bar-2027-01-02
+    title: "Финансы Просто: the script retry bar follows the show's own floors; Привет, Русский!: a word's history is the plan's"
+    area: shows
+    shipped: 2027-01-02
+    readout: 2027-02-01
+    status: reading
+    metric: null
+    baseline: >
+      Финансы Просто pins a hard floor of 450 words and a publish floor of 500;
+      the retry fired at an absolute 600 on 2 of its 4 Mondays since Dec 1
+      (credit files, podcast_script_retry on Dec 7 and Dec 21). Audit, last
+      13: 5.42 with REPETITIVE on 7. Привет, Русский!: 6.75 with
+      FACTUAL_ERRORS on 4, among them a wrong stress and a false word origin.
+    target: >
+      Over the next 4 Mondays: podcast_script_retry on at most 1 Финансы
+      episode and none lost to a floor; no Привет audit note naming a wrong
+      stress or an invented origin.
+    criteria: >
+      HIT when both hold. MISS when a Финансы episode is lost to a script
+      floor that the 600 bar would have retried, or Привет is flagged for a
+      stress or an origin on 2 or more of 4. Else INCONCLUSIVE. A MISS on the
+      bar restores 600 for that show (min_podcast_word_floor 546).
+    readout_plan: >
+      podcast_script_retry in digests/finansy_prosto/credit_usage_*.json;
+      digests/finansy_prosto/.skip_*.json; api/editorial_score_history.json
+      for both shows.
+    notes: >
+      Review docs/reviews/open_items_2027_01_02.md, section 2.4. No Russian
+      copy was written or changed. Collingwood and Environmental Intelligence
+      move 600 to 594 by the same rule. The publication re-roll band reads
+      the same function since the Jan 2 rehearsal (it had its own absolute
+      600 and fired at 567 words). The plan's own word history still comes
+      from the digest call's memory: a flag for a false origin can be the
+      plan's and not the script's. Guards
+      tests/test_open_items_2027_01_02.py TestARetryBarOfTheShowsOwn,
+      TestAWordsHistoryIsThePlans.

@@ -253,4 +253,24 @@ reviews:
         evidence: null
     agent_cost_usd: null
 
+  - date: '2027-01-02'
+    pr: 2124
+    doc: docs/reviews/open_items_2027_01_02.md
+    generated_by: claude (the eight open items of the Jan 1 non-flagship review, requested by the operator Jan 2 2027)
+    summary: 'explainer_distinct also counts sentences that re-tell a sentence of an earlier section; two send the brief back once. Replay over 19 briefs: fires on 7, the two new ones (Ep016, Ep017) being the weeks the audit flagged.'
+    scored_prior_predictions:
+    - metric: 'explainer_distinct fired on the SHIPPED digest (digest_lints_fired_after_retry), next 4 episodes'
+      verdict: hit
+      evidence: '0 of 4 on Ep016-019 by the old rule; by the new count Ep016 and Ep017 would have fired.'
+    - metric: 'Fleet items per episode'
+      verdict: not_scored
+      evidence: 'Not re-read in this pass.'
+    shipped:
+    - 'engine/digest_lint.py retold_sentences, explainer_retold_sentences'
+    predictions:
+    - metric: 'explainer_retold_sentences at 2 or more on the shipped digest, next 4 episodes'
+      baseline: '2 of the last 4 by replay'
+      expected: 'at most 1 of 4'
+      verdict: pending
+      evidence: null
 do_not_retry: []

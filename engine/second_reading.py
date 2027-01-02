@@ -315,6 +315,51 @@ def _mend(s: Standing, **ask) -> None:
             break
     s.mended = {line: "" if text in item.wrong and line != s.headline else text for line, text in now.items()}
     s.mended = {line: text for line, text in s.mended.items() if text != line}
+    _once(s)
+
+
+#: Two lines put right from one passage of the page come back saying the same
+#: thing, and a line put right can land on what the line beside it already
+#: said (Models & Agents' rehearsal of Jan 2 2027: two such pairs in one
+#: episode, both read aloud). A run this long of the same words, most of them
+#: ordinary ones rather than a name, is one statement made twice.
+SAME_RUN_WORDS = 6
+SAME_RUN_PLAIN = 4
+_RUN_WORD_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9'’.-]*")
+
+
+def same_run(a: str, b: str) -> bool:
+    """True when *a* and *b* share ``SAME_RUN_WORDS`` words in a row, at least
+    ``SAME_RUN_PLAIN`` of them written small."""
+    wa = [w.strip(".'’-") for w in _RUN_WORD_RE.findall(a or "")]
+    wb = [w.strip(".'’-").lower() for w in _RUN_WORD_RE.findall(b or "")]
+    runs = {tuple(wb[i:i + SAME_RUN_WORDS]) for i in range(len(wb) - SAME_RUN_WORDS + 1)}
+    for i in range(len(wa) - SAME_RUN_WORDS + 1):
+        run = wa[i:i + SAME_RUN_WORDS]
+        if tuple(w.lower() for w in run) in runs and sum(w[:1].islower() for w in run) >= SAME_RUN_PLAIN:
+            return True
+    return False
+
+
+def _once(s: Standing) -> None:
+    """Of two lines of *s* that now say one thing, one goes: the line that was
+    put right when the other stood as it was, the shorter of two put right."""
+    for line in s.sentences:
+        new = s.mended.get(line)
+        if not new:
+            continue
+        for other in s.sentences:
+            if other == line or s.mended.get(other) == "":
+                continue
+            there = s.mended.get(other, other)
+            if not same_run(new, there):
+                continue
+            both = other in s.mended
+            gone = other if both and len(there.split()) < len(new.split()) else line
+            s.refused.append((s.mended[gone], "the line beside it says it"))
+            s.mended[gone] = ""
+            if gone == line:
+                break
 
 
 def _pattern(line: str) -> str:

@@ -293,7 +293,8 @@ class TestTheRun:
         on = {p.stem for p in (ROOT / "shows").glob("*.yaml")
               if not p.name.startswith("_") and (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("second_reading")}
         # Jan 1 2027: the two science shows as well (non-flagship review).
-        assert on == {"spacex", "tesla", "planetterrian", "fascinating_frontiers"}
+        # Jan 2 2027: Models & Agents (tests/test_open_items_2027_01_02.py).
+        assert on == {"spacex", "tesla", "planetterrian", "fascinating_frontiers", "models_agents"}
         assert load_config(ROOT / "shows" / "tesla.yaml").second_reading is True
         assert load_config(ROOT / "shows" / "omni_view.yaml").second_reading is False
 

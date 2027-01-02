@@ -1754,7 +1754,8 @@ class TestTheRun:
         on = {p.stem for p in (ROOT / "shows").glob("*.yaml")
               if not p.name.startswith("_") and "\nlead_writer: true" in p.read_text(encoding="utf-8")}
         # Jan 1 2027: the two science shows as well (non-flagship review).
-        assert on == {"spacex", "tesla", "planetterrian", "fascinating_frontiers"}
+        # Jan 2 2027: Models & Agents (tests/test_open_items_2027_01_02.py).
+        assert on == {"spacex", "tesla", "planetterrian", "fascinating_frontiers", "models_agents"}
         for slug in on:
             config = load_config(str(ROOT / "shows" / f"{slug}.yaml"))
             assert config.lead_writer is True

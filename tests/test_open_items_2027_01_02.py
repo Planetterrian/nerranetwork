@@ -423,6 +423,13 @@ class TestTheMapIsASentence:
             assert name not in intros._NEWS_MAP
         assert "a name the listener never hears again is left out" in intros._NEWS_MAP
 
+    def test_the_map_is_not_asked_for_a_verb(self):
+        # Tried on Jan 2 after a Modern Investing map of three topics and no
+        # verb. The next rehearsal (Vancouver) wrote "After that," and three
+        # topics, again with no verb, and it read well aloud. A rule the
+        # model does not follow and the ear does not miss is not kept.
+        assert "verb of its own" not in intros._NEWS_MAP
+
     def test_the_flagship_and_narrative_maps_are_as_they_were(self):
         assert "not a noun" not in intros._STORIES_MAP and "not a noun" not in intros._NARRATIVE_MAP
 
@@ -637,6 +644,17 @@ class TestARetryBarOfTheShowsOwn:
         at = code.index("_retry_threshold = _podcast_expansion_retry_threshold(")
         assert 'hard_floor=int(getattr(config.llm, "min_podcast_word_floor", 600) or 600)' in code[at:at + 600]
 
+    def test_the_last_call_reads_the_same_bar(self):
+        # The Jan 2 rehearsal: no retry at 567 words, then the publication
+        # re-roll fired at its own absolute 600 and spent a call on a draft
+        # every floor of the show would publish.
+        code = (ROOT / "engine" / "generator.py").read_text(encoding="utf-8")
+        at = code.index("_pub_band = ")
+        band = code[at:at + 400]
+        assert band.startswith("_pub_band = _podcast_expansion_retry_threshold(")
+        assert "min_podcast_word_floor" in band and "min_podcast_publish_words" in band
+        assert "max(600" not in band
+
 
 class TestAWordsHistoryIsThePlans:
     def test_the_lesson_adds_nothing_to_an_origin_or_a_stress(self):
@@ -648,3 +666,59 @@ class TestAWordsHistoryIsThePlans:
         assert "mini-adventure story" not in text
         # The chapter anchor stays.
         assert "something really cool about one of today's words" in text
+
+
+# --- 7b. the second reading: two lines put right do not say one thing twice --
+
+class TestPutRightOnce:
+    A_OLD = "Defenses remain incomplete once an attacker can sustain high query volume."
+    B_OLD = "The post notes that current mitigation approaches fail when query volume stays high for extended periods."
+    A_NEW = "Defenses help, yet a September 2026 paper shows some fail once the copy gets more training."
+    B_NEW = ("The post outlines how the technique copies model abilities without permission and notes some "
+             "defenses fail once the copy gets more training.")
+    FIRST = "A distillation attack sends large volumes of prompts to a target model and trains a rival on the answers."
+
+    def _story(self, mended, sentences=None):
+        from engine import second_reading as sr
+        s = sr.Standing(headline="Distillation attacks: MarkTechPost",
+                        sentences=sentences or [self.FIRST, self.A_OLD, self.B_OLD], unread=set())
+        s.mended = dict(mended)
+        return sr, s
+
+    def test_a_run_of_the_same_words(self):
+        from engine import second_reading as sr
+        assert sr.same_run(self.A_NEW, self.B_NEW)
+        assert not sr.same_run(self.FIRST, self.B_NEW)
+        # A name six words long is not a statement.
+        a = "It ran on a Texas Instruments TI-84 Plus CE Graphing Calculator last week."
+        b = "The Texas Instruments TI-84 Plus CE Graphing Calculator has a slow processor."
+        assert not sr.same_run(a, b)
+
+    def test_of_two_lines_put_right_the_shorter_goes(self):
+        sr, s = self._story({self.A_OLD: self.A_NEW, self.B_OLD: self.B_NEW})
+        sr._once(s)
+        assert s.mended == {self.A_OLD: "", self.B_OLD: self.B_NEW}
+        assert s.refused == [(self.A_NEW, "the line beside it says it")]
+
+    def test_a_line_put_right_onto_a_standing_line_goes(self):
+        standing = "Some defenses fail once the copy gets more training, a September paper found."
+        sr, s = self._story({self.A_OLD: self.A_NEW}, sentences=[self.FIRST, standing, self.A_OLD])
+        sr._once(s)
+        assert s.mended == {self.A_OLD: ""}
+
+    def test_lines_that_say_different_things_both_stay(self):
+        other = "New York's law now requires developers to report critical incidents within 72 hours."
+        sr, s = self._story({self.A_OLD: self.A_NEW, self.B_OLD: other})
+        sr._once(s)
+        assert s.mended == {self.A_OLD: self.A_NEW, self.B_OLD: other} and not s.refused
+
+
+class TestThePickIsNotTiedToALessonItDoesNotApply:
+    """The Jan 2 rehearsal: an oil producer's pick "borrowing the
+    retained-cash screen" the Spotlight had taught on two property trusts."""
+
+    def test_the_tie_is_the_briefings(self):
+        text = (PROMPTS / "modern_investing_podcast.txt").read_text(encoding="utf-8")
+        assert "a link the briefing does not make is not made" in text
+        assert "the pick refers to it by name only when the pick applies it" in text
+        assert "Say which technique from today's Strategy Spotlight the pick demonstrates, in one clause." not in text
