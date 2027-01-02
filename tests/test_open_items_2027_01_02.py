@@ -600,7 +600,8 @@ class TestModernInvestingBrief:
 
 class TestARetryBarOfTheShowsOwn:
     """The script retry fired at an absolute 600 words, above both of the
-    floors Финансы Просто pins (hard 450, publish 500)."""
+    floors Финансы Просто pins (hard 450, publish 500): two of its four
+    Mondays since Dec 1 2026."""
 
     def _bar(self, slug):
         from engine.config import load_config

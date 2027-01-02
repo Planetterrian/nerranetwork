@@ -1663,8 +1663,8 @@ def _podcast_expansion_retry_threshold(
     The absolute ``600`` was the network's hard floor under another name, and
     a show that pins a lower one kept being retried above both of its own
     floors: Финансы Просто (hard 450, publish 500) was sent back at 600 on
-    ten of its last twelve Mondays for drafts its own floors would have
-    published, and the second draft is where its Repetitive flags come from.
+    two of its four Mondays since its length lever moved to the digest
+    (Dec 1 2026), for drafts its own floors would have published.
     The bar is that show's hard floor plus the same ten percent, never over
     600; at the default hard floor nothing changes.
     """
