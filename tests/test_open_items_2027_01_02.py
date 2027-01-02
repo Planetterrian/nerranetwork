@@ -644,6 +644,17 @@ class TestARetryBarOfTheShowsOwn:
         at = code.index("_retry_threshold = _podcast_expansion_retry_threshold(")
         assert 'hard_floor=int(getattr(config.llm, "min_podcast_word_floor", 600) or 600)' in code[at:at + 600]
 
+    def test_the_last_call_reads_the_same_bar(self):
+        # The Jan 2 rehearsal: no retry at 567 words, then the publication
+        # re-roll fired at its own absolute 600 and spent a call on a draft
+        # every floor of the show would publish.
+        code = (ROOT / "engine" / "generator.py").read_text(encoding="utf-8")
+        at = code.index("_pub_band = ")
+        band = code[at:at + 400]
+        assert band.startswith("_pub_band = _podcast_expansion_retry_threshold(")
+        assert "min_podcast_word_floor" in band and "min_podcast_publish_words" in band
+        assert "max(600" not in band
+
 
 class TestAWordsHistoryIsThePlans:
     def test_the_lesson_adds_nothing_to_an_origin_or_a_stress(self):

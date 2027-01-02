@@ -227,6 +227,7 @@ published. One show at a time, inside the $25 a day testing allowance.
 | MAG 7 | 53234765299 | PASS. The map is a sentence with a verb and says what the calendar segment holds instead of setting its name in bare. The Company Desk item is told whole and no item carries a second sentence that says its first again. 1,766 words. One thing it showed that is not changed here: on a day with one story that ran through two companies, The Thread (which the brief builds from the day's own articles) told the Company Desk item's facts a second time. By the new measure The Thread shares two or more sentences with the stories on 30 of the last 30 days, which is the segment's design and not a fault the lint can separate; it is listed in section 4. |
 | Planetterrian | 53236296121 | PASS on the essay. The digest's Deep Dive told the lead again (bacteria and the body's clocks); the step saw it, and the essay written in its place explains how bitter-taste receptors in the gut raise GLP-1, which the green tea story only asserted. The script read it once, beside that story. No preprint was among the day's short items, so the plain-words room did not run: it is still unrehearsed. No "I am moving to" handoff. Two things it showed that are not changed here: the essay rests on one page, a wellness clinic's (section 4); and the outlet's credit landed on the sentence that says who led the work, which the script then said twice. 851 words after the length retry (747 first), as before. |
 | Vancouver | 53238056649 | PASS on the map as merged: the segment whose name begins with a verb was said as what it holds ("getting around before Monday's bridge work"), in the map and when the script reached it. The clause added after Modern Investing, asking for a verb in the map, did not hold: this map opened on a word of order and listed three topics with no verb. It read well aloud, so the clause was taken out again instead of being kept as a rule the model does not follow. 1,201 words, every story in order, Mira's disclosure intact. |
+| Финансы Просто | 53239561340 | PASS on the bar, and it found the bar's twin. The first draft was 567 words, above the show's own bar of 550, and was not sent back for more. Then the publication re-roll fired at an absolute 600 of its own and spent a call on a draft every floor of the show would publish (its draft was shorter and the first was kept). The re-roll band now reads the same rule as the retry bar, so one rule decides both. Read whole in Russian: complete, both disclaimers, no padding. One fault that is the show's and not the bar's: the lead says the Bank of Canada published its rate decision "today", from a press-release feed item on a Saturday rehearsal, with no figure; the claims gate flagged the sentence. It is listed in section 4. |
 REHEARSAL_ROWS
 
 ## 4. What was not built, in one place
@@ -252,6 +253,10 @@ REHEARSAL_ROWS
 - **The plain-words room on a real preprint day.** Neither science
   rehearsal had a preprint among its short items. Read the first slate day
   that does.
+- **Финансы Просто's "today".** The Jan 2 rehearsal led with a Bank of
+  Canada decision as today's news from a press-release feed item, with no
+  rate in it. A lead needs the item's own date and its figure; the change is
+  to a Russian brief and waits for the native read with the rest.
 - **The paper lead.** When the day's first story is itself a paper with one
   page, the lead writer has one abstract to write from and the paper room
   is the item writer's, not the lead's.

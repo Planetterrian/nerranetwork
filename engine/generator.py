@@ -4321,7 +4321,15 @@ def generate_podcast_script(
     # same number of calls and the same rescue it had before the ask was
     # fitted (that expansion cleared this band on 29 of 40 runs, Dec 14-22;
     # the fresh roll recovered 1 of 11).
-    _pub_band = max(600, int(_publication_floor_for(config, min_words) * 1.1))
+    #
+    # Jan 2 2027: the band is the retry bar's own (one rule, not two). It
+    # carried the same absolute 600, so Финансы Просто (publish floor 500)
+    # was re-rolled at 567 words in rehearsal, above every floor it has.
+    _pub_band = _podcast_expansion_retry_threshold(
+        min_words,
+        publish_floor=int(getattr(config.llm, "min_podcast_publish_words", 0) or 0),
+        hard_floor=int(getattr(config.llm, "min_podcast_word_floor", 600) or 600),
+    )
     _current_words = len(text.split())
     if _current_words < _pub_band:
         logger.warning(
