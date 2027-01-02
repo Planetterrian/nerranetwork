@@ -225,6 +225,7 @@ published. One show at a time, inside the $25 a day testing allowance.
 | Models & Agents | 53231929767 | PASS. Lead written from two outlets (17 of 18 facts found); 4 of 6 short items written again (about 50 words to about 105 each); second reading read 47 lines, found 7 wrong and put all 7 right; reading copy 15 stories, 1,572 words; script 1,713 words, every story in order, both anchors present. No paper among the short items that day, so the paper mode did not run. It showed the doubled lines of 2.9. |
 | Modern Investing | 53233547760 | PASS on what the change aimed at. No imagined scene, no tool tied to the strategy by force, the specimen sentence not spoken, every segment and both disclaimers present, 1,244 words (Ep280 the day before: 1,310). It showed one more forced link: an oil producer's pick "borrowing the retained-cash screen" the Spotlight had taught on two property trusts, because the brief told the pick to name the Spotlight's technique. The brief now ties the two only when the briefing does. Its map was three topics with no verb; the shared map text now asks for a verb of its own. |
 | MAG 7 | 53234765299 | PASS. The map is a sentence with a verb and says what the calendar segment holds instead of setting its name in bare. The Company Desk item is told whole and no item carries a second sentence that says its first again. 1,766 words. One thing it showed that is not changed here: on a day with one story that ran through two companies, The Thread (which the brief builds from the day's own articles) told the Company Desk item's facts a second time. By the new measure The Thread shares two or more sentences with the stories on 30 of the last 30 days, which is the segment's design and not a fault the lint can separate; it is listed in section 4. |
+| Planetterrian | 53236296121 | PASS on the essay. The digest's Deep Dive told the lead again (bacteria and the body's clocks); the step saw it, and the essay written in its place explains how bitter-taste receptors in the gut raise GLP-1, which the green tea story only asserted. The script read it once, beside that story. No preprint was among the day's short items, so the plain-words room did not run: it is still unrehearsed. No "I am moving to" handoff. Two things it showed that are not changed here: the essay rests on one page, a wellness clinic's (section 4); and the outlet's credit landed on the sentence that says who led the work, which the script then said twice. 851 words after the length retry (747 first), as before. |
 REHEARSAL_ROWS
 
 ## 4. What was not built, in one place
@@ -240,6 +241,16 @@ REHEARSAL_ROWS
   day's articles by design, so the re-told measure cannot tell that day from
   any other (30 of 30). What would: the story The Thread is built on is not
   also a Company Desk item. A brief change for its own pass.
+- **Which pages an essay on a health question may rest on.** The search
+  brief the essay writer shares with the flagships leaves out shops and
+  forums and was written for engineering questions. The Jan 2 Planetterrian
+  essay was right in its facts and rested on a clinic's page. The brief
+  should leave out, on a question about the body, the pages of clinics,
+  practitioners and sellers of a treatment. It is a writer's prompt, so it
+  goes on the essay bench first (90 cents), on a science show's day.
+- **The plain-words room on a real preprint day.** Neither science
+  rehearsal had a preprint among its short items. Read the first slate day
+  that does.
 - **The paper lead.** When the day's first story is itself a paper with one
   page, the lead writer has one abstract to write from and the paper room
   is the item writer's, not the lead's.
