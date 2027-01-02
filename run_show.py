@@ -3837,6 +3837,7 @@ def run(args: argparse.Namespace) -> None:
         # (engine/essay_writer.py, opt-in ``essay_writer``): now it is known
         # what the episode has told. The claims gate below reads its pages from
         # the run's own copy, like those of the grounded deep-dive leads.
+        _essay_pages: list = []
         if getattr(config, "essay_writer", False) and not is_deep_dive:
             x_thread, _essay_pages = _write_essay(
                 x_thread, config, metrics, articles=articles, tokens=_lead_tokens,
@@ -3845,10 +3846,19 @@ def run(args: argparse.Namespace) -> None:
         # What none of those steps wrote is read beside its own page, and what
         # the page contradicts is put right or left out
         # (engine/second_reading.py, opt-in ``second_reading``).
+        _essay_after = bool(getattr(config, "essay_writer", False) and not is_deep_dive
+                            and getattr(config, "essay_writer_when_retold", False) and not _essay_pages)
         if getattr(config, "second_reading", False) and not is_deep_dive:
             x_thread = _read_again(
                 x_thread, config, metrics, articles=list(articles) + list(_grok_lead_sources),
                 episode_date=today, tracker=tracker)
+        # An essay the second reading took most of is written now (Jan 2 2027,
+        # ``essay_writer_when_retold``): the host would have had one line of it.
+        if _essay_after:
+            x_thread, _essay_pages = _write_essay(
+                x_thread, config, metrics, articles=articles, tokens=_lead_tokens,
+                content_tracker=content_tracker, episode_date=today, tracker=tracker)
+            _grok_lead_sources = _grok_lead_sources + _essay_pages
         # And the opening line, beside its story as that story now stands
         # (engine/hook_fit.py, ``true_opening``).
         if getattr(config, "lead_writer", False) and not is_deep_dive:
@@ -8914,6 +8924,15 @@ def _write_essay(x_thread, config, metrics, *, articles, tokens, content_tracker
         from engine.utils import (
             drop_excluded_titles, exclude_sources_for, exclude_title_patterns_for)
 
+        section = str(getattr(config, "essay_writer_section", "") or "")
+        if getattr(config, "essay_writer_when_retold", False):
+            from engine.reading_copy import essay_to_write
+            why = essay_to_write(x_thread, section)
+            if not why:
+                logger.info("Essay writer: the digest's essay stands (a story of its own)")
+                metrics.record("essay_writer_reason", "the digest's essay stands")
+                return x_thread, []
+            logger.info("Essay writer: the digest's essay is written again (%s)", why)
         no = _why_not_rewritten(ew.ESSAY_DEADLINE_S)
         if no:
             logger.warning("Essay writer: the essay stays (%s)", no)
@@ -8930,7 +8949,7 @@ def _write_essay(x_thread, config, metrics, *, articles, tokens, content_tracker
             x_thread, show_name=config.name, episode_date=episode_date, articles=articles,
             tokens=tokens, recent=content_tracker.get_recent_deep_dive_topics(
                 max_items=ew.RECENT, before=episode_date.isoformat()),
-            search=_search,
+            search=_search, section=section,
             read=ew.read_pages, **_story_askers(metrics, tracker, ew.ESSAY_DEADLINE_S, "essay"))
     except Exception as exc:  # noqa: BLE001 — the essay the digest wrote still ships
         logger.warning("Essay writer failed (non-fatal): %s", exc)

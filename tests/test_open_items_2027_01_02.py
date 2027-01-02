@@ -1,0 +1,174 @@
+"""The eight open items of the Jan 1 2027 non-flagship review, built on Jan 2
+(Patrick: "Do all 8 please").
+
+Review: docs/reviews/non_flagship_review_2027_01_01.md, section 5, and
+docs/reviews/open_items_2027_01_02.md for what each became.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+from pathlib import Path
+
+import pytest
+
+from engine import essay_writer as ew
+from engine import reading_copy as rc
+from engine.config import ShowConfig, load_config
+from engine.lead_story import StoryTokens
+
+ROOT = Path(__file__).resolve().parent.parent
+PROMPTS = ROOT / "shows" / "prompts"
+SCIENCE = {"planetterrian": "Science Deep Dive", "fascinating_frontiers": "Cosmic Deep Dive"}
+
+
+def _p(name: str) -> str:
+    return (PROMPTS / name).read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# 1. The essay writer, on the days the digest's essay cannot be read
+# ---------------------------------------------------------------------------
+
+LONG = ("Most people assume exercise helps the brain through blood flow alone. The study followed forty adults "
+        "for twelve weeks and measured the protein in their blood before and after each session. It rose after "
+        "every session and stayed raised for a day. Muscle releases vesicles that carry a protein to neurons.")
+DIGEST = f"""# Science Daily
+
+> **A vesicle carries a muscle protein to the brain.**
+
+### Top 12 Science & Health Discoveries
+
+1. **Exercise sends a protein to the brain — Outlet One**
+   The lead is told here in a sentence of its own. Source: https://one.example/lead
+
+2. **A leaf extract protects neurons in mice — Outlet Three**
+   The extract protected neurons in forty mice over twelve weeks. Source: https://three.example/leaf
+
+### Planetterrian Spotlight
+
+A clinic in Oslo tested a new hearing implant on sixty adults, and fifty-one of them could follow speech in noise after a month, against nineteen before. The clinic plans a larger trial in March with three hundred people in four countries. Source: https://five.example/implant
+
+### Science Deep Dive: How a vesicle travels
+
+{LONG} Source: https://one.example/lead
+
+---
+"""
+QUESTION = "How does a protein made in muscle get past the wall around the brain?"
+PAGE = ("The wall around the brain is a layer of cells joined so tightly that most proteins in the blood cannot "
+        "pass between them. A vesicle is a bubble of fat a cell pinches off, and it can carry a protein inside "
+        "it. Cells of the wall take such bubbles in on the blood side and release them on the brain side, which "
+        "is how some hormones cross. In a 2019 study of mice, labelled vesicles from muscle were found in brain "
+        "tissue two hours after they entered the blood. The protein inside them was still whole. ") * 6
+TOLD = [
+    ("most proteins in the blood cannot pass between them",
+     "A tight layer of cells surrounds the brain, and nearly every protein in the blood is stopped there.",
+     "what stops it"),
+    ("A vesicle is a bubble of fat a cell pinches off",
+     "Muscle has a way round that: a cell can pinch off a small fatty bubble with the protein packed inside.",
+     "what carries it"),
+    ("take such bubbles in on the blood side and release them on the brain side",
+     "The barrier's own cells swallow the bubble where the blood runs and let it go again toward the brain.",
+     "how it crosses"),
+    ("labelled vesicles from muscle were found in brain tissue two hours after",
+     "Mice showed it in 2019, when tagged bubbles that began in muscle turned up in their brains within two hours.",
+     "how we know"),
+    ("The protein inside them was still whole",
+     "The protein inside the bubbles was whole when it got there, the same study found.", "what arrives"),
+    ("which is how some hormones cross",
+     "Some hormones cross the wall around the brain in bubbles of this kind as well.", "what else does"),
+]
+
+
+def _rewrite(digest=DIGEST, section="Science Deep Dive"):
+    found = [{"title": "How vesicles cross the wall around the brain", "url": "https://explain.example/vesicles",
+              "source_name": "Explain", "published_date": "2026-11-02", "full_text": PAGE}]
+    return ew.rewrite_essay(
+        digest, show_name="Science Daily", episode_date=dt.date(2027, 1, 2), articles=[], tokens=StoryTokens(),
+        research=lambda _p: json.dumps({"questions": [{"question": QUESTION, "search": "vesicle blood brain barrier"}]}),
+        write=lambda _p: json.dumps({"answer": "Inside a bubble of fat the wall's own cells carry across.",
+                                     "steps": ["what stops it", "what carries it", "how it crosses"],
+                                     "story": [{"step": s, "text": t, "source": 1, "quote": q} for q, t, s in TOLD]}),
+        check=lambda _p: '{"wrong": []}', search=lambda _q, _w: found, read=lambda _pages, _q, _w: None,
+        section=section)
+
+
+class TestWhichEssay:
+    def test_the_first_one_as_before(self):
+        assert ew.find_essay(DIGEST).section == "Planetterrian Spotlight"
+
+    def test_the_one_the_show_names(self):
+        essay = ew.find_essay(DIGEST, "Science Deep Dive")
+        assert essay.section == "Science Deep Dive" and essay.body.startswith("Most people assume")
+        assert ew.find_essay(DIGEST, "Cosmic Deep Dive") is None
+
+    @pytest.mark.parametrize("slug, section", sorted(SCIENCE.items()))
+    def test_the_science_shows_name_theirs(self, slug, section):
+        config = load_config(ROOT / "shows" / f"{slug}.yaml")
+        assert config.essay_writer is True and config.essay_writer_section == section
+        assert config.essay_writer_when_retold is True
+        assert config.reading_copy_essay_once is True  # what is left to the page when the writer fails
+
+    def test_the_flagships_write_theirs_every_day(self):
+        assert ShowConfig.__dataclass_fields__["essay_writer_when_retold"].default is False
+        for slug in ("spacex", "tesla"):
+            config = load_config(ROOT / "shows" / f"{slug}.yaml")
+            assert config.essay_writer and not config.essay_writer_when_retold and config.essay_writer_section == ""
+
+
+class TestAnEssayTheHostCannotRead:
+    def test_one_that_tells_a_told_story(self):
+        assert rc.essay_to_write(DIGEST, "Science Deep Dive") == "it tells a story the episode has told"
+
+    def test_one_of_its_own_stands(self):
+        own = DIGEST.replace(f"{LONG} Source: https://one.example/lead", f"{LONG} Source: https://nine.example/own")
+        assert rc.essay_to_write(own, "Science Deep Dive") == ""
+        # The Spotlight is a story of its own here, and is not the section asked about.
+        assert rc.essay_to_write(DIGEST, "Planetterrian Spotlight") == ""
+
+    def test_one_a_checker_took_most_of(self):
+        thin = DIGEST.replace(f"{LONG} Source: https://one.example/lead",
+                              "Muscle releases vesicles. Source: https://nine.example/own")
+        assert rc.essay_to_write(thin, "Science Deep Dive") == "3 words of it are left"
+
+    def test_a_digest_without_the_section_asks_for_nothing(self):
+        assert rc.essay_to_write(DIGEST.split("### Science Deep Dive")[0], "Science Deep Dive") == ""
+
+    def test_the_run_asks_before_it_searches(self):
+        code = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        body = code[code.index("def _write_essay("):code.index("def _read_again(")]
+        assert body.index("essay_to_write(x_thread, section)") < body.index("ew.rewrite_essay(")
+        assert "the digest's essay stands" in body
+        # And once more after the second reading, for an essay it took most of.
+        main = code[code.index("_essay_after = bool("):code.index("# And the opening line, beside its story")]
+        assert main.index("_read_again(") < main.index("if _essay_after:") < main.index("_write_essay(")
+
+
+class TestTheEssayWrittenAgain:
+    def test_it_takes_the_named_sections_place(self):
+        res = _rewrite()
+        assert res.rewritten, (res.reason, res.draft and res.draft.dropped)
+        assert "A clinic in Oslo tested a new hearing implant" in res.digest  # the Spotlight is untouched
+        assert "Most people assume exercise helps the brain" not in res.digest
+        essay = ew.find_essay(res.digest, "Science Deep Dive")
+        assert essay.body.startswith(QUESTION) and "https://explain.example/vesicles" in essay.urls
+
+    def test_the_heading_loses_the_old_essays_topic(self):
+        res = _rewrite()
+        assert "### Science Deep Dive\n" in res.digest and "How a vesicle travels" not in res.digest
+
+    def test_the_new_essay_is_one_the_host_can_read(self):
+        assert rc.essay_to_write(_rewrite().digest, "Science Deep Dive") == ""
+        copy = rc.build(_rewrite().digest, essay_once=True)
+        assert "=== Science Deep Dive ===" in copy.text and QUESTION in copy.text
+
+    def test_a_flagship_heading_is_left_as_it_is(self):
+        # No section named: the first essay is written and its heading kept whole.
+        topic = DIGEST.replace("### Planetterrian Spotlight", "### Planetterrian Spotlight: An implant")
+        assert "### Planetterrian Spotlight: An implant" in _rewrite(topic, section="").digest
+
+    @pytest.mark.parametrize("slug", sorted(SCIENCE))
+    def test_the_script_asks_the_question_as_it_stands(self, slug):
+        text = _p(f"{slug}_podcast.txt")
+        assert "the question is asked as it stands, with nothing before it" in text

@@ -1727,6 +1727,15 @@ class ShowConfig:
     # digest's own essay stays when that does not work out. False =
     # byte-identical.
     essay_writer: bool = False
+    #: Jan 2 2027: the section the essay writer writes, on a show whose digest
+    #: has two essay sections (Planetterrian's Spotlight comes before its
+    #: Science Deep Dive and is a story). "" = the first one.
+    essay_writer_section: str = ""
+    #: Jan 2 2027: on a show whose digest builds its essay from a page of its
+    #: own, the essay writer writes only the essay the host could not read: one
+    #: that tells a story the episode has told, or one a checker left under
+    #: forty words (engine.reading_copy.essay_to_write). False = every day.
+    essay_writer_when_retold: bool = False
     # Dec 28 2026 (same review, engine/missed_stories.py): before those steps a
     # second reader compares the finished digest with the day's list and adds
     # up to this many stories it left out: a numbered item when a page of the
@@ -2132,6 +2141,8 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         item_writer=int(data.get("item_writer", 0) or 0),
         item_writer_told_words=int(data.get("item_writer_told_words", 0) or 0),
         essay_writer=bool(data.get("essay_writer", False)),
+        essay_writer_section=str(data.get("essay_writer_section", "") or ""),
+        essay_writer_when_retold=bool(data.get("essay_writer_when_retold", False)),
         missed_stories=int(data.get("missed_stories", 0) or 0),
         reading_copy=bool(data.get("reading_copy", False)),
         reading_copy_essay_once=bool(data.get("reading_copy_essay_once", False)),

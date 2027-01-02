@@ -167,8 +167,9 @@ class TestTheScienceShows:
         assert config.item_writer_told_words == 90
         assert config.second_reading is True
         assert config.reading_copy is True and config.reading_copy_essay_once is True
-        # The essay still comes from the digest call, and no step searches the web.
-        assert config.essay_writer is False and config.missed_stories == 0
+        # Jan 2 2027: the essay comes from the digest call except on a day it
+        # cannot be read (tests/test_open_items_2027_01_02.py); no story search.
+        assert config.essay_writer_when_retold is True and config.missed_stories == 0
         # The script is written after the digest, in one call, with little thought.
         assert config.llm.podcast_model and config.llm.podcast_model != config.llm.model
         assert config.llm.podcast_chain is False
