@@ -58,7 +58,7 @@ names is refused.
 
 The review asked for the treatment the Mira brief got: a short brief, with
 the rules a program can enforce moved into code. **That is not what was
-built, and the brief is still 4,715 words (4,817 before).** Almost every
+built, and the brief is still about 4,750 words (4,817 before).** Almost every
 long rule in it answers a logged incident and is pinned by a guard in one of
 21 test files; taking them out is a design pass with its own A/B listens,
 not a morning's edit.
