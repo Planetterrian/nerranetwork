@@ -263,6 +263,11 @@ llm:
   # when that readout is scored. Read the arm from the credit file's
   # podcast_script_generation.model, never from this line.
   podcast_model: grok-4.6
+  # Jan 2 2027: the script reads finished stories (reading_copy above), so it
+  # is written in one call with little thought, the way the flagships' and
+  # the two science shows' are.
+  podcast_chain: false
+  podcast_reasoning_effort: low
   stream: true
   system_prompt_file: shows/prompts/models_agents_system.txt
   digest_prompt_file: shows/prompts/models_agents_digest.txt
