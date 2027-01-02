@@ -172,3 +172,87 @@ class TestTheEssayWrittenAgain:
     def test_the_script_asks_the_question_as_it_stands(self, slug):
         text = _p(f"{slug}_podcast.txt")
         assert "the question is asked as it stands, with nothing before it" in text
+
+
+# ---------------------------------------------------------------------------
+# 2. A preprint told in plain words
+# ---------------------------------------------------------------------------
+
+from engine import item_writer as iw  # noqa: E402
+from engine import lead_writer as lw  # noqa: E402
+from tests import test_item_writer_2026_12_28 as items  # noqa: E402
+
+#: The crane item as a preprint would have it: long, and in its field's words.
+ABSTRACT = ("In murine models carrying COL4A1/2 variants, elevated MMP2 and MMP9 activity was measured in "
+            "endothelial cells, plasma and cerebrovasculature, and the gelatinase inhibitor SB-3CT normalized "
+            "activity, restored tight junction integrity and reduced intracerebral haemorrhage burden. ") * 2
+PREPRINT = items.DIGEST.replace(
+    "The crane at Pier 4 passed its load test. Source: https://two.example/crane",
+    f"{ABSTRACT}Source: https://www.biorxiv.org/content/10.1/2026.12.30.1v1")
+
+
+def _preprint_articles():
+    arts = items._articles()
+    arts[1]["url"] = "https://www.biorxiv.org/content/10.1/2026.12.30.1v1"
+    return arts
+
+
+class TestAPreprintInPlainWords:
+    def test_the_writer_is_told_who_listens_only_where_the_show_asks(self):
+        assert iw.PLAIN not in iw.ITEM.room and iw.PLAIN_ITEM.room == iw.ITEM.room + iw.PLAIN
+        assert "has no training in the field" in iw.PLAIN and "laboratory name is left out" in iw.PLAIN
+        # Said by shape: the note carries no sentence a model could copy out.
+        assert "“" not in iw.PLAIN and '"' not in iw.PLAIN
+        assert iw.PLAIN_ITEM.max_words == iw.ITEM.max_words
+
+        def prompt(depth):
+            return lw.writer_prompt(show_name="Science Daily", episode_date=dt.date(2027, 1, 2),
+                                    headline="A headline", hook="", facts=[], depth=depth)
+        assert iw.PLAIN.strip() in prompt(iw.PLAIN_ITEM) and iw.PLAIN.strip() not in prompt(iw.ITEM)
+
+    def test_an_item_from_a_preprints_page_is_written_again_at_any_length(self):
+        tokens = StoryTokens()
+        assert len(ABSTRACT.split()) > iw.TOLD_WORDS
+        heads = lambda **kw: [i.headline for i in iw.short_items(PREPRINT, tokens, **kw)]  # noqa: E731
+        assert "Pier 4 crane passes its load test" not in heads()
+        assert "Pier 4 crane passes its load test" in heads(plain=True)
+        # A long item from a page written for readers is left alone, plain or not.
+        long_news = items.DIGEST.replace("The crane at Pier 4 passed its load test.", "A word. " * 70)
+        assert "Pier 4 crane passes its load test" not in [
+            i.headline for i in iw.short_items(long_news, tokens, plain=True)]
+
+    def test_lab_names_count_where_the_show_draws_a_line(self):
+        item = next(i for i in lw.numbered_items(PREPRINT) if i.headline.startswith("Pier 4"))
+        news = item.__class__(**{**item.__dict__, "urls": ["https://two.example/crane"]})
+        assert iw.for_the_field(item) and not iw.for_the_field(news)
+        assert iw.for_the_field(news, codes_max=2)  # COL4A1/2, MMP2, MMP9, SB-3CT
+
+    def test_the_plainer_telling_is_kept_though_it_tells_less(self):
+        # The crane fixture's four sentences stand in for the plain telling: fewer words than the abstract.
+        out = items._write(PREPRINT, arts=_preprint_articles(), plain=True, codes_max=2)
+        crane = next(r for i, r in zip(out.items, out.results) if i.headline.startswith("Pier 4"))
+        assert crane.rewritten, crane.reason
+        assert len(crane.new_text.split()) < len(ABSTRACT.split())
+        assert "SB-3CT" not in out.digest and "holding 410 tons for ten minutes" in out.digest
+        # Without the setting the same rewrite is turned down for telling less.
+        assert "Pier 4 crane passes its load test" not in [
+            i.headline for i in items._write(PREPRINT, arts=_preprint_articles()).items]
+
+    def test_a_telling_still_in_lab_names_is_not_kept(self):
+        line = "MMP2, MMP9 and SB-3CT were measured in COL4A1/2 mice"
+        arts = _preprint_articles()
+        arts[1]["full_text"] += f" {line}."
+        coded = [*items.CRANE_TOLD, (line, f"{line}.", f"{line} at the port.")]
+        out = items._write(PREPRINT, arts=arts, stories={"Pier 4 crane": coded}, plain=True, codes_max=2)
+        crane = next(r for i, r in zip(out.items, out.results) if i.headline.startswith("Pier 4"))
+        assert not crane.rewritten and crane.reason == "it is still told in lab names", (crane.reason, crane.new_text)
+        assert "SB-3CT" in out.digest  # the digest's own item stands; the reading copy decides on it
+
+    @pytest.mark.parametrize("slug", sorted(SCIENCE))
+    def test_the_science_shows_ask_for_it(self, slug):
+        assert load_config(ROOT / "shows" / f"{slug}.yaml").item_writer_plain_words is True
+
+    def test_nobody_else_does(self):
+        assert ShowConfig.__dataclass_fields__["item_writer_plain_words"].default is False
+        for slug in ("spacex", "tesla"):
+            assert load_config(ROOT / "shows" / f"{slug}.yaml").item_writer_plain_words is False

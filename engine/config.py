@@ -1721,6 +1721,11 @@ class ShowConfig:
     # items ran 45-65 words with no lab, sample size or method in them, just
     # over the sixty-word line. 0 = ``engine.item_writer.TOLD_WORDS``.
     item_writer_told_words: int = 0
+    #: Jan 2 2027: the item writer is told its listener has no training in the
+    #: field, an item from a preprint's page (or in more lab names than
+    #: ``reading_copy_codes_max``) is written again at any length, and the
+    #: plainer telling is kept (engine.item_writer.PLAIN). False = as before.
+    item_writer_plain_words: bool = False
     # Dec 28 2026 (same review, engine/essay_writer.py): last the closing
     # analysis (a DEEP_DIVE_DISTINCT_SECTIONS section), written from pages one
     # web search finds to explain a question the day's stories leave open. The
@@ -2140,6 +2145,7 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         lead_writer=bool(data.get("lead_writer", False)),
         item_writer=int(data.get("item_writer", 0) or 0),
         item_writer_told_words=int(data.get("item_writer_told_words", 0) or 0),
+        item_writer_plain_words=bool(data.get("item_writer_plain_words", False)),
         essay_writer=bool(data.get("essay_writer", False)),
         essay_writer_section=str(data.get("essay_writer_section", "") or ""),
         essay_writer_when_retold=bool(data.get("essay_writer_when_retold", False)),

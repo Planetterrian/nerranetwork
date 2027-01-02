@@ -26,8 +26,9 @@ after the digest. ⚠️ AUDIO: the script tells what the items carry.
 from __future__ import annotations
 
 import logging
+import re
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Dict, List, Optional, Sequence, Set
 
 from engine.digest_overlap import _BRIEF_SECTION_RE
@@ -47,6 +48,17 @@ ITEM = Depth(role="one story", pages=2, sources=3, min_chars=500, max_facts=8, m
              quotes="One direct quote when the notes hold one",
              room=" What does not fit is left out whole: a few notes told so that a listener follows "
                   "them are worth more than all of them squeezed into the same words.")
+#: Jan 2 2027 (``item_writer_plain_words``, the science shows): a preprint's
+#: abstract is written for the field, and the writer, handed nothing else,
+#: wrote the abstract again (Planetterrian's rehearsal of Jan 1: four lab
+#: names in three sentences). Said by shape, with no specimen sentence.
+PLAIN = (" This listener has no training in the field. A gene, a protein, a compound or a laboratory "
+         "method is said as what it is or does, in the words an article uses to explain it, and its "
+         "laboratory name is left out; where no article explains one, the sentence says what was done, "
+         "to whom or to what, and what changed. No sentence holds more than one such name.")
+PLAIN_ITEM = replace(ITEM, room=ITEM.room + PLAIN)
+#: Pages that hold an abstract and nothing written for a reader.
+_PREPRINT_RE = re.compile(r"//(?:www\.)?(?:biorxiv|medrxiv|arxiv|researchsquare|preprints|chemrxiv)\.", re.IGNORECASE)
 #: An item with this many words of its own was told by the digest call.
 TOLD_WORDS = 60
 #: Words a new item must add to be worth the change.
@@ -90,15 +102,27 @@ def _one_story(a: LeadItem, b: LeadItem, tokens: StoryTokens) -> bool:
     return len(tokens.tokens(a.headline) & tokens.tokens(b.headline)) >= STRONG_SHARED
 
 
-def short_items(digest: str, tokens: StoryTokens, told_words: int = 0) -> List[LeadItem]:
+def for_the_field(item: LeadItem, codes_max: int = 0) -> bool:
+    """An item told in its field's words: its page is a preprint's, or it
+    carries more lab names than a listener follows
+    (``engine.reading_copy.lab_codes``, over *codes_max* when that is set)."""
+    from engine.reading_copy import lab_codes
+    return (any(_PREPRINT_RE.search(u) for u in item.urls)
+            or (codes_max > 0 and len(lab_codes(item.body)) > codes_max))
+
+
+def short_items(digest: str, tokens: StoryTokens, told_words: int = 0, *, plain: bool = False,
+                codes_max: int = 0) -> List[LeadItem]:
     """The items the digest call told in a sentence or two: the lead has its
     own step, a list of one-line stories stays one, and of two items on one
     story only the first is told whole (the overlap pass decides on the
     other). *told_words* is the show's own line (``item_writer_told_words``);
-    0 is ``TOLD_WORDS``."""
+    0 is ``TOLD_WORDS``. With *plain*, an item told in its field's words is
+    one of them at any length."""
     items = list(numbered_items(digest))
     return [item for i, item in enumerate(items) if i
-            and len(item.body.split()) < (told_words or TOLD_WORDS)
+            and (len(item.body.split()) < (told_words or TOLD_WORDS)
+                 or (plain and for_the_field(item, codes_max)))
             and not _BRIEF_SECTION_RE.search(item.section)
             and not any(_one_story(item, earlier, tokens) for earlier in items[:i])]
 
@@ -140,12 +164,21 @@ def item_candidates(item: LeadItem, items: Sequence[LeadItem], articles: Sequenc
     return (found + by_words)[:MOST_CANDIDATES]
 
 
-def _worth_it(res: LeadRewrite, item: LeadItem) -> str:
-    """Why the old item stays, or ""."""
+def _worth_it(res: LeadRewrite, item: LeadItem, *, plain: bool = False, codes_max: int = 0) -> str:
+    """Why the old item stays, or "". With *plain*, an item that was told in
+    its field's words is worth the change when the new one is plainer, with
+    fewer facts too, and never when it is still in lab names."""
     reason = _verdict(res.draft, item, "", ITEM)
     if reason:
         return reason
     text = res.draft.text
+    if plain:
+        from engine.reading_copy import lab_codes
+        after = len(lab_codes(text))
+        if codes_max > 0 and after > codes_max:
+            return "it is still told in lab names"
+        if for_the_field(item, codes_max) and after <= len(lab_codes(item.body)):
+            return ""
     if (len(text.split()) < len(item.body.split()) + MORE_WORDS
             or _facts_in(text) < _facts_in(item.body)):
         return "it tells no more than the item did"
@@ -160,6 +193,8 @@ def write_items(
     most: int,
     story: Optional[LeadStory] = None,
     told_words: int = 0,
+    plain: bool = False,
+    codes_max: int = 0,
     **how: Any,
 ) -> ItemRewrites:
     """The short items of *digest* that have a page to read, up to *most* of
@@ -172,7 +207,7 @@ def write_items(
     leads = {_url(a) for a in lead_candidates(items[0], articles, story, tokens)}
     lead = tokens.tokens(items[0].headline)
     pages = {item.start: item_candidates(item, items, articles, tokens, leads)
-             for item in short_items(digest, tokens, told_words)
+             for item in short_items(digest, tokens, told_words, plain=plain, codes_max=codes_max)
              # The lead's story once more, from a page the lead was written from.
              if not (len(tokens.tokens(item.headline) & lead) >= MIN_SHARED
                      and any(_norm_url(u) in leads for u in item.urls))}
@@ -185,7 +220,8 @@ def write_items(
     def _one(item: LeadItem) -> LeadRewrite:
         try:
             return rewrite_item(
-                digest, item, pages[item.start], tokens=tokens, taken=told, depth=ITEM, **how)
+                digest, item, pages[item.start], tokens=tokens, taken=told,
+                depth=PLAIN_ITEM if plain else ITEM, **how)
         except Exception as exc:  # noqa: BLE001 - the item the digest call wrote is on hand
             return LeadRewrite(digest=digest, old_text=item.body, headline=item.headline,
                                reason=f"error: {type(exc).__name__}: {str(exc)[:120]}")
@@ -201,7 +237,7 @@ def write_items(
             res.draft.sentences = [s for s in res.draft.sentences if s not in again]
             res.draft.dropped += [(s.text, "another item tells it") for s in again]
             res.new_text = res.draft.text
-            res.reason = _worth_it(res, item)
+            res.reason = _worth_it(res, item, plain=plain, codes_max=codes_max)
             res.rewritten = not res.reason
         earlier += ([s.text for s in res.draft.sentences] if res.rewritten else _lines(item.body))
     # From the last to the first, so that every item stands where it was found.
