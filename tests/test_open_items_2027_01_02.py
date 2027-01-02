@@ -423,6 +423,10 @@ class TestTheMapIsASentence:
             assert name not in intros._NEWS_MAP
         assert "a name the listener never hears again is left out" in intros._NEWS_MAP
 
+    def test_a_list_of_topics_is_not_a_map(self):
+        # The Jan 2 Modern Investing rehearsal: three topics and no verb.
+        assert "with a verb of its own (a bare list of topics is not a sentence)" in intros._NEWS_MAP
+
     def test_the_flagship_and_narrative_maps_are_as_they_were(self):
         assert "not a noun" not in intros._STORIES_MAP and "not a noun" not in intros._NARRATIVE_MAP
 

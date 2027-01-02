@@ -8,6 +8,13 @@ was built, how it rehearsed, and what was left and why.
 Guards: `tests/test_open_items_2027_01_02.py`. Register: seven entries dated
 `2027-01-02` in `docs/experiments.yaml`. Readout Jan 16.
 
+The eight items merged as PR #2124 on Jan 2 (02:04 UTC), while rehearsals
+were still running. What the later rehearsals showed, these notes, the
+register and ledger entries, and three guards that were red on main after
+that merge (two closed lists of the shows on a writer step that did not yet
+name Models & Agents, and a book planner guard that had typed the next
+volume's number) are in the pull request that follows it.
+
 ## 1. What was built
 
 | # | Item | What it became | Where |
@@ -216,7 +223,8 @@ published. One show at a time, inside the $25 a day testing allowance.
 | Unintended Consequences | 53227841314 | PASS. The brief's lesson opens on the check and is three sentences; the script speaks those three and stops. 778 words against a 650 floor. |
 | First Principles | 53229205421 | PASS on the lesson: the brief's three sentences, said once. The first draft was 735 words, under the retry bar of 792, and the retry took it to 1,087; the retry did not touch the lesson. |
 | Models & Agents | 53231929767 | PASS. Lead written from two outlets (17 of 18 facts found); 4 of 6 short items written again (about 50 words to about 105 each); second reading read 47 lines, found 7 wrong and put all 7 right; reading copy 15 stories, 1,572 words; script 1,713 words, every story in order, both anchors present. No paper among the short items that day, so the paper mode did not run. It showed the doubled lines of 2.9. |
-| Modern Investing | 53233547760 | PASS on what the change aimed at. No imagined scene, no tool tied to the strategy by force, the specimen sentence not spoken, every segment and both disclaimers present, 1,244 words (Ep280 the day before: 1,310). It showed one more forced link: an oil producer's pick "borrowing the retained-cash screen" the Spotlight had taught on two property trusts, because the brief told the pick to name the Spotlight's technique. The brief now ties the two only when the briefing does. |
+| Modern Investing | 53233547760 | PASS on what the change aimed at. No imagined scene, no tool tied to the strategy by force, the specimen sentence not spoken, every segment and both disclaimers present, 1,244 words (Ep280 the day before: 1,310). It showed one more forced link: an oil producer's pick "borrowing the retained-cash screen" the Spotlight had taught on two property trusts, because the brief told the pick to name the Spotlight's technique. The brief now ties the two only when the briefing does. Its map was three topics with no verb; the shared map text now asks for a verb of its own. |
+| MAG 7 | 53234765299 | PASS. The map is a sentence with a verb and says what the calendar segment holds instead of setting its name in bare. The Company Desk item is told whole and no item carries a second sentence that says its first again. 1,766 words. One thing it showed that is not changed here: on a day with one story that ran through two companies, The Thread (which the brief builds from the day's own articles) told the Company Desk item's facts a second time. By the new measure The Thread shares two or more sentences with the stories on 30 of the last 30 days, which is the segment's design and not a fault the lint can separate; it is listed in section 4. |
 REHEARSAL_ROWS
 
 ## 4. What was not built, in one place
@@ -227,6 +235,11 @@ REHEARSAL_ROWS
   still there.
 - **A cut for the one-call shows' closing sentences** (2.6).
 - **Anything in Russian**, and the grok-4.7 trial on Привет (2.4).
+- **MAG 7's Thread on a one-story day.** The Jan 2 rehearsal's Thread told
+  the Company Desk item's facts a second time. The Thread is built from the
+  day's articles by design, so the re-told measure cannot tell that day from
+  any other (30 of 30). What would: the story The Thread is built on is not
+  also a Company Desk item. A brief change for its own pass.
 - **The paper lead.** When the day's first story is itself a paper with one
   page, the lead writer has one abstract to write from and the paper room
   is the item writer's, not the lead's.
