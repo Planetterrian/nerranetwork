@@ -554,3 +554,43 @@ class TestAPaperForABuilder:
             assert iw._worth_it(Res(short), paper) == "it tells no more than the item did"
         finally:
             iw._verdict = orig
+
+
+# --- 3. Modern Investing: the brief asks for no picture and no length --------
+
+class TestModernInvestingBrief:
+    def _text(self):
+        return (PROMPTS / "modern_investing_podcast.txt").read_text(encoding="utf-8")
+
+    def test_no_segment_has_a_count_or_a_clock(self):
+        text = self._text()
+        assert not re.search(r"\d+-\d+ sentences", text)
+        assert not re.search(r"\[[^\]\n]*\d+-\d+ seconds\]", text)
+        assert "no segment has a number of sentences to reach" in text
+        for gone in ("PACING & PRIORITIZATION", "14 minutes", "Spend 5-8 sentences",
+                     "Target: 90-120 seconds of audio"):
+            assert gone not in text, gone
+
+    def test_a_picture_is_the_briefings_or_it_is_not_spoken(self):
+        text = self._text()
+        assert "A PICTURE IS THE BRIEFING'S OR IT IS NOT SPOKEN" in text
+        assert "A THING IS NAMED BEFORE IT IS POINTED AT" in text
+        assert "never reasoned out afresh" in text
+        # What asked for an invented scene, a forced link or a forced pairing.
+        for gone in ("friend over drinks", "feel like they're in the trade", "make the abstract concrete",
+                     "CONTRAST creates interest", "Connect to historical context",
+                     "Connect each tool to the day's strategy in your own words",
+                     "Deliver the \"pro tip\" with conviction"):
+            assert gone not in text, gone
+
+    def test_the_sentence_that_aired_word_for_word_is_not_supplied(self):
+        # Ep280 (Jan 1 2027) spoke the prompt's own specimen inside the pick.
+        assert "this is a simulated trade for learning purposes" not in self._text()
+
+    def test_what_the_show_must_say_is_still_asked_for(self):
+        text = self._text()
+        for kept in ("Patrick: Quick reminder, this show is education and entertainment, not financial advice.",
+                     "I'm not a licensed financial advisor and this isn't financial advice.",
+                     "{nasdaq_benchmark_line}", "{closing_block}", "speak it IN FULL",
+                     "never cut", "The script never runs past 2,200 spoken words"):
+            assert kept in text, kept
