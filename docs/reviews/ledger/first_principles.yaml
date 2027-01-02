@@ -440,6 +440,31 @@ reviews:
       ab_listen_required: false
       rationale: Every behavioral fix gets a drift-guard; pins Ep151 title defect, Ep154 marker steal, and hedge re-seed. Judge committed episodes ≥1 day old so today's run does not false-red.
     agent_cost_usd: 0.1365
+  - date: '2027-01-02'
+    pr: 2124
+    doc: docs/reviews/open_items_2027_01_02.md
+    generated_by: claude (the eight open items of the Jan 1 non-flagship review, requested by the operator Jan 2 2027)
+    summary: 'The spoken lesson has no length to reach: it is the brief''s sentences, said once. Rehearsal 53229205421 passed on the lesson; its first draft (735 words) fell under the retry bar (792) and the retry took it to 1,087 without touching the lesson.'
+    scored_prior_predictions:
+    - metric: 'occurrences of rough magic wand estimate / floor in last-10'
+      verdict: hit
+      evidence: '0 of 10 on Ep200-209.'
+    - metric: 'the Grok review agent''s other predictions of that entry'
+      verdict: not_scored
+      evidence: 'Chapter-title predictions were not re-read in this pass.'
+    shipped:
+    - 'shows/prompts/first_principles_podcast.txt: the lesson'
+    predictions:
+    - metric: 'REPETITIVE audit flags, 14 episodes from Jan 3'
+      baseline: '6 of the last 14'
+      expected: 'at most 4 of 14'
+      verdict: pending
+      evidence: null
+    - metric: 'podcast_script_retry in the credit files, 14 episodes'
+      baseline: 'not counted before this pass'
+      expected: 'count it; if first drafts fall under 792 on more than half the days the thinner lesson is the cause and the bar or the rule is revisited'
+      verdict: pending
+      evidence: null
 do_not_retry:
   - idea: >-
       Push the podcast length target above ~1500 words via prompt escalation

@@ -842,6 +842,34 @@ reviews:
       rationale: ep71/73/76/77/78 script fact-free 34–41% with audit Incoherent/Repetitive on ep77–79; podcast stage pads without new facts. Reinforce floor shape without length levers or specimen sentences.
       status: applied
     agent_cost_usd: 0.1646
+  - date: '2027-01-02'
+    pr: 2124
+    doc: docs/reviews/open_items_2027_01_02.md
+    generated_by: claude (the eight open items of the Jan 1 non-flagship review, requested by the operator Jan 2 2027)
+    summary: 'The Company Desk no longer asks for at least two sentences an item, and the shared map text says the map is one grammatical sentence. Rehearsal: see the review doc, section 3.'
+    scored_prior_predictions:
+    - metric: 'script word-count under min_podcast_words 1250 (next 7 _tts.txt, digest-side only)'
+      verdict: miss
+      evidence: '2 of 7 on Ep95-101 (Ep97 1,208, Ep98 1,184).'
+    - metric: 'the Grok review agent''s other predictions of that entry'
+      verdict: not_scored
+      evidence: 'Not re-read in this pass.'
+    shipped:
+    - 'shows/prompts/mag7_digest.txt: Company Desk'
+    - 'engine/intros.py _NEWS_MAP'
+    deferred:
+    - 'a cut for an item''s closing sentence that repeats its point (measured: a lexical test found 2 of about 8)'
+    predictions:
+    - metric: 'REPETITIVE audit flags, 14 episodes from Jan 3'
+      baseline: 'about half of the last 14'
+      expected: 'no higher; at most 5 of 14'
+      verdict: pending
+      evidence: null
+    - metric: 'maps that set a segment name in bare, 14 episodes'
+      baseline: 'about 1 in 14 network-wide'
+      expected: '0 of 14'
+      verdict: pending
+      evidence: null
 do_not_retry:
 - 'A memory fence or prompt ban against the Sunday week-in-review on mag7: it is the designed weekly_summary_segment (landmine #19), not leaked memory.'
 - 'A prompt or template change for "I''m Patrick and Vancouver" on mag7: every _tts.txt says "in"; the "and" is Whisper. Read the _tts.txt before scoring a spoken line from a transcript.'

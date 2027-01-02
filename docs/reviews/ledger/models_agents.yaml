@@ -1689,6 +1689,50 @@ reviews:
     rationale: 'Dec-12 required-presence text is live but teaser body+chapter still miss on 5/10 (ep255/259–262 EN go UTH→sign-off with zero Before-we-go). Different lever from presence alone: closing-order constraint, no replacement tease menu (meta-rule). If next cohort still ≥3/10 missing, stop prompt filings and ship deferred code gate. A/B-listen (landmine #17).'
     status: applied
   agent_cost_usd: 0.1944
+- date: '2027-01-02'
+  pr: 2124
+  doc: docs/reviews/open_items_2027_01_02.md
+  generated_by: claude (the eight open items of the Jan 1 non-flagship review, requested by the operator Jan 2 2027)
+  summary: 'The flagship chain on Models & Agents: the digest numbers its items, the Top Story is written from every outlet, short items and items on a preprint''s page are written again from their pages (a paper room for a listener who builds with these systems), every other line is read beside its page, and the script reads the stories. Rehearsal 53231929767 passed.'
+  scored_prior_predictions:
+  - metric: 'AI-review Incoherent flags in last 7 audit window'
+    verdict: miss
+    evidence: '2 of 7 (Ep276-282) against an expected 1 or fewer.'
+  - metric: 'episodes below live min_podcast_words (1200), last 10'
+    verdict: hit
+    evidence: '2 of 10 on Ep273-282 (Ep275 1,166 and Ep279 1,184), both within 35 words.'
+  - metric: 'the Grok review agent''s other predictions of that entry'
+    verdict: not_scored
+    evidence: 'Their levers merged as records only and were not applied; this pass replaces the script path they measured.'
+  shipped:
+  - 'shows/models_agents.yaml: lead_writer, item_writer 10, item_writer_papers, second_reading, reading_copy, reading_copy_essay_once, one-call script at low effort, ceiling 1,800'
+  - 'shows/prompts/models_agents_digest.txt: numbered items, a Top Story headline line, sentences a host can say'
+  - 'shows/prompts/models_agents_podcast.txt: a reading brief; the pop-the-hood and Before-we-go anchors kept'
+  - 'engine/item_writer.py PAPER / is_paper / ear_load'
+  - 'engine/second_reading.py same_run: two corrected lines of one story do not say one thing twice'
+  deferred:
+  - 'a paper that is the day''s lead is written by the lead writer, which has no paper room'
+  predictions:
+  - metric: 'editorial_score_14d_models_agents, read Jan 16'
+    baseline: '7.0'
+    expected: 'at or above 7.0'
+    verdict: pending
+    evidence: null
+  - metric: 'FACTUAL_ERRORS and INCOHERENT audit flags, 14 episodes from Jan 3'
+    baseline: '2 and 3 of the last 14'
+    expected: 'at most 1 of 14 each'
+    verdict: pending
+    evidence: null
+  - metric: 'second_reading_wrong per episode (median), 14 episodes'
+    baseline: '7 in the one rehearsal'
+    expected: '3 or more: the step keeps finding wrong lines before air'
+    verdict: pending
+    evidence: null
+  - metric: 'episodes whose reading copy held under half the numbered stories (script given the digest instead)'
+    baseline: '0 of 1 rehearsal'
+    expected: 'at most 1 of 14; more means the digest leaves its numbers off'
+    verdict: pending
+    evidence: null
 do_not_retry:
 - idea: De-seed or rotate the 'Before we go' Tomorrow Teaser opener — Sep-4 closed it as a brand chapter anchor (same class as Tesla/SpaceX); residual keep-an-eye is already cleared
   evidence: flagged 2026-09-08 (Grok review)

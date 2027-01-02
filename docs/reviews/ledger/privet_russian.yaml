@@ -235,4 +235,32 @@ reviews:
       ab_listen_required: false
       rationale: 'Playbook: every behavioral fix gets a drift-guard test (tesla/mit/network quality_pass pattern).'
     agent_cost_usd: 0.1204
+  - date: '2027-01-02'
+    pr: 2124
+    doc: docs/reviews/open_items_2027_01_02.md
+    generated_by: claude (the eight open items of the Jan 1 non-flagship review, requested by the operator Jan 2 2027)
+    summary: 'The script brief no longer asks for a word''s history to be expanded into a story or for a stress to be guessed: Word Origins is told as the plan tells it, a stress the plan does not mark is not said, a memory hook is never a claim about where a word comes from. English-language brief; no Russian copy changed.'
+    scored_prior_predictions:
+    - metric: 'tts_word_count last 5 episodes >= min_podcast_words 800'
+      verdict: miss
+      evidence: '1 of 5 on Ep80-84 (982, 628, 669, 629, 657).'
+    - metric: 'the Grok review agent''s other predictions of that entry'
+      verdict: not_scored
+      evidence: 'From Sep 24; superseded by the Dec 8 translated-shows review.'
+    shipped:
+    - 'shows/prompts/privet_russian_podcast.txt: Word Origins, Word of the Day'
+    deferred:
+    - 'the grok-4.7 trial the Dec 8 review recommended'
+    - 'a native read of the show''s Russian'
+    predictions:
+    - metric: 'FACTUAL_ERRORS audit flags, next 4 Mondays'
+      baseline: '4 of the last 13'
+      expected: 'at most 1 of 4'
+      verdict: pending
+      evidence: null
+    - metric: 'audit notes naming a wrong stress or a false word origin'
+      baseline: 'both in December'
+      expected: '0 of 4'
+      verdict: pending
+      evidence: null
 do_not_retry: []

@@ -693,3 +693,14 @@ class TestPutRightOnce:
         sr, s = self._story({self.A_OLD: self.A_NEW, self.B_OLD: other})
         sr._once(s)
         assert s.mended == {self.A_OLD: self.A_NEW, self.B_OLD: other} and not s.refused
+
+
+class TestThePickIsNotTiedToALessonItDoesNotApply:
+    """The Jan 2 rehearsal: an oil producer's pick "borrowing the
+    retained-cash screen" the Spotlight had taught on two property trusts."""
+
+    def test_the_tie_is_the_briefings(self):
+        text = (PROMPTS / "modern_investing_podcast.txt").read_text(encoding="utf-8")
+        assert "a link the briefing does not make is not made" in text
+        assert "the pick refers to it by name only when the pick applies it" in text
+        assert "Say which technique from today's Strategy Spotlight the pick demonstrates, in one clause." not in text

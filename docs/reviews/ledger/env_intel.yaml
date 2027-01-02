@@ -557,6 +557,26 @@ reviews:
     rationale: Highest-yield garble class (~100% hit historically). Narin/Naren ships in ep76–79 closings because prior hook extensions never applied. Code-only channel; operator confirms pronunciation module key shape — listed for operator apply (not auto-applied to non-prompt paths without review).
     status: not_allowed
   agent_cost_usd: 0.1591
+- date: '2027-01-02'
+  pr: 2124
+  doc: docs/reviews/open_items_2027_01_02.md
+  generated_by: claude (the eight open items of the Jan 1 non-flagship review, requested by the operator Jan 2 2027)
+  summary: 'New lint deep_dive_retold: a Practitioner Deep Dive with two sentences that re-tell a story above it is sent back once. Replay over the last 19: fires on Ep080 only. The retry bar moves 600 to 594 with the general rule.'
+  scored_prior_predictions:
+  - metric: 'episodes below min_podcast_words:900 (carry; lever-gated)'
+    verdict: miss
+    evidence: '8 of 10 on Ep74-83 under 900; no digest lever shipped.'
+  - metric: 'the Grok review agent''s other predictions of that entry'
+    verdict: not_scored
+    evidence: 'Chapter predictions were not re-read in this pass.'
+  shipped:
+  - 'engine/digest_lint.py lint_deep_dive_retold; shows/env_intel.yaml digest_lints'
+  predictions:
+  - metric: 'deep_dive_retold_sentences at 2 or more on the shipped digest, next 4 episodes'
+    baseline: '1 of 19 by replay'
+    expected: '0 of 4'
+    verdict: pending
+    evidence: null
 do_not_retry:
 - idea: Podcast-side length levers for env_intel (word floors in podcast prompt, podcast_expand_below_target re-enable, expand-retries aimed at _tts.txt length) — banned network-wide by July 2026 meta-review; EI now has digest_expand_below_target + min_digest_words:950; further length work is digest/fetch only.
   evidence: flagged 2026-08-10 (Grok review)

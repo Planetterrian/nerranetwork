@@ -862,6 +862,29 @@ reviews:
     rationale: Ep291 ends the science body with 'Today's findings show how small changes in material behavior or experimental design can open measurable improvements…' before closing — roll-up shape the prompt already forbids; tighten so reading_copy days do not invent a coda.
     status: applied
   agent_cost_usd: 0.1879
+- date: '2027-01-02'
+  pr: 2124
+  doc: docs/reviews/open_items_2027_01_02.md
+  generated_by: claude (the eight open items of the Jan 1 non-flagship review, requested by the operator Jan 2 2027)
+  summary: 'Two steps from the Jan 1 list: the essay writer writes the Deep Dive on a day the digest''s own cannot be read (3 of 30 December days by replay), and the item writer is told who is listening so a preprint is not written again as its abstract.'
+  scored_prior_predictions:
+  - metric: 'yesterday''s predictions'
+    verdict: not_scored
+    evidence: 'One day old; read Jan 15.'
+  shipped:
+  - 'essay_writer + essay_writer_section + essay_writer_when_retold'
+  - 'item_writer_plain_words (engine.item_writer.PLAIN)'
+  predictions:
+  - metric: 'days with no Deep Dive read (essay left out and none written), 14 episodes'
+    baseline: '3 of 30 in December'
+    expected: 'at most 1 of 14'
+    verdict: pending
+    evidence: null
+  - metric: 'stories left on the page for three or more lab names (reading copy, codes_max), 14 episodes'
+    baseline: 'the Jan 1 rehearsal left one out'
+    expected: 'fewer than one a week: the writer tells them plainly instead'
+    verdict: pending
+    evidence: null
 do_not_retry:
 - idea: Propose, revive or rely on a script rewrite/retry gate (copied sections, hook coverage, 'fail closed rather than rewrite-and-accept'). The gate was REMOVED network-wide on 2026-09-12 (fired 30/35, accepted 11; a two-pass script could be written or complete, never both) and CLAUDE.md forbids re-adding a script retry of any shape
   evidence: corrected 2026-10-05 (operator-directed follow-up; the 2026-10-01 and 2026-10-03 Grok reviews assumed the gate still existed)

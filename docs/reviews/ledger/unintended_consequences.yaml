@@ -321,4 +321,30 @@ reviews:
       rationale: Density copied-sections high on ep177/179/180/182; scripts march the six-beat brief as narration. Shape-only re-scene steer; no overlap/coverage numeric gate (Sep 2026 meta misses).
       status: applied
     agent_cost_usd: 0.1199
+  - date: '2027-01-02'
+    pr: 2124
+    doc: docs/reviews/open_items_2027_01_02.md
+    generated_by: claude (the eight open items of the Jan 1 non-flagship review, requested by the operator Jan 2 2027)
+    summary: 'The lesson is the brief''s, said once: the script prompt''s 100-160 word range is gone and the brief opens the lesson on the check a listener can make. Rehearsal 53227841314 passed.'
+    scored_prior_predictions:
+    - metric: 'daily audit Repetitive flags, last 7 episodes'
+      verdict: miss
+      evidence: '4 of 7 (Ep215-221) against an expected 1 or fewer; the flagged sentence is most often the closing moral.'
+    - metric: 'the Grok review agent''s other predictions of that entry'
+      verdict: not_scored
+      evidence: 'Its levers were not applied.'
+    shipped:
+    - 'shows/prompts/unintended_consequences_podcast.txt and _episode.txt: the lesson'
+    - 'engine/narrative_meta.py lesson_opens_on_the_case (read-only)'
+    predictions:
+    - metric: 'REPETITIVE audit flags, 14 episodes from Jan 3'
+      baseline: '9 of the last 14'
+      expected: 'at most 5 of 14'
+      verdict: pending
+      evidence: null
+    - metric: 'briefs whose lesson opens on the case again (lesson_opens_on_the_case)'
+      baseline: '24 of 32 to Jan 1'
+      expected: 'at most 3 of 14'
+      verdict: pending
+      evidence: null
 do_not_retry: []
