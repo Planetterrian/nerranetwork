@@ -942,15 +942,26 @@ class TestWO12SeriesVolumes:
     def test_planner_preview_next_is_volume_two(self):
         from engine.book_compiler import load_series, plan_preview
         from engine.book_compiler import load_volume
-        # Volume 2 was cut on Nov 25 2026 (eps 61-120 / 81-140), so the
-        # planner's next volume is 3 and starts after Volume 2's last
-        # episode (unless that episode is excluded).
+        # Volume 2 was cut on Nov 25 2026 (eps 61-120 / 81-140) and Volume 3
+        # on Jan 1 2027 (the planner cut it as soon as sixty more episodes
+        # were out, and this test, which had typed "3", went red on main).
+        # The next volume is one past the newest the planner has cut and
+        # starts after that volume's last episode: read both from the
+        # volume files, never typed here (Jan 2 2027).
+        def newest_cut(series):
+            cut = [load_volume(f) for f in VOLS.glob(f"{series}_volume*.yaml")]
+            return max(cut, key=lambda v: v.volume_number)
+
         uc = plan_preview("unintended_consequences")
-        assert uc["next_volume_number"] == 3
-        assert uc["first_episode"] is None or uc["first_episode"] > 140
+        last = newest_cut("unintended_consequences")
+        assert last.volume_number >= 2
+        assert uc["next_volume_number"] == last.volume_number + 1
+        assert uc["first_episode"] is None or uc["first_episode"] > max(last.episodes)
         fp = plan_preview("first_principles")
-        assert fp["next_volume_number"] == 3
-        assert fp["first_episode"] is None or fp["first_episode"] > 120
+        last = newest_cut("first_principles")
+        assert last.volume_number >= 2
+        assert fp["next_volume_number"] == last.volume_number + 1
+        assert fp["first_episode"] is None or fp["first_episode"] > max(last.episodes)
         for vid, first in (("first_principles_volume2", 61),
                            ("unintended_consequences_volume2", 81)):
             vol = load_volume(VOLS / f"{vid}.yaml")
