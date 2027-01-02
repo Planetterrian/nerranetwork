@@ -1968,19 +1968,72 @@ def explainer_repeat_match(opening: str, past: List[Tuple[str, str]]) -> Optiona
     return None
 
 
+# --- a second telling, sentence by sentence (Jan 2 2027) -------------------
+# The two measures above compare vocabularies: the essay against a body item
+# (``deep_dive_distinct``), a paragraph against the explainer
+# (``explainer_distinct``, 0.4). An explainer built AROUND one of the week's
+# stories passes both, because most of its words are its own: Offshore North
+# Ep016 (Plain Sailing on the team the lead had just announced, 0.235) and
+# Ep017 (on the sailmaker of item 2, 0.222) were the two weeks the audit
+# called Repetitive, and Environmental Intelligence Ep080 told its lead's
+# enforcement release again as the Deep Dive. What they share is sentences:
+# each says again, with no new figure or name, what a sentence above said.
+# Two such sentences are a second telling (one is a bridge); across the 19
+# Offshore North briefs that is Ep001, Ep003, Ep013, Ep016 and Ep017, and on
+# Environmental Intelligence two of its last nineteen deep dives.
+
+#: An essay that tells this many of the brief's own sentences again is told twice.
+ESSAY_RETOLD_SENTENCES = 2
+#: A sentence shorter than this is a bridge, not a telling.
+ESSAY_RETOLD_MIN_WORDS = 7
+_ESSAY_SENT_RE = re.compile(r"(?<=[.!?])\s+(?=[\"'“A-Z])")
+
+
+def retold_sentences(digest: str, name: str, body: str) -> List[str]:
+    """The sentences of the section *name* that say again what a sentence of
+    another section said (``engine.lead_writer.restates``: no new figure,
+    name or quotation, and the other's words or its amount)."""
+    from engine.lead_writer import restates
+    told = [s for title, sec in sections(digest)
+            if title.strip().lower() not in _EXPLAINER_SKIP and title.strip().lower() != name.lower()
+            for s in _ESSAY_SENT_RE.split(_prose(sec)) if len(s.split()) >= ESSAY_RETOLD_MIN_WORDS - 1]
+    return [s for s in _ESSAY_SENT_RE.split(_prose(body))
+            if len(s.split()) >= ESSAY_RETOLD_MIN_WORDS and restates(s, told)]
+
+
+def lint_deep_dive_retold(digest: str) -> Optional[LintFinding]:
+    """The deep dive says again what the stories above it said: the finding
+    rides the one-shot structural regeneration."""
+    found = deep_dive_section(digest)
+    if not found:
+        return None
+    name, body = found
+    retold = retold_sentences(digest, name, body)
+    note = ""
+    if len(retold) >= ESSAY_RETOLD_SENTENCES:
+        note = (f"{name} tells again what the stories above it told (“{clip_words(retold[0], 60)}”) — "
+                "build it from a document no story of this briefing rests on, or leave the section out")
+    return LintFinding("deep_dive_retold", note, {"deep_dive_retold_sentences": len(retold)})
+
+
 def lint_explainer_distinct(digest: str, context: Optional[dict] = None) -> Optional[LintFinding]:
     found = _explainer_body(digest)
     if not found:
         return None
     name = found[0]
     retell = explainer_retell(digest)
+    retold = retold_sentences(digest, name, found[1])
     repeat = explainer_repeat_match(explainer_opening(digest),
                                     list((context or {}).get("past_explainers") or []))
     metrics = {
         "explainer_retells_section": retell[0] if retell else None,
         "explainer_repeats_past": 0 if repeat is None else 1,
+        "explainer_retold_sentences": len(retold),
     }
     notes = []
+    if len(retold) >= ESSAY_RETOLD_SENTENCES and not (retell and retell[0] >= EXPLAINER_RETELL_MAX):
+        notes.append(f"{name} is built around a story this brief already told (“{clip_words(retold[0], 60)}”) "
+                     "— explain one concept, with none of this week's stories, teams or results in it")
     if retell and retell[0] >= EXPLAINER_RETELL_MAX:
         notes.append(f"{name} re-tells what {retell[1]} already told — explain a "
                      "concept no other section of this brief carries")
@@ -2339,6 +2392,7 @@ LINTS: Dict[str, Callable[..., Optional[LintFinding]]] = {
     "board_venue_mix": lint_board_venue_mix,
     "deep_dive_fetched_source": lint_deep_dive_fetched_source,
     "deep_dive_distinct": lint_deep_dive_distinct,
+    "deep_dive_retold": lint_deep_dive_retold,
     "deep_dive_distinct_measure": lint_deep_dive_distinct_measure,
     "hook_figure_sourced": lint_hook_figure_sourced,
     "hook_repeats_past_lead": lint_hook_repeats_past_lead,

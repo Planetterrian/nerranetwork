@@ -344,8 +344,10 @@ class TestOptIns:
             assert lints == ["hook_figure_sourced"], slug
 
     def test_env_intel_and_ai_chips_are_untouched_by_this_pass(self):
+        # Jan 2 2027: deep_dive_retold joined (tests/test_open_items_2027_01_02.py);
+        # the measure of THIS pass is still not on the show.
         assert _yaml("env_intel")["digest_lints"] == [
-            "x_only_lead", "items_without_source", "deep_dive_fetched_source"]
+            "x_only_lead", "items_without_source", "deep_dive_fetched_source", "deep_dive_retold"]
         ai = _yaml("ai_chips")["digest_lints"]
         assert "deep_dive_distinct_measure" not in ai and "hook_figure_sourced" not in ai
 

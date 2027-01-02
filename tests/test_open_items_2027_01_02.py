@@ -311,3 +311,97 @@ class TestTheLessonSaidOnce:
     def test_reading_the_lesson_changes_nothing(self):
         brief = BRIEF.format(first="When the ministry set one high tariff, builders rushed.")
         assert nm.strip_source_bookkeeping(brief) == (brief, 0)
+
+
+# ---------------------------------------------------------------------------
+# 5. An explainer built around a story the brief already told
+# ---------------------------------------------------------------------------
+
+from engine import digest_lint as dl  # noqa: E402
+
+FLEET = """# Offshore North
+**Week ending:** December 14, 2026
+> **A sailmaker dressed almost half the fleet.**
+
+### The Fleet
+Northwind Sails equipped 43 percent of the Harbour Race fleet and swept the podium in the forty-foot class. The loft recorded first, second and third there for the third edition running. Its founder, Ingrid Solberg, opened the workshop in a former cannery in Lunenburg in 1998 with two sewing machines. Eleven cutters work there now, and the laminate arrives by rail from a mill in Quebec every second Thursday. A winter order book of ninety mainsails keeps the floor busy until April, when the apprentices sit their rigging exams. Source: [example.org](https://example.org/sails)
+
+The race committee opened entries for the spring series on December 12, and sixty boats are expected. Source: [example.org](https://example.org/entries)
+
+## The Canadian Boat
+The boat sat at her berth in Gosport on December 13 with no outings since.
+
+## Plain Sailing
+{explainer}
+
+## The Countdown
+One story to watch is the spring series entry list.
+"""
+CONCEPT = ("A sail is cut flat or full, and the difference is how much curve the cloth holds when the wind fills it. "
+           "A full sail pulls harder in light air. A flat one spills less power when the breeze builds, which is "
+           "why a crew changes the halyard tension and the sheet lead before it changes the sail. Battens hold the "
+           "shape between gusts.")
+AROUND_A_STORY = ("Sail design is a trade between power, weight and how long the cloth lasts. In the Harbour Race, "
+                  "Northwind Sails equipped 43 percent of the fleet and swept the podium in the forty-foot class. "
+                  "That share shows how one loft can shape a race. The loft recorded first, second and third in "
+                  "that class for the third edition running. A solo skipper counts the hours a repair costs.")
+
+BRIEFING = """# Environmental Intelligence
+
+### Lead Story
+Environment and Climate Change Canada fined Siltech Corporation $400,000 on December 3 for selling a substance without prior notification. Routine inspections in March 2023 identified the July 2022 sale. Source: [canada.ca](https://example.org/release)
+
+### Regulatory & Policy Watch
+1. **Ontario finalizes its pricing amendments:** Clear Blue Markets
+   Ontario pinned each Emissions Unit to the federal minimum. Source: [example.org](https://example.org/ontario)
+
+### Practitioner Deep Dive
+{dive}
+
+### Action Items
+- Check notification records back to 2022.
+"""
+SAME_RELEASE = ("The December 3 release from Environment and Climate Change Canada fined Siltech Corporation "
+                "$400,000 for selling a substance without prior notification. It states that routine inspections "
+                "in March 2023 identified the July 2022 sale. A notice is required ninety days before the activity.")
+ANOTHER_DOCUMENT = ("Directive 58 sets the sampling interval for a produced-water pond at one sample a quarter. The "
+                    "operator files the results within thirty days of the quarter's end. A missed interval is "
+                    "reported on the form the directive appends.")
+
+
+class TestAnExplainerAroundAToldStory:
+    def test_an_explainer_of_a_concept_passes(self):
+        digest = FLEET.format(explainer=CONCEPT)
+        assert dl.retold_sentences(digest, "Plain Sailing", CONCEPT) == []
+        finding = dl.lint_explainer_distinct(digest, {})
+        assert finding.note == "" and finding.metrics["explainer_retold_sentences"] == 0
+
+    def test_one_built_around_a_story_is_sent_back(self):
+        digest = FLEET.format(explainer=AROUND_A_STORY)
+        # Most of its words are its own, so the vocabulary measure passes it.
+        assert dl.explainer_retell(digest)[0] < dl.EXPLAINER_RETELL_MAX
+        finding = dl.lint_explainer_distinct(digest, {})
+        assert finding.metrics["explainer_retold_sentences"] >= dl.ESSAY_RETOLD_SENTENCES
+        assert "built around a story this brief already told" in finding.note
+        assert "none of this week's stories" in finding.note
+
+    def test_one_sentence_is_a_bridge(self):
+        one = CONCEPT + " Northwind Sails equipped 43 percent of the Harbour Race fleet this month."
+        finding = dl.lint_explainer_distinct(FLEET.format(explainer=one), {})
+        assert finding.metrics["explainer_retold_sentences"] == 1 and finding.note == ""
+
+    def test_a_deep_dive_from_the_leads_own_release_is_sent_back(self):
+        finding = dl.lint_deep_dive_retold(BRIEFING.format(dive=SAME_RELEASE))
+        assert finding.metrics["deep_dive_retold_sentences"] >= 2
+        assert "tells again what the stories above it told" in finding.note
+        assert "leave the section out" in finding.note
+
+    def test_a_deep_dive_from_another_document_passes(self):
+        finding = dl.lint_deep_dive_retold(BRIEFING.format(dive=ANOTHER_DOCUMENT))
+        assert finding.note == "" and finding.metrics["deep_dive_retold_sentences"] == 0
+        assert dl.lint_deep_dive_retold("# A digest\n\n### Lead Story\nA story.\n") is None
+
+    def test_the_two_weekly_shows_run_it(self):
+        assert "deep_dive_retold" in dl.LINTS and "deep_dive_retold" not in dl.CONTEXT_LINTS
+        assert "deep_dive_retold" in load_config(ROOT / "shows" / "env_intel.yaml").digest_lints
+        assert "explainer_distinct" in load_config(ROOT / "shows" / "offshore_north.yaml").digest_lints
