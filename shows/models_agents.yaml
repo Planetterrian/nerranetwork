@@ -23,6 +23,29 @@ frame_memory: true
 # A/B-listen the first episode.
 names_to_keep: true
 x_posts_as_sources: secondary
+# Jan 2 2027 (item 7 of the Jan 1 review): the steps SpaceX and Tesla got on
+# Dec 28-30 and the two science shows on Jan 1. The Top Story is written from
+# every outlet that carries it (engine/lead_writer.py), each other numbered
+# item under sixty words from its own page (engine/item_writer.py, at most six
+# an episode), every line no writer wrote is read beside the page it cites
+# (engine/second_reading.py), and the script READS those stories instead of
+# telling them again (engine/reading_copy.py). December: 154 of 414 items
+# ran under forty words and 20 were a headline with no body; the audit flagged
+# a factual error on 6 of 20 days. No web search. The digest numbers its
+# items for this (shows/prompts/models_agents_digest.txt).
+# item_writer_papers: 203 of December's 482 sourced items rested on an arXiv
+# page and were the abstract in the abstract's sentences; an item on a
+# preprint's page is written again at any length for someone who builds with
+# these systems (engine.item_writer.PAPER), and kept only when its sentences
+# are no longer to say than the ones it replaces.
+lead_story_outlets: 4
+lead_story_chars: 4000
+lead_writer: true
+item_writer: 10
+item_writer_papers: true
+second_reading: true
+reading_copy: true
+reading_copy_essay_once: true
 digest_lints:
 # Dec 4 2026 (flagship news review): a story at least three outlets carry
 # today that is in the prompt and nowhere in the digest (engine/story_breadth.py
@@ -240,6 +263,11 @@ llm:
   # when that readout is scored. Read the arm from the credit file's
   # podcast_script_generation.model, never from this line.
   podcast_model: grok-4.6
+  # Jan 2 2027: the script reads finished stories (reading_copy above), so it
+  # is written in one call with little thought, the way the flagships' and
+  # the two science shows' are.
+  podcast_chain: false
+  podcast_reasoning_effort: low
   stream: true
   system_prompt_file: shows/prompts/models_agents_system.txt
   digest_prompt_file: shows/prompts/models_agents_digest.txt
@@ -256,7 +284,7 @@ llm:
   # Nov 14 2026 (remaining-shows review): the ceiling the podcast prompt
   # states, about 1.25x the target (engine.config.LLMConfig.max_podcast_words;
   # recorded as script_over_ceiling, never trimmed or retried).
-  max_podcast_words: 1600
+  max_podcast_words: 1800
   min_podcast_publish_words: 900
   # DISABLED July 29 2026 (cost + quality). Measured over 901 committed
   # episodes: 81% still shipped BELOW target WITH this retry running (Tesla

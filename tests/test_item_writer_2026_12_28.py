@@ -436,10 +436,12 @@ class TestThePass:
         on = {p.stem for p in (ROOT / "shows").glob("*.yaml")
               if not p.name.startswith("_") and "\nitem_writer: " in p.read_text(encoding="utf-8")}
         # Jan 1 2027: the two science shows as well (non-flagship review).
-        assert on == {"spacex", "tesla", "planetterrian", "fascinating_frontiers"}
+        # Jan 2 2027: Models & Agents, ten because an item on a preprint's page
+        # is one of them at any length (tests/test_open_items_2027_01_02.py).
+        assert on == {"spacex", "tesla", "planetterrian", "fascinating_frontiers", "models_agents"}
         for slug in on:
             config = load_config(str(ROOT / "shows" / f"{slug}.yaml"))
-            assert config.item_writer == {"spacex": 12, "tesla": 8}.get(slug, 8)
+            assert config.item_writer == {"spacex": 12, "tesla": 8, "models_agents": 10}.get(slug, 8)
             # The script is written after the digest on these shows; one that
             # came with it would tell the items this step replaces.
             assert config.llm.podcast_model and config.llm.podcast_model != config.llm.model

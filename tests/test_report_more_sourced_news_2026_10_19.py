@@ -126,7 +126,7 @@ class TestDepthRulesRouteInsteadOfCutting:
         for slug in INCLUDED:
             pod = _prompt(f"{slug}_podcast.txt")
             # Jan 1 2027: the two science shows read finished stories too.
-            reads = ("tesla", "spacex", "planetterrian", "fascinating_frontiers")
+            reads = ("tesla", "spacex", "planetterrian", "fascinating_frontiers", "models_agents")
             rule = "finished_stories" if slug in reads else "content_discipline"
             assert f"<<include: _shared/{rule}.txt>>" in pod, slug
 

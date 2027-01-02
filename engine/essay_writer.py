@@ -93,11 +93,14 @@ class EssayRewrite(lw.LeadRewrite):
     pages: List[dict] = field(default_factory=list)
 
 
-def find_essay(digest: str) -> Optional[lw.LeadItem]:
+def find_essay(digest: str, section: str = "") -> Optional[lw.LeadItem]:
     """The show's closing analysis: the first section that bears one of the
     deep-dive names, from the line after its heading to the next heading, rule
-    or sign-off. Its ``headline`` is the section's name."""
-    names = {n.lower(): n for n in DEEP_DIVE_DISTINCT_SECTIONS}
+    or sign-off. Its ``headline`` is the section's name. *section*
+    (``essay_writer_section``) names the one meant on a show with two: on
+    Planetterrian the Spotlight comes first and is a story, not the essay."""
+    names = {n.lower(): n for n in DEEP_DIVE_DISTINCT_SECTIONS
+             if not section or n.lower() == section.strip().lower()}
     lines = (digest or "").split("\n")
     for i, line in enumerate(lines):
         header = lw._SECTION_RE.match(line)
@@ -118,6 +121,13 @@ def find_essay(digest: str) -> Optional[lw.LeadItem]:
             return lw.LeadItem(start=start, end=end, head=line, headline=name, body=prose,
                                urls=urls_in(block), section=name)
     return None
+
+
+def _bare_heading(line: str) -> str:
+    """``### Science Deep Dive: <topic>`` without its topic; a heading with
+    none is returned as it is."""
+    name, _, topic = line.partition(":")
+    return name.rstrip() + ("**" if name.count("**") % 2 else "") if topic.strip(" *") else line
 
 
 def told_stories(digest: str, essay: lw.LeadItem) -> List[str]:
@@ -305,15 +315,16 @@ def rewrite_essay(
     search: Callable[[str, str], List[dict]],
     read: Callable[[List[dict], str, str], None] = read_pages,
     recent: Sequence[str] = (),
+    section: str = "",
 ) -> EssayRewrite:
     """The closing analysis of *digest* written from pages that explain its
     subject. *research* finds the questions, *write* explains the answer and
     *check* reads it beside the pages; each takes a prompt and returns the
     answer's text. *search* takes the question and the words to look up and
     returns articles, which *read* opens in place; *recent* are the show's
-    latest essays."""
+    latest essays; *section* names the essay on a show with two."""
     out = EssayRewrite(digest=digest)
-    essay = find_essay(digest)
+    essay = find_essay(digest, section)
     if essay is None:
         out.reason = "no closing analysis"
         return out
@@ -357,6 +368,13 @@ def rewrite_essay(
     urls = list(dict.fromkeys(f.source.url for s in out.draft.sentences for f in s.facts if f.source.url))
     if urls:
         block.append("Source: " + ", ".join(urls))
+    # "### Science Deep Dive: How creatine works" named the essay the digest
+    # wrote; this one answers another question, so the heading keeps its name.
+    head = essay.start - 1
+    while head >= 0 and not lw._SECTION_RE.match(lines[head]):
+        head -= 1
+    if section and head >= 0 and ":" in lines[head]:
+        lines[head] = _bare_heading(lines[head])
     out.digest = "\n".join(lines[:essay.start] + block + lines[essay.end:])
     out.entries = lw.ledger_entries(out.draft.sentences, "essay")
     out.rewritten = True

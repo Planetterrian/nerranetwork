@@ -760,6 +760,22 @@ def lab_codes(text: str) -> List[str]:
     return sorted(c for c in found if c not in _SAID_CODES and not re.fullmatch(r"\d[\d.,]*[A-Z]{0,2}", c))
 
 
+def essay_to_write(digest: str, section: str = "") -> str:
+    """Why the essay under *section* (any essay when "") is not one the host
+    can read, "" when it is: it tells a story the episode has told, or too
+    little of it is left. What ``reading_copy_essay_once`` would leave to the
+    page is what ``essay_writer_when_retold`` has written again."""
+    sections, _ = parse(digest)
+    mine = [sec for sec in sections if sec.title in ESSAYS and (not section or sec.title.lower() == section.lower())]
+    again = _told_twice(sections)
+    for sec in mine:
+        if any(sec is x for x in again):
+            return "it tells a story the episode has told"
+        if _words_of(sec) < ESSAY_MIN_WORDS:
+            return f"{_words_of(sec)} words of it are left"
+    return ""
+
+
 def build(digest: str, *, ledger: Iterable[dict] = (), articles: Iterable[dict] = (),
           date: Optional[datetime.date] = None, aired: Iterable[str] = (),
           essay_once: bool = False, codes_max: int = 0) -> ReadingCopy:

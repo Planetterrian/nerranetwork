@@ -375,12 +375,13 @@ class TestPromptsCarryNoWorkedTransitionSentences:
 
 
 class TestContentDisciplineShared:
-    SHOWS = ("models_agents", "omni_view", "modern_investing", "env_intel", "mab")
+    SHOWS = ("omni_view", "modern_investing", "env_intel", "mab")
     #: Dec 30 2026: the stories of these are written for the ear and checked
     #: before the script, which reads them (tests/test_reading_copy_2026_12_30.py).
     #: Jan 1 2027: the two science shows as well
     #: (tests/test_non_flagship_review_2027_01_01.py).
-    READ_THEIR_STORIES = ("spacex", "tesla", "planetterrian", "fascinating_frontiers")
+    #: Jan 2 2027: Models & Agents (tests/test_open_items_2027_01_02.py).
+    READ_THEIR_STORIES = ("spacex", "tesla", "planetterrian", "fascinating_frontiers", "models_agents")
 
     def test_snippet_exists_and_is_shape_only(self):
         text = (ROOT / "shows/prompts/_shared/content_discipline.txt").read_text(encoding="utf-8")
@@ -408,7 +409,7 @@ class TestContentDisciplineShared:
 
     def test_rendered_prompts_contain_the_rules(self):
         from engine.generator import load_prompt
-        text = load_prompt(ROOT / "shows/prompts/models_agents_podcast.txt")
+        text = load_prompt(ROOT / "shows/prompts/omni_view_podcast.txt")
         assert "source material, not a draft" in text
         assert "<<include" not in text
 

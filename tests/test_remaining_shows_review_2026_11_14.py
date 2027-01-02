@@ -29,7 +29,10 @@ CEILING_SHOWS = {
     "longevity": 1500,
     "vancouver": 1800,
     "collingwood": 1450,
-    "models_agents": 1600,
+    # Jan 2 2027: the script reads the briefing's finished stories
+    # (tests/test_open_items_2027_01_02.py); December's reading copies ran to
+    # a median of 1,209 words and past 1,600 on five days of 22.
+    "models_agents": 1800,
 }
 
 

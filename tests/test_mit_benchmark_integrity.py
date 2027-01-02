@@ -2920,7 +2920,9 @@ class TestPodcastPromptCarriesTheCorrection:
         # exemption: the model reads the spec when planning lengths and
         # the segment body when writing, and one without the other is
         # how it got dropped.
-        assert "3-4 sentences — EXCEPT" in text
+        # Jan 2 2027: the length spec counts no sentences any more
+        # (tests/test_open_items_2027_01_02.py); it still names the exemption.
+        assert "Portfolio Performance runs as long as that correction needs" in text
         lower = text.lower()
         assert "speak it in full" in lower
         assert "not a candidate for compression" in lower

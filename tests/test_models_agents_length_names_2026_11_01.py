@@ -12,6 +12,7 @@ Oct 31 (PR #1593).
 from __future__ import annotations
 
 import logging
+import re
 from pathlib import Path
 
 import pytest
@@ -106,7 +107,11 @@ class TestModelsAgentsDecisions:
         text = PROMPT.read_text(encoding="utf-8")
         assert "at least 1500 words" not in text
         assert "10–12 minute" not in text and "10-12 minute" not in text
-        assert "1,200 to 1,400 words" in text
+        # Jan 2 2027: the script reads the briefing's finished stories, so the
+        # briefing is the length and no word range is typed
+        # (tests/test_open_items_2027_01_02.py).
+        assert "THE BRIEFING SETS THE LENGTH" in text
+        assert not re.search(r"1,[0-9]00 to 1,[0-9]00 words", text)
         assert "{names_to_keep_block}" in text
         # The block sits with the briefing, after it.
         assert text.index("{digest}") < text.index("{names_to_keep_block}")

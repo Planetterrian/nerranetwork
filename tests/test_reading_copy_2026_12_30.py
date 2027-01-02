@@ -22,7 +22,8 @@ ROOT = Path(__file__).resolve().parent.parent
 FLAGSHIPS = ("spacex", "tesla")
 #: Jan 1 2027 (non-flagship review): the two science shows read finished
 #: stories too (tests/test_stories_from_their_pages_2027_01_01.py).
-READERS = FLAGSHIPS + ("planetterrian", "fascinating_frontiers")
+#: Jan 2 2027: Models & Agents (tests/test_open_items_2027_01_02.py).
+READERS = FLAGSHIPS + ("planetterrian", "fascinating_frontiers", "models_agents")
 DAY = dt.date(2026, 12, 29)
 
 DIGEST = """# SpaceX Daily
