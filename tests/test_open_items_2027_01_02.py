@@ -405,3 +405,30 @@ class TestAnExplainerAroundAToldStory:
         assert "deep_dive_retold" in dl.LINTS and "deep_dive_retold" not in dl.CONTEXT_LINTS
         assert "deep_dive_retold" in load_config(ROOT / "shows" / "env_intel.yaml").digest_lints
         assert "explainer_distinct" in load_config(ROOT / "shows" / "offshore_north.yaml").digest_lints
+
+
+# ---------------------------------------------------------------------------
+# 6. The one-call shows: the map is a sentence; an item has no sentence floor
+# ---------------------------------------------------------------------------
+
+from engine import intros  # noqa: E402
+
+
+class TestTheMapIsASentence:
+    def test_a_segment_name_that_is_not_a_noun_is_never_set_in_bare(self):
+        assert "a segment name that is not a noun" in intros._NEWS_MAP
+        assert "the map says what that segment holds" in intros._NEWS_MAP
+        # By shape: the instruction quotes no map and no segment's name.
+        for name in ("On the Horizon", "On the Calendar", "Getting Around", "horizon", "calendar"):
+            assert name not in intros._NEWS_MAP
+        assert "a name the listener never hears again is left out" in intros._NEWS_MAP
+
+    def test_the_flagship_and_narrative_maps_are_as_they_were(self):
+        assert "not a noun" not in intros._STORIES_MAP and "not a noun" not in intros._NARRATIVE_MAP
+
+    def test_mag7_items_have_no_two_sentence_floor(self):
+        digest = (PROMPTS / "mag7_digest.txt").read_text()
+        # The floor wrote a second sentence that said the first again (Dec 30, Jan 1).
+        assert "at least two sentences" not in digest
+        assert "a story with one fact is one sentence in the Also Today run" in digest
+        assert "never a heading with nothing under it" in digest

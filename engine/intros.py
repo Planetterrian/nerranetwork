@@ -1336,6 +1336,10 @@ def build_cold_open_spec(show_slug: str = "", *, is_ru: bool = False,
 # Dec 28 2026: a segment is named only when the script says its name. In two
 # weeks of maps 64 of the 90 segment names were never spoken again (Tesla 17 of
 # 19): its prompt tells the script to enter those segments without a name.
+# Jan 2 2027: a name that is not a noun broke the sentence it was dropped
+# into, about one map in fourteen on the one-call shows (MAG 7 Ep096, AI Chips
+# Ep100: a segment whose name begins with a preposition, set bare after
+# "then" or "with"). Such a segment is said as what it holds.
 _NEWS_MAP = (
     "- THE MAP comes right after the identity line: ONE sentence that "
     "gives the listener the shape of the episode — the two or three "
@@ -1343,6 +1347,10 @@ _NEWS_MAP = (
     "plain words and in the order they will come, then a recurring segment "
     "by its name, and only one whose name the script says aloud when it "
     "gets there: a name the listener never hears again is left out. "
+    "The map is one grammatical sentence: a segment name that is not a "
+    "noun (it begins with a preposition or a verb) is never set into it "
+    "bare, and the map says what that segment holds, in a few plain "
+    "words of its own. "
     "It is a map, not a tease: no count of items, no "
     "number from any story, no promise language, no length or duration "
     "word, never the lead story again (the open just told it), and never "
