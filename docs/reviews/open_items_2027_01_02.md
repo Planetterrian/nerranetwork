@@ -112,6 +112,11 @@ floor plus ten percent, never over 600, never under the publish line plus
 ten percent: 550 here. Collingwood and Environmental Intelligence move from
 600 to 594; every other show is unchanged, and so is the default.
 
+The rehearsal found the same absolute 600 a second time, in the band of the
+publication re-roll (the one last call made when a script would otherwise be
+skipped). At 567 words the retry stayed quiet and the re-roll fired. The
+band now calls the retry bar's own function, so the two cannot differ again.
+
 **Привет, Русский!** The audit's flags are a wrong stress and a false word
 origin. The brief asked for both: "Expand it into a fun spoken story that
 makes the word unforgettable", "Tell the word's journey like a mini-adventure
@@ -228,7 +233,7 @@ published. One show at a time, inside the $25 a day testing allowance.
 | Planetterrian | 53236296121 | PASS on the essay. The digest's Deep Dive told the lead again (bacteria and the body's clocks); the step saw it, and the essay written in its place explains how bitter-taste receptors in the gut raise GLP-1, which the green tea story only asserted. The script read it once, beside that story. No preprint was among the day's short items, so the plain-words room did not run: it is still unrehearsed. No "I am moving to" handoff. Two things it showed that are not changed here: the essay rests on one page, a wellness clinic's (section 4); and the outlet's credit landed on the sentence that says who led the work, which the script then said twice. 851 words after the length retry (747 first), as before. |
 | Vancouver | 53238056649 | PASS on the map as merged: the segment whose name begins with a verb was said as what it holds ("getting around before Monday's bridge work"), in the map and when the script reached it. The clause added after Modern Investing, asking for a verb in the map, did not hold: this map opened on a word of order and listed three topics with no verb. It read well aloud, so the clause was taken out again instead of being kept as a rule the model does not follow. 1,201 words, every story in order, Mira's disclosure intact. |
 | Финансы Просто | 53239561340 | PASS on the bar, and it found the bar's twin. The first draft was 567 words, above the show's own bar of 550, and was not sent back for more. Then the publication re-roll fired at an absolute 600 of its own and spent a call on a draft every floor of the show would publish (its draft was shorter and the first was kept). The re-roll band now reads the same rule as the retry bar, so one rule decides both. Read whole in Russian: complete, both disclaimers, no padding. One fault that is the show's and not the bar's: the lead says the Bank of Canada published its rate decision "today", from a press-release feed item on a Saturday rehearsal, with no figure; the claims gate flagged the sentence. It is listed in section 4. |
-REHEARSAL_ROWS
+| Привет, Русский! | 53241239494 | PASS on the script's rule. Word Origins is told in the plan's own steps and adds none, no stress is guessed, and the memory hook claims nothing beyond the plan. 626 words, no retry. What it showed is upstream: the plan's own history of the word for house came from the digest call's memory and was loose (it calls the English word a true cognate where it is a borrowing from the Latin one, and gives the root two meanings where it has one). The script now repeats the plan faithfully, so the plan is where a history has to be right. Section 4. |
 
 ## 4. What was not built, in one place
 
@@ -257,6 +262,12 @@ REHEARSAL_ROWS
   Canada decision as today's news from a press-release feed item, with no
   rate in it. A lead needs the item's own date and its figure; the change is
   to a Russian brief and waits for the native read with the rest.
+- **Where Привет's word histories come from.** The script no longer adds
+  to the plan's history, and the plan's history is still written from the
+  model's memory. Either the digest brief states only the steps a
+  dictionary agrees on and calls a borrowing a borrowing, or the history is
+  read from a page (an etymological dictionary entry) like any other
+  sourced item. The second is the real fix and a small piece of code.
 - **The paper lead.** When the day's first story is itself a paper with one
   page, the lead writer has one abstract to write from and the paper room
   is the item writer's, not the lead's.
