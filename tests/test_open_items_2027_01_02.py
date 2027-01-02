@@ -594,3 +594,56 @@ class TestModernInvestingBrief:
                      "{nasdaq_benchmark_line}", "{closing_block}", "speak it IN FULL",
                      "never cut", "The script never runs past 2,200 spoken words"):
             assert kept in text, kept
+
+
+# --- 4. Финансы Просто and Привет, Русский! ---------------------------------
+
+class TestARetryBarOfTheShowsOwn:
+    """The script retry fired at an absolute 600 words, above both of the
+    floors Финансы Просто pins (hard 450, publish 500)."""
+
+    def _bar(self, slug):
+        from engine.config import load_config
+        from engine.generator import _podcast_expansion_retry_threshold as bar
+        llm = load_config(str(ROOT / "shows" / f"{slug}.yaml")).llm
+        return bar(llm.min_podcast_words,
+                   expand_below_target=bool(getattr(llm, "podcast_expand_below_target", False)),
+                   publish_floor=int(getattr(llm, "min_podcast_publish_words", 0) or 0),
+                   hard_floor=int(getattr(llm, "min_podcast_word_floor", 600) or 600))
+
+    def test_the_default_is_what_it_was(self):
+        from engine.generator import _podcast_expansion_retry_threshold as bar
+        assert bar(1000) == bar(1000, hard_floor=600) == 660
+        assert bar(800) == 600 and bar(800, hard_floor=0) == 600
+        assert bar(1600, expand_below_target=True, hard_floor=450) == 1600
+
+    def test_a_lower_hard_floor_lowers_the_bar_and_never_under_the_publish_line(self):
+        from engine.generator import _podcast_expansion_retry_threshold as bar, publication_floor
+        assert bar(1000, publish_floor=500, hard_floor=450) == 550
+        for hard in (300, 450, 540, 550, 600, 700):
+            for publish in (0, 400, 500, 540):
+                got = bar(1000, publish_floor=publish, hard_floor=hard)
+                assert got >= int(publication_floor(1000, publish) * 1.1)
+                assert got >= min(600, int(hard * 1.1))
+
+    def test_the_russian_shows(self):
+        assert self._bar("finansy_prosto") == 550
+        # Привет's hard floor is 550: its bar stays where the cut-off was.
+        assert self._bar("privet_russian") == 600
+
+    def test_the_call_hands_the_floor_over(self):
+        code = (ROOT / "engine" / "generator.py").read_text(encoding="utf-8")
+        at = code.index("_retry_threshold = _podcast_expansion_retry_threshold(")
+        assert 'hard_floor=int(getattr(config.llm, "min_podcast_word_floor", 600) or 600)' in code[at:at + 600]
+
+
+class TestAWordsHistoryIsThePlans:
+    def test_the_lesson_adds_nothing_to_an_origin_or_a_stress(self):
+        text = (PROMPTS / "privet_russian_podcast.txt").read_text(encoding="utf-8")
+        assert "say nothing about the word's history that the plan does not state" in text
+        assert "a stress the plan does not mark is never guessed" in text
+        assert "never a claim about where the word comes from" in text
+        assert "Expand it into a fun spoken story" not in text
+        assert "mini-adventure story" not in text
+        # The chapter anchor stays.
+        assert "something really cool about one of today's words" in text

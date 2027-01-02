@@ -1633,6 +1633,7 @@ def _publication_floor_for(config, min_words: int) -> int:
 
 def _podcast_expansion_retry_threshold(
     min_words: int, *, expand_below_target: bool = False, publish_floor: int = 0,
+    hard_floor: int = 600,
 ) -> int:
     """Word count below which ``generate_podcast_script`` triggers a
     one-shot expansion retry.
@@ -1657,11 +1658,21 @@ def _podcast_expansion_retry_threshold(
     3.2-3.9 — the 66%-of-target threshold meant a 1100-word script
     sailed through unexpanded. Costs one extra LLM call (~$0.03) on
     days the first pass lands short; flagship-worthy.
+
+    *hard_floor* (Jan 2 2027) is the show's own ``llm.min_podcast_word_floor``.
+    The absolute ``600`` was the network's hard floor under another name, and
+    a show that pins a lower one kept being retried above both of its own
+    floors: Финансы Просто (hard 450, publish 500) was sent back at 600 on
+    ten of its last twelve Mondays for drafts its own floors would have
+    published, and the second draft is where its Repetitive flags come from.
+    The bar is that show's hard floor plus the same ten percent, never over
+    600; at the default hard floor nothing changes.
     """
     if expand_below_target:
         return max(600, int(min_words))
     soft_floor = publication_floor(min_words, publish_floor)
-    return max(600, int(soft_floor * 1.1))
+    absolute = min(600, int((int(hard_floor or 0) or 600) * 1.1))
+    return max(absolute, int(soft_floor * 1.1))
 
 
 #: The narrative retry's upper bound, the narrative prompts' own ceiling.
@@ -4170,6 +4181,7 @@ def generate_podcast_script(
             getattr(config.llm, "podcast_expand_below_target", False)
         ),
         publish_floor=int(getattr(config.llm, "min_podcast_publish_words", 0) or 0),
+        hard_floor=int(getattr(config.llm, "min_podcast_word_floor", 600) or 600),
     )
     _full_target_prompt = ""
     _draft_text = text
